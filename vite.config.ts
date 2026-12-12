@@ -1,11 +1,12 @@
 import react from '@vitejs/plugin-react'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { loadEnv, type Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import { headersFile } from './src/build/headers.ts'
+import { serviceWorkerSource } from './src/pwa/serviceWorker.ts'
 
 // Writes dist/_headers (security headers, read by Cloudflare Pages) for the hosted build.
 function securityHeaders(supabaseUrl: string | undefined): Plugin {
@@ -14,6 +15,24 @@ function securityHeaders(supabaseUrl: string | undefined): Plugin {
     apply: 'build',
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: '_headers', source: headersFile(supabaseUrl) })
+    },
+  }
+}
+
+/** Files in public/, which Vite copies next to the bundle. */
+function publicFiles(dir = 'public', prefix = ''): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => entry.isDirectory()
+    ? publicFiles(join(dir, entry.name), `${prefix}${entry.name}/`)
+    : [`${prefix}${entry.name}`])
+}
+
+// Writes dist/sw.js, which keeps the app on the device so it can be installed and opened offline.
+function serviceWorker(): Plugin {
+  return {
+    name: 'lesenest-service-worker',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source: serviceWorkerSource([...Object.keys(bundle), ...publicFiles()]) })
     },
   }
 }
@@ -57,7 +76,7 @@ function ocrAssets(): Plugin {
 export default defineConfig(({ mode }) => ({
   plugins: mode === 'single'
     ? [react(), viteSingleFile()]
-    : [react(), ocrAssets(), securityHeaders(loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_URL)],
+    : [react(), ocrAssets(), securityHeaders(loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_URL), serviceWorker()],
   base: './',
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
