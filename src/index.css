@@ -382,6 +382,7 @@ html:has(.room-immersive) { overflow: hidden; }
 /* Account */
 .top-actions { display: flex; align-items: center; gap: 10px; }
 .account { position: relative; }
+.share-button { width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border-radius: 999px; flex: none; }
 .account-button { position: relative; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border-radius: 999px; }
 .sync-dot { position: absolute; right: 4px; bottom: 4px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--paper); background: var(--read); }
 .sync-loading .sync-dot, .sync-saving .sync-dot { background: var(--mustard); }
@@ -400,7 +401,10 @@ html:has(.room-immersive) { overflow: hidden; }
 @media (max-width: 480px) {
   .top-actions { gap: 6px; }
   .ui-language svg { display: none; }
-  .account-button { width: 44px; height: 44px; }
+  .account-button, .share-button { width: 44px; height: 44px; }
+  /* Only the language code ("DE"), so the share and account buttons fit next to the title. */
+  .ui-language { padding-left: 10px; }
+  .ui-language select { max-width: 3.4em; text-overflow: clip; }
 }
 
 /* Footer and legal pages */

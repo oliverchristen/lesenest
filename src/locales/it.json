@@ -2,7 +2,11 @@
   "app": {
     "title": "Lesenest",
     "uiLanguage": "Lingua dell'app",
-    "tagline": "Trova libri, collezionali e leggi in tutta comodità."
+    "tagline": "Trova libri, collezionali e leggi in tutta comodità.",
+    "share": "Condividi l'app",
+    "shareText": "Lesenest – trovare, collezionare e leggere libri in tutta comodità.",
+    "linkCopied": "Link copiato. Ora puoi incollarlo e inviarlo.",
+    "shareFailed": "Condividi questo link: {{url}}"
   },
   "nav": {
     "discover": "Scopri",
