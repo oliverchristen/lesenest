@@ -36,6 +36,12 @@
     "vitest": "^5.1.2"
   },
   "description": "A cosy 3D library for finding, collecting and reading books.",
+  "license": "AGPL-3.0-only",
+  "author": "Oliver Christen",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/oliverchristen/lesenest.git"
+  },
   "engines": {
     "node": ">=22"
   }

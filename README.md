@@ -50,3 +50,23 @@ More background in [docs/architecture.md](docs/architecture.md).
 - Code, identifiers and comments are in English; user-facing text lives only in `src/locales/`.
 - German is the default UI language. Translations other than German are machine-made.
 - CI runs type check, lint, unit tests and the single-file build on every push and pull request.
+
+## Contributing
+
+Issues and pull requests are welcome. Please run `npm run check` before opening a pull request.
+
+## Data sources
+
+Book data comes from [Open Library](https://openlibrary.org) (Internet Archive), the
+[Deutsche Nationalbibliothek](https://www.dnb.de) (metadata under CC0) and [Project Gutenberg](https://www.gutenberg.org).
+Lesenest is not affiliated with any of them, nor with Galaxus or Orell Füssli. Fonts (Fredoka, Nunito) are loaded from
+Google Fonts under the SIL Open Font License.
+
+## Licence
+
+Lesenest is free and its source code is open. It is under the
+[GNU Affero General Public License 3.0](LICENSE) (AGPL-3.0): everyone may use, change and pass on Lesenest, also
+for commercial purposes. Anyone who passes on a changed version, or offers it to others over a network, must also give
+them the source code of that version under the same licence.
+
+Copyright © 2026 Oliver Christen
