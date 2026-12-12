@@ -76,7 +76,9 @@
     "removeShelf": "Regal entfernen",
     "emptyShelf": "Noch leer",
     "preview": "Vorschau: Die begehbare 3D-Bibliothek folgt in Etappe 2. Bis dahin stehen deine Bücher hier.",
-    "storageNote": "Deine Bibliothek wird vorerst nur in diesem Browser gespeichert."
+    "storageNote": "Deine Bibliothek wird vorerst nur in diesem Browser gespeichert.",
+    "storageNoteAccount": "Deine Bibliothek ist in deinem Konto gespeichert und auf all deinen Geräten dieselbe.",
+    "storageNoteGuest": "Deine Bibliothek ist nur in diesem Browser gespeichert. Melde dich oben rechts an, dann hast du sie auf all deinen Geräten."
   },
   "categories": {
     "crime": "Krimi",

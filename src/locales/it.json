@@ -76,7 +76,9 @@
     "removeShelf": "Rimuovi scaffale",
     "emptyShelf": "Ancora vuoto",
     "preview": "Anteprima: la biblioteca 3D arriva nella fase 2. Fino ad allora i tuoi libri stanno qui.",
-    "storageNote": "Per ora la tua biblioteca è salvata solo in questo browser."
+    "storageNote": "Per ora la tua biblioteca è salvata solo in questo browser.",
+    "storageNoteAccount": "La tua biblioteca è salvata nel tuo account ed è la stessa su tutti i tuoi dispositivi.",
+    "storageNoteGuest": "La tua biblioteca è salvata solo in questo browser. Accedi in alto a destra per averla su tutti i tuoi dispositivi."
   },
   "categories": {
     "crime": "Giallo",

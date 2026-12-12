@@ -76,7 +76,9 @@
     "removeShelf": "Allontanar la curuna",
     "emptyShelf": "Anc vid",
     "preview": "Prevista: la biblioteca 3D vegn en la etappa 2. Fin lura stattan tes cudeschs qua.",
-    "storageNote": "Per ussa vegn tia biblioteca memorisada mo en quest browser."
+    "storageNote": "Per ussa vegn tia biblioteca memorisada mo en quest browser.",
+    "storageNoteAccount": "Tia biblioteca è memorisada en tes conto ed è la medema sin tut tes apparats.",
+    "storageNoteGuest": "Tia biblioteca è memorisada mo en quest navigatur. T’annunzia sura a dretga per l’avair sin tut tes apparats."
   },
   "categories": {
     "crime": "Cudesch criminal",

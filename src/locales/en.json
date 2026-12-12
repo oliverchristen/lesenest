@@ -76,7 +76,9 @@
     "removeShelf": "Remove shelf",
     "emptyShelf": "Still empty",
     "preview": "Preview: the walkable 3D library follows in step 2. Until then your books live here.",
-    "storageNote": "For now your library is saved in this browser only."
+    "storageNote": "For now your library is saved in this browser only.",
+    "storageNoteAccount": "Your library is saved in your account and is the same on all your devices.",
+    "storageNoteGuest": "Your library is saved in this browser only. Sign in at the top right to have it on all your devices."
   },
   "categories": {
     "crime": "Crime",

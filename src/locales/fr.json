@@ -76,7 +76,9 @@
     "removeShelf": "Supprimer l'étagère",
     "emptyShelf": "Encore vide",
     "preview": "Aperçu : la bibliothèque 3D arrive à l'étape 2. D'ici là, tes livres sont rangés ici.",
-    "storageNote": "Pour l'instant, ta bibliothèque est enregistrée uniquement dans ce navigateur."
+    "storageNote": "Pour l'instant, ta bibliothèque est enregistrée uniquement dans ce navigateur.",
+    "storageNoteAccount": "Ta bibliothèque est enregistrée dans ton compte et identique sur tous tes appareils.",
+    "storageNoteGuest": "Ta bibliothèque est enregistrée uniquement dans ce navigateur. Connecte-toi en haut à droite pour l’avoir sur tous tes appareils."
   },
   "categories": {
     "crime": "Polar",

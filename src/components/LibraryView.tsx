@@ -6,6 +6,7 @@ import type { Library } from '../library/useLibrary'
 import type { LibraryBook, ReadingStatus, Shelf } from '../types'
 import { colorFor } from '../library/colors'
 import { languageCode, languageName } from '../library/languages'
+import { backendConfigured } from '../backend'
 import { LibraryRoom } from './LibraryRoom'
 
 const FILTERS: (ReadingStatus | 'all')[] = ['all', 'reading', 'wantToRead', 'read']
@@ -119,7 +120,7 @@ export function LibraryView({ library, onOpen, onLeave }: Props) {
       </>
       )}
 
-      <p className="muted small">{t('library.storageNote')}</p>
+      <p className="storage-note">{t(library.syncStatus !== 'local' ? 'library.storageNoteAccount' : backendConfigured ? 'library.storageNoteGuest' : 'library.storageNote')}</p>
     </section>
   )
 }

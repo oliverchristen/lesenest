@@ -236,18 +236,19 @@ button:focus-visible, .button:focus-visible, input:focus-visible, select:focus-v
 .room:fullscreen .room-canvas { height: 100vh; border-radius: 0; }
 .room:fullscreen .room-hint { display: none; }
 .room-fullscreen { margin-left: auto; }
-.room-canvas { height: max(440px, calc(100vh - 250px)); border-radius: 24px; overflow: hidden; box-shadow: 0 12px 30px rgb(58 42 63 / .25); background: #f3e6d0; }
+.room-canvas { height: max(400px, calc(100vh - 340px)); border-radius: 24px; overflow: hidden; box-shadow: 0 12px 30px rgb(58 42 63 / .25); background: #f3e6d0; }
 .room-canvas canvas { display: block; outline: none; }
 .room-controls { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
 .room-controls > * { pointer-events: auto; }
 .room-controls button { min-height: 40px; padding: 6px 14px; background: rgb(255 250 240 / .92); }
 .room-shelf-select select { min-height: 40px; border-radius: 14px; box-shadow: var(--shadow); font-weight: 700; background: rgb(255 250 240 / .92); }
-.room-hint { margin: 8px 4px 0; color: var(--muted); font-size: 14px; }
+.room-hint { margin: 10px 4px 0; color: var(--ink); opacity: .8; font-size: 15px; text-align: center; }
+.storage-note { margin: 18px auto 0; max-width: 46em; text-align: center; color: var(--ink); opacity: .8; font-size: 15px; }
 .room-tooltip { position: fixed; translate: 14px 14px; pointer-events: none; z-index: 8; max-width: 280px; padding: 6px 12px; border-radius: 12px; background: var(--plum); color: #fff; font-weight: 700; font-size: 14px; box-shadow: var(--shadow); }
 .editor-dialog h2 { margin-bottom: 12px; }
 .editor-dialog .category-editor { padding: 0; }
 @media (max-width: 600px) {
-  .room-canvas { height: max(380px, calc(100vh - 230px)); border-radius: 18px; }
+  .room-canvas { height: max(380px, calc(100vh - 320px)); border-radius: 18px; }
   .room-controls button, .room-shelf-select select { min-height: 36px; padding: 4px 10px; font-size: 14px; }
 }
 .other-languages { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 16px; border-radius: 16px; background: #fff3dc; border-left: 5px solid var(--mustard); }
