@@ -1,0 +1,88 @@
+# Datenschutzerklärung
+
+Stand: 12. Dezember 2026
+
+Lesenest ist eine Web-App, mit der du Bücher suchst und deine eigene Bibliothek führst. Wir bearbeiten so wenige Personendaten wie möglich: Es gibt keine Werbung, kein Tracking, keine Analyse-Tools und keine Cookies zu Marketingzwecken.
+
+Diese Erklärung richtet sich nach dem Schweizer Datenschutzgesetz (DSG) und, soweit anwendbar, nach der EU-Datenschutz-Grundverordnung (DSGVO).
+
+## 1. Verantwortlicher
+
+Oliver Christen, Schweiz
+E-Mail: [E-Mail-Adresse]
+
+Bei Fragen zum Datenschutz oder um deine Rechte auszuüben, schreib bitte an diese Adresse.
+
+## 2. Nutzung ohne Konto
+
+Du kannst Lesenest ohne Konto nutzen. Deine Bibliothek (Bücher, Regale, Lesestatus) sowie deine Einstellungen (Sprache der App, Raum-Stil) werden dann nur im Speicher deines Browsers (localStorage) auf deinem Gerät abgelegt. Sie werden nicht an uns übertragen. Du kannst sie jederzeit löschen, indem du die Website-Daten in deinem Browser löschst.
+
+## 3. Hosting der Website
+
+Die Website wird über Cloudflare Pages ausgeliefert (Cloudflare, Inc., USA). Beim Aufruf verarbeitet Cloudflare technisch notwendige Daten wie deine IP-Adresse, Datum und Uhrzeit, die aufgerufene Adresse sowie Browser- und Geräteinformationen, um die Seite auszuliefern und vor Angriffen zu schützen. Wir haben bei Cloudflare keine Besucherstatistik (Web Analytics) aktiviert.
+
+Weitere Informationen: [Datenschutzerklärung von Cloudflare](https://www.cloudflare.com/privacypolicy/)
+
+## 4. Konto und Synchronisation
+
+Wenn du ein Konto anlegst, wird deine Bibliothek auf allen deinen Geräten synchronisiert. Dafür nutzen wir Supabase (Supabase, Inc., USA). Die Datenbank liegt in einem Rechenzentrum in **Zürich, Schweiz** (Amazon Web Services, Region eu-central-2).
+
+Wir bearbeiten dabei:
+
+- deine E-Mail-Adresse und eine interne Konto-ID,
+- Zeitpunkt von Registrierung und Anmeldungen sowie technische Protokolldaten (z. B. IP-Adresse) zur Sicherheit des Logins,
+- den Inhalt deiner Bibliothek: Buchangaben, Regale, Lesestatus und wann du ein Buch hinzugefügt hast.
+
+**Anmeldung per E-Mail-Link:** Für die Anmeldung schicken wir dir einen Link an deine E-Mail-Adresse. Den Versand übernimmt Supabase bzw. ein von uns beauftragter E-Mail-Dienst. Ein Passwort wird nicht gespeichert.
+
+**Anmeldedaten im Browser:** Damit du angemeldet bleibst, legt die App ein Anmelde-Token im localStorage deines Browsers ab. Dazu kommt eine lokale Kopie deiner Bibliothek, damit sie schnell lädt.
+
+**Zugriffsschutz:** Jeder Eintrag in der Datenbank ist mit deinem Konto verknüpft. Die Datenbank lässt nur Zugriffe zu, die mit deinem Konto angemeldet sind.
+
+**Löschung:** Wenn du dein Konto löschen lassen möchtest, schreib uns (siehe Ziffer 1). Mit dem Konto werden auch alle Einträge deiner Bibliothek gelöscht.
+
+Weitere Informationen: [Datenschutzerklärung von Supabase](https://supabase.com/privacy)
+
+## 5. Buchsuche und Buchcover
+
+Wenn du suchst, fragt dein Browser die Suchbegriffe direkt bei öffentlichen Buchkatalogen ab. Dabei erhalten diese Anbieter deine IP-Adresse, die Suchanfrage und Browserinformationen:
+
+- Open Library und Internet Archive (Internet Archive, USA), auch für Buchcover und Beschreibungen: [Datenschutz](https://archive.org/about/terms.php)
+- Deutsche Nationalbibliothek (Deutschland): [Datenschutz](https://www.dnb.de/datenschutz)
+- Project Gutenberg (Project Gutenberg Literary Archive Foundation, USA), auch für Cover: [Datenschutz](https://www.gutenberg.org/policy/privacy_policy.html)
+
+Diese Anfragen laufen nicht über unsere Server. Wir sehen deine Suchbegriffe nicht.
+
+## 6. Kamera (ISBN-Scanner)
+
+Wenn du den Strichcode-Scanner nutzt, fragt dein Browser um Erlaubnis für die Kamera. Das Kamerabild wird ausschliesslich auf deinem Gerät ausgewertet. Es werden keine Bilder gespeichert oder übertragen. Nur die erkannte ISBN wird wie eine normale Suche an die Kataloge geschickt (Ziffer 5).
+
+## 7. Links zu Shops und Lesestellen
+
+Die App enthält Links zu Galaxus, Orell Füssli, Project Gutenberg und dem Internet Archive. Erst wenn du einen Link anklickst, wird die Seite des Anbieters geöffnet, und dessen Datenschutzerklärung gilt. Dem Shop wird dabei der Buchtitel bzw. die ISBN als Suchbegriff übergeben.
+
+## 8. Cookies und lokaler Speicher
+
+Lesenest setzt keine Cookies zu Tracking- oder Werbezwecken. Im localStorage deines Browsers werden nur Daten abgelegt, die für die Funktion der App nötig sind (Bibliothek, Einstellungen, Anmeldung). Deshalb braucht es keinen Cookie-Banner.
+
+## 9. Bekanntgabe ins Ausland
+
+Cloudflare, Supabase, Internet Archive und Project Gutenberg haben ihren Sitz in den USA. Deine Bibliotheksdaten liegen in Zürich. Bei einzelnen Diensten kann aber ein Zugriff aus den USA oder eine Bearbeitung dort nicht ausgeschlossen werden. Soweit nötig stützt sich die Bekanntgabe auf das Swiss-U.S. bzw. EU-U.S. Data Privacy Framework oder auf die Standardvertragsklauseln der EU-Kommission, die vom EDÖB anerkannt sind. Bei Abfragen, die du selbst auslöst (Suche, Links), erfolgt die Bekanntgabe zur Erfüllung deiner Anfrage.
+
+## 10. Rechtsgrundlagen (DSGVO)
+
+Für Nutzende aus der EU stützen wir die Bearbeitung auf folgende Grundlagen: den Vertrag über die Nutzung der App bei Konto und Synchronisation (Art. 6 Abs. 1 lit. b DSGVO) sowie unser berechtigtes Interesse an einem sicheren und funktionierenden Angebot bei Hosting, Sicherheitsprotokollen und Katalogabfragen (Art. 6 Abs. 1 lit. f DSGVO). Für die Kamera gilt deine Einwilligung im Browser (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit widerrufen kannst.
+
+## 11. Speicherdauer
+
+Kontodaten und Bibliothek speichern wir, solange dein Konto besteht. Technische Protokolle bei Cloudflare und Supabase werden nach kurzer Zeit automatisch gelöscht, gemäss den Vorgaben dieser Anbieter. Daten im localStorage bleiben auf deinem Gerät, bis du sie löschst.
+
+## 12. Deine Rechte
+
+Du hast das Recht auf Auskunft über deine Daten, auf Berichtigung, auf Löschung und auf Herausgabe deiner Daten in einem gängigen Format. Du kannst der Bearbeitung widersprechen und eine Einwilligung jederzeit widerrufen. Schreib uns dafür an die Adresse in Ziffer 1.
+
+Du kannst dich ausserdem bei einer Aufsichtsbehörde beschweren: in der Schweiz beim [Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB)](https://www.edoeb.admin.ch), in der EU bei der Aufsichtsbehörde deines Wohnsitzlandes.
+
+## 13. Änderungen
+
+Wir passen diese Erklärung an, wenn sich die App oder die Rechtslage ändert. Es gilt die jeweils hier veröffentlichte Fassung.

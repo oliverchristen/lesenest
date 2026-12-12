@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAccount } from './backend/useAccount'
 import { AccountMenu } from './components/AccountMenu'
 import { BookDetail } from './components/BookDetail'
+import { PrivacyPolicy } from './components/PrivacyPolicy'
 import { LibraryView } from './components/LibraryView'
 import { SearchView } from './components/SearchView'
 import { UI_LANGUAGES } from './i18n'
@@ -10,6 +11,10 @@ import { useLibrary } from './library/useLibrary'
 import type { Book } from './types'
 
 type View = 'discover' | 'library'
+
+// The privacy policy has its own address so it can be linked from outside (e.g. sign-in mails).
+const PRIVACY_HASH = '#datenschutz'
+const isPrivacyHash = () => window.location.hash === PRIVACY_HASH
 
 export default function App() {
   const { t, i18n } = useTranslation()
@@ -19,6 +24,18 @@ export default function App() {
   const [view, setView] = useState<View>('discover')
   const [openBook, setOpenBook] = useState<Book | null>(null)
   const [toast, setToast] = useState<string | null>(null)
+  const [showPrivacy, setShowPrivacy] = useState(isPrivacyHash)
+
+  useEffect(() => {
+    const onHash = () => setShowPrivacy(isPrivacyHash())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  const closePrivacy = useCallback(() => {
+    if (isPrivacyHash()) history.replaceState(null, '', window.location.pathname + window.location.search)
+    setShowPrivacy(false)
+  }, [])
 
   useEffect(() => {
     document.title = t('app.title')
@@ -50,14 +67,21 @@ export default function App() {
       </header>
 
       <main>
-        {view === 'discover'
-          ? <SearchView library={library} onOpen={setOpenBook} onAdded={setToast} />
-          : <LibraryView library={library} onOpen={setOpenBook} />}
+        {showPrivacy
+          ? <PrivacyPolicy onClose={closePrivacy} />
+          : view === 'discover'
+            ? <SearchView library={library} onOpen={setOpenBook} onAdded={setToast} />
+            : <LibraryView library={library} onOpen={setOpenBook} />}
       </main>
+
+      <footer className="site-footer">
+        <a href={PRIVACY_HASH}>{t('legal.privacy')}</a>
+        <a href="https://github.com/oliverchristen/lesenest" target="_blank" rel="noreferrer">{t('legal.sourceCode')}</a>
+      </footer>
 
       <nav className="tabs">
         {(['discover', 'library'] as View[]).map((v) => (
-          <button key={v} type="button" className={view === v ? 'active' : ''} aria-current={view === v} onClick={() => setView(v)}>
+          <button key={v} type="button" className={view === v ? 'active' : ''} aria-current={view === v && !showPrivacy} onClick={() => { setView(v); closePrivacy() }}>
             {t(`nav.${v}`)}
             {v === 'library' && library.books.length > 0 && <span className="count">{library.books.length}</span>}
           </button>

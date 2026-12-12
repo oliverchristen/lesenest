@@ -149,5 +149,11 @@
       "saving": "Vegn memorisà …",
       "error": "La memorisaziun n’ha betg funcziunà. Tias midadas èn anc sin quest apparat."
     }
+  },
+  "legal": {
+    "privacy": "Protecziun da datas",
+    "sourceCode": "Code da funtauna",
+    "back": "Enavos",
+    "onlyGerman": "La decleraziun da protecziun da datas exista mo per tudestg. Ti la pos translatar cun tes navigatur."
   }
 }

@@ -149,5 +149,11 @@
       "saving": "Saving …",
       "error": "Saving failed. Your changes are still on this device."
     }
+  },
+  "legal": {
+    "privacy": "Privacy policy",
+    "sourceCode": "Source code",
+    "back": "Back",
+    "onlyGerman": "The privacy policy is available in German only. You can translate it with your browser."
   }
 }

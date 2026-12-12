@@ -149,5 +149,10 @@
       "saving": "Wird gespeichert …",
       "error": "Speichern hat nicht geklappt. Deine Änderungen sind auf diesem Gerät noch da."
     }
+  },
+  "legal": {
+    "privacy": "Datenschutz",
+    "sourceCode": "Quellcode",
+    "back": "Zurück"
   }
 }

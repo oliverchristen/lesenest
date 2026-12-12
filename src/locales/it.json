@@ -149,5 +149,11 @@
       "saving": "Salvataggio …",
       "error": "Salvataggio non riuscito. Le tue modifiche sono ancora su questo dispositivo."
     }
+  },
+  "legal": {
+    "privacy": "Protezione dei dati",
+    "sourceCode": "Codice sorgente",
+    "back": "Indietro",
+    "onlyGerman": "L’informativa sulla protezione dei dati è disponibile solo in tedesco. Puoi tradurla con il tuo browser."
   }
 }

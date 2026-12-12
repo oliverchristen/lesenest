@@ -15,6 +15,8 @@
     "check": "npm run typecheck && npm run lint && npm run test"
   },
   "dependencies": {
+    "@fontsource/fredoka": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
     "@supabase/supabase-js": "^2.120.0",
     "barcode-detector": "^3.2.6",
     "i18next": "^27.2.12",

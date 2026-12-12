@@ -149,5 +149,11 @@
       "saving": "Enregistrement …",
       "error": "L’enregistrement a échoué. Tes modifications sont toujours sur cet appareil."
     }
+  },
+  "legal": {
+    "privacy": "Protection des données",
+    "sourceCode": "Code source",
+    "back": "Retour",
+    "onlyGerman": "La déclaration de protection des données n’existe qu’en allemand. Tu peux la traduire avec ton navigateur."
   }
 }
