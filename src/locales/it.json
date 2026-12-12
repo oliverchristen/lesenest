@@ -119,7 +119,16 @@
     "snow": "Neve",
     "rain": "Pioggia",
     "clear": "Sereno",
-    "sunny": "Soleggiato"
+    "sunny": "Soleggiato",
+    "live": "Attuale",
+    "consent": "Per il meteo attuale, il tuo browser chiede la tua posizione. Lesenest la arrotonda a circa 10 km e la invia solo al servizio meteo svizzero Open-Meteo. Non viene salvata.",
+    "useLocation": "Usa la mia posizione",
+    "cancel": "Annulla",
+    "dismiss": "OK",
+    "loading": "Caricamento del meteo attuale …",
+    "denied": "Senza la tua posizione non c’è meteo attuale. Puoi sempre scegliere il meteo tu stesso.",
+    "failed": "Il meteo attuale non ha potuto essere caricato. Lesenest riproverà più tardi.",
+    "credit": "Dati meteo: Open-Meteo.com"
   },
   "themes": {
     "comic": "Fumetto",

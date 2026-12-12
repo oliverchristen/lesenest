@@ -119,7 +119,16 @@
     "snow": "Naiv",
     "rain": "Plievgia",
     "clear": "Cler",
-    "sunny": "Sulegliv"
+    "sunny": "Sulegliv",
+    "live": "Actual",
+    "consent": "Per l’aura actuala dumonda tes navigatur tia posiziun. Lesenest la runda sin var 10 km e la trametta mo al servetsch d’aura svizzer Open-Meteo. Ella na vegn betg memorisada.",
+    "useLocation": "Utilisar mia posiziun",
+    "cancel": "Interrumper",
+    "dismiss": "OK",
+    "loading": "L’aura actuala vegn chargiada …",
+    "denied": "Senza tia posiziun na datti nagina aura actuala. Ti pos anc adina tscherner l’aura sez.",
+    "failed": "L’aura actuala n’ha betg pudì vegnir chargiada. Lesenest emprova pli tard anc ina giada.",
+    "credit": "Datas d’aura: Open-Meteo.com"
   },
   "themes": {
     "comic": "Comic",

@@ -8,6 +8,7 @@ import { languageCode } from '../library/languages'
 import { shelfLabel } from '../library/labels'
 import type { LibraryScene, Weather } from '../room/LibraryScene'
 import { DEFAULT_ROOM_THEME, ROOM_THEMES, type RoomThemeId } from '../room/themes'
+import { LocationDenied, fetchLiveWeather } from '../weather/live'
 
 const THEME_KEY = 'my-library/room-theme'
 
@@ -21,6 +22,25 @@ function loadTheme(): RoomThemeId {
 }
 
 const WEATHERS: Weather[] = ['snow', 'sunny', 'rain', 'clear']
+/** The chosen weather: one of the fixed ones, or 'live' for the weather at the user's rough location. */
+type WeatherMode = Weather | 'live'
+/** Only the choice is remembered, never the location. */
+const WEATHER_KEY = 'lesenest/room-weather'
+/** How often the live weather is refreshed while the room is open. */
+const LIVE_REFRESH = 30 * 60_000
+
+function loadWeatherMode(): WeatherMode {
+  try {
+    const stored = localStorage.getItem(WEATHER_KEY)
+    return stored === 'live' || WEATHERS.includes(stored as Weather) ? (stored as WeatherMode) : 'snow'
+  } catch {
+    return 'snow'
+  }
+}
+
+function saveWeatherMode(mode: WeatherMode): void {
+  try { localStorage.setItem(WEATHER_KEY, mode) } catch { /* not stored */ }
+}
 
 interface Props {
   library: Library
@@ -38,7 +58,15 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
   const scene = useRef<LibraryScene | null>(null)
   const [ready, setReady] = useState(false)
   const [hover, setHover] = useState<{ label: string; x: number; y: number } | null>(null)
-  const [weather, setWeather] = useState<Weather>('snow')
+  const [weatherMode, setWeatherMode] = useState<WeatherMode>(loadWeatherMode)
+  /** The last fixed weather, shown until the live weather has arrived and when it fails. */
+  const [manualWeather, setManualWeather] = useState<Weather>(() => {
+    const mode = loadWeatherMode()
+    return mode === 'live' ? 'snow' : mode
+  })
+  const [liveWeather, setLiveWeather] = useState<Weather | null>(null)
+  const [weatherNote, setWeatherNote] = useState<'consent' | 'loading' | 'denied' | 'failed' | null>(null)
+  const weather = weatherMode === 'live' && liveWeather ? liveWeather : manualWeather
   const [theme, setTheme] = useState<RoomThemeId>(loadTheme)
   const [held, setHeld] = useState<{ id: string; open: boolean } | null>(null)
   const [readLink, setReadLink] = useState<string | null>(null)
@@ -91,6 +119,41 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
   useEffect(() => {
     if (ready) scene.current?.setDoorLabel(t('room.door'))
   }, [ready, t])
+
+  useEffect(() => {
+    if (ready) scene.current?.setWeather(weather)
+  }, [ready, weather])
+
+  // Live weather: fetch now and every half hour. Without permission or on errors the fixed choice stays.
+  useEffect(() => {
+    if (weatherMode !== 'live') return
+    let cancelled = false
+    const load = () => {
+      fetchLiveWeather().then(
+        (live) => {
+          if (cancelled) return
+          setLiveWeather(live)
+          setWeatherNote(null)
+        },
+        (error: unknown) => {
+          if (cancelled) return
+          if (error instanceof LocationDenied) {
+            setWeatherMode(manualWeather)
+            saveWeatherMode(manualWeather)
+            setWeatherNote('denied')
+          } else {
+            setWeatherNote('failed')
+          }
+        },
+      )
+    }
+    load()
+    const timer = setInterval(load, LIVE_REFRESH)
+    return () => {
+      cancelled = true
+      clearInterval(timer)
+    }
+  }, [weatherMode, manualWeather])
 
   const labels = useMemo(() => new Map(library.shelves.map((s) => [s.id, shelfLabel(s, t)])), [library.shelves, t])
 
@@ -148,10 +211,23 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
 
   const heldBook = held?.open ? library.books.find((b) => b.id === held.id) : undefined
 
-  const nextWeather = () => {
-    const next = WEATHERS[(WEATHERS.indexOf(weather) + 1) % WEATHERS.length]
-    setWeather(next)
-    scene.current?.setWeather(next)
+  const chooseWeather = (value: string) => {
+    if (value === 'live') {
+      // Explain first; the browser asks for the location only after the user agrees.
+      setWeatherNote('consent')
+      return
+    }
+    const fixed = value as Weather
+    setWeatherMode(fixed)
+    setManualWeather(fixed)
+    setWeatherNote(null)
+    saveWeatherMode(fixed)
+  }
+
+  const enableLiveWeather = () => {
+    setWeatherMode('live')
+    setWeatherNote('loading')
+    saveWeatherMode('live')
   }
 
   return (
@@ -169,7 +245,15 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
             {library.shelves.map((s) => <option key={s.id} value={s.id}>{labels.get(s.id)}</option>)}
           </select>
         </label>
-        <button type="button" onClick={nextWeather}>{t('room.weather')}: {t(`weather.${weather}`)}</button>
+        <label className="room-shelf-select">
+          <span className="sr-only">{t('room.weather')}</span>
+          <select value={weatherMode} onChange={(e) => chooseWeather(e.target.value)}>
+            <option value="live">
+              {t('room.weather')}: {t('weather.live')}{weatherMode === 'live' && liveWeather ? ` (${t(`weather.${liveWeather}`)})` : ''}
+            </option>
+            {WEATHERS.map((w) => <option key={w} value={w}>{t('room.weather')}: {t(`weather.${w}`)}</option>)}
+          </select>
+        </label>
         <button type="button" onClick={() => { if (document.fullscreenElement) void document.exitFullscreen(); onAddShelf() }}>+ {t('library.addShelf')}</button>
         <label className="room-shelf-select">
           <span className="sr-only">{t('room.theme')}</span>
@@ -197,6 +281,26 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
         <a className="button primary room-read-link" href={readLink} target="_blank" rel="noreferrer" onClick={() => setReadLink(null)}>
           {t('book.read')}
         </a>
+      )}
+      {weatherNote && (
+        <div className="room-weather-note" role="status">
+          <p>
+            {t(`weather.${weatherNote}`)}
+            {weatherNote !== 'denied' && (
+              <> <a href="https://open-meteo.com" target="_blank" rel="noreferrer">{t('weather.credit')}</a></>
+            )}
+          </p>
+          {weatherNote === 'consent' ? (
+            <div className="room-weather-actions">
+              <button type="button" className="primary" onClick={enableLiveWeather}>{t('weather.useLocation')}</button>
+              <button type="button" onClick={() => setWeatherNote(null)}>{t('weather.cancel')}</button>
+            </div>
+          ) : weatherNote !== 'loading' && (
+            <div className="room-weather-actions">
+              <button type="button" onClick={() => setWeatherNote(null)}>{t('weather.dismiss')}</button>
+            </div>
+          )}
+        </div>
       )}
       <p className="room-hint">{t('room.hint')}</p>
     </div>

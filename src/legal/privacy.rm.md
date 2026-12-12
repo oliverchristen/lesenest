@@ -39,7 +39,7 @@ Nus elavurain:
 
 **Protecziun d’access:** Mintga endataziun en la banca da datas è colliada cun tes conto. La banca da datas lubescha mo access annunziads cun tes conto.
 
-**Stizzar:** Ti pos stizzar tes conto da tut temp sez (menu dal conto → «Stizzar il conto»). Tia adressa dad e-mail, tes conto e tut las endataziuns da tia biblioteca vegnan lura stizzads immediatamain e definitivamain. Protocols tecnics svaneschan suenter la durada da memorisaziun (cifra 11). Ti pos er scriver a nus (guarda cifra 1).
+**Stizzar:** Ti pos stizzar tes conto da tut temp sez (menu dal conto → «Stizzar il conto»). Tia adressa dad e-mail, tes conto e tut las endataziuns da tia biblioteca vegnan lura stizzads immediatamain e definitivamain. Protocols tecnics svaneschan suenter la durada da memorisaziun (cifra 12). Ti pos er scriver a nus (guarda cifra 1).
 
 Ulteriuras infurmaziuns: [decleraziun da protecziun da datas da Supabase](https://supabase.com/privacy)
 
@@ -57,32 +57,36 @@ Questas dumondas na passan betg tras noss servers. Nus na vesain betg tes terms 
 
 Sche ti utiliseschas il scanner dal code da barras, dumonda tes navigatur il permiss per la camera. Il maletg vegn evaluà exclusivamain sin tes apparat. I na vegnan memorisads u transmess nagins maletgs. Mo l’ISBN renconuschida vegn tramessa als catalogs, sco ina tschertga normala (cifra 5).
 
-## 7. Colliaziuns a butias e paginas da lectura
+## 7. Posiziun (aura actuala)
+
+En la stanza 3D pos ti laschar mussar l’aura actuala al lieu nua che ti es. Pir cur che ti tschernas quai e das tes consentiment, dumonda tes navigatur la permissiun per tia posiziun. Lesenest runda las coordinatas sin var 10 km e trametta mo questas valurs rundadas directamain da tes navigatur al servetsch d’aura Open-Meteo (OpenMeteo GmbH, Svizra). Open-Meteo survegn er tia adressa IP; ses protocols dal server vegnan stizzads suenter 90 dis: [cundiziuns e protecziun da datas](https://open-meteo.com/en/terms). Nus na memorisain betg tia posiziun, ni sin tes apparat ni en tes conto. Memorisà vegn mo che ti has tschernì l’aura actuala. Ti pos da tut temp puspè tscherner in’aura fixa e retrair la permissiun en tes navigatur.
+
+## 8. Colliaziuns a butias e paginas da lectura
 
 L’app cuntegna colliaziuns a Galaxus, Orell Füssli, Project Gutenberg ed a l’Internet Archive. La pagina dal purschider s’avra pir cura che ti cliccas sin ina colliaziun, e lura vala sia decleraziun da protecziun da datas. Il titel dal cudesch u l’ISBN vegn transmess a la butia sco term da tschertga.
 
-## 8. Cookies e memoria locala
+## 9. Cookies e memoria locala
 
 Lesenest na metta nagins cookies per tracking u reclama. En il localStorage da tes navigatur vegnan memorisadas mo datas che l’app dovra per funcziunar (biblioteca, configuraziuns, annunzia). Perquai na dovri nagin banner da cookies.
 
-## 9. Communicaziun a l’exteriur
+## 10. Communicaziun a l’exteriur
 
 Cloudflare, Supabase, Internet Archive e Project Gutenberg han lur sedia en ils USA. Las datas da tia biblioteca sa chattan a Turitg. Tar singuls servetschs na po in access dals USA u in’elavuraziun là dentant betg vegnir exclus. Nua ch’i fa basegn, sa basa la communicaziun sin il Swiss-U.S. u EU-U.S. Data Privacy Framework u sin las clausulas da contract standardisadas da la Cumissiun europeica, renconuschidas da l’IFPDT. Dumondas che ti fas sez (tschertga, colliaziuns) vegnan communitgadas per ademplir tia dumonda.
 
-## 10. Basas giuridicas (DSGVO)
+## 11. Basas giuridicas (DSGVO)
 
-Per utilisaders da l’UE sa basa l’elavuraziun sin: il contract d’utilisaziun da l’app per conto e sincronisaziun (art. 6 al. 1 lit. b DSGVO) sco er noss interess legitim d’ina purschida segira e funcziunanta per hosting, protocols da segirezza e dumondas als catalogs (art. 6 al. 1 lit. f DSGVO). Per la camera vala tes consentiment en il navigatur (art. 6 al. 1 lit. a DSGVO), che ti pos revocar da tut temp.
+Per utilisaders da l’UE sa basa l’elavuraziun sin: il contract d’utilisaziun da l’app per conto e sincronisaziun (art. 6 al. 1 lit. b DSGVO) sco er noss interess legitim d’ina purschida segira e funcziunanta per hosting, protocols da segirezza e dumondas als catalogs (art. 6 al. 1 lit. f DSGVO). Per la camera e la posiziun vala tes consentiment en il navigatur (art. 6 al. 1 lit. a DSGVO), che ti pos revocar da tut temp.
 
-## 11. Durada da memorisaziun
+## 12. Durada da memorisaziun
 
 Nus memorisain las datas dal conto e la biblioteca uschè ditg sco che tes conto exista. Protocols tecnics tar Cloudflare e Supabase vegnan stizzads automaticamain suenter curt temp, tenor las prescripziuns da quests purschiders. Datas en il localStorage restan sin tes apparat, fin che ti las stizzas.
 
-## 12. Tes dretgs
+## 13. Tes dretgs
 
 Ti has il dretg d’infurmaziun davart tias datas, da correctura, da stizzar e da survegnir tias datas en in format usità. Ti pos far opposiziun cunter l’elavuraziun e revocar in consentiment da tut temp. Scriva per quai a l’adressa en la cifra 1.
 
 Ti pos ultra da quai far recurs tar ina autoritad da surveglianza: en Svizra tar l’[Incumbensà federal per la protecziun da datas e la transparenza (IFPDT)](https://www.edoeb.admin.ch), en l’UE tar l’autoritad da tes pajais da domicil.
 
-## 13. Midadas
+## 14. Midadas
 
 Nus adattain questa decleraziun, sche l’app u la situaziun giuridica sa mida. I vala la versiun publitgada qua.

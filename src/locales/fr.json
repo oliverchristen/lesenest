@@ -119,7 +119,16 @@
     "snow": "Neige",
     "rain": "Pluie",
     "clear": "Dégagé",
-    "sunny": "Ensoleillé"
+    "sunny": "Ensoleillé",
+    "live": "Actuelle",
+    "consent": "Pour la météo actuelle, ton navigateur demande ta position. Lesenest l’arrondit à environ 10 km et l’envoie uniquement au service météo suisse Open-Meteo. Elle n’est pas enregistrée.",
+    "useLocation": "Utiliser ma position",
+    "cancel": "Annuler",
+    "dismiss": "OK",
+    "loading": "Chargement de la météo actuelle …",
+    "denied": "Sans ta position, pas de météo actuelle. Tu peux toujours choisir la météo toi-même.",
+    "failed": "La météo actuelle n’a pas pu être chargée. Lesenest réessaiera plus tard.",
+    "credit": "Données météo : Open-Meteo.com"
   },
   "themes": {
     "comic": "BD",

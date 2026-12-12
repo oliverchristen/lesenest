@@ -39,7 +39,7 @@ Wir bearbeiten dabei:
 
 **Zugriffsschutz:** Jeder Eintrag in der Datenbank ist mit deinem Konto verknüpft. Die Datenbank lässt nur Zugriffe zu, die mit deinem Konto angemeldet sind.
 
-**Löschung:** Du kannst dein Konto jederzeit selbst löschen (Konto-Menü → «Konto löschen»). Dabei werden deine E-Mail-Adresse, dein Konto und alle Einträge deiner Bibliothek sofort und endgültig gelöscht. Technische Protokolle verschwinden nach Ablauf ihrer Speicherdauer (Ziffer 11). Du kannst uns auch schreiben (siehe Ziffer 1).
+**Löschung:** Du kannst dein Konto jederzeit selbst löschen (Konto-Menü → «Konto löschen»). Dabei werden deine E-Mail-Adresse, dein Konto und alle Einträge deiner Bibliothek sofort und endgültig gelöscht. Technische Protokolle verschwinden nach Ablauf ihrer Speicherdauer (Ziffer 12). Du kannst uns auch schreiben (siehe Ziffer 1).
 
 Weitere Informationen: [Datenschutzerklärung von Supabase](https://supabase.com/privacy)
 
@@ -57,32 +57,36 @@ Diese Anfragen laufen nicht über unsere Server. Wir sehen deine Suchbegriffe ni
 
 Wenn du den Strichcode-Scanner nutzt, fragt dein Browser um Erlaubnis für die Kamera. Das Kamerabild wird ausschliesslich auf deinem Gerät ausgewertet. Es werden keine Bilder gespeichert oder übertragen. Nur die erkannte ISBN wird wie eine normale Suche an die Kataloge geschickt (Ziffer 5).
 
-## 7. Links zu Shops und Lesestellen
+## 7. Standort (aktuelles Wetter)
+
+Im 3D-Raum kannst du das aktuelle Wetter an deinem Ort anzeigen lassen. Erst wenn du dies wählst und zustimmst, fragt dein Browser um Erlaubnis für deinen Standort. Lesenest rundet die Koordinaten auf etwa 10 km und schickt nur diese gerundeten Werte direkt aus deinem Browser an den Wetterdienst Open-Meteo (OpenMeteo GmbH, Schweiz). Dabei erhält Open-Meteo auch deine IP-Adresse; seine Server-Protokolle werden nach 90 Tagen gelöscht: [Nutzungsbedingungen und Datenschutz](https://open-meteo.com/en/terms). Wir speichern deinen Standort nicht, weder auf deinem Gerät noch in deinem Konto. Gespeichert wird nur, dass du das aktuelle Wetter gewählt hast. Du kannst jederzeit wieder ein festes Wetter wählen und die Erlaubnis in deinem Browser entziehen.
+
+## 8. Links zu Shops und Lesestellen
 
 Die App enthält Links zu Galaxus, Orell Füssli, Project Gutenberg und dem Internet Archive. Erst wenn du einen Link anklickst, wird die Seite des Anbieters geöffnet, und dessen Datenschutzerklärung gilt. Dem Shop wird dabei der Buchtitel bzw. die ISBN als Suchbegriff übergeben.
 
-## 8. Cookies und lokaler Speicher
+## 9. Cookies und lokaler Speicher
 
 Lesenest setzt keine Cookies zu Tracking- oder Werbezwecken. Im localStorage deines Browsers werden nur Daten abgelegt, die für die Funktion der App nötig sind (Bibliothek, Einstellungen, Anmeldung). Deshalb braucht es keinen Cookie-Banner.
 
-## 9. Bekanntgabe ins Ausland
+## 10. Bekanntgabe ins Ausland
 
 Cloudflare, Supabase, Internet Archive und Project Gutenberg haben ihren Sitz in den USA. Deine Bibliotheksdaten liegen in Zürich. Bei einzelnen Diensten kann aber ein Zugriff aus den USA oder eine Bearbeitung dort nicht ausgeschlossen werden. Soweit nötig stützt sich die Bekanntgabe auf das Swiss-U.S. bzw. EU-U.S. Data Privacy Framework oder auf die Standardvertragsklauseln der EU-Kommission, die vom EDÖB anerkannt sind. Bei Abfragen, die du selbst auslöst (Suche, Links), erfolgt die Bekanntgabe zur Erfüllung deiner Anfrage.
 
-## 10. Rechtsgrundlagen (DSGVO)
+## 11. Rechtsgrundlagen (DSGVO)
 
-Für Nutzende aus der EU stützen wir die Bearbeitung auf folgende Grundlagen: den Vertrag über die Nutzung der App bei Konto und Synchronisation (Art. 6 Abs. 1 lit. b DSGVO) sowie unser berechtigtes Interesse an einem sicheren und funktionierenden Angebot bei Hosting, Sicherheitsprotokollen und Katalogabfragen (Art. 6 Abs. 1 lit. f DSGVO). Für die Kamera gilt deine Einwilligung im Browser (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit widerrufen kannst.
+Für Nutzende aus der EU stützen wir die Bearbeitung auf folgende Grundlagen: den Vertrag über die Nutzung der App bei Konto und Synchronisation (Art. 6 Abs. 1 lit. b DSGVO) sowie unser berechtigtes Interesse an einem sicheren und funktionierenden Angebot bei Hosting, Sicherheitsprotokollen und Katalogabfragen (Art. 6 Abs. 1 lit. f DSGVO). Für die Kamera und den Standort gilt deine Einwilligung im Browser (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit widerrufen kannst.
 
-## 11. Speicherdauer
+## 12. Speicherdauer
 
 Kontodaten und Bibliothek speichern wir, solange dein Konto besteht. Technische Protokolle bei Cloudflare und Supabase werden nach kurzer Zeit automatisch gelöscht, gemäss den Vorgaben dieser Anbieter. Daten im localStorage bleiben auf deinem Gerät, bis du sie löschst.
 
-## 12. Deine Rechte
+## 13. Deine Rechte
 
 Du hast das Recht auf Auskunft über deine Daten, auf Berichtigung, auf Löschung und auf Herausgabe deiner Daten in einem gängigen Format. Du kannst der Bearbeitung widersprechen und eine Einwilligung jederzeit widerrufen. Schreib uns dafür an die Adresse in Ziffer 1.
 
 Du kannst dich ausserdem bei einer Aufsichtsbehörde beschweren: in der Schweiz beim [Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB)](https://www.edoeb.admin.ch), in der EU bei der Aufsichtsbehörde deines Wohnsitzlandes.
 
-## 13. Änderungen
+## 14. Änderungen
 
 Wir passen diese Erklärung an, wenn sich die App oder die Rechtslage ändert. Es gilt die jeweils hier veröffentlichte Fassung.

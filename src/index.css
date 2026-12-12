@@ -243,6 +243,14 @@ button:focus-visible, .button:focus-visible, input:focus-visible, select:focus-v
 .room-controls > * { pointer-events: auto; }
 .room-controls button { min-height: 40px; padding: 6px 14px; background: rgb(255 250 240 / .92); }
 .room-shelf-select select { min-height: 40px; border-radius: 14px; box-shadow: var(--shadow); font-weight: 700; background: rgb(255 250 240 / .92); }
+.room-weather-note {
+  position: absolute; top: 64px; left: 12px; max-width: 420px; padding: 12px 14px; border-radius: 16px;
+  background: rgb(255 250 240 / .96); box-shadow: var(--shadow); font-size: 14px; z-index: 2;
+}
+.room-weather-note p { margin: 0; }
+.room-weather-note a { color: var(--muted); white-space: nowrap; }
+.room-weather-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.room-weather-actions button { min-height: 36px; padding: 4px 12px; }
 .room-hint { margin: 10px 4px 0; color: var(--ink); opacity: .8; font-size: 15px; text-align: center; }
 .storage-note { margin: 18px auto 0; max-width: 46em; text-align: center; color: var(--ink); opacity: .8; font-size: 15px; }
 .room-tooltip { position: fixed; translate: 14px 14px; pointer-events: none; z-index: 8; max-width: 280px; padding: 6px 12px; border-radius: 12px; background: var(--plum); color: #fff; font-weight: 700; font-size: 14px; box-shadow: var(--shadow); }

@@ -39,7 +39,7 @@ We process:
 
 **Access protection:** Every entry in the database is linked to your account. The database only allows access when signed in with your account.
 
-**Deletion:** You can delete your account yourself at any time (account menu → “Delete account”). Your email address, your account and all entries in your library are then deleted immediately and for good. Technical logs disappear when their retention period ends (section 11). You can also write to us (see section 1).
+**Deletion:** You can delete your account yourself at any time (account menu → “Delete account”). Your email address, your account and all entries in your library are then deleted immediately and for good. Technical logs disappear when their retention period ends (section 12). You can also write to us (see section 1).
 
 More information: [Supabase privacy policy](https://supabase.com/privacy)
 
@@ -57,32 +57,36 @@ These requests do not pass through our servers. We do not see your search terms.
 
 When you use the barcode scanner, your browser asks for permission to use the camera. The camera image is analysed only on your device. No images are stored or transmitted. Only the recognised ISBN is sent to the catalogues, like a normal search (section 5).
 
-## 7. Links to shops and reading sites
+## 7. Location (current weather)
+
+In the 3D room you can show the current weather where you are. Only when you choose this and agree does your browser ask for permission to use your location. Lesenest rounds the coordinates to about 10 km and sends only these rounded values directly from your browser to the weather service Open-Meteo (OpenMeteo GmbH, Switzerland). Open-Meteo also receives your IP address; its server logs are deleted after 90 days: [terms and privacy](https://open-meteo.com/en/terms). We do not store your location, neither on your device nor in your account. We only store that you chose the current weather. You can switch back to a fixed weather at any time and withdraw the permission in your browser.
+
+## 8. Links to shops and reading sites
 
 The app contains links to Galaxus, Orell Füssli, Project Gutenberg and the Internet Archive. The provider's page only opens when you click a link, and its privacy policy then applies. The book title or ISBN is passed to the shop as a search term.
 
-## 8. Cookies and local storage
+## 9. Cookies and local storage
 
 Lesenest does not set cookies for tracking or advertising. Only data needed for the app to work is kept in your browser's localStorage (library, settings, sign-in). A cookie banner is therefore not needed.
 
-## 9. Disclosure abroad
+## 10. Disclosure abroad
 
 Cloudflare, Supabase, Internet Archive and Project Gutenberg are based in the USA. Your library data is stored in Zurich. For some services, however, access from or processing in the USA cannot be ruled out. Where necessary, the disclosure relies on the Swiss-U.S. or EU-U.S. Data Privacy Framework or on the European Commission's standard contractual clauses, which are recognised by the FDPIC. Requests you trigger yourself (search, links) are disclosed to fulfil your request.
 
-## 10. Legal bases (GDPR)
+## 11. Legal bases (GDPR)
 
-For users in the EU, we base processing on: the contract for using the app for accounts and sync (Art. 6(1)(b) GDPR), and our legitimate interest in a secure and working service for hosting, security logs and catalogue requests (Art. 6(1)(f) GDPR). For the camera, your consent in the browser applies (Art. 6(1)(a) GDPR), which you can withdraw at any time.
+For users in the EU, we base processing on: the contract for using the app for accounts and sync (Art. 6(1)(b) GDPR), and our legitimate interest in a secure and working service for hosting, security logs and catalogue requests (Art. 6(1)(f) GDPR). For the camera and your location, your consent in the browser applies (Art. 6(1)(a) GDPR), which you can withdraw at any time.
 
-## 11. Retention
+## 12. Retention
 
 We keep account data and your library as long as your account exists. Technical logs at Cloudflare and Supabase are deleted automatically after a short period, according to these providers' rules. Data in localStorage stays on your device until you delete it.
 
-## 12. Your rights
+## 13. Your rights
 
 You have the right to access your data, to have it corrected or deleted, and to receive it in a common format. You can object to processing and withdraw consent at any time. To do so, write to the address in section 1.
 
 You can also lodge a complaint with a supervisory authority: in Switzerland the [Federal Data Protection and Information Commissioner (FDPIC)](https://www.edoeb.admin.ch), in the EU the authority of your country of residence.
 
-## 13. Changes
+## 14. Changes
 
 We update this policy when the app or the law changes. The version published here applies.

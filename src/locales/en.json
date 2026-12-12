@@ -119,7 +119,16 @@
     "snow": "Snow",
     "rain": "Rain",
     "clear": "Clear",
-    "sunny": "Sunny"
+    "sunny": "Sunny",
+    "live": "Live",
+    "consent": "For the current weather, your browser asks for your location. Lesenest rounds it to about 10 km and sends it only to the Swiss weather service Open-Meteo. It is not stored.",
+    "useLocation": "Use my location",
+    "cancel": "Cancel",
+    "dismiss": "OK",
+    "loading": "Loading the current weather …",
+    "denied": "Without your location there is no live weather. You can still choose the weather yourself.",
+    "failed": "The current weather could not be loaded right now. Lesenest will try again later.",
+    "credit": "Weather data: Open-Meteo.com"
   },
   "themes": {
     "comic": "Comic",

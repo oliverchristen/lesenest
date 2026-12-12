@@ -119,7 +119,16 @@
     "snow": "Schnee",
     "rain": "Regen",
     "clear": "Klar",
-    "sunny": "Sonnig"
+    "sunny": "Sonnig",
+    "live": "Aktuell",
+    "consent": "Für das aktuelle Wetter fragt dein Browser nach deinem Standort. Lesenest rundet ihn auf etwa 10 km und schickt ihn nur an den Schweizer Wetterdienst Open-Meteo. Gespeichert wird er nicht.",
+    "useLocation": "Standort verwenden",
+    "cancel": "Abbrechen",
+    "dismiss": "OK",
+    "loading": "Das aktuelle Wetter wird geladen …",
+    "denied": "Ohne Standort gibt es kein aktuelles Wetter. Du kannst das Wetter weiterhin selbst wählen.",
+    "failed": "Das aktuelle Wetter konnte gerade nicht geladen werden. Lesenest versucht es später nochmals.",
+    "credit": "Wetterdaten: Open-Meteo.com"
   },
   "themes": {
     "comic": "Comic",

@@ -16,7 +16,7 @@ describe('supabaseOrigin', () => {
 
 describe('contentSecurityPolicy', () => {
   it('allows the configured Supabase project', () => {
-    expect(contentSecurityPolicy('https://abcd.supabase.co')).toContain('connect-src \'self\' https://openlibrary.org https://services.dnb.de https://www.gutenberg.org https://abcd.supabase.co;')
+    expect(contentSecurityPolicy('https://abcd.supabase.co')).toContain('connect-src \'self\' https://openlibrary.org https://services.dnb.de https://www.gutenberg.org https://api.open-meteo.com https://abcd.supabase.co;')
   })
 
   it('allows no Supabase project without accounts', () => {

@@ -6,8 +6,8 @@
 /** Where book covers come from. covers.openlibrary.org redirects to archive.org's image servers. */
 const IMAGE_SOURCES = ['https://covers.openlibrary.org', 'https://archive.org', 'https://*.archive.org', 'https://www.gutenberg.org']
 
-/** Catalogue searches made from the browser. */
-const API_SOURCES = ['https://openlibrary.org', 'https://services.dnb.de', 'https://www.gutenberg.org']
+/** Catalogue searches and the live weather, fetched from the browser. */
+const API_SOURCES = ['https://openlibrary.org', 'https://services.dnb.de', 'https://www.gutenberg.org', 'https://api.open-meteo.com']
 
 /** The origin of the Supabase project URL, or null when the build has no (valid) URL. */
 export function supabaseOrigin(url: string | undefined): string | null {
@@ -47,8 +47,8 @@ export function headersFile(supabaseUrl?: string): string {
     `  Content-Security-Policy: ${contentSecurityPolicy(supabaseUrl)}`,
     '  X-Content-Type-Options: nosniff',
     '  Referrer-Policy: strict-origin-when-cross-origin',
-    // The ISBN scanner needs the camera; nothing else needs a device.
-    '  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=()',
+    // The ISBN scanner needs the camera, the live weather a rough location; nothing else needs a device.
+    '  Permissions-Policy: camera=(self), microphone=(), geolocation=(self), payment=(), usb=()',
     '  Cross-Origin-Opener-Policy: same-origin',
     '',
   ].join('\n')
