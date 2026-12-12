@@ -1,5 +1,5 @@
 import type { Book } from '../types'
-import { searchDnb, workKey } from './dnb'
+import { searchDnb } from './dnb'
 import { searchGutenberg } from './gutenberg'
 import { searchOpenLibrary, type SearchParams } from './openLibrary'
 
@@ -29,6 +29,14 @@ function textScore(book: Book, params: SearchParams): number {
   // A cover is a cheap sign of a real, available book.
   if (!book.coverId && !book.coverImage) score -= 4
   return score
+}
+
+/** Keys to find the same work in another catalogue; null without an author, where a title alone says too little. */
+function titleKeys(book: Book): { full: string; main: string } | null {
+  if (!book.authors[0]) return null
+  const surname = book.authors[0].toLowerCase().split(/\s+/).pop()
+  const key = (title: string) => `${normalize(title)}|${surname}`
+  return { full: key(book.title), main: key(book.title.replace(/\s*[:(].*$/, '')) }
 }
 
 interface Scored {
@@ -83,19 +91,32 @@ export async function searchBooks(params: SearchParams, signal?: AbortSignal): P
   }
   scored.sort((a, b) => b.score - a.score)
 
-  const byKey = new Map<string, number>()
+  const byTitle = new Map<string, number>()
+  // Main title (before ':' or '(') -> the one result with that subtitle-less title, or -1 when several differ.
+  const byMainTitle = new Map<string, number>()
   const byIsbn = new Map<string, number>()
   const result: Book[] = []
   for (const { book } of scored) {
-    const key = workKey(book.title, book.authors[0])
-    const index = byKey.get(key) ?? (book.isbn ? byIsbn.get(book.isbn) : undefined)
+    const keys = titleKeys(book)
+    let index = book.isbn ? byIsbn.get(book.isbn) : undefined
+    if (index === undefined && keys) {
+      // "Faust" and "Faust: Eine Tragödie" are one work; "Star Wars: A" and "Star Wars: B" are not.
+      index = byTitle.get(keys.full) ?? (keys.main === keys.full ? byMainTitle.get(keys.full) : byTitle.get(keys.main))
+      if (index === -1) index = undefined
+    }
     if (index !== undefined) {
       result[index] = mergeInto(result[index], book)
+      const isbn = result[index].isbn
+      if (isbn && !byIsbn.has(isbn)) byIsbn.set(isbn, index)
       continue
     }
-    byKey.set(key, result.length)
-    if (book.isbn) byIsbn.set(book.isbn, result.length)
+    index = result.length
     result.push(book)
+    if (book.isbn) byIsbn.set(book.isbn, index)
+    if (keys) {
+      byTitle.set(keys.full, index)
+      if (keys.main !== keys.full) byMainTitle.set(keys.main, byMainTitle.has(keys.main) ? -1 : index)
+    }
   }
   const filtered = params.freeOnly ? result.filter((b) => b.freeToRead) : result
   return filtered.slice(0, 60)

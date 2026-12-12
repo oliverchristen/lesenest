@@ -264,8 +264,33 @@ export class LibraryScene {
     this.shelves?.dispose()
     for (const b of this.books.values()) this.disposeBook(b)
     for (const p of this.plaques.values()) this.disposePlaque(p)
+    this.disposeScene()
     this.renderer.dispose()
+    // Browsers keep only a few WebGL contexts; without this each visit to the room would hold on to one.
+    this.renderer.forceContextLoss()
     this.renderer.domElement.remove()
+  }
+
+  /** Frees what the room, sky and weather hold on the GPU (both the realistic and the comic materials). */
+  private disposeScene(): void {
+    const geometries = new Set<THREE.BufferGeometry>()
+    const materials = new Set<THREE.Material>()
+    const addMaterials = (value: unknown) => {
+      for (const m of [value].flat()) if (m instanceof THREE.Material) materials.add(m)
+    }
+    this.scene.traverse((object) => {
+      const mesh = object as Partial<THREE.Mesh>
+      if (mesh.geometry instanceof THREE.BufferGeometry) geometries.add(mesh.geometry)
+      addMaterials(mesh.material)
+      addMaterials(object.userData.std)
+      if (object instanceof THREE.Light) object.dispose()
+    })
+    for (const g of geometries) g.dispose()
+    for (const m of materials) {
+      for (const value of Object.values(m)) if (value instanceof THREE.Texture) value.dispose()
+      forgetToon(m)
+      m.dispose()
+    }
   }
 
   // ---------- syncing ----------

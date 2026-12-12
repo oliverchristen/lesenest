@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react'
 import { loadBackend, type Account, type Backend } from './index'
 
+/** Keeps the same object for the same account, so a refreshed session does not reload the library. */
+export function sameAccount(prev: Account | null, next: Account | null): Account | null {
+  return prev?.id === next?.id && prev?.email === next?.email ? prev : next
+}
+
 /** The server connection (null when none is configured) and the signed-in account. */
 export function useAccount() {
   const [backend, setBackend] = useState<Backend | null>(null)
@@ -12,9 +17,9 @@ export function useAccount() {
     loadBackend()?.then(async (loaded) => {
       if (cancelled) return
       setBackend(loaded)
-      stop = loaded.onAccountChange((next) => setAccount((prev) => (prev?.id === next?.id && prev?.email === next?.email ? prev : next)))
+      stop = loaded.onAccountChange((next) => setAccount((prev) => sameAccount(prev, next)))
       const current = await loaded.currentAccount()
-      if (!cancelled) setAccount(current)
+      if (!cancelled) setAccount((prev) => sameAccount(prev, current))
     })
     return () => {
       cancelled = true

@@ -30,3 +30,20 @@ export function mergeLibraries(preferred: LibraryState, other: LibraryState): Li
     shelves: [...preferred.shelves, ...other.shelves.filter((s) => !shelfIds.has(s.id))],
   }
 }
+
+function applyTo<T extends { id: string }>(items: T[], upsert: T[], remove: string[]): T[] {
+  const removed = new Set(remove)
+  const updates = new Map(upsert.map((item) => [item.id, item]))
+  const kept = items.filter((item) => !removed.has(item.id)).map((item) => updates.get(item.id) ?? item)
+  const ids = new Set(kept.map((item) => item.id))
+  return [...kept, ...upsert.filter((item) => !ids.has(item.id) && !removed.has(item.id))]
+}
+
+/** Replays the changes on another copy of the library, e.g. local edits on a newer server copy. */
+export function applyChanges(state: LibraryState, changes: LibraryChanges): LibraryState {
+  return {
+    version: 2,
+    books: applyTo(state.books, changes.upsertBooks, changes.deleteBooks),
+    shelves: applyTo(state.shelves, changes.upsertShelves, changes.deleteShelves),
+  }
+}

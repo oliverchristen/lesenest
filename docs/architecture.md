@@ -25,6 +25,10 @@ rank, number of DNB editions), then merged by normalised title + author surname 
   (server wins where both hold the same book), then the guest copy is cleared.
 - Every change is turned into a diff (`src/storage/diff.ts`) and sent as upserts and deletes.
 - A local copy per account (`lesenest/account/<id>`) is shown while the server copy loads.
+- What the server last confirmed is kept in `lesenest/account/<id>/synced`. Local edits since then (made
+  while loading, offline or after a failed save) are replayed on the server copy when it loads, so
+  they are not lost, and books removed locally stay removed. Removals from other devices still win
+  over an unchanged local copy.
 - If a save fails, the status turns to `error`; "Try again" reloads and re-sends the local changes.
 
 The server is reached only through the `Backend` interface in `src/backend/types.ts`; see

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Book, ReadingStatus, Shelf } from '../types'
-import { diffLibrary, hasChanges, mergeLibraries } from '../storage/diff'
-import { accountKey, clearLocal, GUEST_KEY, loadLocal, saveLocal } from '../storage/localStore'
+import { applyChanges, diffLibrary, hasChanges, mergeLibraries } from '../storage/diff'
+import { accountKey, clearLocal, GUEST_KEY, loadLocal, loadStored, saveLocal, syncedKey } from '../storage/localStore'
 import type { LibraryState, RemoteLibrary } from '../storage/types'
 import { matchCategory, matchShelf, pruneShelves, resortBooks } from './sorting'
 
@@ -16,15 +16,21 @@ export type SyncStatus = 'local' | 'loading' | 'synced' | 'saving' | 'error'
 /**
  * The library and its actions. Without an account it lives in the browser; with one, the server copy
  * is the truth, a guest library is merged into it once, and every change is written back as a diff.
+ * Edits the server has not confirmed yet (made while loading, offline or after a failed save) are
+ * replayed on the server copy when it loads, so they are neither lost nor undone.
  */
 export function useLibrary(remote: Remote | null = null) {
   const storageKey = remote ? accountKey(remote.accountId) : GUEST_KEY
   const [state, setState] = useState<LibraryState>(() => loadLocal(storageKey))
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(remote ? 'loading' : 'local')
   const [retry, setRetry] = useState(0)
-  const retrying = useRef(false)
-  // What the server holds as far as we know; null while nothing is loaded.
+  // What the server holds as far as we know, including writes on their way; null while nothing is loaded.
   const serverState = useRef<LibraryState | null>(null)
+  // What the server has confirmed: local edits since then are still to be sent.
+  const confirmed = useRef<{ accountId: string; state: LibraryState } | null>(null)
+  // Counts loads, so a write from before a reload cannot confirm anything.
+  const generation = useRef(0)
+  const failed = useRef(false)
   const writes = useRef<Promise<void>>(Promise.resolve())
   const [loadedKey, setLoadedKey] = useState(storageKey)
 
@@ -38,21 +44,26 @@ export function useLibrary(remote: Remote | null = null) {
   useEffect(() => {
     serverState.current = null
     if (!remote) return
+    const { accountId } = remote
+    if (confirmed.current?.accountId !== accountId) {
+      // Without a record of the last sync, the local copy counts as synced: books removed on another device stay removed.
+      const state = loadStored(syncedKey(accountId)) ?? loadLocal(accountKey(accountId))
+      confirmed.current = { accountId, state }
+    }
     let cancelled = false
     remote.library.load().then(
       (server) => {
-        if (cancelled) return
+        if (cancelled || !confirmed.current) return
+        generation.current += 1
+        failed.current = false
+        const base = confirmed.current.state
+        confirmed.current = { accountId, state: server }
+        saveLocal(syncedKey(accountId), server)
         serverState.current = server
-        if (retrying.current) {
-          // After a failed save the local copy holds edits the server is missing: keep them.
-          retrying.current = false
-          setState((local) => mergeLibraries(local, server))
-        } else {
-          // A guest library from before signing in moves into the account once.
-          // The account's local copy is ignored here, so books removed on another device stay removed.
-          setState(mergeLibraries(server, loadLocal(GUEST_KEY)))
-          clearLocal(GUEST_KEY)
-        }
+        // A guest library from before signing in moves into the account once.
+        const guest = loadLocal(GUEST_KEY)
+        clearLocal(GUEST_KEY)
+        setState((local) => applyChanges(mergeLibraries(server, guest), diffLibrary(base, local)))
         setSyncStatus('synced')
       },
       () => !cancelled && setSyncStatus('error'),
@@ -71,11 +82,23 @@ export function useLibrary(remote: Remote | null = null) {
     if (!hasChanges(changes)) return
     serverState.current = state
     setSyncStatus('saving')
+    const { accountId } = remote
+    const loadedAt = generation.current
     writes.current = writes.current
       .then(() => remote.library.apply(changes))
       .then(
-        () => setSyncStatus((s) => (s === 'saving' ? 'synced' : s)),
         () => {
+          // After a failed write, later ones do not make the server complete again; the next load sorts it out.
+          if (!failed.current && loadedAt === generation.current && confirmed.current?.accountId === accountId) {
+            confirmed.current = { accountId, state }
+            saveLocal(syncedKey(accountId), state)
+          }
+          setSyncStatus((s) => (s === 'saving' ? 'synced' : s))
+        },
+        () => {
+          // A write from before a reload no longer matters: the reload replays what it was missing.
+          if (loadedAt !== generation.current) return
+          failed.current = true
           serverState.current = null
           setSyncStatus('error')
         },
@@ -84,7 +107,6 @@ export function useLibrary(remote: Remote | null = null) {
 
   /** Loads the server copy again and sends what is missing there. */
   const retrySync = useCallback(() => {
-    retrying.current = true
     setSyncStatus('loading')
     setRetry((n) => n + 1)
   }, [])

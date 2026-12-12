@@ -37,12 +37,18 @@ export function IsbnScanner({ onFound, onClose }: Props) {
         setStatus((err as Error).name === 'NotAllowedError' ? 'denied' : 'unavailable')
         return
       }
-      if (stopped || !video.current) return
+      // Closed while the browser asked for permission: the cleanup ran before there was a stream to stop.
+      const stopStream = () => stream?.getTracks().forEach((track) => track.stop())
+      if (stopped || !video.current) {
+        stopStream()
+        return
+      }
       video.current.srcObject = stream
       await video.current.play().catch(() => {})
       const detector = await createIsbnDetector().catch(() => null)
       if (stopped) return
       if (!detector) {
+        stopStream()
         setStatus('unavailable')
         return
       }

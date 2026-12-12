@@ -53,6 +53,19 @@ describe('searchBooks', () => {
     expect(books[0]).toMatchObject({ title: 'Tschick', coverId: 42 })
   })
 
+  it('keeps different books apart that share a main title', async () => {
+    const docs = [
+      { key: '/works/OL2W', title: 'Star Wars: Die dunkle Bedrohung', author_name: ['Terry Brooks'] },
+      { key: '/works/OL3W', title: 'Star Wars: Die Rückkehr', author_name: ['Terry Brooks'] },
+      { key: '/works/OL4W', title: 'Tschick: Roman', author_name: ['Wolfgang Herrndorf'] },
+    ]
+    mockFetch({ openlibrary: () => new Response(JSON.stringify({ docs })), gutenberg: () => new Response('<feed/>') })
+    const titles = (await searchBooks(params)).map((b) => b.title)
+    expect(titles.filter((t) => t.startsWith('Star Wars'))).toHaveLength(2)
+    // A subtitle alone does not make another work.
+    expect(titles.filter((t) => t.startsWith('Tschick'))).toHaveLength(1)
+  })
+
   it('leaves out audiobooks from the DNB', async () => {
     mockFetch()
     const books = await searchBooks(params)

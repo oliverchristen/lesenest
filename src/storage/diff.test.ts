@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { libraryBook } from '../test/factories'
-import { diffLibrary, hasChanges, mergeLibraries } from './diff'
+import { applyChanges, diffLibrary, hasChanges, mergeLibraries } from './diff'
 import type { LibraryState } from './types'
 
 const shelf = { id: 'shelf-crime', category: 'crime' }
@@ -29,5 +29,16 @@ describe('mergeLibraries', () => {
     const merged = mergeLibraries(server, guest)
     expect(merged.books.map((b) => [b.id, b.status])).toEqual([['a', 'read'], ['b', 'none']])
     expect(merged.shelves).toHaveLength(1)
+  })
+})
+
+describe('applyChanges', () => {
+  it('replays a diff on another copy', () => {
+    const before: LibraryState = { books: [libraryBook({ id: 'a' }), libraryBook({ id: 'b' })], shelves: [] }
+    const after: LibraryState = { books: [libraryBook({ id: 'a', status: 'read' }), libraryBook({ id: 'c' })], shelves: [shelf] }
+    const other: LibraryState = { books: [libraryBook({ id: 'b' }), libraryBook({ id: 'a' }), libraryBook({ id: 'd' })], shelves: [] }
+    const result = applyChanges(other, diffLibrary(before, after))
+    expect(result.books.map((b) => [b.id, b.status])).toEqual([['a', 'read'], ['d', 'none'], ['c', 'none']])
+    expect(result.shelves).toEqual([shelf])
   })
 })

@@ -128,9 +128,11 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
     library.setStatus(id, 'reading')
     scene.current?.lookAtTable()
     setTimeout(() => {
-      const opened = window.open(url, '_blank', 'noopener')
+      // With 'noopener' window.open always returns null, so the opener is cut by hand instead.
+      const opened = window.open(url, '_blank')
+      if (opened) opened.opener = null
       // Some browsers block tabs opened after a delay; offer a link instead.
-      if (!opened) setReadLink(url)
+      else setReadLink(url)
     }, 1700)
   }
 

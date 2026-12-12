@@ -6,6 +6,18 @@ export const GUEST_KEY = 'my-library/v1'
 /** Offline copy of an account's library, shown while the server copy loads. */
 export const accountKey = (accountId: string) => `lesenest/account/${accountId}`
 
+/** What the server of an account was last known to hold; local edits since then are still to be sent. */
+export const syncedKey = (accountId: string) => `lesenest/account/${accountId}/synced`
+
+/** The stored library, or null when nothing is stored under the key. */
+export function loadStored(key: string): LibraryState | null {
+  try {
+    return localStorage.getItem(key) === null ? null : loadLocal(key)
+  } catch {
+    return null
+  }
+}
+
 export function loadLocal(key: string): LibraryState {
   try {
     const raw = localStorage.getItem(key)

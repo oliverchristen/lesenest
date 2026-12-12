@@ -2,7 +2,7 @@
 import { act, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { GUEST_KEY } from '../storage/localStore'
+import { accountKey, GUEST_KEY } from '../storage/localStore'
 import type { LibraryChanges, LibraryState, RemoteLibrary } from '../storage/types'
 import { libraryBook } from '../test/factories'
 import { useLibrary, type Library, type Remote } from './useLibrary'
@@ -58,6 +58,49 @@ describe('useLibrary with an account', () => {
       [['a:reading'], []],
       [[], ['b']],
     ])
+    await view.unmount()
+  })
+
+  it('keeps edits made while the server copy loads', async () => {
+    let resolve!: (state: LibraryState) => void
+    const remote = fakeRemote({ version: 2, books: [], shelves: [] })
+    remote.library.load = vi.fn(() => new Promise<LibraryState>((r) => { resolve = r }))
+    const view = await renderLibrary(remote)
+    await act(async () => void view.library().addBook(libraryBook({ id: 'new' })))
+    await act(async () => resolve({ version: 2, books: [libraryBook({ id: 'server' })], shelves: [] }))
+    expect(view.library().books.map((b) => b.id)).toEqual(['server', 'new'])
+    expect(remote.applied.at(-1)?.upsertBooks.map((b) => b.id)).toEqual(['new'])
+    await view.unmount()
+  })
+
+  it('does not bring back books removed after a failed save', async () => {
+    const remote = fakeRemote({ version: 2, books: [libraryBook({ id: 'a' }), libraryBook({ id: 'b' })], shelves: [] })
+    let fail = true
+    remote.library.apply = vi.fn(async (changes: LibraryChanges) => {
+      if (fail) throw new Error('offline')
+      remote.applied.push(changes)
+    })
+    const view = await renderLibrary(remote)
+    await act(async () => view.library().setStatus('a', 'read'))
+    expect(view.library().syncStatus).toBe('error')
+    await act(async () => view.library().removeBook('b'))
+    fail = false
+    await act(async () => view.library().retrySync())
+    expect(view.library().books.map((b) => [b.id, b.status])).toEqual([['a', 'read']])
+    expect(view.library().syncStatus).toBe('synced')
+    expect(remote.applied.at(-1)).toMatchObject({ deleteBooks: ['b'] })
+    await view.unmount()
+  })
+
+  it('sends edits from an earlier offline session, but keeps removals from other devices', async () => {
+    const synced: LibraryState = { version: 2, books: [libraryBook({ id: 'a' }), libraryBook({ id: 'gone' })], shelves: [] }
+    localStorage.setItem(`${accountKey('user-1')}/synced`, JSON.stringify(synced))
+    localStorage.setItem(accountKey('user-1'), JSON.stringify({ ...synced, books: [...synced.books, libraryBook({ id: 'offline' })] }))
+    // Another device removed 'gone' in the meantime.
+    const remote = fakeRemote({ version: 2, books: [libraryBook({ id: 'a' })], shelves: [] })
+    const view = await renderLibrary(remote)
+    expect(view.library().books.map((b) => b.id)).toEqual(['a', 'offline'])
+    expect(remote.applied.at(-1)?.upsertBooks.map((b) => b.id)).toEqual(['offline'])
     await view.unmount()
   })
 
