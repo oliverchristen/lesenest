@@ -142,7 +142,12 @@
     "denied": "L’accesso alla fotocamera è bloccato. Consentilo nelle impostazioni del browser o digita l’ISBN qui sotto.",
     "unavailable": "Nessuna fotocamera disponibile. Digita l’ISBN qui sotto.",
     "manual": "Digita ISBN",
-    "invalid": "Questo non è un ISBN valido."
+    "invalid": "Questo non è un ISBN valido.",
+    "readCover": "Leggi la copertina",
+    "coverPhoto": "Foto della copertina",
+    "coverHint": "Nessun codice a barre? Mostra la copertina alla fotocamera e tocca «Leggi la copertina». L’immagine viene elaborata solo sul tuo dispositivo.",
+    "coverReading": "Lettura della copertina …",
+    "coverNothing": "Non è stato possibile leggere un titolo sulla copertina. Avvicinati e tienila dritta, oppure digita il titolo."
   },
   "account": {
     "signIn": "Accedi",

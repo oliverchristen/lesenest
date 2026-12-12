@@ -142,7 +142,12 @@
     "denied": "La camera n’è betg permessa. Ti pos la permetter en las configuraziuns dal navigatur u endatar l’ISBN sutvart.",
     "unavailable": "Nagina camera disponibla. Endatescha l’ISBN sutvart.",
     "manual": "Endatar l’ISBN",
-    "invalid": "Quai n’è nagin ISBN valid."
+    "invalid": "Quai n’è nagin ISBN valid.",
+    "readCover": "Leger la cuverta",
+    "coverPhoto": "Foto da la cuverta",
+    "coverHint": "Nagin code da barras? Tegna la cuverta davant la camera e tutga «Leger la cuverta». Il maletg vegn analisà mo sin tes apparat.",
+    "coverReading": "La cuverta vegn legida …",
+    "coverNothing": "Sin la cuverta n’ha nagin titel pudì vegnir legì. Emprova pli datiers e pli dretg, u tippa il titel."
   },
   "account": {
     "signIn": "S’annunziar",

@@ -53,9 +53,11 @@ Quand tu cherches, ton navigateur envoie les termes de recherche directement à 
 
 Ces requêtes ne passent pas par nos serveurs. Nous ne voyons pas tes termes de recherche.
 
-## 6. Caméra (scanner ISBN)
+## 6. Caméra (scanner ISBN et reconnaissance de couverture)
 
 Si tu utilises le scanner de code-barres, ton navigateur demande l’autorisation d’utiliser la caméra. L’image est analysée uniquement sur ton appareil. Aucune image n’est enregistrée ni transmise. Seul l’ISBN reconnu est envoyé aux catalogues, comme une recherche normale (chiffre 5).
+
+La reconnaissance de couverture fonctionne elle aussi entièrement sur ton appareil : une photo de la couverture est lue dans ton navigateur ; Lesenest fournit lui-même la reconnaissance de texte et ses données linguistiques, que ton navigateur met en cache. La photo n’est ni enregistrée ni transmise. Seuls le titre ou l’auteur lus sont envoyés aux catalogues comme recherche (chiffre 5).
 
 ## 7. Position (météo actuelle)
 

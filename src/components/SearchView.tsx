@@ -132,6 +132,12 @@ export function SearchView({ library, onOpen, onAdded }: Props) {
             setText(isbn)
             run({ text: isbn, field: 'isbn', freeOnly: false, language })
           }}
+          onCover={(query) => {
+            setScanning(false)
+            setText(query)
+            setField('all')
+            run({ text: query, field: 'all', freeOnly: false, language })
+          }}
         />
       )}
 

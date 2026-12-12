@@ -53,9 +53,11 @@ Wenn du suchst, fragt dein Browser die Suchbegriffe direkt bei öffentlichen Buc
 
 Diese Anfragen laufen nicht über unsere Server. Wir sehen deine Suchbegriffe nicht.
 
-## 6. Kamera (ISBN-Scanner)
+## 6. Kamera (ISBN-Scanner und Cover-Erkennung)
 
 Wenn du den Strichcode-Scanner nutzt, fragt dein Browser um Erlaubnis für die Kamera. Das Kamerabild wird ausschliesslich auf deinem Gerät ausgewertet. Es werden keine Bilder gespeichert oder übertragen. Nur die erkannte ISBN wird wie eine normale Suche an die Kataloge geschickt (Ziffer 5).
+
+Auch die Cover-Erkennung läuft vollständig auf deinem Gerät: Ein Foto der Vorderseite wird im Browser gelesen, die Texterkennung und ihre Sprachdaten liefert Lesenest selbst aus, und der Browser speichert sie zwischen. Das Foto wird weder gespeichert noch übertragen. Nur der gelesene Titel bzw. Autor geht als Suche an die Kataloge (Ziffer 5).
 
 ## 7. Standort (aktuelles Wetter)
 

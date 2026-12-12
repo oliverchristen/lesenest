@@ -53,9 +53,11 @@ Cura che ti tschertgas, trametta tes navigatur ils terms da tschertga directamai
 
 Questas dumondas na passan betg tras noss servers. Nus na vesain betg tes terms da tschertga.
 
-## 6. Camera (scanner ISBN)
+## 6. Camera (scanner ISBN e renconuschientscha da la cuverta)
 
 Sche ti utiliseschas il scanner dal code da barras, dumonda tes navigatur il permiss per la camera. Il maletg vegn evaluà exclusivamain sin tes apparat. I na vegnan memorisads u transmess nagins maletgs. Mo l’ISBN renconuschida vegn tramessa als catalogs, sco ina tschertga normala (cifra 5).
+
+Er la renconuschientscha da la cuverta funcziuna cumplettamain sin tes apparat: ina foto da la cuverta vegn legida en tes navigatur; Lesenest furnescha sez la renconuschientscha dal text e sias datas linguisticas, che tes navigatur memorisescha temporarmain. La foto na vegn ni memorisada ni transmessa. Mo il titel u l’autur legì vegn tramess sco tschertga als catalogs (cifra 5).
 
 ## 7. Posiziun (aura actuala)
 

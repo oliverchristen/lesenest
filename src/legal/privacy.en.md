@@ -53,9 +53,11 @@ When you search, your browser sends the search terms directly to public book cat
 
 These requests do not pass through our servers. We do not see your search terms.
 
-## 6. Camera (ISBN scanner)
+## 6. Camera (ISBN scanner and cover recognition)
 
 When you use the barcode scanner, your browser asks for permission to use the camera. The camera image is analysed only on your device. No images are stored or transmitted. Only the recognised ISBN is sent to the catalogues, like a normal search (section 5).
+
+Cover recognition also runs entirely on your device: a photo of the front cover is read in your browser; Lesenest itself serves the text recognition and its language data, which your browser caches. The photo is neither stored nor transmitted. Only the title or author that was read is sent to the catalogues as a search (section 5).
 
 ## 7. Location (current weather)
 

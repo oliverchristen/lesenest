@@ -294,6 +294,9 @@ button:focus-visible, .button:focus-visible, input:focus-visible, select:focus-v
 .scan-button { width: 52px; padding: 0; display: grid; place-items: center; flex: none; }
 .scanner { position: relative; color: var(--ink); width: min(520px, 100%); background: var(--paper, #fffaf0); border-radius: 24px; padding: 24px; box-shadow: var(--shadow); }
 .scanner h2 { margin: 0 44px 14px 0; color: var(--plum); }
+.scanner-cover { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.scanner-cover .button, .scanner-cover button { min-height: 40px; }
+.scanner-cover .button.disabled { opacity: .5; pointer-events: none; }
 .scanner-view { position: relative; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: #1d1620; display: grid; place-items: center; }
 .scanner-view video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .scanner-frame { position: absolute; inset: 30% 12%; border: 3px solid #fff; border-radius: 14px; box-shadow: 0 0 0 999px rgb(0 0 0 / .35); }

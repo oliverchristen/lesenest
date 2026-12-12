@@ -53,9 +53,11 @@ Quando cerchi, il tuo browser invia i termini di ricerca direttamente a catalogh
 
 Queste richieste non passano dai nostri server. Non vediamo i tuoi termini di ricerca.
 
-## 6. Fotocamera (scanner ISBN)
+## 6. Fotocamera (scanner ISBN e riconoscimento della copertina)
 
 Se usi lo scanner di codici a barre, il browser chiede il permesso di usare la fotocamera. L’immagine viene analizzata solo sul tuo dispositivo. Nessuna immagine viene salvata o trasmessa. Solo l’ISBN riconosciuto viene inviato ai cataloghi, come una normale ricerca (punto 5).
+
+Anche il riconoscimento della copertina avviene interamente sul tuo dispositivo: una foto della copertina viene letta nel browser; Lesenest fornisce direttamente il riconoscimento del testo e i relativi dati linguistici, che il browser memorizza nella cache. La foto non viene né salvata né trasmessa. Solo il titolo o l’autore letti vengono inviati ai cataloghi come ricerca (punto 5).
 
 ## 7. Posizione (meteo attuale)
 

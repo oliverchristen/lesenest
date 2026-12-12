@@ -2,17 +2,24 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createIsbnDetector } from '../scanner/detector'
 import { toIsbn13 } from '../scanner/isbn'
+import { frameOf, imageOf, readCover } from '../cover/recognize'
 
 interface Props {
   onFound: (isbn: string) => void
+  /** Title and author read from a photo of the front cover. */
+  onCover: (query: string) => void
   onClose: () => void
 }
 
 type Status = 'starting' | 'scanning' | 'denied' | 'unavailable'
 
-/** Reads the ISBN barcode on the back of a book from the camera, with a field to type it as a fallback. */
-export function IsbnScanner({ onFound, onClose }: Props) {
-  const { t } = useTranslation()
+/**
+ * Reads the ISBN barcode on the back of a book from the camera, with a field to type it as a fallback.
+ * Without a barcode, the front cover can be read instead; that runs on the device.
+ */
+export function IsbnScanner({ onFound, onCover, onClose }: Props) {
+  const { t, i18n } = useTranslation()
+  const [cover, setCover] = useState<'idle' | 'reading' | 'nothing'>('idle')
   const video = useRef<HTMLVideoElement>(null)
   const [status, setStatus] = useState<Status>('starting')
   const [typed, setTyped] = useState('')
@@ -86,6 +93,17 @@ export function IsbnScanner({ onFound, onClose }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
+  const readFrom = async (image: () => Promise<HTMLCanvasElement>) => {
+    setCover('reading')
+    try {
+      const query = await readCover(await image(), i18n.language)
+      if (query) onCover(query)
+      else setCover('nothing')
+    } catch {
+      setCover('nothing')
+    }
+  }
+
   const submitTyped = () => {
     const isbn = toIsbn13(typed)
     if (isbn) onFound(isbn)
@@ -103,6 +121,31 @@ export function IsbnScanner({ onFound, onClose }: Props) {
           {status !== 'scanning' && <p className="scanner-status">{t(`scanner.${status}`)}</p>}
         </div>
         {status === 'scanning' && <p className="muted">{t('scanner.hint')}</p>}
+        <div className="scanner-cover">
+          {status === 'scanning' && (
+            <button type="button" disabled={cover === 'reading'} onClick={() => video.current && void readFrom(async () => frameOf(video.current!))}>
+              {t('scanner.readCover')}
+            </button>
+          )}
+          <label className={`button ${cover === 'reading' ? 'disabled' : ''}`}>
+            {t('scanner.coverPhoto')}
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="sr-only"
+              disabled={cover === 'reading'}
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                e.target.value = ''
+                if (file) void readFrom(() => imageOf(file))
+              }}
+            />
+          </label>
+        </div>
+        <p className={cover === 'nothing' ? 'scanner-error' : 'muted'} role="status">
+          {cover === 'reading' ? t('scanner.coverReading') : cover === 'nothing' ? t('scanner.coverNothing') : t('scanner.coverHint')}
+        </p>
         <form
           className="scanner-manual"
           onSubmit={(e) => {

@@ -142,7 +142,12 @@
     "denied": "Die Kamera ist nicht erlaubt. Du kannst sie in den Browser-Einstellungen freigeben oder die ISBN unten eintippen.",
     "unavailable": "Hier ist keine Kamera verfügbar. Tipp die ISBN unten ein.",
     "manual": "ISBN eintippen",
-    "invalid": "Das ist keine gültige ISBN."
+    "invalid": "Das ist keine gültige ISBN.",
+    "readCover": "Umschlag erkennen",
+    "coverPhoto": "Foto vom Umschlag",
+    "coverHint": "Kein Strichcode? Halte die Vorderseite in die Kamera und tippe auf «Umschlag erkennen». Das Bild wird nur auf deinem Gerät ausgewertet.",
+    "coverReading": "Der Umschlag wird gelesen …",
+    "coverNothing": "Auf dem Umschlag war kein Titel lesbar. Versuch es näher und gerader, oder tipp den Titel ein."
   },
   "account": {
     "signIn": "Anmelden",
