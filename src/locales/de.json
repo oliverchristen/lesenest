@@ -147,7 +147,9 @@
     "coverPhoto": "Foto vom Umschlag",
     "coverHint": "Kein Strichcode? Halte die Vorderseite in die Kamera und tippe auf «Umschlag erkennen». Das Bild wird nur auf deinem Gerät ausgewertet.",
     "coverReading": "Der Umschlag wird gelesen …",
-    "coverNothing": "Auf dem Umschlag war kein Titel lesbar. Versuch es näher und gerader, oder tipp den Titel ein."
+    "coverNothing": "Auf dem Umschlag war kein Titel lesbar. Versuch es näher und gerader, oder tipp den Titel ein.",
+    "coverRead": "Gelesen wurde: «{{text}}»",
+    "coverNoText": "Es wurde gar kein Text erkannt. Achte auf gutes Licht und darauf, dass der Umschlag das Bild füllt."
   },
   "account": {
     "signIn": "Anmelden",

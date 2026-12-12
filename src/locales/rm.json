@@ -147,7 +147,9 @@
     "coverPhoto": "Foto da la cuverta",
     "coverHint": "Nagin code da barras? Tegna la cuverta davant la camera e tutga «Leger la cuverta». Il maletg vegn analisà mo sin tes apparat.",
     "coverReading": "La cuverta vegn legida …",
-    "coverNothing": "Sin la cuverta n’ha nagin titel pudì vegnir legì. Emprova pli datiers e pli dretg, u tippa il titel."
+    "coverNothing": "Sin la cuverta n’ha nagin titel pudì vegnir legì. Emprova pli datiers e pli dretg, u tippa il titel.",
+    "coverRead": "Legì è vegnì: «{{text}}»",
+    "coverNoText": "I n’è vegnì renconuschì nagin text. Fa attenziun a bauna glisch e che la cuverta emplenia il maletg."
   },
   "account": {
     "signIn": "S’annunziar",

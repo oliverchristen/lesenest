@@ -20,6 +20,7 @@ type Status = 'starting' | 'scanning' | 'denied' | 'unavailable'
 export function IsbnScanner({ onFound, onCover, onClose }: Props) {
   const { t, i18n } = useTranslation()
   const [cover, setCover] = useState<'idle' | 'reading' | 'nothing'>('idle')
+  const [coverText, setCoverText] = useState('')
   const video = useRef<HTMLVideoElement>(null)
   const [status, setStatus] = useState<Status>('starting')
   const [typed, setTyped] = useState('')
@@ -39,7 +40,7 @@ export function IsbnScanner({ onFound, onCover, onClose }: Props) {
         return
       }
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false })
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 } }, audio: false })
       } catch (err) {
         setStatus((err as Error).name === 'NotAllowedError' ? 'denied' : 'unavailable')
         return
@@ -96,10 +97,12 @@ export function IsbnScanner({ onFound, onCover, onClose }: Props) {
   const readFrom = async (image: () => Promise<HTMLCanvasElement>) => {
     setCover('reading')
     try {
-      const query = await readCover(await image(), i18n.language)
-      if (query) onCover(query)
+      const reading = await readCover(await image(), i18n.language)
+      setCoverText(reading.text)
+      if (reading.query) onCover(reading.query)
       else setCover('nothing')
     } catch {
+      setCoverText('')
       setCover('nothing')
     }
   }
@@ -146,6 +149,9 @@ export function IsbnScanner({ onFound, onCover, onClose }: Props) {
         <p className={cover === 'nothing' ? 'scanner-error' : 'muted'} role="status">
           {cover === 'reading' ? t('scanner.coverReading') : cover === 'nothing' ? t('scanner.coverNothing') : t('scanner.coverHint')}
         </p>
+        {cover === 'nothing' && (
+          <p className="muted scanner-read">{coverText ? t('scanner.coverRead', { text: coverText }) : t('scanner.coverNoText')}</p>
+        )}
         <form
           className="scanner-manual"
           onSubmit={(e) => {

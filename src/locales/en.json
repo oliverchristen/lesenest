@@ -147,7 +147,9 @@
     "coverPhoto": "Photo of the cover",
     "coverHint": "No barcode? Hold the front cover up to the camera and tap “Read the cover”. The image is only processed on your device.",
     "coverReading": "Reading the cover …",
-    "coverNothing": "No title could be read on the cover. Try closer and straighter, or type the title."
+    "coverNothing": "No title could be read on the cover. Try closer and straighter, or type the title.",
+    "coverRead": "What was read: “{{text}}”",
+    "coverNoText": "No text was recognised at all. Make sure there is good light and the cover fills the picture."
   },
   "account": {
     "signIn": "Sign in",

@@ -147,7 +147,9 @@
     "coverPhoto": "Photo de la couverture",
     "coverHint": "Pas de code-barres ? Montre la couverture à la caméra et touche « Lire la couverture ». L’image est analysée uniquement sur ton appareil.",
     "coverReading": "Lecture de la couverture …",
-    "coverNothing": "Aucun titre n’a pu être lu sur la couverture. Rapproche-toi et tiens-la bien droite, ou tape le titre."
+    "coverNothing": "Aucun titre n’a pu être lu sur la couverture. Rapproche-toi et tiens-la bien droite, ou tape le titre.",
+    "coverRead": "Texte lu : « {{text}} »",
+    "coverNoText": "Aucun texte n’a été reconnu. Veille à un bon éclairage et à ce que la couverture remplisse l’image."
   },
   "account": {
     "signIn": "Se connecter",

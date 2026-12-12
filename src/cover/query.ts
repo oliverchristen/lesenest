@@ -27,11 +27,25 @@ function looksLikeWords(text: string): boolean {
  * Builds a search query from the text on a cover. Title and author are usually the biggest type,
  * so the tallest confident lines are kept, in reading order from the top.
  */
-export function coverQuery(lines: CoverLine[]): string {
-  const candidates = lines
-    .filter((l) => l.confidence >= 50)
+function candidatesOf(lines: CoverLine[]): CoverLine[] {
+  return lines
+    .filter((l) => l.confidence >= 40)
     .map((l) => ({ ...l, text: clean(l.text) }))
     .filter((l) => looksLikeWords(l.text))
+}
+
+/** How much readable text a pass found: confident letters, weighted by how sure the engine was. */
+export function coverScore(lines: CoverLine[]): number {
+  return candidatesOf(lines).reduce((sum, l) => sum + (l.text.match(/\p{L}/gu)?.length ?? 0) * l.confidence, 0)
+}
+
+/** Everything that was read, one line each, to show when no query came out of it. */
+export function readText(lines: CoverLine[]): string {
+  return lines.map((l) => clean(l.text)).filter((t) => t.length > 1).join(' · ')
+}
+
+export function coverQuery(lines: CoverLine[]): string {
+  const candidates = candidatesOf(lines)
   if (candidates.length === 0) return ''
   const tallest = Math.max(...candidates.map((l) => l.height))
   const big = candidates
