@@ -103,7 +103,7 @@ export default function App() {
           ? <PrivacyPolicy onClose={() => navigate(lastView)} />
           : view === 'discover'
             ? <SearchView key={homeVisits} library={library} onOpen={setOpenBook} onAdded={setToast} />
-            : <LibraryView library={library} onOpen={setOpenBook} />}
+            : <LibraryView library={library} onOpen={setOpenBook} onLeave={() => navigate('discover')} />}
       </main>
 
       <footer className="site-footer">

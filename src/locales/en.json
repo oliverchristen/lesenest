@@ -110,7 +110,8 @@
     "unavailable": "Your browser can't show the 3D room, so you see the list.",
     "theme": "Style",
     "fullscreen": "Full screen",
-    "exitFullscreen": "Exit full screen"
+    "exitFullscreen": "Exit full screen",
+    "door": "Open the door: back to Discover"
   },
   "weather": {
     "snow": "Snow",

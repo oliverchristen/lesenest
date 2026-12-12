@@ -28,9 +28,11 @@ interface Props {
   onEditShelf: (id: string) => void
   onAddShelf: () => void
   onUnavailable: () => void
+  /** The visitor walked out through the door. */
+  onLeave: () => void
 }
 
-export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavailable }: Props) {
+export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavailable, onLeave }: Props) {
   const { t } = useTranslation()
   const mount = useRef<HTMLDivElement>(null)
   const scene = useRef<LibraryScene | null>(null)
@@ -41,9 +43,9 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
   const [held, setHeld] = useState<{ id: string; open: boolean } | null>(null)
   const [readLink, setReadLink] = useState<string | null>(null)
   const initialTheme = useRef(theme)
-  const callbacks = useRef({ onEditShelf, books: library.books })
+  const callbacks = useRef({ onEditShelf, onLeave, books: library.books })
   useEffect(() => {
-    callbacks.current = { onEditShelf, books: library.books }
+    callbacks.current = { onEditShelf, onLeave, books: library.books }
   })
 
   useEffect(() => {
@@ -66,6 +68,10 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
             callbacks.current.onEditShelf(id)
           },
           onHover: (label, x, y) => setHover(label ? { label, x, y } : null),
+          onLeave: () => {
+            if (document.fullscreenElement) void document.exitFullscreen()
+            callbacks.current.onLeave()
+          },
         }, initialTheme.current)
         scene.current = instance
         setReady(true)
@@ -81,6 +87,10 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
     // The scene lives as long as the component.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    if (ready) scene.current?.setDoorLabel(t('room.door'))
+  }, [ready, t])
 
   const labels = useMemo(() => new Map(library.shelves.map((s) => [s.id, shelfLabel(s, t)])), [library.shelves, t])
 

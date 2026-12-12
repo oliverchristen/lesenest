@@ -110,7 +110,8 @@
     "unavailable": "Dein Browser kann den 3D-Raum nicht anzeigen, deshalb siehst du die Liste.",
     "theme": "Stil",
     "fullscreen": "Vollbild",
-    "exitFullscreen": "Vollbild beenden"
+    "exitFullscreen": "Vollbild beenden",
+    "door": "Tür öffnen: zurück zu Entdecken"
   },
   "weather": {
     "snow": "Schnee",

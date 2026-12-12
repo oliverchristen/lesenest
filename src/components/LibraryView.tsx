@@ -13,9 +13,11 @@ const FILTERS: (ReadingStatus | 'all')[] = ['all', 'reading', 'wantToRead', 'rea
 interface Props {
   library: Library
   onOpen: (book: LibraryBook) => void
+  /** Leaves the library through the door of the 3D room. */
+  onLeave: () => void
 }
 
-export function LibraryView({ library, onOpen }: Props) {
+export function LibraryView({ library, onOpen, onLeave }: Props) {
   const { t } = useTranslation()
   const [filter, setFilter] = useState<ReadingStatus | 'all'>('all')
   const [editing, setEditing] = useState<string | 'new' | null>(null)
@@ -54,6 +56,7 @@ export function LibraryView({ library, onOpen }: Props) {
             onEditShelf={setEditing}
             onAddShelf={() => setEditing('new')}
             onUnavailable={() => setRoomUnavailable(true)}
+            onLeave={onLeave}
           />
           {editing && (
             <div className="overlay" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) setEditing(null) }}>

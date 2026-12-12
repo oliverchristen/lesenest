@@ -22,6 +22,8 @@ export interface SceneCallbacks {
   onBookPresented: (id: string) => void
   onEditShelf: (id: string) => void
   onHover: (label: string | null, x: number, y: number) => void
+  /** The door was opened: the visitor leaves the library. */
+  onLeave: () => void
 }
 
 interface BookEntity {
@@ -78,6 +80,9 @@ export class LibraryScene {
   private loopStart = LOOP_UNITS
   /** Periods the camera has been moved back while walking deep into the corridor. */
   private loopPeriods = 0
+  /** Seconds until the visitor is through the open door, or null while it is closed. */
+  private leaving: number | null = null
+  private doorLabel = ''
   private keys = new Set<string>()
   private drag: { x: number; y: number; moved: boolean; id: number } | null = null
   private clock = new THREE.Clock()
@@ -252,6 +257,19 @@ export class LibraryScene {
     this.goal = { pos, yaw, pitch }
   }
 
+  /** Text shown when hovering the door. */
+  setDoorLabel(label: string): void {
+    this.doorLabel = label
+  }
+
+  /** Opens the door, steps towards it and then lets the visitor out. */
+  openDoor(): void {
+    if (this.leaving !== null) return
+    this.leaveLoop()
+    this.leaving = reducedMotion ? 0.2 : 1.6
+    this.goal = { pos: new THREE.Vector3(0.4, EYE, ENTRANCE_DEPTH - 1.1), yaw: Math.PI, pitch: 0 }
+  }
+
   goToEntrance(): void {
     this.leaveLoop()
     this.goal = { pos: new THREE.Vector3(START.x, EYE, START.z), yaw: 0, pitch: -0.06 }
@@ -414,6 +432,7 @@ export class LibraryScene {
       this.callbacks.onOpenBook(data.bookId)
     }
     else if (data.shelfId) this.callbacks.onEditShelf(data.shelfId)
+    else if (data.door) this.openDoor()
     else if (hit.object === this.room.floor) this.goal = { pos: this.clampPosition(new THREE.Vector3(hit.point.x, EYE, hit.point.z)) }
   }
 
@@ -470,14 +489,17 @@ export class LibraryScene {
     const targets: THREE.Object3D[] = [this.room.floor]
     for (const b of this.books.values()) targets.push(b.mesh)
     for (const p of this.plaques.values()) targets.push(p.mesh)
+    this.room.door.traverse((o) => { if (o.userData.door) targets.push(o) })
     const hits = this.raycaster.intersectObjects(targets, false)
     return hits[0] ?? null
   }
 
   private hover(e: PointerEvent): void {
     const hit = this.pick(e)
-    const object = hit && (hit.object.userData.bookId || hit.object.userData.shelfId) ? hit.object : null
-    this.setHover(object, e.clientX, e.clientY, object ? (object.userData.label as string) : null)
+    const data = hit?.object.userData
+    const object = hit && (data?.bookId || data?.shelfId || data?.door) ? hit.object : null
+    const label = data?.door ? this.doorLabel : (object?.userData.label as string | undefined)
+    this.setHover(object, e.clientX, e.clientY, object ? label || null : null)
   }
 
   private setHover(object: THREE.Object3D | null, x: number, y: number, label: string | null = null): void {
@@ -593,6 +615,14 @@ export class LibraryScene {
         b.mesh.position.set(b.to.x + Math.sin(b.toRot.y) * out, b.to.y + (b.toRot.z ? out * 0.5 : 0), b.to.z + Math.cos(b.toRot.y) * out)
         b.mesh.rotation.copy(b.toRot)
       }
+    }
+
+    if (this.leaving !== null) {
+      const door = this.room.door
+      door.rotation.y = reducedMotion ? -1.5 : THREE.MathUtils.lerp(door.rotation.y, -1.5, 1 - Math.exp(-dt * 3))
+      const before = this.leaving
+      this.leaving -= dt
+      if (before > 0 && this.leaving <= 0) this.callbacks.onLeave()
     }
 
     const body = this.room.cat.getObjectByName('body')

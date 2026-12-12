@@ -110,7 +110,8 @@
     "unavailable": "Il tuo browser non può mostrare la stanza 3D, ecco l'elenco.",
     "theme": "Stile",
     "fullscreen": "Schermo intero",
-    "exitFullscreen": "Esci da schermo intero"
+    "exitFullscreen": "Esci da schermo intero",
+    "door": "Apri la porta: torna a Scopri"
   },
   "weather": {
     "snow": "Neve",

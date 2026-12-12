@@ -9,6 +9,8 @@ import { buildOutdoor } from './outdoor'
 import { genericSpine, oakParquet, plaster, random, woodGrain } from './textures'
 
 const HALF = CORRIDOR_WIDTH / 2
+/** The entrance door: hinge on the right (seen from the room), knob on the left. */
+const DOOR = { width: 1.0, height: 2.15, hingeX: 0.9 }
 /** Lamps near the entrance with their own shadow-casting spot lights. */
 export const SPOT_LAMPS = 4
 /** Moving point lights for the lamps further down. */
@@ -74,6 +76,8 @@ export interface RoomParts {
   cabinWindows: THREE.MeshBasicMaterial
   cat: THREE.Group
   steam: THREE.Mesh[]
+  /** The entrance door, pivoting on its hinge; its parts carry userData.door for picking. */
+  door: THREE.Group
   /** Lights that move along with the camera from lamp to lamp further down the corridor. */
   lampLights: THREE.PointLight[]
   weatherBox: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number }
@@ -140,9 +144,19 @@ export function buildRoom(): RoomParts {
     group.add(box(front - 0.1, railY - 0.2, 0.02, panelMat, side * (HALF + front / 2), railY / 2 + 0.06, 0.25))
     group.add(box(front, 0.06, 0.03, MAT.beam, side * (HALF + front / 2), railY, 0.255))
   }
-  // Door behind the start position.
-  group.add(box(1.0, 2.15, 0.06, new THREE.MeshStandardMaterial({ map: darkWood, roughness: 0.55 }), 0.4, 1.075, ENTRANCE_DEPTH - 0.03))
-  group.add(sphere(0.03, MAT.brass, 0.0, 1.05, ENTRANCE_DEPTH - 0.08))
+  // Door behind the start position. It swings into the room on its right-hand hinge; behind it is daylight.
+  const door = new THREE.Group()
+  door.position.set(DOOR.hingeX, 0, ENTRANCE_DEPTH - 0.03)
+  const panel = box(DOOR.width, DOOR.height, 0.06, new THREE.MeshStandardMaterial({ map: darkWood, roughness: 0.55 }), -DOOR.width / 2, DOOR.height / 2, 0)
+  const knob = sphere(0.03, MAT.brass, -DOOR.width + 0.1, 1.05, -0.05)
+  panel.userData.door = true
+  knob.userData.door = true
+  door.add(panel, knob)
+  group.add(door)
+  const daylight = new THREE.Mesh(new THREE.PlaneGeometry(DOOR.width - 0.02, DOOR.height - 0.01), new THREE.MeshBasicMaterial({ color: '#fff4dc', fog: false, toneMapped: false }))
+  daylight.rotation.y = Math.PI
+  daylight.position.set(DOOR.hingeX - DOOR.width / 2, DOOR.height / 2, ENTRANCE_DEPTH - 0.001)
+  group.add(daylight)
 
   // Window: deep recess, frame with muntins, inner sill.
   const frameMat = new THREE.MeshStandardMaterial({ color: '#efe6d6', roughness: 0.5 })
@@ -314,6 +328,7 @@ export function buildRoom(): RoomParts {
     group,
     floor,
     lampLights,
+    door,
     sky: outdoor.sky,
     moon: outdoor.moon,
     sun: outdoor.sun,
