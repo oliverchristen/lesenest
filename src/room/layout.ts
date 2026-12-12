@@ -15,8 +15,9 @@ export const DECOR_ROWS = [0, 1, 5, 6]
 const UNIT_PADDING = 0.04
 
 // ---------- endless corridor ----------
-// Beyond the user's shelves the corridor repeats every LOOP_UNITS shelf units. Walking past one period
-// moves the camera back by exactly that length; everything in view looks the same, so the corridor never ends.
+// Beyond the user's shelves the corridor repeats every LOOP_UNITS shelf units. Walking a period too deep
+// moves the camera back by exactly one period, walking back moves it forward again: everything in view looks
+// the same, the corridor never ends, and the way back is as long as the way in.
 export const LOOP_UNITS = 30
 /** 27 m: a whole number of shelf units, ceiling beams (1.5 m), lamps (2.7 m) and floor tiles (1 m). */
 export const LOOP_PERIOD = LOOP_UNITS * UNIT_WIDTH
@@ -28,7 +29,7 @@ export const VIEW_DISTANCE = 30
 /** The loop starts at most this many units in, so the fixed room geometry is long enough. */
 const MAX_LOOP_START_UNITS = 2 * LOOP_UNITS
 /** Floor, ceiling and lamps reach this far: the furthest the camera can be, plus the view distance. */
-export const CORRIDOR_END = -(MAX_LOOP_START_UNITS * UNIT_WIDTH + LOOP_PERIOD + VIEW_DISTANCE + 3)
+export const CORRIDOR_END = -(MAX_LOOP_START_UNITS * UNIT_WIDTH + LOOP_PERIOD + 2 * VIEW_DISTANCE + 3)
 export const LAMP_COUNT = Math.floor((LAMP_START - CORRIDOR_END - 2) / LAMP_SPACING) + 1
 
 /** First shelf unit of the repeating part: after the user's shelves, on a whole period. */
@@ -39,7 +40,7 @@ export function loopStartUnits(used: Record<'left' | 'right', number>): number {
 
 /** Shelf units per wall: up to the furthest point the camera reaches plus the view distance. */
 export function unitsPerWall(loopStart: number): number {
-  return loopStart + LOOP_UNITS + Math.ceil((VIEW_DISTANCE + 3) / UNIT_WIDTH)
+  return loopStart + LOOP_UNITS + Math.ceil((2 * VIEW_DISTANCE + 3) / UNIT_WIDTH)
 }
 
 /** The unit whose old books a unit shows, so that the repeating part really repeats. */
@@ -47,10 +48,17 @@ export function decorUnit(index: number, loopStart: number): number {
   return index < loopStart ? index : loopStart + ((index - loopStart) % LOOP_UNITS)
 }
 
-/** How far to move a point at depth z back towards the entrance to keep it within one period. */
-export function loopShift(z: number, loopStart: number): number {
-  const limit = -loopStart * UNIT_WIDTH - LOOP_PERIOD
-  return z < limit ? Math.ceil((limit - z) / LOOP_PERIOD) * LOOP_PERIOD : 0
+/**
+ * The camera stays in a band one period long, a view distance into the repeating part, so that in both
+ * directions it only ever sees repeating corridor. Returns how many periods to move it back towards the
+ * entrance (positive) or, when it has been moved before (`periods`), forward again (negative).
+ */
+export function loopShift(z: number, loopStart: number, periods: number): number {
+  const near = -loopStart * UNIT_WIDTH - VIEW_DISTANCE
+  const far = near - LOOP_PERIOD
+  if (z < far) return Math.ceil((far - z) / LOOP_PERIOD)
+  if (periods > 0 && z > near) return -Math.min(periods, Math.ceil((z - near) / LOOP_PERIOD))
+  return 0
 }
 
 export const lampZ = (index: number) => LAMP_START - index * LAMP_SPACING

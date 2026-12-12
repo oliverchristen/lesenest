@@ -70,17 +70,41 @@ describe('endless corridor', () => {
     expect(loopStartUnits({ left: 31 * UNIT_WIDTH, right: 2 })).toBe(2 * LOOP_UNITS)
   })
 
-  it('moves the camera back by whole periods once it is a period into the loop', () => {
+  it('moves the camera back a period when too deep and forward again on the way back', () => {
     const start = LOOP_UNITS
-    const limit = -start * UNIT_WIDTH - LOOP_PERIOD
-    expect(loopShift(limit + 0.1, start)).toBe(0)
-    expect(loopShift(limit - 0.1, start)).toBeCloseTo(LOOP_PERIOD)
-    expect(loopShift(limit - LOOP_PERIOD - 0.1, start)).toBeCloseTo(2 * LOOP_PERIOD)
+    const near = -start * UNIT_WIDTH - VIEW_DISTANCE
+    const far = near - LOOP_PERIOD
+    expect(loopShift(far + 0.1, start, 0)).toBe(0)
+    expect(loopShift(far - 0.1, start, 0)).toBe(1)
+    expect(loopShift(far - LOOP_PERIOD - 0.1, start, 0)).toBe(2)
+    // Walking back: only as many periods as were taken.
+    expect(loopShift(near + 0.1, start, 0)).toBe(0)
+    expect(loopShift(near + 0.1, start, 3)).toBe(-1)
+  })
+
+  it('makes the way back exactly as long as the way in', () => {
+    const start = LOOP_UNITS
+    let z = 0, periods = 0, walked = 0
+    const walk = (dz: number) => {
+      for (let i = 0; i < Math.abs(dz) * 10; i += 1) {
+        z += Math.sign(dz) * 0.1
+        walked += 0.1
+        const shift = loopShift(z, start, periods)
+        z += shift * LOOP_PERIOD
+        periods += shift
+      }
+    }
+    walk(-200)
+    const deep = walked
+    walk(200)
+    expect(walked - deep).toBeCloseTo(200)
+    expect(periods).toBe(0)
+    expect(z).toBeCloseTo(0)
   })
 
   it('builds enough corridor to see the view distance from the furthest camera position', () => {
     for (const start of [LOOP_UNITS, 2 * LOOP_UNITS]) {
-      const furthest = -start * UNIT_WIDTH - LOOP_PERIOD
+      const furthest = -start * UNIT_WIDTH - VIEW_DISTANCE - LOOP_PERIOD
       expect(-unitsPerWall(start) * UNIT_WIDTH).toBeLessThanOrEqual(furthest - VIEW_DISTANCE)
       expect(CORRIDOR_END).toBeLessThanOrEqual(furthest - VIEW_DISTANCE)
     }

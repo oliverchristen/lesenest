@@ -43,7 +43,8 @@ run empty. Books moved by hand are `pinned` and never re-sorted automatically.
 renders them with three.js, animates books between positions, and handles walking, picking and presenting a
 book. The corridor never ends: beyond the user's shelves it repeats every 27 m (shelf units, beams, lamps
 and floor tiles all fit that period), and the camera steps back one period once it is a period deep, which
-looks identical. A fixed pool of lamp lights follows the camera so the light count never changes. `themes.ts` swaps materials between the comic (toon shading with outlines) and classic looks.
+looks identical; walking back moves it forward again by the same periods, so the way back is as long as
+the way in. A fixed pool of lamp lights follows the camera so the light count never changes. `themes.ts` swaps materials between the comic (toon shading with outlines) and classic looks.
 
 ## Planned
 

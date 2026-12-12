@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { OutlineEffect } from 'three/examples/jsm/effects/OutlineEffect.js'
 import type { LibraryBook, Shelf } from '../types'
 import { LAMP_INTENSITY, MAT, SPOT_LAMPS, buildRoom, buildShelves, type RoomParts, type ShelfStructure } from './furniture'
-import { BOARD_Y, CORRIDOR_WIDTH, LOOP_UNITS, lampWindow, lampZ, loopShift, loopStartUnits, ENTRANCE_DEPTH, ENTRANCE_WIDTH, SHELF_DEPTH, START, TABLE, TABLE_SPOTS, USER_ROWS, bookSize, computeLayout, shelfToWorld, type BookTarget, type Layout, type ShelfSlot } from './layout'
+import { BOARD_Y, CORRIDOR_WIDTH, LOOP_PERIOD, LOOP_UNITS, lampWindow, lampZ, loopShift, loopStartUnits, ENTRANCE_DEPTH, ENTRANCE_WIDTH, SHELF_DEPTH, START, TABLE, TABLE_SPOTS, USER_ROWS, bookSize, computeLayout, shelfToWorld, type BookTarget, type Layout, type ShelfSlot } from './layout'
 import { daySky, nightSky } from './outdoor'
 import { flakeTexture, plaqueTexture, spineTexture } from './textures'
 import { ROOM_THEMES, applyMaterials, applyTheme, forgetToon, type RoomTheme, type RoomThemeId } from './themes'
@@ -76,6 +76,8 @@ export class LibraryScene {
   private goal: { pos: THREE.Vector3; yaw?: number; pitch?: number } | null = null
   /** First shelf unit of the repeating part of the corridor. */
   private loopStart = LOOP_UNITS
+  /** Periods the camera has been moved back while walking deep into the corridor. */
+  private loopPeriods = 0
   private keys = new Set<string>()
   private drag: { x: number; y: number; moved: boolean; id: number } | null = null
   private clock = new THREE.Clock()
@@ -246,10 +248,12 @@ export class LibraryScene {
     const pos = new THREE.Vector3(0.2, EYE, 4.6)
     const yaw = Math.atan2(-(TABLE.x - pos.x), -(TABLE.z - pos.z))
     const pitch = -Math.atan2(EYE - TABLE.top, Math.hypot(TABLE.x - pos.x, TABLE.z - pos.z))
+    this.leaveLoop()
     this.goal = { pos, yaw, pitch }
   }
 
   goToEntrance(): void {
+    this.leaveLoop()
     this.goal = { pos: new THREE.Vector3(START.x, EYE, START.z), yaw: 0, pitch: -0.06 }
   }
 
@@ -257,6 +261,7 @@ export class LibraryScene {
     const slot = this.layout?.shelves.find((s) => s.id === id)
     if (!slot) return
     const x = slot.wall === 'left' ? 0.85 : -0.85
+    this.leaveLoop()
     this.goal = { pos: this.clampPosition(new THREE.Vector3(x, EYE, slot.z)), yaw: slot.wall === 'left' ? Math.PI / 2 : -Math.PI / 2, pitch: -0.05 }
   }
 
@@ -491,12 +496,21 @@ export class LibraryScene {
     return p
   }
 
-  /** Deep in the repeating corridor, steps back by whole periods; the view stays exactly the same. */
+  /**
+   * Before walking to a fixed place (entrance, a shelf): forget the periods walked, which moves the camera
+   * that far towards the entrance without any visible change. Otherwise the walk would take ages.
+   */
+  private leaveLoop(): void {
+    this.loopPeriods = 0
+  }
+
+  /** Deep in the repeating corridor, moves by whole periods; the view stays exactly the same. */
   private keepInLoop(): void {
-    const shift = loopShift(this.camera.position.z, this.loopStart)
-    if (!shift) return
-    this.camera.position.z += shift
-    if (this.goal) this.goal.pos.z += shift
+    const periods = loopShift(this.camera.position.z, this.loopStart, this.loopPeriods)
+    if (!periods) return
+    this.loopPeriods += periods
+    this.camera.position.z += periods * LOOP_PERIOD
+    if (this.goal) this.goal.pos.z += periods * LOOP_PERIOD
   }
 
   /**

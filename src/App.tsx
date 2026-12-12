@@ -49,6 +49,15 @@ export default function App() {
     if (window.location.hash !== `#${next}`) window.location.hash = next
   }, [])
 
+  // The logo leads to the start page: the discover tab with a fresh search.
+  const [homeVisits, setHomeVisits] = useState(0)
+  const goHome = () => {
+    setOpenBook(null)
+    setHomeVisits((n) => n + 1)
+    navigate('discover')
+    window.scrollTo(0, 0)
+  }
+
   useEffect(() => {
     document.title = t('app.title')
   }, [t, i18n.language])
@@ -62,7 +71,18 @@ export default function App() {
   return (
     <div className="app">
       <header className="top">
-        <h1>{t('app.title')}</h1>
+        <h1>
+          <a
+            href="#discover"
+            className="home-link"
+            onClick={(e) => {
+              e.preventDefault()
+              goHome()
+            }}
+          >
+            {t('app.title')}
+          </a>
+        </h1>
         <div className="top-actions">
         <label className="ui-language" title={t('app.uiLanguage')}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
@@ -82,7 +102,7 @@ export default function App() {
         {route === 'privacy'
           ? <PrivacyPolicy onClose={() => navigate(lastView)} />
           : view === 'discover'
-            ? <SearchView library={library} onOpen={setOpenBook} onAdded={setToast} />
+            ? <SearchView key={homeVisits} library={library} onOpen={setOpenBook} onAdded={setToast} />
             : <LibraryView library={library} onOpen={setOpenBook} />}
       </main>
 
