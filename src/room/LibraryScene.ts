@@ -6,6 +6,7 @@ import { BOARD_Y, CORRIDOR_WIDTH, LOOP_PERIOD, LOOP_UNITS, lampWindow, lampZ, lo
 import { daySky, nightSky } from './outdoor'
 import { flakeTexture, plaqueTexture, spineTexture } from './textures'
 import { ROOM_THEMES, applyMaterials, applyTheme, forgetToon, type RoomTheme, type RoomThemeId } from './themes'
+import { FrameWatch, QUALITY, initialQuality, storeQuality, storedQuality, type Quality } from './quality'
 
 export type Weather = 'snow' | 'sunny' | 'rain' | 'clear'
 
@@ -90,6 +91,8 @@ export class LibraryScene {
   private pinch: number | null = null
   private drag: { x: number; y: number; moved: boolean; id: number } | null = null
   private clock = new THREE.Clock()
+  private quality: Quality
+  private frameWatch = new FrameWatch()
   private frame = 0
   private initialised = false
   private resizeObserver: ResizeObserver
@@ -98,12 +101,16 @@ export class LibraryScene {
   constructor(container: HTMLElement, callbacks: SceneCallbacks, themeId: RoomThemeId) {
     this.container = container
     this.callbacks = callbacks
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75))
+    this.quality = storedQuality() ?? initialQuality({
+      cores: navigator.hardwareConcurrency || undefined,
+      memory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
+      touch: matchMedia('(pointer: coarse)').matches,
+    })
+    // Edge smoothing is set once; weaker devices go without it from the start.
+    this.renderer = new THREE.WebGLRenderer({ antialias: this.quality === 0, powerPreference: 'high-performance' })
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
-    this.renderer.shadowMap.enabled = true
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    this.applyRendererQuality()
     this.outline = new OutlineEffect(this.renderer, { defaultThickness: 0.0028, defaultColor: [0.12, 0.08, 0.06] })
     container.appendChild(this.renderer.domElement)
     this.renderer.domElement.tabIndex = 0
@@ -132,6 +139,7 @@ export class LibraryScene {
     this.camera.position.set(START.x, EYE, START.z)
     this.setTheme(themeId)
 
+    this.applyShadowQuality()
     this.resizeObserver = new ResizeObserver(() => this.resize())
     this.resizeObserver.observe(container)
     this.resize()
@@ -594,6 +602,39 @@ export class LibraryScene {
     }
   }
 
+  private applyRendererQuality(): void {
+    const settings = QUALITY[this.quality]
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, settings.maxPixelRatio))
+    this.renderer.shadowMap.enabled = settings.shadows
+    this.renderer.shadowMap.type = settings.softShadows ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap
+  }
+
+  /** Shadow map sizes; materials are rebuilt because shadows on or off changes their shaders. */
+  private applyShadowQuality(): void {
+    const size = QUALITY[this.quality].shadowMapSize
+    this.scene.traverse((o) => {
+      const shadow = o instanceof THREE.SpotLight || o instanceof THREE.PointLight || o instanceof THREE.DirectionalLight ? o.shadow : null
+      if (shadow && shadow.mapSize.x !== size) {
+        shadow.mapSize.set(size, size)
+        shadow.map?.dispose()
+        shadow.map = null
+      }
+      if (o instanceof THREE.Mesh) {
+        for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.needsUpdate = true
+      }
+    })
+  }
+
+  /** The room stutters: one level less, remembered for the next visit. */
+  private stepDown(): void {
+    if (this.quality === 2) return
+    this.quality = (this.quality + 1) as Quality
+    storeQuality(this.quality)
+    this.applyRendererQuality()
+    this.applyShadowQuality()
+    this.resize()
+  }
+
   private resize(): void {
     const { clientWidth: w, clientHeight: h } = this.container
     if (!w || !h) return
@@ -606,7 +647,9 @@ export class LibraryScene {
 
   private loop = () => {
     this.frame = requestAnimationFrame(this.loop)
-    const dt = Math.min(this.clock.getDelta(), 0.05)
+    const elapsed = this.clock.getDelta()
+    if (this.quality < 2 && this.frameWatch.add(elapsed)) this.stepDown()
+    const dt = Math.min(elapsed, 0.05)
     this.step(dt, this.clock.elapsedTime)
     if (this.theme.outline) this.outline.render(this.scene, this.camera)
     else this.renderer.render(this.scene, this.camera)

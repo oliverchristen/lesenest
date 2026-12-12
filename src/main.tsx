@@ -16,3 +16,11 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// Installed as an app (home screen), Lesenest opens from the device and also works offline.
+// Not in the single-file build, which opens from disk, nor during development.
+if (import.meta.env.PROD && import.meta.env.MODE !== 'single' && 'serviceWorker' in navigator && window.isSecureContext) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => { /* the app works without it */ })
+  })
+}

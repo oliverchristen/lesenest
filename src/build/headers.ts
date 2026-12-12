@@ -51,5 +51,13 @@ export function headersFile(supabaseUrl?: string): string {
     '  Permissions-Policy: camera=(self), microphone=(), geolocation=(self), payment=(), usb=()',
     '  Cross-Origin-Opener-Policy: same-origin',
     '',
+    // The service worker and the page must never come stale from a cache, or updates would not arrive.
+    '/sw.js',
+    '  Cache-Control: no-cache',
+    '/',
+    '  Cache-Control: no-cache',
+    '/index.html',
+    '  Cache-Control: no-cache',
+    '',
   ].join('\n')
 }
