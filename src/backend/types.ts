@@ -16,5 +16,7 @@ export interface Backend {
   /** Sends a one-time sign-in link; a new address creates the account. */
   sendSignInLink(email: string): Promise<void>
   signOut(): Promise<void>
+  /** Deletes the signed-in account and everything stored for it, then signs out. */
+  deleteAccount(): Promise<void>
   library(account: Account): RemoteLibrary
 }

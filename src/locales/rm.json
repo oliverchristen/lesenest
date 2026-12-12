@@ -148,7 +148,12 @@
       "synced": "Tut memorisà.",
       "saving": "Vegn memorisà …",
       "error": "La memorisaziun n’ha betg funcziunà. Tias midadas èn anc sin quest apparat."
-    }
+    },
+    "delete": "Stizzar il conto",
+    "deleteWarning": "Tes conto e tut tia biblioteca vegnan stizzads definitivamain. Quai na sa lascha betg revocar.",
+    "deleteConfirm": "Stizzar definitivamain",
+    "deleteFailed": "Il stizzar n’ha betg funcziunà. Emprova anc ina giada.",
+    "cancel": "Interrumper"
   },
   "legal": {
     "privacy": "Protecziun da datas",

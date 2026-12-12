@@ -39,7 +39,7 @@ Nous traitons :
 
 **Protection d’accès :** chaque entrée de la base de données est liée à ton compte. La base de données n’autorise que les accès connectés avec ton compte.
 
-**Suppression :** si tu souhaites faire supprimer ton compte, écris-nous (voir chiffre 1). Toutes les entrées de ta bibliothèque sont supprimées avec le compte.
+**Suppression :** tu peux supprimer ton compte toi-même à tout moment (menu du compte → « Supprimer le compte »). Ton adresse e-mail, ton compte et toutes les entrées de ta bibliothèque sont alors supprimés immédiatement et définitivement. Les journaux techniques disparaissent à la fin de leur durée de conservation (chiffre 11). Tu peux aussi nous écrire (voir chiffre 1).
 
 Plus d’informations : [déclaration de protection des données de Supabase](https://supabase.com/privacy)
 

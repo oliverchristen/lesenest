@@ -148,7 +148,12 @@
       "synced": "Tout est enregistré.",
       "saving": "Enregistrement …",
       "error": "L’enregistrement a échoué. Tes modifications sont toujours sur cet appareil."
-    }
+    },
+    "delete": "Supprimer le compte",
+    "deleteWarning": "Ton compte et toute ta bibliothèque seront supprimés définitivement. Cette action est irréversible.",
+    "deleteConfirm": "Supprimer définitivement",
+    "deleteFailed": "La suppression n’a pas fonctionné. Réessaie, s’il te plaît.",
+    "cancel": "Annuler"
   },
   "legal": {
     "privacy": "Protection des données",

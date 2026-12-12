@@ -39,7 +39,7 @@ Trattiamo:
 
 **Protezione degli accessi:** ogni voce della banca dati è collegata al tuo account. La banca dati consente solo accessi effettuati con il tuo account.
 
-**Cancellazione:** se desideri far cancellare il tuo account, scrivici (vedi punto 1). Con l’account vengono cancellate anche tutte le voci della tua biblioteca.
+**Cancellazione:** puoi eliminare il tuo account in qualsiasi momento (menu dell’account → «Elimina account»). Il tuo indirizzo e-mail, l’account e tutte le voci della tua biblioteca vengono allora cancellati subito e definitivamente. I log tecnici scompaiono al termine della loro durata di conservazione (punto 11). Puoi anche scriverci (vedi punto 1).
 
 Ulteriori informazioni: [informativa sulla privacy di Supabase](https://supabase.com/privacy)
 

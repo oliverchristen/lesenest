@@ -328,3 +328,7 @@ button:focus-visible, .button:focus-visible, input:focus-visible, select:focus-v
 .legal a { color: var(--teal); }
 .legal-back { margin-bottom: 8px; }
 .legal-note { padding: 10px 14px; border-radius: 12px; background: #f6e7c8; }
+.link-danger { background: transparent; border-color: transparent; box-shadow: none; color: #b3261e; text-decoration: underline; }
+.account-delete { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: #fbe4e1; }
+.account-delete-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+button.danger { background: #b3261e; border-color: #8c1d17; color: #fff; }

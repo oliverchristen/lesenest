@@ -148,7 +148,12 @@
       "synced": "Alles gespeichert.",
       "saving": "Wird gespeichert …",
       "error": "Speichern hat nicht geklappt. Deine Änderungen sind auf diesem Gerät noch da."
-    }
+    },
+    "delete": "Konto löschen",
+    "deleteWarning": "Dein Konto und deine ganze Bibliothek werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
+    "deleteConfirm": "Endgültig löschen",
+    "deleteFailed": "Das Löschen hat nicht geklappt. Versuch es bitte nochmals.",
+    "cancel": "Abbrechen"
   },
   "legal": {
     "privacy": "Datenschutz",

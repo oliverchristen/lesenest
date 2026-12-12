@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Account, Backend } from '../backend'
 import type { SyncStatus } from '../library/useLibrary'
+import { accountKey, clearLocal } from '../storage/localStore'
 
 interface Props {
   backend: Backend
@@ -11,6 +12,7 @@ interface Props {
 }
 
 type Step = 'form' | 'sending' | 'sent' | 'failed'
+type Deletion = 'idle' | 'confirm' | 'deleting' | 'failed'
 
 /** Sign-in with an emailed link, and the sync state once signed in. */
 export function AccountMenu({ backend, account, syncStatus, onRetry }: Props) {
@@ -18,6 +20,7 @@ export function AccountMenu({ backend, account, syncStatus, onRetry }: Props) {
   const [open, setOpen] = useState(false)
   const [email, setEmail] = useState('')
   const [step, setStep] = useState<Step>('form')
+  const [deletion, setDeletion] = useState<Deletion>('idle')
   const panel = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -44,6 +47,19 @@ export function AccountMenu({ backend, account, syncStatus, onRetry }: Props) {
     }
   }
 
+  const deleteAccount = async () => {
+    if (!account) return
+    setDeletion('deleting')
+    try {
+      await backend.deleteAccount()
+      clearLocal(accountKey(account.id))
+      setDeletion('idle')
+      setOpen(false)
+    } catch {
+      setDeletion('failed')
+    }
+  }
+
   const label = account ? t('account.signedInAs', { email: account.email ?? '' }) : t('account.signIn')
 
   return (
@@ -63,6 +79,18 @@ export function AccountMenu({ backend, account, syncStatus, onRetry }: Props) {
               <p className="muted" role="status">{t(`account.sync.${syncStatus}`)}</p>
               {syncStatus === 'error' && <button type="button" onClick={onRetry}>{t('account.retry')}</button>}
               <button type="button" onClick={() => { void backend.signOut(); setOpen(false) }}>{t('account.signOut')}</button>
+              {deletion === 'idle' ? (
+                <button type="button" className="link-danger" onClick={() => setDeletion('confirm')}>{t('account.delete')}</button>
+              ) : (
+                <div className="account-delete" role="alertdialog" aria-label={t('account.delete')}>
+                  <p>{t('account.deleteWarning')}</p>
+                  {deletion === 'failed' && <p className="scanner-error" role="alert">{t('account.deleteFailed')}</p>}
+                  <div className="account-delete-buttons">
+                    <button type="button" onClick={() => setDeletion('idle')} disabled={deletion === 'deleting'}>{t('account.cancel')}</button>
+                    <button type="button" className="danger" onClick={() => void deleteAccount()} disabled={deletion === 'deleting'}>{t('account.deleteConfirm')}</button>
+                  </div>
+                </div>
+              )}
             </>
           ) : step === 'sent' ? (
             <p role="status">{t('account.linkSent', { email: email.trim() })}</p>

@@ -95,6 +95,12 @@ export function createSupabaseBackend(url: string, key: string): Backend {
     async signOut() {
       await client.auth.signOut()
     },
+    async deleteAccount() {
+      const { error } = await client.rpc('delete_own_account')
+      if (error) throw new Error(error.message)
+      // The session belongs to a user that no longer exists: drop it locally only.
+      await client.auth.signOut({ scope: 'local' })
+    },
     library: () => new SupabaseLibrary(client),
   }
 }

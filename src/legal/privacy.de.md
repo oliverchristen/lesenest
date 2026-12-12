@@ -39,7 +39,7 @@ Wir bearbeiten dabei:
 
 **Zugriffsschutz:** Jeder Eintrag in der Datenbank ist mit deinem Konto verknüpft. Die Datenbank lässt nur Zugriffe zu, die mit deinem Konto angemeldet sind.
 
-**Löschung:** Wenn du dein Konto löschen lassen möchtest, schreib uns (siehe Ziffer 1). Mit dem Konto werden auch alle Einträge deiner Bibliothek gelöscht.
+**Löschung:** Du kannst dein Konto jederzeit selbst löschen (Konto-Menü → «Konto löschen»). Dabei werden deine E-Mail-Adresse, dein Konto und alle Einträge deiner Bibliothek sofort und endgültig gelöscht. Technische Protokolle verschwinden nach Ablauf ihrer Speicherdauer (Ziffer 11). Du kannst uns auch schreiben (siehe Ziffer 1).
 
 Weitere Informationen: [Datenschutzerklärung von Supabase](https://supabase.com/privacy)
 

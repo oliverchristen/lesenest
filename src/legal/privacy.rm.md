@@ -39,7 +39,7 @@ Nus elavurain:
 
 **Protecziun d’access:** Mintga endataziun en la banca da datas è colliada cun tes conto. La banca da datas lubescha mo access annunziads cun tes conto.
 
-**Stizzar:** Sche ti vuls laschar stizzar tes conto, scriva a nus (guarda cifra 1). Cun il conto vegnan er stizzadas tut las endataziuns da tia biblioteca.
+**Stizzar:** Ti pos stizzar tes conto da tut temp sez (menu dal conto → «Stizzar il conto»). Tia adressa dad e-mail, tes conto e tut las endataziuns da tia biblioteca vegnan lura stizzads immediatamain e definitivamain. Protocols tecnics svaneschan suenter la durada da memorisaziun (cifra 11). Ti pos er scriver a nus (guarda cifra 1).
 
 Ulteriuras infurmaziuns: [decleraziun da protecziun da datas da Supabase](https://supabase.com/privacy)
 

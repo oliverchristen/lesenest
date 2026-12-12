@@ -148,7 +148,12 @@
       "synced": "Everything saved.",
       "saving": "Saving …",
       "error": "Saving failed. Your changes are still on this device."
-    }
+    },
+    "delete": "Delete account",
+    "deleteWarning": "Your account and your whole library will be deleted for good. This cannot be undone.",
+    "deleteConfirm": "Delete for good",
+    "deleteFailed": "Deleting did not work. Please try again.",
+    "cancel": "Cancel"
   },
   "legal": {
     "privacy": "Privacy policy",

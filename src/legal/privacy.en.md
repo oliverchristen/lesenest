@@ -39,7 +39,7 @@ We process:
 
 **Access protection:** Every entry in the database is linked to your account. The database only allows access when signed in with your account.
 
-**Deletion:** If you want your account deleted, write to us (see section 1). All entries in your library are deleted together with the account.
+**Deletion:** You can delete your account yourself at any time (account menu → “Delete account”). Your email address, your account and all entries in your library are then deleted immediately and for good. Technical logs disappear when their retention period ends (section 11). You can also write to us (see section 1).
 
 More information: [Supabase privacy policy](https://supabase.com/privacy)
 

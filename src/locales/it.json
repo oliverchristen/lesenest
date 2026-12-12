@@ -148,7 +148,12 @@
       "synced": "Tutto salvato.",
       "saving": "Salvataggio …",
       "error": "Salvataggio non riuscito. Le tue modifiche sono ancora su questo dispositivo."
-    }
+    },
+    "delete": "Elimina account",
+    "deleteWarning": "Il tuo account e tutta la tua biblioteca verranno eliminati definitivamente. L’operazione non può essere annullata.",
+    "deleteConfirm": "Elimina definitivamente",
+    "deleteFailed": "L’eliminazione non è riuscita. Riprova, per favore.",
+    "cancel": "Annulla"
   },
   "legal": {
     "privacy": "Protezione dei dati",

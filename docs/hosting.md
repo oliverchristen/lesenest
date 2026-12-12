@@ -18,7 +18,7 @@ Without server settings the app still runs on its own and keeps the library in t
 
 1. Create an account at [supabase.com](https://supabase.com) and a new project:
    name `lesenest`, region **Central Europe (Zurich)**. Keep the database password in your password manager.
-2. **SQL Editor** → paste `supabase/migrations/20261212120000_library.sql` → **Run**.
+2. **SQL Editor** → run every file in `supabase/migrations/` in order (paste → **Run**). New migrations added later must be run the same way.
 3. **Authentication → Sign In / Providers → Email**: keep it enabled (sign-in works with an emailed link, no password).
 4. **Authentication → URL Configuration**:
    - Site URL: the Pages address, e.g. `https://lesenest.pages.dev`
