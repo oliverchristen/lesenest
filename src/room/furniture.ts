@@ -574,10 +574,11 @@ export function buildShelves(layout: Layout): ShelfStructure {
     place(boards, nb++, u.wall, along, 0, 0.05, SHELF_DEPTH / 2 - 0.01, UNIT_WIDTH, 0.1, 0.02)
     place(boards, nb++, u.wall, along, 0, (BOARD_Y[BOARD_Y.length - 1] + CEILING) / 2, SHELF_DEPTH / 2 - 0.005, UNIT_WIDTH, CEILING - BOARD_Y[BOARD_Y.length - 1], 0.03)
     place(backs, nk++, u.wall, along, 0, CEILING / 2, -SHELF_DEPTH / 2 + 0.01, UNIT_WIDTH, CEILING, 0.02)
-    place(sides, ns++, u.wall, along, -UNIT_WIDTH / 2, CEILING / 2, 0, 0.035, CEILING, SHELF_DEPTH + 0.01)
   }
+  // A side panel between every two units and at both ends of each wall. Local x runs the opposite way
+  // on the two walls, so the panels are placed by their distance from the entrance.
   for (const wall of ['left', 'right'] as Wall[]) {
-    place(sides, ns++, wall, perWall * UNIT_WIDTH, 0, CEILING / 2, 0, 0.035, CEILING, SHELF_DEPTH + 0.01)
+    for (let i = 0; i <= perWall; i += 1) place(sides, ns++, wall, i * UNIT_WIDTH, 0, CEILING / 2, 0, 0.035, CEILING, SHELF_DEPTH + 0.01)
   }
   boards.count = nb; sides.count = ns; backs.count = nk
   for (const mesh of [boards, sides, backs]) {
