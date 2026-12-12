@@ -3,8 +3,8 @@ import type { LibraryBook, Shelf } from '../types'
 // All sizes in metres. The entrance area lies at z > 0, the corridor runs towards -z.
 export const CORRIDOR_WIDTH = 2.8
 export const CEILING = 3.2
-export const ENTRANCE_DEPTH = 6
-export const ENTRANCE_WIDTH = 4.6
+export const ENTRANCE_DEPTH = 7.5
+export const ENTRANCE_WIDTH = 6
 export const UNIT_WIDTH = 0.9
 export const SHELF_DEPTH = 0.32
 export const BOARD_THICKNESS = 0.03
@@ -22,7 +22,7 @@ export const LOOP_UNITS = 30
 /** 27 m: a whole number of shelf units, ceiling beams (1.5 m), lamps (2.7 m) and floor tiles (1 m). */
 export const LOOP_PERIOD = LOOP_UNITS * UNIT_WIDTH
 export const BEAM_SPACING = 1.5
-export const LAMP_START = 4.4
+export const LAMP_START = 7.1
 export const LAMP_SPACING = 2.7
 /** How far ahead the corridor must be built; the fog hides everything beyond. */
 export const VIEW_DISTANCE = 30
@@ -222,6 +222,6 @@ export function computeLayout(shelves: Shelf[], books: LibraryBook[]): Layout {
 }
 
 export const WINDOW = { z: 3.3, width: 1.4, bottom: 0.85, top: 2.5, depth: 0.34 }
-export const TABLE = { x: -0.72, z: 3.0, top: 0.42 }
+export const TABLE = { x: -1.12, z: 3.0, top: 0.42 }
 export const CRATE = { x: 1.7, y: 0.05, z: 0.75 }
-export const START = { x: 0.35, z: 5.6 }
+export const START = { x: 0.35, z: 7.0 }

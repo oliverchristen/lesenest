@@ -630,6 +630,20 @@ export class LibraryScene {
     const tail = this.room.cat.getObjectByName('tail')
     if (tail) tail.rotation.y = tail.userData.baseRot + Math.sin(time * 0.7) * 0.04
 
+    // Fire: a calm flicker. Slow, overlapping waves move the flames and the light in the room together.
+    const fire = this.room.fire
+    const wave = (t: number, phase: number) => Math.sin(t * 1.7 + phase) * 0.5 + Math.sin(t * 2.9 + phase * 1.7) * 0.3 + Math.sin(t * 4.3 + phase * 0.6) * 0.2
+    const glow = wave(time, 0)
+    fire.light.intensity = (fire.light.userData.base as number) * (1 + glow * 0.07)
+    fire.embers.opacity = 0.85 + glow * 0.1
+    for (const flame of fire.flames) {
+      const d = flame.userData as { x: number; y: number; z: number; w: number; h: number; phase: number }
+      const lick = wave(time, d.phase)
+      flame.scale.set(d.w * (1 - lick * 0.05), d.h * (1 + lick * 0.12 + glow * 0.04), 1)
+      flame.position.x = d.x + Math.sin(time * 1.1 + d.phase) * 0.008
+      flame.material.opacity = 0.78 + lick * 0.08
+    }
+
     this.room.steam.forEach((puff, i) => {
       const phase = (time * 0.35 + i / this.room.steam.length) % 1
       puff.position.y = 0.54 + phase * 0.3

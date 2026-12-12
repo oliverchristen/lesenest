@@ -6,7 +6,7 @@ import {
   decorUnit, loopStartUnits, shelfToWorld, unitsPerWall, wallX, type Layout, type Wall,
 } from './layout'
 import { buildOutdoor } from './outdoor'
-import { genericSpine, oakParquet, plaster, random, woodGrain } from './textures'
+import { chaletBoards, flameTexture, genericSpine, granite, softGlow, oakParquet, random, stackedStone, woodGrain, type Surface } from './textures'
 
 const HALF = CORRIDOR_WIDTH / 2
 /** The entrance door: hinge on the right (seen from the room), knob on the left. */
@@ -27,6 +27,8 @@ export const MAT = {
   side: new THREE.MeshStandardMaterial({ map: shelfWoodV, roughness: 0.62 }),
   back: new THREE.MeshStandardMaterial({ color: '#4a3020', roughness: 0.9 }),
   beam: new THREE.MeshStandardMaterial({ map: darkWood, roughness: 0.7 }),
+  /** Heavy, weathered larch for the ceiling beams. */
+  timber: new THREE.MeshStandardMaterial({ map: woodGrain([150, 112, 76], true, 61), roughness: 0.85 }),
   brass: new THREE.MeshStandardMaterial({ color: '#c49a4a', metalness: 0.85, roughness: 0.35 }),
   iron: new THREE.MeshStandardMaterial({ color: '#2a2420', metalness: 0.6, roughness: 0.5 }),
   pages: new THREE.MeshStandardMaterial({ color: '#efe4cc', roughness: 0.9 }),
@@ -64,6 +66,29 @@ function sphere(r: number, material: THREE.Material, x = 0, y = 0, z = 0): THREE
   return mesh
 }
 
+/**
+ * Scales a box's texture coordinates so that one texture tile covers `tile` metres on every face,
+ * instead of stretching the texture over each face.
+ */
+function tiled(mesh: THREE.Mesh, tile = 1): THREE.Mesh {
+  const { width, height, depth } = (mesh.geometry as THREE.BoxGeometry).parameters
+  const uv = mesh.geometry.getAttribute('uv') as THREE.BufferAttribute
+  // Face order of a BoxGeometry: +x, -x, +y, -y, +z, -z with four vertices each.
+  const faces: [number, number][] = [[depth, height], [depth, height], [width, depth], [width, depth], [width, height], [width, height]]
+  faces.forEach(([u, v], face) => {
+    for (let k = face * 4; k < face * 4 + 4; k += 1) uv.setXY(k, (uv.getX(k) * u) / tile, (uv.getY(k) * v) / tile)
+  })
+  uv.needsUpdate = true
+  return mesh
+}
+
+function surfaceMaterial(surface: Surface, bumpScale: number, roughness: number): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({ map: surface.map, bumpMap: surface.bump, bumpScale, roughness })
+}
+
+/** A log niche in the left entrance wall, beside the fireplace. */
+const NICHE = { z: 4.85, width: 0.75, bottom: 0.32, top: 1.02, depth: 0.3 }
+
 export interface RoomParts {
   group: THREE.Group
   floor: THREE.Mesh
@@ -78,6 +103,8 @@ export interface RoomParts {
   steam: THREE.Mesh[]
   /** The entrance door, pivoting on its hinge; its parts carry userData.door for picking. */
   door: THREE.Group
+  /** Flames and light of the fireplace, animated by the scene. */
+  fire: Fire
   /** Lights that move along with the camera from lamp to lamp further down the corridor. */
   lampLights: THREE.PointLight[]
   weatherBox: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number }
@@ -102,48 +129,46 @@ export function buildRoom(): RoomParts {
   floor.name = 'floor'
   group.add(floor)
 
-  // Plaster ceiling with dark beams.
-  const plasterMap = plaster()
-  // One tile per beam spacing, so the ceiling repeats with the corridor.
-  plasterMap.repeat.set(2, length / BEAM_SPACING)
-  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(ENTRANCE_WIDTH, length), new THREE.MeshStandardMaterial({ map: plasterMap, roughness: 0.95 }))
+  // Board ceiling with heavy timber beams, like an old chalet.
+  const ceilingBoards = chaletBoards(27)
+  // One tile per metre, so the ceiling repeats with the corridor.
+  for (const map of [ceilingBoards.map, ceilingBoards.bump]) map.repeat.set(ENTRANCE_WIDTH, length)
+  const ceiling = new THREE.Mesh(
+    new THREE.PlaneGeometry(ENTRANCE_WIDTH, length),
+    new THREE.MeshStandardMaterial({ map: ceilingBoards.map, bumpMap: ceilingBoards.bump, bumpScale: 1.5, color: '#d8c6ae', roughness: 0.9 }),
+  )
   ceiling.rotation.x = Math.PI / 2
   ceiling.position.set(0, CEILING, floor.position.z)
   ceiling.receiveShadow = true
   group.add(ceiling)
   for (let z = ENTRANCE_DEPTH - 0.6; z > CORRIDOR_END; z -= BEAM_SPACING) {
-    const beam = box(z > 0 ? ENTRANCE_WIDTH : CORRIDOR_WIDTH, 0.16, 0.14, MAT.beam, 0, CEILING - 0.08, z)
+    const beam = tiled(box(z > 0 ? ENTRANCE_WIDTH : CORRIDOR_WIDTH, 0.22, 0.2, MAT.timber, 0, CEILING - 0.11, z), 1.2)
     beam.castShadow = false
     group.add(beam)
   }
 
-  // Entrance walls: plaster above oak panelling, a window in the right wall.
-  const wallPlaster = plaster()
-  const wallMat = new THREE.MeshStandardMaterial({ map: wallPlaster, roughness: 0.95 })
-  const panelMat = new THREE.MeshStandardMaterial({ map: shelfWoodV, roughness: 0.6 })
+  // Entrance walls clad in weathered boards, a window in the right wall and a log niche in the left one.
+  const wallMat = surfaceMaterial(chaletBoards(), 1.6, 0.85)
   const wallT = WINDOW.depth
+  const wall = (w: number, h: number, d: number, x: number, y: number, z: number) => group.add(tiled(box(w, h, d, wallMat, x, y, z)))
+  const wallWithOpening = (x: number, hole: { z: number; width: number; bottom: number; top: number }) => {
+    const z0 = hole.z - hole.width / 2
+    const z1 = hole.z + hole.width / 2
+    wall(wallT, CEILING, z0, x, CEILING / 2, z0 / 2)
+    wall(wallT, CEILING, ENTRANCE_DEPTH - z1, x, CEILING / 2, (z1 + ENTRANCE_DEPTH) / 2)
+    wall(wallT, hole.bottom, hole.width, x, hole.bottom / 2, hole.z)
+    wall(wallT, CEILING - hole.top, hole.width, x, (hole.top + CEILING) / 2, hole.z)
+  }
   const wz0 = WINDOW.z - WINDOW.width / 2
   const wz1 = WINDOW.z + WINDOW.width / 2
-  group.add(box(wallT, CEILING, ENTRANCE_DEPTH, wallMat, -EHALF - wallT / 2, CEILING / 2, ENTRANCE_DEPTH / 2))
-  const rx = EHALF + wallT / 2
-  group.add(box(wallT, CEILING, wz0, wallMat, rx, CEILING / 2, wz0 / 2))
-  group.add(box(wallT, CEILING, ENTRANCE_DEPTH - wz1, wallMat, rx, CEILING / 2, (wz1 + ENTRANCE_DEPTH) / 2))
-  group.add(box(wallT, WINDOW.bottom, WINDOW.width, wallMat, rx, WINDOW.bottom / 2, WINDOW.z))
-  group.add(box(wallT, CEILING - WINDOW.top, WINDOW.width, wallMat, rx, (WINDOW.top + CEILING) / 2, WINDOW.z))
-  group.add(box(ENTRANCE_WIDTH + 0.7, CEILING, 0.2, wallMat, 0, CEILING / 2, ENTRANCE_DEPTH + 0.1))
+  wallWithOpening(-EHALF - wallT / 2, NICHE)
+  wallWithOpening(EHALF + wallT / 2, WINDOW)
+  wall(ENTRANCE_WIDTH + 0.7, CEILING, 0.2, 0, CEILING / 2, ENTRANCE_DEPTH + 0.1)
   // Front wall where the corridor begins.
   const front = EHALF - HALF
-  for (const side of [-1, 1]) group.add(box(front, CEILING, 0.24, wallMat, side * (HALF + front / 2), CEILING / 2, 0.12))
-  // Panelling below a dado rail, kept under the window sill.
-  const railY = WINDOW.bottom - 0.1
-  for (const side of [-1, 1]) {
-    for (let z = 0.6; z < ENTRANCE_DEPTH; z += 0.7) {
-      group.add(box(0.02, railY - 0.2, 0.62, panelMat, side * (EHALF - 0.01), railY / 2 + 0.06, z))
-    }
-    group.add(box(0.03, 0.06, ENTRANCE_DEPTH - 0.24, MAT.beam, side * (EHALF - 0.015), railY, ENTRANCE_DEPTH / 2 + 0.12))
-    group.add(box(front - 0.1, railY - 0.2, 0.02, panelMat, side * (HALF + front / 2), railY / 2 + 0.06, 0.25))
-    group.add(box(front, 0.06, 0.03, MAT.beam, side * (HALF + front / 2), railY, 0.255))
-  }
+  for (const side of [-1, 1]) wall(front, CEILING, 0.24, side * (HALF + front / 2), CEILING / 2, 0.12)
+  group.add(buildLogNiche())
+
   // Door behind the start position. It swings into the room on its right-hand hinge; behind it is daylight.
   const door = new THREE.Group()
   door.position.set(DOOR.hingeX, 0, ENTRANCE_DEPTH - 0.03)
@@ -196,12 +221,12 @@ export function buildRoom(): RoomParts {
   const rugMaps = rugTexture()
   const rug = new THREE.Mesh(new RoundedBoxGeometry(2.3, 0.014, 1.6, 2, 0.006), new THREE.MeshStandardMaterial({ map: rugMaps.map, bumpMap: rugMaps.bump, bumpScale: 3, roughness: 1 }))
   rug.rotation.y = 0.5
-  rug.position.set(-1.0, 0.007, 3.15)
+  rug.position.set(-1.4, 0.007, 3.15)
   rug.receiveShadow = true
   group.add(rug)
 
   const chair = buildArmchair()
-  chair.position.set(-1.45, 0, 3.4)
+  chair.position.set(-1.85, 0, 3.4)
   chair.rotation.y = Math.PI / 2 + 0.5
   group.add(chair)
 
@@ -258,7 +283,7 @@ export function buildRoom(): RoomParts {
   const glow = new THREE.PointLight('#ffb766', 1.2, 3, 2)
   glow.position.set(0, 1.75, 0)
   lamp.add(glow)
-  lamp.position.set(-1.95, 0, 4.05)
+  lamp.position.set(-2.35, 0, 4.05)
   group.add(lamp)
 
   group.add(buildCrate())
@@ -277,19 +302,21 @@ export function buildRoom(): RoomParts {
     l.rotation.set(prnd(), a, prnd() * 0.6)
     plant.add(l)
   }
-  plant.position.set(-EHALF + 0.4, 0, 0.6)
+  plant.position.set(-HALF - 0.55, 0, 0.5)
   group.add(plant)
 
+  const fireplace = buildFireplace()
+  group.add(fireplace.group)
+
   // Pendant lamps down the corridor. Only the near ones cast shadows.
-  const glassMat = new THREE.MeshStandardMaterial({ color: '#284a3a', roughness: 0.35, metalness: 0.4, side: THREE.DoubleSide })
+  const shadeFabric = new THREE.MeshStandardMaterial({ color: '#f4ece0', emissive: '#ffd9a0', emissiveIntensity: 0.55, roughness: 0.95, side: THREE.DoubleSide })
   for (let i = 0; i < LAMP_COUNT; i += 1) {
     const z = LAMP_START - i * LAMP_SPACING
     const pendant = new THREE.Group()
     pendant.add(cylinder(0.006, 0.006, 0.55, MAT.iron, 0, CEILING - 0.275, 0, 6))
-    pendant.add(cylinder(0.05, 0.05, 0.06, MAT.brass, 0, CEILING - 0.58, 0, 16))
-    const glass = cylinder(0.07, 0.2, 0.2, glassMat, 0, CEILING - 0.7, 0, 32, true)
-    glass.castShadow = false
-    pendant.add(glass)
+    pendant.add(cylinder(0.03, 0.03, 0.05, MAT.iron, 0, CEILING - 0.6, 0, 16))
+    // Linen drum shade.
+    pendant.add(cylinder(0.19, 0.19, 0.24, shadeFabric, 0, CEILING - 0.7, 0, 32, true))
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 12), new THREE.MeshBasicMaterial({ color: '#fff0c8' }))
     bulb.position.y = CEILING - 0.76
     bulb.userData.keep = true
@@ -329,6 +356,7 @@ export function buildRoom(): RoomParts {
     floor,
     lampLights,
     door,
+    fire: fireplace.fire,
     sky: outdoor.sky,
     moon: outdoor.moon,
     sun: outdoor.sun,
@@ -341,7 +369,149 @@ export function buildRoom(): RoomParts {
   }
 }
 
-/** Soft wool rug: warm cream with a fine weave and a slim rust border. */
+export interface Fire {
+  /** The fire's light into the room; `userData.base` is its resting intensity. */
+  light: THREE.PointLight
+  /** Flame sprites with their resting size, position and phase in userData. */
+  flames: THREE.Sprite[]
+  embers: THREE.MeshBasicMaterial
+}
+
+/** Resting brightness of the fire's light; it flickers gently around this. */
+export const FIRE_INTENSITY = 4.5
+
+/** Where the fireplace stands: against the left entrance wall, between the plant and the reading nook. */
+export const FIREPLACE = { z: 1.6, width: 1.5, depth: 0.55 }
+
+/**
+ * A chalet fireplace: a column of dry-stacked grey stone up to the ceiling, a glass-fronted firebox in a
+ * granite frame and an old timber beam as mantel. Built facing +z, then turned to face into the room.
+ */
+function buildFireplace(): { group: THREE.Group; fire: Fire } {
+  const group = new THREE.Group()
+  const { width, depth } = FIREPLACE
+  const stone = surfaceMaterial(stackedStone(), 3, 0.95)
+  const granitMat = new THREE.MeshStandardMaterial({ map: granite(), roughness: 0.55 })
+  const soot = new THREE.MeshStandardMaterial({ color: '#141110', roughness: 1 })
+  const bark = new THREE.MeshStandardMaterial({ color: '#2e2119', roughness: 1 })
+  const oldWood = new THREE.MeshStandardMaterial({ map: woodGrain([112, 84, 58], true, 71), roughness: 0.9 })
+  const opening = { w: 0.95, h: 0.56, y: 0.56 }
+  const pillar = (width - opening.w) / 2
+  const top = opening.y + opening.h
+
+  // Stone column around the opening, up to the ceiling.
+  group.add(tiled(box(width, opening.y, depth, stone, 0, opening.y / 2, depth / 2)))
+  for (const side of [-1, 1]) group.add(tiled(box(pillar, opening.h, depth, stone, side * (opening.w / 2 + pillar / 2), opening.y + opening.h / 2, depth / 2)))
+  group.add(tiled(box(width, CEILING - top, depth, stone, 0, (top + CEILING) / 2, depth / 2)))
+
+  // Firebox: sooty inside, a granite frame and ledge, glass in front.
+  const inner = depth - 0.1
+  group.add(box(opening.w, opening.h, 0.04, soot, 0, opening.y + opening.h / 2, 0.1))
+  for (const side of [-1, 1]) group.add(box(0.04, opening.h, inner, soot, side * (opening.w / 2 - 0.02), opening.y + opening.h / 2, 0.1 + inner / 2))
+  group.add(box(opening.w, 0.04, inner, soot, 0, top - 0.02, 0.1 + inner / 2))
+  group.add(box(opening.w, 0.02, inner, soot, 0, opening.y + 0.01, 0.1 + inner / 2))
+  group.add(box(opening.w + 0.12, 0.06, 0.04, granitMat, 0, top + 0.03, depth + 0.02))
+  for (const side of [-1, 1]) group.add(box(0.06, opening.h, 0.04, granitMat, side * (opening.w / 2 + 0.03), opening.y + opening.h / 2, depth + 0.02))
+  group.add(box(opening.w + 0.36, 0.05, depth + 0.16, granitMat, 0, opening.y - 0.025, (depth + 0.16) / 2))
+  const glassMat = new THREE.MeshStandardMaterial({ color: '#b8c8cf', transparent: true, opacity: 0.14, roughness: 0.05, metalness: 0.5, depthWrite: false })
+  glassMat.userData.outlineParameters = { visible: false }
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(opening.w, opening.h), glassMat)
+  glass.position.set(0, opening.y + opening.h / 2, depth + 0.005)
+  glass.userData.keep = true
+  group.add(glass)
+
+  // An old hand-hewn beam as mantel, with a candle on it.
+  const beamTop = top + 0.06 + 0.28
+  group.add(tiled(box(width + 0.14, 0.28, 0.3, oldWood, 0, top + 0.06 + 0.14, depth + 0.04), 1.2))
+  group.add(cylinder(0.03, 0.03, 0.14, new THREE.MeshStandardMaterial({ color: '#f3ead6', roughness: 0.7 }), 0.5, beamTop + 0.07, depth + 0.04))
+
+  // Logs on the firebox floor, embers underneath, flames on top.
+  const floorY = opening.y + 0.02
+  for (const [x, y, rz] of [[-0.14, 0.05, 0.15], [0.14, 0.05, -0.12], [0, 0.12, 0]] as const) {
+    const log = cylinder(0.045, 0.05, 0.5, bark, x, floorY + y, 0.1 + inner / 2, 12)
+    log.rotation.set(0, 0.35 * Math.sign(x || 1), Math.PI / 2 + rz)
+    group.add(log)
+  }
+  // Grey ash on the firebox floor, with a soft red glow of embers under the logs.
+  group.add(box(opening.w - 0.1, 0.012, inner - 0.08, new THREE.MeshStandardMaterial({ color: '#4a4440', roughness: 1 }), 0, floorY + 0.006, 0.1 + inner / 2))
+  const embers = new THREE.MeshBasicMaterial({ map: softGlow(), color: '#ff5a14', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false })
+  embers.userData.outlineParameters = { visible: false }
+  const emberBed = new THREE.Mesh(new THREE.PlaneGeometry(opening.w - 0.2, inner - 0.1), embers)
+  emberBed.rotation.x = -Math.PI / 2
+  emberBed.position.set(0, floorY + 0.03, 0.1 + inner / 2)
+  emberBed.userData.keep = true
+  group.add(emberBed)
+  // A warm haze around the flames, as seen through the glass.
+  const haze = new THREE.Sprite(new THREE.SpriteMaterial({ map: softGlow(), color: '#ff8a3a', transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }))
+  haze.scale.set(0.8, 0.5, 1)
+  haze.position.set(0, floorY + 0.2, 0.1 + inner / 2 + 0.05)
+  group.add(haze)
+  // Soft flame tongues as sprites that always face the viewer, layered from the back to the front.
+  const flameMap = flameTexture()
+  const flames: THREE.Sprite[] = []
+  const tongues = [
+    { x: -0.17, z: -0.05, w: 0.26, h: 0.3 },
+    { x: 0.16, z: -0.04, w: 0.24, h: 0.27 },
+    { x: -0.04, z: -0.02, w: 0.32, h: 0.4 },
+    { x: 0.07, z: 0.01, w: 0.28, h: 0.34 },
+    { x: -0.11, z: 0.03, w: 0.22, h: 0.22 },
+    { x: 0.12, z: 0.04, w: 0.2, h: 0.2 },
+    { x: 0, z: 0.05, w: 0.36, h: 0.16 },
+  ]
+  tongues.forEach((tongue, i) => {
+    const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameMap, color: '#ffffff', transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }))
+    flame.center.set(0.5, 0)
+    flame.scale.set(tongue.w, tongue.h, 1)
+    flame.position.set(tongue.x, floorY + 0.06, 0.1 + inner / 2 + tongue.z)
+    flame.userData = { ...tongue, y: floorY + 0.06, z: flame.position.z, phase: i * 2.3 + 0.7 }
+    group.add(flame)
+    flames.push(flame)
+  })
+  const light = new THREE.PointLight('#ff9a52', FIRE_INTENSITY, 9, 1.5)
+  light.position.set(0, opening.y + 0.3, depth + 0.35)
+  light.userData.base = FIRE_INTENSITY
+  group.add(light)
+
+  // Face into the room from the left wall.
+  group.rotation.y = Math.PI / 2
+  group.position.set(-EHALF, 0, FIREPLACE.z)
+  return { group, fire: { light, flames, embers } }
+}
+
+/** The recess in the left wall, black inside, stacked full of split logs with their cut ends showing. */
+function buildLogNiche(): THREE.Group {
+  const group = new THREE.Group()
+  const { z, width, bottom, top, depth } = NICHE
+  const h = top - bottom
+  const black = new THREE.MeshStandardMaterial({ color: '#121010', roughness: 0.9 })
+  const x0 = -EHALF
+  group.add(box(0.02, h, width, black, x0 - depth, bottom + h / 2, z))
+  for (const side of [-1, 1]) group.add(box(depth, h, 0.02, black, x0 - depth / 2, bottom + h / 2, z + side * (width / 2 - 0.01)))
+  group.add(box(depth, 0.02, width, black, x0 - depth / 2, bottom + 0.01, z))
+  group.add(box(depth, 0.02, width, black, x0 - depth / 2, top - 0.01, z))
+  const bark = new THREE.MeshStandardMaterial({ color: '#6b4a2e', roughness: 0.95 })
+  const cut = new THREE.MeshStandardMaterial({ color: '#d2a86f', roughness: 0.9 })
+  const rnd = random(77)
+  let y = bottom + 0.02
+  for (let row = 0; y < top - 0.12; row += 1) {
+    const r = 0.055 + rnd() * 0.015
+    const count = Math.floor((width - 0.04) / (2 * r + 0.01))
+    for (let k = 0; k < count; k += 1) {
+      // Split logs: wedge-shaped from few radial segments, or round.
+      const segments = rnd() < 0.6 ? 3 + Math.floor(rnd() * 2) : 9
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(r, r, depth - 0.03, segments), [bark, cut, cut])
+      // Spin about its own axis, then lie it along x with the cut ends facing the room.
+      log.rotation.set(0, rnd() * Math.PI, Math.PI / 2, 'ZYX')
+      log.position.set(x0 - depth / 2 + 0.005, y + r, z - width / 2 + 0.03 + r + k * (2 * r + 0.01) + (row % 2) * 0.02)
+      log.castShadow = true
+      log.receiveShadow = true
+      group.add(log)
+    }
+    y += 2 * r * 0.88
+  }
+  return group
+}
+
 function rugTexture(): { map: THREE.CanvasTexture; bump: THREE.CanvasTexture } {
   const w = 1024, h = 744
   const c = document.createElement('canvas'); c.width = w; c.height = h
