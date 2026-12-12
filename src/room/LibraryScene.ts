@@ -717,18 +717,24 @@ export class LibraryScene {
     const tail = this.room.cat.getObjectByName('tail')
     if (tail) tail.rotation.y = tail.userData.baseRot + Math.sin(time * 0.7) * 0.04
 
-    // Fire: a calm flicker. Slow, overlapping waves move the flames and the light in the room together.
+    // Fire: flames lick quickly and unevenly; the light in the room flickers with them.
     const fire = this.room.fire
-    const wave = (t: number, phase: number) => Math.sin(t * 1.7 + phase) * 0.5 + Math.sin(t * 2.9 + phase * 1.7) * 0.3 + Math.sin(t * 4.3 + phase * 0.6) * 0.2
-    const glow = wave(time, 0)
-    fire.light.intensity = (fire.light.userData.base as number) * (1 + glow * 0.07)
-    fire.embers.opacity = 0.85 + glow * 0.1
+    // Overlapping waves at unrelated frequencies never line up, so the fire never looks like it repeats.
+    const wave = (t: number, phase: number) =>
+      Math.sin(t * 3.1 + phase) * 0.35 + Math.sin(t * 5.7 + phase * 1.7) * 0.3 + Math.sin(t * 9.3 + phase * 0.6) * 0.2 + Math.sin(t * 14.9 + phase * 2.3) * 0.15
+    const glow = wave(time, 0) * 0.7 + Math.sin(time * 1.3) * 0.3
+    const base = fire.light.userData.base as number
+    fire.light.intensity = base * (1 + glow * 0.4)
+    // A slightly wandering light makes the shadows in the room move like real firelight.
+    const home = fire.light.userData.home as THREE.Vector3
+    fire.light.position.set(home.x + Math.sin(time * 4.7) * 0.04, home.y + wave(time, 3) * 0.03, home.z)
+    fire.embers.opacity = 0.8 + glow * 0.15
     for (const flame of fire.flames) {
       const d = flame.userData as { x: number; y: number; z: number; w: number; h: number; phase: number }
       const lick = wave(time, d.phase)
-      flame.scale.set(d.w * (1 - lick * 0.05), d.h * (1 + lick * 0.12 + glow * 0.04), 1)
-      flame.position.x = d.x + Math.sin(time * 1.1 + d.phase) * 0.008
-      flame.material.opacity = 0.78 + lick * 0.08
+      flame.scale.set(d.w * (1 - lick * 0.1), d.h * (1 + lick * 0.3 + glow * 0.08), 1)
+      flame.position.x = d.x + Math.sin(time * 3.7 + d.phase) * 0.015
+      flame.material.opacity = 0.75 + lick * 0.15
     }
 
     this.room.steam.forEach((puff, i) => {

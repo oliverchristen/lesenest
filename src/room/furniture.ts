@@ -378,7 +378,7 @@ export interface Fire {
 }
 
 /** Resting brightness of the fire's light; it flickers gently around this. */
-export const FIRE_INTENSITY = 4.5
+export const FIRE_INTENSITY = 7
 
 /** Where the fireplace stands: against the left entrance wall, between the plant and the reading nook. */
 export const FIREPLACE = { z: 1.6, width: 1.5, depth: 0.55 }
@@ -467,9 +467,10 @@ function buildFireplace(): { group: THREE.Group; fire: Fire } {
     group.add(flame)
     flames.push(flame)
   })
-  const light = new THREE.PointLight('#ff9a52', FIRE_INTENSITY, 9, 1.5)
+  const light = new THREE.PointLight('#ff9a52', FIRE_INTENSITY, 11, 1.3)
   light.position.set(0, opening.y + 0.3, depth + 0.35)
   light.userData.base = FIRE_INTENSITY
+  light.userData.home = light.position.clone()
   group.add(light)
 
   // Face into the room from the left wall.
