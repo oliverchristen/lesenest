@@ -70,10 +70,10 @@ from a new host, add that host there, or the browser blocks it.
 The scanner first reads a cover on the device (Tesseract, served from `dist/ocr/`). When that finds no title,
 signed-in users can, after a confirmation, have the photo read by Claude through the Edge Function
 `supabase/functions/read-cover`. The Anthropic API key lives only in the function's secrets; each user gets
-30 readings a day (`supabase/migrations/20261212170000_cover_readings.sql`).
+100 readings a day (`supabase/migrations/20261212170000_cover_readings.sql`).
 
 1. Create an API key at [platform.claude.com](https://platform.claude.com) (API keys) and set up billing there.
-   A reading costs well under one cent.
+   A reading costs about a tenth of a Rappen.
 2. GitHub → repository secret `ANTHROPIC_API_KEY` with that key. CI copies it into the function's secrets in
    Supabase on every deployment, so it is kept in one place with the other secrets.
 3. Supabase → **SQL Editor**: run `supabase/migrations/20261212170000_cover_readings.sql`.

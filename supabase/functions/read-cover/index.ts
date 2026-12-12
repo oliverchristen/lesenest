@@ -12,7 +12,7 @@ import { z } from 'npm:zod@4'
 
 /** Photos larger than this (base64, about 1.5 MB of JPEG) are refused; the app sends ~1024 px. */
 const MAX_IMAGE_CHARS = 2_000_000
-const DAILY_LIMIT = 30
+const DAILY_LIMIT = 100
 
 const Cover = z.object({
   found: z.boolean().describe('false when the photo shows no book cover or no readable title'),
@@ -57,9 +57,9 @@ Deno.serve(async (req) => {
 
   try {
     const response = await anthropic.messages.parse({
-      model: 'claude-opus-5-5',
+      model: 'claude-haiku-5-5',
       max_tokens: 1024,
-      // Reading a cover is a simple task: low effort keeps it quick and cheap.
+      // Reading a cover is a simple task: Haiku at low effort is quick and cheap.
       output_config: { effort: 'low', format: zodOutputFormat(Cover) },
       messages: [{
         role: 'user',
