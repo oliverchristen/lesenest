@@ -8,6 +8,7 @@ import { LibraryView } from './components/LibraryView'
 import { SearchView } from './components/SearchView'
 import { UI_LANGUAGES } from './i18n'
 import { useLibrary } from './library/useLibrary'
+import { appUrl, canShareApp, shareApp } from './ui/share'
 import { routeFromHash, type Route, type View } from './navigation/routes'
 import type { Book } from './types'
 
@@ -64,6 +65,14 @@ export default function App() {
     document.title = t('app.title')
   }, [t, i18n.language])
 
+  // Share the app itself: the phone's share sheet, or a copied link on computers.
+  const share = async () => {
+    const url = appUrl(window.location)
+    const result = await shareApp({ title: t('app.title'), text: t('app.shareText'), url })
+    if (result === 'copied') setToast(t('app.linkCopied'))
+    else if (result === 'failed') setToast(t('app.shareFailed', { url }))
+  }
+
   useEffect(() => {
     if (!toast) return
     const id = setTimeout(() => setToast(null), 2600)
@@ -96,6 +105,14 @@ export default function App() {
             {UI_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.code.toUpperCase()} · {l.label}</option>)}
           </select>
         </label>
+        {canShareApp(window.location) && (
+          <button type="button" className="share-button" onClick={share} aria-label={t('app.share')} title={t('app.share')}>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" />
+              <path d="M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2" />
+            </svg>
+          </button>
+        )}
         {backend && <AccountMenu backend={backend} account={account} syncStatus={library.syncStatus} onRetry={library.retrySync} />}
         </div>
       </header>

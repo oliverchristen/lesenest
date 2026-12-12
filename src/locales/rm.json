@@ -2,7 +2,11 @@
   "app": {
     "title": "Lesenest",
     "uiLanguage": "Lingua da l'app",
-    "tagline": "Chattar cudeschs, als rimnar e leger cumadaivlamain."
+    "tagline": "Chattar cudeschs, als rimnar e leger cumadaivlamain.",
+    "share": "Parter l'app",
+    "shareText": "Lesenest – chattar, rimnar e leger cudeschs da bun ruaus.",
+    "linkCopied": "Link copià. Ussa pos ti l'encollar e trametter.",
+    "shareFailed": "Parta quest link: {{url}}"
   },
   "nav": {
     "discover": "Scuvrir",

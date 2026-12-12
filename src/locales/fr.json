@@ -2,7 +2,11 @@
   "app": {
     "title": "Lesenest",
     "uiLanguage": "Langue de l'app",
-    "tagline": "Trouver des livres, les collectionner et lire bien au chaud."
+    "tagline": "Trouver des livres, les collectionner et lire bien au chaud.",
+    "share": "Partager l'app",
+    "shareText": "Lesenest – trouver, collectionner et lire des livres bien au chaud.",
+    "linkCopied": "Lien copié. Tu peux maintenant le coller et l'envoyer.",
+    "shareFailed": "Partage ce lien : {{url}}"
   },
   "nav": {
     "discover": "Découvrir",

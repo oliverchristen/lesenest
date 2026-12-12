@@ -2,7 +2,11 @@
   "app": {
     "title": "Lesenest",
     "uiLanguage": "Sprache der App",
-    "tagline": "Bücher finden, sammeln und gemütlich lesen."
+    "tagline": "Bücher finden, sammeln und gemütlich lesen.",
+    "share": "App teilen",
+    "shareText": "Lesenest – Bücher finden, sammeln und gemütlich lesen.",
+    "linkCopied": "Link kopiert. Du kannst ihn jetzt einfügen und verschicken.",
+    "shareFailed": "Teile diesen Link: {{url}}"
   },
   "nav": {
     "discover": "Entdecken",

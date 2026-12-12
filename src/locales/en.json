@@ -2,7 +2,11 @@
   "app": {
     "title": "Lesenest",
     "uiLanguage": "App language",
-    "tagline": "Find books, collect them and read in comfort."
+    "tagline": "Find books, collect them and read in comfort.",
+    "share": "Share app",
+    "shareText": "Lesenest – find, collect and cosily read books.",
+    "linkCopied": "Link copied. You can paste it and send it now.",
+    "shareFailed": "Share this link: {{url}}"
   },
   "nav": {
     "discover": "Discover",
