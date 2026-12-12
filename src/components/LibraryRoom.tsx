@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Library } from '../library/useLibrary'
 import type { ReadingStatus } from '../types'
@@ -9,6 +9,7 @@ import { shelfLabel } from '../library/labels'
 import type { LibraryScene, Weather } from '../room/LibraryScene'
 import { DEFAULT_ROOM_THEME, ROOM_THEMES, type RoomThemeId } from '../room/themes'
 import { LocationDenied, fetchLiveWeather } from '../weather/live'
+import { SMALL_TOUCH_SCREEN, TOUCH_SCREEN, useMediaQuery } from '../ui/useMediaQuery'
 
 const THEME_KEY = 'my-library/room-theme'
 
@@ -50,10 +51,17 @@ interface Props {
   onUnavailable: () => void
   /** The visitor walked out through the door. */
   onLeave: () => void
+  /** Filters and the view switch: on phones the room fills the screen, so they move into its menu. */
+  extras?: ReactNode
 }
 
-export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavailable, onLeave }: Props) {
+export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavailable, onLeave, extras }: Props) {
   const { t } = useTranslation()
+  // On phones the room fills the whole screen, so wiping never has to scroll the page past it.
+  const immersive = useMediaQuery(SMALL_TOUCH_SCREEN)
+  const touch = useMediaQuery(TOUCH_SCREEN)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [hintSeen, setHintSeen] = useState(false)
   const mount = useRef<HTMLDivElement>(null)
   const scene = useRef<LibraryScene | null>(null)
   const [ready, setReady] = useState(false)
@@ -231,42 +239,59 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
   }
 
   return (
-    <div ref={room} className="room">
-      <div ref={mount} className="room-canvas" aria-label={t('room.label')} role="application" />
+    <div ref={room} className={immersive ? 'room room-immersive' : 'room'}>
+      <div
+        ref={mount}
+        className="room-canvas"
+        aria-label={t('room.label')}
+        role="application"
+        onPointerDown={() => { setHintSeen(true); setMenuOpen(false) }}
+      />
       {hover && (
         <div className="room-tooltip" style={{ left: hover.x, top: hover.y }}>{hover.label}</div>
       )}
       <div className="room-controls">
-        <button type="button" onClick={() => scene.current?.goToEntrance()}>{t('room.entrance')}</button>
-        <label className="room-shelf-select">
-          <span className="sr-only">{t('room.goToShelf')}</span>
-          <select value="" onChange={(e) => { if (e.target.value) scene.current?.goToShelf(e.target.value) }}>
-            <option value="">{t('room.goToShelf')}</option>
-            {library.shelves.map((s) => <option key={s.id} value={s.id}>{labels.get(s.id)}</option>)}
-          </select>
-        </label>
-        <label className="room-shelf-select">
-          <span className="sr-only">{t('room.weather')}</span>
-          <select value={weatherMode} onChange={(e) => chooseWeather(e.target.value)}>
-            <option value="live">
-              {t('room.weather')}: {t('weather.live')}{weatherMode === 'live' && liveWeather ? ` (${t(`weather.${liveWeather}`)})` : ''}
-            </option>
-            {WEATHERS.map((w) => <option key={w} value={w}>{t('room.weather')}: {t(`weather.${w}`)}</option>)}
-          </select>
-        </label>
-        <button type="button" onClick={() => { if (document.fullscreenElement) void document.exitFullscreen(); onAddShelf() }}>+ {t('library.addShelf')}</button>
-        <label className="room-shelf-select">
-          <span className="sr-only">{t('room.theme')}</span>
-          <select value={theme} onChange={(e) => changeTheme(e.target.value as RoomThemeId)}>
-            {(Object.keys(ROOM_THEMES) as RoomThemeId[]).map((id) => <option key={id} value={id}>{t('room.theme')}: {t(`themes.${id}`)}</option>)}
-          </select>
-        </label>
-        {document.fullscreenEnabled && (
+        <button type="button" className="room-menu-button" aria-expanded={menuOpen} aria-controls="room-menu" onClick={() => setMenuOpen((o) => !o)}>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+            {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+          </svg>
+          {menuOpen ? t('room.closeMenu') : t('room.menu')}
+        </button>
+        {document.fullscreenEnabled && !immersive && (
           <button type="button" className="room-fullscreen" onClick={toggleFullscreen}>
             {fullscreen ? t('room.exitFullscreen') : t('room.fullscreen')}
           </button>
         )}
       </div>
+      {menuOpen && (
+        <div id="room-menu" className="room-menu">
+          {immersive && extras}
+          <button type="button" onClick={() => { scene.current?.goToEntrance(); setMenuOpen(false) }}>{t('room.entrance')}</button>
+          <label className="room-shelf-select">
+            <span className="sr-only">{t('room.goToShelf')}</span>
+            <select value="" onChange={(e) => { if (e.target.value) { scene.current?.goToShelf(e.target.value); setMenuOpen(false) } }}>
+              <option value="">{t('room.goToShelf')}</option>
+              {library.shelves.map((s) => <option key={s.id} value={s.id}>{labels.get(s.id)}</option>)}
+            </select>
+          </label>
+          <label className="room-shelf-select">
+            <span className="sr-only">{t('room.weather')}</span>
+            <select value={weatherMode} onChange={(e) => chooseWeather(e.target.value)}>
+              <option value="live">
+                {t('room.weather')}: {t('weather.live')}{weatherMode === 'live' && liveWeather ? ` (${t(`weather.${liveWeather}`)})` : ''}
+              </option>
+              {WEATHERS.map((w) => <option key={w} value={w}>{t('room.weather')}: {t(`weather.${w}`)}</option>)}
+            </select>
+          </label>
+          <label className="room-shelf-select">
+            <span className="sr-only">{t('room.theme')}</span>
+            <select value={theme} onChange={(e) => changeTheme(e.target.value as RoomThemeId)}>
+              {(Object.keys(ROOM_THEMES) as RoomThemeId[]).map((id) => <option key={id} value={id}>{t('room.theme')}: {t(`themes.${id}`)}</option>)}
+            </select>
+          </label>
+          <button type="button" onClick={() => { setMenuOpen(false); if (document.fullscreenElement) void document.exitFullscreen(); onAddShelf() }}>+ {t('library.addShelf')}</button>
+        </div>
+      )}
       {heldBook && (
         <BookDetail
           variant="book"
@@ -302,7 +327,7 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
           )}
         </div>
       )}
-      <p className="room-hint">{t('room.hint')}</p>
+      {(!immersive || (!hintSeen && !menuOpen)) && <p className="room-hint">{t(touch ? 'room.hintTouch' : 'room.hint')}</p>}
     </div>
   )
 }

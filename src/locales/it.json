@@ -109,11 +109,14 @@
     "goToShelf": "Vai allo scaffale …",
     "weather": "Meteo",
     "hint": "Trascina per guardarti intorno · Tocca il pavimento per andarci · Rotella o W A S D per camminare · Tocca un libro o un cartello",
+    "hintTouch": "Scorri per guardarti intorno · Tocca il pavimento per andarci · Allarga o avvicina due dita per camminare · Tocca un libro o un cartello",
     "unavailable": "Il tuo browser non può mostrare la stanza 3D, ecco l'elenco.",
     "theme": "Stile",
     "fullscreen": "Schermo intero",
     "exitFullscreen": "Esci da schermo intero",
-    "door": "Apri la porta: torna a Scopri"
+    "door": "Apri la porta: torna a Scopri",
+    "menu": "Menu",
+    "closeMenu": "Chiudi il menu"
   },
   "weather": {
     "snow": "Neve",

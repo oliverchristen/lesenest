@@ -109,11 +109,14 @@
     "goToShelf": "Tar la curuna …",
     "weather": "Aura",
     "hint": "Trair per guardar enturn · Tutgar il palantschieu per ir là · Rodella u W A S D per ir · Tutgar in cudesch u ina tavla",
+    "hintTouch": "Stritgar per guardar enturn · Tutgar il palantschieu per ir là · Derasar u stringher cun dus dets per ir · Tutgar in cudesch u ina tavla",
     "unavailable": "Tes navigatur na po betg mussar la stanza 3D, perquai vesas ti la glista.",
     "theme": "Stil",
     "fullscreen": "Maletg entir",
     "exitFullscreen": "Finir il maletg entir",
-    "door": "Avrir l’isch: enavos a Scuvrir"
+    "door": "Avrir l’isch: enavos a Scuvrir",
+    "menu": "Menu",
+    "closeMenu": "Serrar il menu"
   },
   "weather": {
     "snow": "Naiv",

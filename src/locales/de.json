@@ -109,11 +109,14 @@
     "goToShelf": "Zum Regal …",
     "weather": "Wetter",
     "hint": "Ziehen zum Umschauen · Boden antippen zum Hingehen · Mausrad oder W A S D zum Laufen · Buch oder Schild antippen",
+    "hintTouch": "Wischen zum Umschauen · Boden antippen zum Hingehen · Mit zwei Fingern spreizen oder zusammenziehen zum Laufen · Buch oder Schild antippen",
     "unavailable": "Dein Browser kann den 3D-Raum nicht anzeigen, deshalb siehst du die Liste.",
     "theme": "Stil",
     "fullscreen": "Vollbild",
     "exitFullscreen": "Vollbild beenden",
-    "door": "Tür öffnen: zurück zu Entdecken"
+    "door": "Tür öffnen: zurück zu Entdecken",
+    "menu": "Menü",
+    "closeMenu": "Menü schliessen"
   },
   "weather": {
     "snow": "Schnee",

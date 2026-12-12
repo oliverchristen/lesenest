@@ -84,6 +84,10 @@ export class LibraryScene {
   private leaving: number | null = null
   private doorLabel = ''
   private keys = new Set<string>()
+  /** Fingers (and the mouse) on the canvas, for walking with two fingers. */
+  private touches = new Map<number, { x: number; y: number }>()
+  /** Distance between two fingers while walking with them, otherwise null. */
+  private pinch: number | null = null
   private drag: { x: number; y: number; moved: boolean; id: number } | null = null
   private clock = new THREE.Clock()
   private frame = 0
@@ -399,11 +403,31 @@ export class LibraryScene {
   // ---------- input ----------
 
   private onPointerDown = (e: PointerEvent) => {
-    this.drag = { x: e.clientX, y: e.clientY, moved: false, id: e.pointerId }
+    this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
     this.renderer.domElement.setPointerCapture(e.pointerId)
+    // A second finger turns looking around into walking: spread the fingers to go forward, pinch to go back.
+    if (this.touches.size === 2) {
+      this.drag = null
+      this.pinch = this.fingerDistance()
+      return
+    }
+    if (this.pinch === null) this.drag = { x: e.clientX, y: e.clientY, moved: false, id: e.pointerId }
+  }
+
+  private fingerDistance(): number {
+    const [a, b] = [...this.touches.values()]
+    return Math.hypot(a.x - b.x, a.y - b.y)
   }
 
   private onPointerMove = (e: PointerEvent) => {
+    if (this.touches.has(e.pointerId)) this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (this.pinch !== null) {
+      if (this.touches.size < 2) return
+      const distance = this.fingerDistance()
+      this.walk((distance - this.pinch) * 0.012)
+      this.pinch = distance
+      return
+    }
     if (this.drag && this.drag.id === e.pointerId) {
       const dx = e.clientX - this.drag.x
       const dy = e.clientY - this.drag.y
@@ -417,10 +441,17 @@ export class LibraryScene {
       }
       return
     }
-    this.hover(e)
+    // Fingers do not hover; a label would stay stuck where the finger was lifted.
+    if (e.pointerType !== 'touch') this.hover(e)
   }
 
   private onPointerUp = (e: PointerEvent) => {
+    this.touches.delete(e.pointerId)
+    if (this.pinch !== null) {
+      // Walking ends with the last finger; no tap is counted for it.
+      if (this.touches.size === 0) this.pinch = null
+      return
+    }
     const drag = this.drag
     this.drag = null
     if (!drag || drag.moved) return
@@ -438,11 +469,22 @@ export class LibraryScene {
 
   private onPointerLeave = () => this.setHover(null, 0, 0)
 
+  private onPointerCancel = (e: PointerEvent) => {
+    this.touches.delete(e.pointerId)
+    if (this.touches.size === 0) this.pinch = null
+    if (this.drag?.id === e.pointerId) this.drag = null
+  }
+
   private onWheel = (e: WheelEvent) => {
     e.preventDefault()
+    this.walk(-e.deltaY * 0.004)
+  }
+
+  /** Steps forward (or back, when negative) in the direction the camera looks. */
+  private walk(distance: number): void {
     const forward = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw))
     const from = this.goal?.pos ?? this.camera.position
-    this.goal = { pos: this.clampPosition(from.clone().addScaledVector(forward, -e.deltaY * 0.004)) }
+    this.goal = { pos: this.clampPosition(from.clone().addScaledVector(forward, distance)) }
   }
 
   private onKeyDown = (e: KeyboardEvent) => {
@@ -463,6 +505,7 @@ export class LibraryScene {
     el.addEventListener('pointermove', this.onPointerMove)
     el.addEventListener('pointerup', this.onPointerUp)
     el.addEventListener('pointerleave', this.onPointerLeave)
+    el.addEventListener('pointercancel', this.onPointerCancel)
     el.addEventListener('wheel', this.onWheel, { passive: false })
     el.addEventListener('keydown', this.onKeyDown)
     el.addEventListener('keyup', this.onKeyUp)
@@ -475,6 +518,7 @@ export class LibraryScene {
     el.removeEventListener('pointermove', this.onPointerMove)
     el.removeEventListener('pointerup', this.onPointerUp)
     el.removeEventListener('pointerleave', this.onPointerLeave)
+    el.removeEventListener('pointercancel', this.onPointerCancel)
     el.removeEventListener('wheel', this.onWheel)
     el.removeEventListener('keydown', this.onKeyDown)
     el.removeEventListener('keyup', this.onKeyUp)

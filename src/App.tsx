@@ -39,6 +39,8 @@ export default function App() {
     const onHash = () => {
       const next = currentRoute()
       setRoute(next)
+      // A new page starts at its top, not where the last one was scrolled to.
+      window.scrollTo(0, 0)
       if (next !== 'privacy') setLastView(next)
     }
     window.addEventListener('hashchange', onHash)
