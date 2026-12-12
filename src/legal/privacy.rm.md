@@ -1,0 +1,88 @@
+# Decleraziun da protecziun da datas
+
+Stadi: ils 12 da december 2026
+
+Lesenest è ina app web per tschertgar cudeschs e manar tia atgna biblioteca. Nus elavurain uschè paucas datas persunalas sco pussaivel: nagina reclama, nagin tracking, nagins instruments d’analisa e nagins cookies per intents da marketing.
+
+Questa decleraziun sa drizza tenor la Lescha federala svizra davart la protecziun da datas (LPD) e, nua ch’ella vegn applitgada, tenor l’Ordinaziun generala davart la protecziun da datas da l’UE (DSGVO).
+
+## 1. Responsabel
+
+Oliver Christen, Svizra
+E-mail: [lesenest@proton.me](mailto:lesenest@proton.me)
+
+Per dumondas davart la protecziun da datas u per far valair tes dretgs, scriva a questa adressa.
+
+## 2. Utilisaziun senza conto
+
+Ti pos utilisar Lesenest senza conto. Tia biblioteca (cudeschs, curuns, status da lectura) e tias configuraziuns (lingua da l’app, stil da la stanza) vegnan lura memorisadas mo en la memoria da tes navigatur (localStorage) sin tes apparat. Ellas na vegnan betg transmessas a nus. Ti las pos stizzar da tut temp cun stizzar las datas da la website en tes navigatur.
+
+## 3. Hosting da la website
+
+La website vegn furnida via Cloudflare Pages (Cloudflare, Inc., USA). Cun l’avrir elavura Cloudflare datas tecnicamain necessarias sco tia adressa IP, data ed ura, l’adressa clamada sco er infurmaziuns davart navigatur ed apparat, per furnir la pagina e la proteger cunter attaccas. Nus n’avain betg activà statisticas da visitaders (Web Analytics) tar Cloudflare.
+
+Ulteriuras infurmaziuns: [decleraziun da protecziun da datas da Cloudflare](https://www.cloudflare.com/privacypolicy/)
+
+## 4. Conto e sincronisaziun
+
+Sche ti fas in conto, vegn tia biblioteca sincronisada sin tut tes apparats. Per quai utilisain nus Supabase (Supabase, Inc., USA). La banca da datas sa chatta en in center da calculaziun a **Turitg, Svizra** (Amazon Web Services, regiun eu-central-2).
+
+Nus elavurain:
+
+- tia adressa dad e-mail ed ina ID interna dal conto,
+- il temp da la registraziun e da las annunzias sco er datas da protocol tecnicas (p. ex. adressa IP) per la segirezza da l’annunzia,
+- il cuntegn da tia biblioteca: indicaziuns dals cudeschs, curuns, status da lectura e cura che ti has agiuntà in cudesch.
+
+**Annunzia cun colliaziun per e-mail:** Per t’annunziar ta tramettain nus ina colliaziun a tia adressa dad e-mail. La spediziun fa Supabase u in servetsch dad e-mail incumbensà da nus. I na vegn memorisà nagin pled-clav.
+
+**Datas d’annunzia en il navigatur:** Per che ti restias annunzià, memorisescha l’app in token d’annunzia en il localStorage da tes navigatur, ensemen cun ina copia locala da tia biblioteca, per ch’ella chargia svelt.
+
+**Protecziun d’access:** Mintga endataziun en la banca da datas è colliada cun tes conto. La banca da datas lubescha mo access annunziads cun tes conto.
+
+**Stizzar:** Sche ti vuls laschar stizzar tes conto, scriva a nus (guarda cifra 1). Cun il conto vegnan er stizzadas tut las endataziuns da tia biblioteca.
+
+Ulteriuras infurmaziuns: [decleraziun da protecziun da datas da Supabase](https://supabase.com/privacy)
+
+## 5. Tschertga da cudeschs e cuvertas
+
+Cura che ti tschertgas, trametta tes navigatur ils terms da tschertga directamain a catalogs publics da cudeschs. Quests purschiders retschaivan tia adressa IP, la dumonda e infurmaziuns davart il navigatur:
+
+- Open Library ed Internet Archive (Internet Archive, USA), er per cuvertas e descripziuns: [protecziun da datas](https://archive.org/about/terms.php)
+- Biblioteca naziunala tudestga (Germania): [protecziun da datas](https://www.dnb.de/datenschutz)
+- Project Gutenberg (Project Gutenberg Literary Archive Foundation, USA), er per cuvertas: [protecziun da datas](https://www.gutenberg.org/policy/privacy_policy.html)
+
+Questas dumondas na passan betg tras noss servers. Nus na vesain betg tes terms da tschertga.
+
+## 6. Camera (scanner ISBN)
+
+Sche ti utiliseschas il scanner dal code da barras, dumonda tes navigatur il permiss per la camera. Il maletg vegn evaluà exclusivamain sin tes apparat. I na vegnan memorisads u transmess nagins maletgs. Mo l’ISBN renconuschida vegn tramessa als catalogs, sco ina tschertga normala (cifra 5).
+
+## 7. Colliaziuns a butias e paginas da lectura
+
+L’app cuntegna colliaziuns a Galaxus, Orell Füssli, Project Gutenberg ed a l’Internet Archive. La pagina dal purschider s’avra pir cura che ti cliccas sin ina colliaziun, e lura vala sia decleraziun da protecziun da datas. Il titel dal cudesch u l’ISBN vegn transmess a la butia sco term da tschertga.
+
+## 8. Cookies e memoria locala
+
+Lesenest na metta nagins cookies per tracking u reclama. En il localStorage da tes navigatur vegnan memorisadas mo datas che l’app dovra per funcziunar (biblioteca, configuraziuns, annunzia). Perquai na dovri nagin banner da cookies.
+
+## 9. Communicaziun a l’exteriur
+
+Cloudflare, Supabase, Internet Archive e Project Gutenberg han lur sedia en ils USA. Las datas da tia biblioteca sa chattan a Turitg. Tar singuls servetschs na po in access dals USA u in’elavuraziun là dentant betg vegnir exclus. Nua ch’i fa basegn, sa basa la communicaziun sin il Swiss-U.S. u EU-U.S. Data Privacy Framework u sin las clausulas da contract standardisadas da la Cumissiun europeica, renconuschidas da l’IFPDT. Dumondas che ti fas sez (tschertga, colliaziuns) vegnan communitgadas per ademplir tia dumonda.
+
+## 10. Basas giuridicas (DSGVO)
+
+Per utilisaders da l’UE sa basa l’elavuraziun sin: il contract d’utilisaziun da l’app per conto e sincronisaziun (art. 6 al. 1 lit. b DSGVO) sco er noss interess legitim d’ina purschida segira e funcziunanta per hosting, protocols da segirezza e dumondas als catalogs (art. 6 al. 1 lit. f DSGVO). Per la camera vala tes consentiment en il navigatur (art. 6 al. 1 lit. a DSGVO), che ti pos revocar da tut temp.
+
+## 11. Durada da memorisaziun
+
+Nus memorisain las datas dal conto e la biblioteca uschè ditg sco che tes conto exista. Protocols tecnics tar Cloudflare e Supabase vegnan stizzads automaticamain suenter curt temp, tenor las prescripziuns da quests purschiders. Datas en il localStorage restan sin tes apparat, fin che ti las stizzas.
+
+## 12. Tes dretgs
+
+Ti has il dretg d’infurmaziun davart tias datas, da correctura, da stizzar e da survegnir tias datas en in format usità. Ti pos far opposiziun cunter l’elavuraziun e revocar in consentiment da tut temp. Scriva per quai a l’adressa en la cifra 1.
+
+Ti pos ultra da quai far recurs tar ina autoritad da surveglianza: en Svizra tar l’[Incumbensà federal per la protecziun da datas e la transparenza (IFPDT)](https://www.edoeb.admin.ch), en l’UE tar l’autoritad da tes pajais da domicil.
+
+## 13. Midadas
+
+Nus adattain questa decleraziun, sche l’app u la situaziun giuridica sa mida. I vala la versiun publitgada qua.

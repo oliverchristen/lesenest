@@ -154,6 +154,6 @@
     "privacy": "Privacy policy",
     "sourceCode": "Source code",
     "back": "Back",
-    "onlyGerman": "The privacy policy is available in German only. You can translate it with your browser."
+    "translationNote": "This is a translation. If the versions differ, the German text prevails."
   }
 }

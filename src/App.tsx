@@ -13,8 +13,14 @@ import type { Book } from './types'
 type View = 'discover' | 'library'
 
 // The privacy policy has its own address so it can be linked from outside (e.g. sign-in mails).
-const PRIVACY_HASH = '#datenschutz'
-const isPrivacyHash = () => window.location.hash === PRIVACY_HASH
+const PRIVACY_HASH = '#privacy'
+// First published address, kept working for links already shared.
+const OLD_PRIVACY_HASH = '#datenschutz'
+
+function isPrivacyHash(): boolean {
+  if (window.location.hash === OLD_PRIVACY_HASH) history.replaceState(null, '', PRIVACY_HASH)
+  return window.location.hash === PRIVACY_HASH
+}
 
 export default function App() {
   const { t, i18n } = useTranslation()

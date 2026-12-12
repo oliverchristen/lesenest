@@ -56,7 +56,7 @@ More background in [docs/architecture.md](docs/architecture.md).
 
 ## Conventions
 
-- Code, identifiers and comments are in English; user-facing text lives only in `src/locales/` (legal texts in `src/legal/`).
+- Code, identifiers and comments are in English; user-facing text lives only in `src/locales/` (legal texts in `src/legal/`, German prevails).
 - German is the default UI language. Translations other than German are machine-made.
 - CI runs type check, lint, unit tests and the single-file build on every push and pull request.
 

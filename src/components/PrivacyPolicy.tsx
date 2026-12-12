@@ -1,11 +1,18 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Markdown } from '../legal/markdown'
-import privacyGerman from '../legal/privacy.de.md?raw'
+import de from '../legal/privacy.de.md?raw'
+import en from '../legal/privacy.en.md?raw'
+import fr from '../legal/privacy.fr.md?raw'
+import it from '../legal/privacy.it.md?raw'
+import rm from '../legal/privacy.rm.md?raw'
 
-/** The privacy policy. The German text is the binding one and is shown in every UI language. */
+const TEXTS: Record<string, string> = { de, en, fr, it, rm }
+
+/** The privacy policy in the UI language. Translations note that the German text prevails. */
 export function PrivacyPolicy({ onClose }: { onClose: () => void }) {
   const { t, i18n } = useTranslation()
+  const language = i18n.language in TEXTS ? i18n.language : 'de'
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -15,10 +22,10 @@ export function PrivacyPolicy({ onClose }: { onClose: () => void }) {
   }, [onClose])
 
   return (
-    <article className="legal" lang="de">
+    <article className="legal" lang={language}>
       <button type="button" className="legal-back" onClick={onClose}>← {t('legal.back')}</button>
-      {i18n.language !== 'de' && <p className="legal-note" lang={i18n.language}>{t('legal.onlyGerman')}</p>}
-      <Markdown source={privacyGerman} />
+      {language !== 'de' && <p className="legal-note">{t('legal.translationNote')}</p>}
+      <Markdown source={TEXTS[language]} />
     </article>
   )
 }

@@ -1,0 +1,88 @@
+# Informativa sulla protezione dei dati
+
+Aggiornata al: 12 dicembre 2026
+
+Lesenest è un’app web per cercare libri e gestire la propria biblioteca. Trattiamo il minor numero possibile di dati personali: niente pubblicità, niente tracciamento, nessuno strumento di analisi e nessun cookie a fini di marketing.
+
+Questa informativa si basa sulla legge federale svizzera sulla protezione dei dati (LPD) e, ove applicabile, sul regolamento generale europeo sulla protezione dei dati (RGPD).
+
+## 1. Titolare del trattamento
+
+Oliver Christen, Svizzera
+E-mail: [lesenest@proton.me](mailto:lesenest@proton.me)
+
+Per domande sulla protezione dei dati o per esercitare i tuoi diritti, scrivi a questo indirizzo.
+
+## 2. Uso senza account
+
+Puoi usare Lesenest senza account. La tua biblioteca (libri, scaffali, stato di lettura) e le tue impostazioni (lingua dell’app, stile della stanza) vengono allora salvate solo nella memoria del tuo browser (localStorage) sul tuo dispositivo. Non ci vengono trasmesse. Puoi cancellarle in qualsiasi momento eliminando i dati del sito nel browser.
+
+## 3. Hosting del sito
+
+Il sito viene distribuito tramite Cloudflare Pages (Cloudflare, Inc., USA). All’apertura, Cloudflare tratta dati tecnicamente necessari come il tuo indirizzo IP, data e ora, l’indirizzo richiesto e informazioni su browser e dispositivo, per distribuire la pagina e proteggerla da attacchi. Non abbiamo attivato statistiche sui visitatori (Web Analytics) presso Cloudflare.
+
+Ulteriori informazioni: [informativa sulla privacy di Cloudflare](https://www.cloudflare.com/privacypolicy/)
+
+## 4. Account e sincronizzazione
+
+Se crei un account, la tua biblioteca viene sincronizzata su tutti i tuoi dispositivi. A tal fine usiamo Supabase (Supabase, Inc., USA). La banca dati si trova in un centro di calcolo a **Zurigo, Svizzera** (Amazon Web Services, regione eu-central-2).
+
+Trattiamo:
+
+- il tuo indirizzo e-mail e un ID account interno,
+- la data della registrazione e degli accessi, nonché dati di log tecnici (ad es. indirizzo IP) per la sicurezza dell’accesso,
+- il contenuto della tua biblioteca: dati dei libri, scaffali, stato di lettura e quando hai aggiunto un libro.
+
+**Accesso tramite link via e-mail:** per accedere ti inviamo un link al tuo indirizzo e-mail. L’invio è effettuato da Supabase o da un servizio e-mail da noi incaricato. Non viene salvata alcuna password.
+
+**Dati di accesso nel browser:** per mantenerti connesso/a, l’app salva un token di accesso nel localStorage del browser, insieme a una copia locale della biblioteca affinché si carichi rapidamente.
+
+**Protezione degli accessi:** ogni voce della banca dati è collegata al tuo account. La banca dati consente solo accessi effettuati con il tuo account.
+
+**Cancellazione:** se desideri far cancellare il tuo account, scrivici (vedi punto 1). Con l’account vengono cancellate anche tutte le voci della tua biblioteca.
+
+Ulteriori informazioni: [informativa sulla privacy di Supabase](https://supabase.com/privacy)
+
+## 5. Ricerca di libri e copertine
+
+Quando cerchi, il tuo browser invia i termini di ricerca direttamente a cataloghi pubblici di libri. Questi fornitori ricevono il tuo indirizzo IP, la richiesta e informazioni sul browser:
+
+- Open Library e Internet Archive (Internet Archive, USA), anche per copertine e descrizioni: [privacy](https://archive.org/about/terms.php)
+- Biblioteca nazionale tedesca (Germania): [privacy](https://www.dnb.de/datenschutz)
+- Project Gutenberg (Project Gutenberg Literary Archive Foundation, USA), anche per le copertine: [privacy](https://www.gutenberg.org/policy/privacy_policy.html)
+
+Queste richieste non passano dai nostri server. Non vediamo i tuoi termini di ricerca.
+
+## 6. Fotocamera (scanner ISBN)
+
+Se usi lo scanner di codici a barre, il browser chiede il permesso di usare la fotocamera. L’immagine viene analizzata solo sul tuo dispositivo. Nessuna immagine viene salvata o trasmessa. Solo l’ISBN riconosciuto viene inviato ai cataloghi, come una normale ricerca (punto 5).
+
+## 7. Link a negozi e siti di lettura
+
+L’app contiene link a Galaxus, Orell Füssli, Project Gutenberg e Internet Archive. La pagina del fornitore si apre solo quando clicchi un link, e si applica allora la sua informativa sulla privacy. Il titolo del libro o l’ISBN viene trasmesso al negozio come termine di ricerca.
+
+## 8. Cookie e memoria locale
+
+Lesenest non imposta cookie a fini di tracciamento o pubblicità. Nel localStorage del browser vengono salvati solo i dati necessari al funzionamento dell’app (biblioteca, impostazioni, accesso). Per questo non serve un banner dei cookie.
+
+## 9. Comunicazione all’estero
+
+Cloudflare, Supabase, Internet Archive e Project Gutenberg hanno sede negli USA. I dati della tua biblioteca si trovano a Zurigo. Per alcuni servizi non si può tuttavia escludere un accesso dagli USA o un trattamento in quel paese. Ove necessario, la comunicazione si basa sullo Swiss-U.S. o EU-U.S. Data Privacy Framework o sulle clausole contrattuali tipo della Commissione europea, riconosciute dall’IFPDT. Le richieste che avvii tu stesso/a (ricerca, link) vengono comunicate per eseguire la tua richiesta.
+
+## 10. Basi giuridiche (RGPD)
+
+Per gli utenti dell’UE il trattamento si basa su: il contratto di utilizzo dell’app per account e sincronizzazione (art. 6 par. 1 lett. b RGPD) e il nostro legittimo interesse a un servizio sicuro e funzionante per hosting, log di sicurezza e richieste ai cataloghi (art. 6 par. 1 lett. f RGPD). Per la fotocamera vale il tuo consenso nel browser (art. 6 par. 1 lett. a RGPD), revocabile in qualsiasi momento.
+
+## 11. Durata di conservazione
+
+Conserviamo i dati dell’account e la biblioteca finché il tuo account esiste. I log tecnici presso Cloudflare e Supabase vengono cancellati automaticamente dopo breve tempo, secondo le regole di questi fornitori. I dati nel localStorage restano sul tuo dispositivo finché non li cancelli.
+
+## 12. I tuoi diritti
+
+Hai il diritto di accedere ai tuoi dati, di farli rettificare o cancellare e di riceverli in un formato comune. Puoi opporti al trattamento e revocare un consenso in qualsiasi momento. Per farlo, scrivi all’indirizzo del punto 1.
+
+Puoi inoltre presentare reclamo a un’autorità di controllo: in Svizzera all’[Incaricato federale della protezione dei dati e della trasparenza (IFPDT)](https://www.edoeb.admin.ch), nell’UE all’autorità del tuo paese di residenza.
+
+## 13. Modifiche
+
+Adattiamo questa informativa quando cambiano l’app o il diritto. Vale la versione pubblicata qui.

@@ -154,6 +154,6 @@
     "privacy": "Protection des données",
     "sourceCode": "Code source",
     "back": "Retour",
-    "onlyGerman": "La déclaration de protection des données n’existe qu’en allemand. Tu peux la traduire avec ton navigateur."
+    "translationNote": "Ceci est une traduction. En cas de divergence, le texte allemand fait foi."
   }
 }

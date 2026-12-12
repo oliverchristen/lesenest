@@ -1,0 +1,88 @@
+# Privacy policy
+
+Last updated: 12 December 2026
+
+Lesenest is a web app for finding books and keeping your own library. We process as little personal data as possible: there is no advertising, no tracking, no analytics and no marketing cookies.
+
+This policy follows the Swiss Federal Act on Data Protection (FADP) and, where applicable, the EU General Data Protection Regulation (GDPR).
+
+## 1. Controller
+
+Oliver Christen, Switzerland
+Email: [lesenest@proton.me](mailto:lesenest@proton.me)
+
+Write to this address with questions about data protection or to exercise your rights.
+
+## 2. Using the app without an account
+
+You can use Lesenest without an account. Your library (books, shelves, reading status) and your settings (app language, room style) are then stored only in your browser's storage (localStorage) on your device. They are not sent to us. You can delete them at any time by clearing the site data in your browser.
+
+## 3. Website hosting
+
+The website is delivered through Cloudflare Pages (Cloudflare, Inc., USA). When you open it, Cloudflare processes technically necessary data such as your IP address, date and time, the requested address and browser and device information, in order to deliver the page and protect it against attacks. We have not enabled visitor statistics (Web Analytics) at Cloudflare.
+
+More information: [Cloudflare privacy policy](https://www.cloudflare.com/privacypolicy/)
+
+## 4. Account and sync
+
+If you create an account, your library is synced across all your devices. We use Supabase (Supabase, Inc., USA) for this. The database is located in a data centre in **Zurich, Switzerland** (Amazon Web Services, region eu-central-2).
+
+We process:
+
+- your email address and an internal account ID,
+- the time of registration and sign-ins as well as technical log data (e.g. IP address) to keep sign-in secure,
+- the content of your library: book details, shelves, reading status and when you added a book.
+
+**Sign-in by email link:** To sign in, we send a link to your email address. The email is sent by Supabase or by an email service we have engaged. No password is stored.
+
+**Sign-in data in the browser:** To keep you signed in, the app stores a sign-in token in your browser's localStorage, together with a local copy of your library so it loads quickly.
+
+**Access protection:** Every entry in the database is linked to your account. The database only allows access when signed in with your account.
+
+**Deletion:** If you want your account deleted, write to us (see section 1). All entries in your library are deleted together with the account.
+
+More information: [Supabase privacy policy](https://supabase.com/privacy)
+
+## 5. Book search and covers
+
+When you search, your browser sends the search terms directly to public book catalogues. These providers receive your IP address, the search query and browser information:
+
+- Open Library and Internet Archive (Internet Archive, USA), also for covers and descriptions: [privacy](https://archive.org/about/terms.php)
+- German National Library (Germany): [privacy](https://www.dnb.de/datenschutz)
+- Project Gutenberg (Project Gutenberg Literary Archive Foundation, USA), also for covers: [privacy](https://www.gutenberg.org/policy/privacy_policy.html)
+
+These requests do not pass through our servers. We do not see your search terms.
+
+## 6. Camera (ISBN scanner)
+
+When you use the barcode scanner, your browser asks for permission to use the camera. The camera image is analysed only on your device. No images are stored or transmitted. Only the recognised ISBN is sent to the catalogues, like a normal search (section 5).
+
+## 7. Links to shops and reading sites
+
+The app contains links to Galaxus, Orell Füssli, Project Gutenberg and the Internet Archive. The provider's page only opens when you click a link, and its privacy policy then applies. The book title or ISBN is passed to the shop as a search term.
+
+## 8. Cookies and local storage
+
+Lesenest does not set cookies for tracking or advertising. Only data needed for the app to work is kept in your browser's localStorage (library, settings, sign-in). A cookie banner is therefore not needed.
+
+## 9. Disclosure abroad
+
+Cloudflare, Supabase, Internet Archive and Project Gutenberg are based in the USA. Your library data is stored in Zurich. For some services, however, access from or processing in the USA cannot be ruled out. Where necessary, the disclosure relies on the Swiss-U.S. or EU-U.S. Data Privacy Framework or on the European Commission's standard contractual clauses, which are recognised by the FDPIC. Requests you trigger yourself (search, links) are disclosed to fulfil your request.
+
+## 10. Legal bases (GDPR)
+
+For users in the EU, we base processing on: the contract for using the app for accounts and sync (Art. 6(1)(b) GDPR), and our legitimate interest in a secure and working service for hosting, security logs and catalogue requests (Art. 6(1)(f) GDPR). For the camera, your consent in the browser applies (Art. 6(1)(a) GDPR), which you can withdraw at any time.
+
+## 11. Retention
+
+We keep account data and your library as long as your account exists. Technical logs at Cloudflare and Supabase are deleted automatically after a short period, according to these providers' rules. Data in localStorage stays on your device until you delete it.
+
+## 12. Your rights
+
+You have the right to access your data, to have it corrected or deleted, and to receive it in a common format. You can object to processing and withdraw consent at any time. To do so, write to the address in section 1.
+
+You can also lodge a complaint with a supervisory authority: in Switzerland the [Federal Data Protection and Information Commissioner (FDPIC)](https://www.edoeb.admin.ch), in the EU the authority of your country of residence.
+
+## 13. Changes
+
+We update this policy when the app or the law changes. The version published here applies.
