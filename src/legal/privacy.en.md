@@ -59,6 +59,8 @@ When you use the barcode scanner, your browser asks for permission to use the ca
 
 Cover recognition also runs entirely on your device: a photo of the front cover is read in your browser; Lesenest itself serves the text recognition and its language data, which your browser caches. The photo is neither stored nor transmitted. Only the title or author that was read is sent to the catalogues as a search (section 5).
 
+If on-device recognition finds no title, you can use AI recognition when signed in, after being asked. Only then is the (downscaled) photo sent through our Supabase function to the API of Anthropic (Anthropic PBC, USA), which returns title and author. We do not store the photo, only the time of the request to enforce a daily limit (deleted after two days). Anthropic does not use API data for training and deletes inputs and outputs within 30 days: [Anthropic privacy](https://privacy.claude.com).
+
 ## 7. Location (current weather)
 
 In the 3D room you can show the current weather where you are. Only when you choose this and agree does your browser ask for permission to use your location. Lesenest rounds the coordinates to about 10 km and sends only these rounded values directly from your browser to the weather service Open-Meteo (OpenMeteo GmbH, Switzerland). Open-Meteo also receives your IP address; its server logs are deleted after 90 days: [terms and privacy](https://open-meteo.com/en/terms). We do not store your location, neither on your device nor in your account. We only store that you chose the current weather. You can switch back to a fixed weather at any time and withdraw the permission in your browser.
@@ -73,11 +75,11 @@ Lesenest does not set cookies for tracking or advertising. Only data needed for 
 
 ## 10. Disclosure abroad
 
-Cloudflare, Supabase, Internet Archive and Project Gutenberg are based in the USA. Your library data is stored in Zurich. For some services, however, access from or processing in the USA cannot be ruled out. Where necessary, the disclosure relies on the Swiss-U.S. or EU-U.S. Data Privacy Framework or on the European Commission's standard contractual clauses, which are recognised by the FDPIC. Requests you trigger yourself (search, links) are disclosed to fulfil your request.
+Cloudflare, Supabase, Anthropic, Internet Archive and Project Gutenberg are based in the USA. Your library data is stored in Zurich. For some services, however, access from or processing in the USA cannot be ruled out. Where necessary, the disclosure relies on the Swiss-U.S. or EU-U.S. Data Privacy Framework or on the European Commission's standard contractual clauses, which are recognised by the FDPIC. Requests you trigger yourself (search, links) are disclosed to fulfil your request.
 
 ## 11. Legal bases (GDPR)
 
-For users in the EU, we base processing on: the contract for using the app for accounts and sync (Art. 6(1)(b) GDPR), and our legitimate interest in a secure and working service for hosting, security logs and catalogue requests (Art. 6(1)(f) GDPR). For the camera and your location, your consent in the browser applies (Art. 6(1)(a) GDPR), which you can withdraw at any time.
+For users in the EU, we base processing on: the contract for using the app for accounts and sync (Art. 6(1)(b) GDPR), and our legitimate interest in a secure and working service for hosting, security logs and catalogue requests (Art. 6(1)(f) GDPR). For the camera, your location and AI recognition, your consent in the browser applies (Art. 6(1)(a) GDPR), which you can withdraw at any time.
 
 ## 12. Retention
 

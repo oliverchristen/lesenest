@@ -59,6 +59,8 @@ Sche ti utiliseschas il scanner dal code da barras, dumonda tes navigatur il per
 
 Er la renconuschientscha da la cuverta funcziuna cumplettamain sin tes apparat: ina foto da la cuverta vegn legida en tes navigatur; Lesenest furnescha sez la renconuschientscha dal text e sias datas linguisticas, che tes navigatur memorisescha temporarmain. La foto na vegn ni memorisada ni transmessa. Mo il titel u l’autur legì vegn tramess sco tschertga als catalogs (cifra 5).
 
+Sche la renconuschientscha sin l’apparat na chatta nagin titel, pos ti, annunzià e suenter ina dumonda, utilisar la renconuschientscha cun IA. Mo lura vegn la foto (reducida) tramessa via nossa funcziun Supabase a l’API dad Anthropic (Anthropic PBC, USA), che returna titel ed autur. Nus na memorisain betg la foto, mo il temp da la dumonda per applitgar in limit dal di (stizzà suenter dus dis). Anthropic na dovra betg datas da l’API per il trenament e stizza las endataziuns e sortidas entaifer 30 dis: [protecziun da datas tar Anthropic](https://privacy.claude.com).
+
 ## 7. Posiziun (aura actuala)
 
 En la stanza 3D pos ti laschar mussar l’aura actuala al lieu nua che ti es. Pir cur che ti tschernas quai e das tes consentiment, dumonda tes navigatur la permissiun per tia posiziun. Lesenest runda las coordinatas sin var 10 km e trametta mo questas valurs rundadas directamain da tes navigatur al servetsch d’aura Open-Meteo (OpenMeteo GmbH, Svizra). Open-Meteo survegn er tia adressa IP; ses protocols dal server vegnan stizzads suenter 90 dis: [cundiziuns e protecziun da datas](https://open-meteo.com/en/terms). Nus na memorisain betg tia posiziun, ni sin tes apparat ni en tes conto. Memorisà vegn mo che ti has tschernì l’aura actuala. Ti pos da tut temp puspè tscherner in’aura fixa e retrair la permissiun en tes navigatur.
@@ -73,11 +75,11 @@ Lesenest na metta nagins cookies per tracking u reclama. En il localStorage da t
 
 ## 10. Communicaziun a l’exteriur
 
-Cloudflare, Supabase, Internet Archive e Project Gutenberg han lur sedia en ils USA. Las datas da tia biblioteca sa chattan a Turitg. Tar singuls servetschs na po in access dals USA u in’elavuraziun là dentant betg vegnir exclus. Nua ch’i fa basegn, sa basa la communicaziun sin il Swiss-U.S. u EU-U.S. Data Privacy Framework u sin las clausulas da contract standardisadas da la Cumissiun europeica, renconuschidas da l’IFPDT. Dumondas che ti fas sez (tschertga, colliaziuns) vegnan communitgadas per ademplir tia dumonda.
+Cloudflare, Supabase, Anthropic, Internet Archive e Project Gutenberg han lur sedia en ils USA. Las datas da tia biblioteca sa chattan a Turitg. Tar singuls servetschs na po in access dals USA u in’elavuraziun là dentant betg vegnir exclus. Nua ch’i fa basegn, sa basa la communicaziun sin il Swiss-U.S. u EU-U.S. Data Privacy Framework u sin las clausulas da contract standardisadas da la Cumissiun europeica, renconuschidas da l’IFPDT. Dumondas che ti fas sez (tschertga, colliaziuns) vegnan communitgadas per ademplir tia dumonda.
 
 ## 11. Basas giuridicas (DSGVO)
 
-Per utilisaders da l’UE sa basa l’elavuraziun sin: il contract d’utilisaziun da l’app per conto e sincronisaziun (art. 6 al. 1 lit. b DSGVO) sco er noss interess legitim d’ina purschida segira e funcziunanta per hosting, protocols da segirezza e dumondas als catalogs (art. 6 al. 1 lit. f DSGVO). Per la camera e la posiziun vala tes consentiment en il navigatur (art. 6 al. 1 lit. a DSGVO), che ti pos revocar da tut temp.
+Per utilisaders da l’UE sa basa l’elavuraziun sin: il contract d’utilisaziun da l’app per conto e sincronisaziun (art. 6 al. 1 lit. b DSGVO) sco er noss interess legitim d’ina purschida segira e funcziunanta per hosting, protocols da segirezza e dumondas als catalogs (art. 6 al. 1 lit. f DSGVO). Per la camera, la posiziun e la renconuschientscha cun IA vala tes consentiment en il navigatur (art. 6 al. 1 lit. a DSGVO), che ti pos revocar da tut temp.
 
 ## 12. Durada da memorisaziun
 

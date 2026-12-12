@@ -59,6 +59,8 @@ Si tu utilises le scanner de code-barres, ton navigateur demande l’autorisatio
 
 La reconnaissance de couverture fonctionne elle aussi entièrement sur ton appareil : une photo de la couverture est lue dans ton navigateur ; Lesenest fournit lui-même la reconnaissance de texte et ses données linguistiques, que ton navigateur met en cache. La photo n’est ni enregistrée ni transmise. Seuls le titre ou l’auteur lus sont envoyés aux catalogues comme recherche (chiffre 5).
 
+Si la reconnaissance sur l’appareil ne trouve aucun titre, tu peux, une fois connecté et après confirmation, utiliser la reconnaissance par IA. Seulement dans ce cas, la photo (réduite) est envoyée via notre fonction Supabase à l’API d’Anthropic (Anthropic PBC, États-Unis), qui renvoie le titre et l’auteur. Nous n’enregistrons pas la photo, seulement l’heure de la demande pour appliquer une limite quotidienne (supprimée après deux jours). Anthropic n’utilise pas les données de l’API pour l’entraînement et supprime les entrées et sorties dans les 30 jours : [protection des données chez Anthropic](https://privacy.claude.com).
+
 ## 7. Position (météo actuelle)
 
 Dans la salle 3D, tu peux afficher la météo actuelle de l’endroit où tu te trouves. Ce n’est que lorsque tu le choisis et que tu acceptes que ton navigateur demande l’autorisation d’utiliser ta position. Lesenest arrondit les coordonnées à environ 10 km et envoie uniquement ces valeurs arrondies, directement depuis ton navigateur, au service météo Open-Meteo (OpenMeteo GmbH, Suisse). Open-Meteo reçoit aussi ton adresse IP ; ses journaux serveur sont supprimés après 90 jours : [conditions et protection des données](https://open-meteo.com/en/terms). Nous n’enregistrons pas ta position, ni sur ton appareil ni dans ton compte. Nous enregistrons seulement que tu as choisi la météo actuelle. Tu peux à tout moment revenir à une météo fixe et retirer l’autorisation dans ton navigateur.
@@ -73,11 +75,11 @@ Lesenest ne place pas de cookies à des fins de suivi ou de publicité. Seules l
 
 ## 10. Communication à l’étranger
 
-Cloudflare, Supabase, Internet Archive et Project Gutenberg ont leur siège aux États-Unis. Tes données de bibliothèque se trouvent à Zurich. Pour certains services, un accès depuis les États-Unis ou un traitement là-bas ne peut toutefois pas être exclu. Si nécessaire, la communication repose sur le Swiss-U.S. ou EU-U.S. Data Privacy Framework ou sur les clauses contractuelles types de la Commission européenne, reconnues par le PFPDT. Les requêtes que tu déclenches toi-même (recherche, liens) sont communiquées pour exécuter ta demande.
+Cloudflare, Supabase, Anthropic, Internet Archive et Project Gutenberg ont leur siège aux États-Unis. Tes données de bibliothèque se trouvent à Zurich. Pour certains services, un accès depuis les États-Unis ou un traitement là-bas ne peut toutefois pas être exclu. Si nécessaire, la communication repose sur le Swiss-U.S. ou EU-U.S. Data Privacy Framework ou sur les clauses contractuelles types de la Commission européenne, reconnues par le PFPDT. Les requêtes que tu déclenches toi-même (recherche, liens) sont communiquées pour exécuter ta demande.
 
 ## 11. Bases légales (RGPD)
 
-Pour les utilisateurs et utilisatrices de l’UE, le traitement repose sur : le contrat d’utilisation de l’application pour le compte et la synchronisation (art. 6, par. 1, let. b RGPD), ainsi que notre intérêt légitime à une offre sûre et fonctionnelle pour l’hébergement, les journaux de sécurité et les requêtes aux catalogues (art. 6, par. 1, let. f RGPD). Pour la caméra et la position, ton consentement dans le navigateur s’applique (art. 6, par. 1, let. a RGPD), que tu peux révoquer à tout moment.
+Pour les utilisateurs et utilisatrices de l’UE, le traitement repose sur : le contrat d’utilisation de l’application pour le compte et la synchronisation (art. 6, par. 1, let. b RGPD), ainsi que notre intérêt légitime à une offre sûre et fonctionnelle pour l’hébergement, les journaux de sécurité et les requêtes aux catalogues (art. 6, par. 1, let. f RGPD). Pour la caméra, la position et la reconnaissance par IA, ton consentement dans le navigateur s’applique (art. 6, par. 1, let. a RGPD), que tu peux révoquer à tout moment.
 
 ## 12. Durée de conservation
 

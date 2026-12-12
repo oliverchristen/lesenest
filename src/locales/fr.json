@@ -149,7 +149,14 @@
     "coverReading": "Lecture de la couverture …",
     "coverNothing": "Aucun titre n’a pu être lu sur la couverture. Rapproche-toi et tiens-la bien droite, ou tape le titre.",
     "coverRead": "Texte lu : « {{text}} »",
-    "coverNoText": "Aucun texte n’a été reconnu. Veille à un bon éclairage et à ce que la couverture remplisse l’image."
+    "coverNoText": "Aucun texte n’a été reconnu. Veille à un bon éclairage et à ce que la couverture remplisse l’image.",
+    "aiConsent": "Une IA doit-elle lire la photo ? La photo est alors envoyée à Claude d’Anthropic (États-Unis). Anthropic ne l’utilise pas pour l’entraînement et la supprime dans les 30 jours.",
+    "aiRead": "Lire avec l’IA",
+    "aiReading": "L’IA lit la couverture …",
+    "aiNothing": "L’IA n’a pas pu lire de titre non plus. Tape-le, s’il te plaît.",
+    "aiLimit": "La limite de lecture par IA est atteinte pour aujourd’hui. Ça remarchera demain.",
+    "aiUnavailable": "La lecture par IA n’est pas disponible pour le moment.",
+    "aiSignIn": "Avec un compte, une IA peut aider à lire les couvertures difficiles."
   },
   "account": {
     "signIn": "Se connecter",

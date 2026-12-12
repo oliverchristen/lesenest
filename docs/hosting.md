@@ -65,8 +65,22 @@ and a few related headers (`src/build/headers.ts`). The policy allows only the a
 the cover image hosts and the Supabase project from `VITE_SUPABASE_URL`. When the app starts loading something
 from a new host, add that host there, or the browser blocks it.
 
+## Cover recognition with AI
+
+The scanner first reads a cover on the device (Tesseract, served from `dist/ocr/`). When that finds no title,
+signed-in users can, after a confirmation, have the photo read by Claude through the Edge Function
+`supabase/functions/read-cover`. The Anthropic API key lives only in the function's secrets; each user gets
+30 readings a day (`supabase/migrations/20261212170000_cover_readings.sql`).
+
+1. Create an API key at [platform.claude.com](https://platform.claude.com) (API keys) and set up billing there.
+   A reading costs well under one cent.
+2. Supabase → **Edge Functions → Secrets**: add `ANTHROPIC_API_KEY` with that key.
+3. Supabase → **SQL Editor**: run `supabase/migrations/20261212170000_cover_readings.sql`.
+4. Supabase → **Account → Access Tokens**: create a token. GitHub → repository secret `SUPABASE_ACCESS_TOKEN` with it.
+   The next push to `main` deploys the function (job *functions* in CI).
+
+Until then the AI button reports that the service is not available; on-device reading keeps working.
+
 ## Later
 
-- Cover recognition: a Supabase Edge Function that sends the photo to a vision model; the API key lives
-  only in the function's secrets.
 - Custom domain: add it in Cloudflare Pages and as Site URL in Supabase.

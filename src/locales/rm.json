@@ -149,7 +149,14 @@
     "coverReading": "La cuverta vegn legida …",
     "coverNothing": "Sin la cuverta n’ha nagin titel pudì vegnir legì. Emprova pli datiers e pli dretg, u tippa il titel.",
     "coverRead": "Legì è vegnì: «{{text}}»",
-    "coverNoText": "I n’è vegnì renconuschì nagin text. Fa attenziun a bauna glisch e che la cuverta emplenia il maletg."
+    "coverNoText": "I n’è vegnì renconuschì nagin text. Fa attenziun a bauna glisch e che la cuverta emplenia il maletg.",
+    "aiConsent": "Duai ina IA leger la foto? Per quai vegn la foto tramessa a Claude dad Anthropic (USA). Anthropic na la dovra betg per il trenament e la stizza entaifer 30 dis.",
+    "aiRead": "Leger cun IA",
+    "aiReading": "L’IA legia la cuverta …",
+    "aiNothing": "Er l’IA n’ha betg pudì leger in titel. Tippa el per plaschair.",
+    "aiLimit": "Il limit da la lectura cun IA è cuntanschì per oz. Damaun funcziuna quai puspè.",
+    "aiUnavailable": "La lectura cun IA n’è il mument betg disponibla.",
+    "aiSignIn": "Cun in conto po ina IA gidar a leger cuvertas difficilas."
   },
   "account": {
     "signIn": "S’annunziar",

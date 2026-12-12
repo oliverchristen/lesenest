@@ -1,5 +1,17 @@
 import type { RemoteLibrary } from '../storage/types'
 
+/** What the AI read on a cover photo. */
+export type CoverResult = { found: false } | { found: true; title: string; author: string }
+
+/** Why the AI could not read a cover: not signed in, daily limit reached, or the service is not set up or failing. */
+export class CoverError extends Error {
+  readonly reason: 'signin' | 'limit' | 'unavailable'
+  constructor(reason: 'signin' | 'limit' | 'unavailable') {
+    super(reason)
+    this.reason = reason
+  }
+}
+
 export interface Account {
   id: string
   email?: string
@@ -21,4 +33,6 @@ export interface Backend {
   /** Deletes the signed-in account and everything stored for it, then signs out. */
   deleteAccount(): Promise<void>
   library(account: Account): RemoteLibrary
+  /** Reads title and author from a cover photo (base64 JPEG) with an AI service. Signed-in users only. */
+  readCover(jpegBase64: string): Promise<CoverResult>
 }

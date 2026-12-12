@@ -149,7 +149,14 @@
     "coverReading": "Reading the cover …",
     "coverNothing": "No title could be read on the cover. Try closer and straighter, or type the title.",
     "coverRead": "What was read: “{{text}}”",
-    "coverNoText": "No text was recognised at all. Make sure there is good light and the cover fills the picture."
+    "coverNoText": "No text was recognised at all. Make sure there is good light and the cover fills the picture.",
+    "aiConsent": "Should an AI read the photo? The photo is sent to Claude by Anthropic (USA). Anthropic does not use it for training and deletes it within 30 days.",
+    "aiRead": "Read with AI",
+    "aiReading": "The AI is reading the cover …",
+    "aiNothing": "The AI could not read a title either. Please type it.",
+    "aiLimit": "Today’s limit for AI reading has been reached. It works again tomorrow.",
+    "aiUnavailable": "AI reading is not available right now.",
+    "aiSignIn": "With an account, an AI can help read difficult covers."
   },
   "account": {
     "signIn": "Sign in",

@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createIsbnDetector } from '../scanner/detector'
 import { toIsbn13 } from '../scanner/isbn'
-import { frameOf, imageOf, readCover } from '../cover/recognize'
+import { frameOf, imageOf, jpegBase64, readCover } from '../cover/recognize'
+import { CoverError, type CoverResult } from '../backend/types'
 
 interface Props {
   onFound: (isbn: string) => void
   /** Title and author read from a photo of the front cover. */
   onCover: (query: string) => void
+  /** Reads a cover with the AI fallback; missing without an account. */
+  readCoverWithAi?: (jpegBase64: string) => Promise<CoverResult>
   onClose: () => void
 }
 
@@ -17,10 +20,12 @@ type Status = 'starting' | 'scanning' | 'denied' | 'unavailable'
  * Reads the ISBN barcode on the back of a book from the camera, with a field to type it as a fallback.
  * Without a barcode, the front cover can be read instead; that runs on the device.
  */
-export function IsbnScanner({ onFound, onCover, onClose }: Props) {
+export function IsbnScanner({ onFound, onCover, readCoverWithAi, onClose }: Props) {
   const { t, i18n } = useTranslation()
-  const [cover, setCover] = useState<'idle' | 'reading' | 'nothing'>('idle')
+  const [cover, setCover] = useState<'idle' | 'reading' | 'nothing' | 'ai' | 'aiNothing' | 'aiLimit' | 'aiUnavailable'>('idle')
   const [coverText, setCoverText] = useState('')
+  /** The last cover photo, kept for the AI fallback. */
+  const photo = useRef<HTMLCanvasElement | null>(null)
   const video = useRef<HTMLVideoElement>(null)
   const [status, setStatus] = useState<Status>('starting')
   const [typed, setTyped] = useState('')
@@ -97,13 +102,26 @@ export function IsbnScanner({ onFound, onCover, onClose }: Props) {
   const readFrom = async (image: () => Promise<HTMLCanvasElement>) => {
     setCover('reading')
     try {
-      const reading = await readCover(await image(), i18n.language)
+      photo.current = await image()
+      const reading = await readCover(photo.current, i18n.language)
       setCoverText(reading.text)
       if (reading.query) onCover(reading.query)
       else setCover('nothing')
     } catch {
       setCoverText('')
       setCover('nothing')
+    }
+  }
+
+  const readWithAi = async () => {
+    if (!readCoverWithAi || !photo.current) return
+    setCover('ai')
+    try {
+      const result = await readCoverWithAi(jpegBase64(photo.current))
+      if (result.found) onCover([result.title, result.author].filter(Boolean).join(' '))
+      else setCover('aiNothing')
+    } catch (error) {
+      setCover(error instanceof CoverError && error.reason === 'limit' ? 'aiLimit' : 'aiUnavailable')
     }
   }
 
@@ -126,18 +144,18 @@ export function IsbnScanner({ onFound, onCover, onClose }: Props) {
         {status === 'scanning' && <p className="muted">{t('scanner.hint')}</p>}
         <div className="scanner-cover">
           {status === 'scanning' && (
-            <button type="button" disabled={cover === 'reading'} onClick={() => video.current && void readFrom(async () => frameOf(video.current!))}>
+            <button type="button" disabled={cover === 'reading' || cover === 'ai'} onClick={() => video.current && void readFrom(async () => frameOf(video.current!))}>
               {t('scanner.readCover')}
             </button>
           )}
-          <label className={`button ${cover === 'reading' ? 'disabled' : ''}`}>
+          <label className={`button ${cover === 'reading' || cover === 'ai' ? 'disabled' : ''}`}>
             {t('scanner.coverPhoto')}
             <input
               type="file"
               accept="image/*"
               capture="environment"
               className="sr-only"
-              disabled={cover === 'reading'}
+              disabled={cover === 'reading' || cover === 'ai'}
               onChange={(e) => {
                 const file = e.target.files?.[0]
                 e.target.value = ''
@@ -146,11 +164,21 @@ export function IsbnScanner({ onFound, onCover, onClose }: Props) {
             />
           </label>
         </div>
-        <p className={cover === 'nothing' ? 'scanner-error' : 'muted'} role="status">
-          {cover === 'reading' ? t('scanner.coverReading') : cover === 'nothing' ? t('scanner.coverNothing') : t('scanner.coverHint')}
+        <p className={cover === 'idle' || cover === 'reading' || cover === 'ai' ? 'muted' : 'scanner-error'} role="status">
+          {t(`scanner.${{ idle: 'coverHint', reading: 'coverReading', nothing: 'coverNothing', ai: 'aiReading', aiNothing: 'aiNothing', aiLimit: 'aiLimit', aiUnavailable: 'aiUnavailable' }[cover]}`)}
         </p>
         {cover === 'nothing' && (
-          <p className="muted scanner-read">{coverText ? t('scanner.coverRead', { text: coverText }) : t('scanner.coverNoText')}</p>
+          <>
+            <p className="muted scanner-read">{coverText ? t('scanner.coverRead', { text: coverText }) : t('scanner.coverNoText')}</p>
+            {readCoverWithAi ? (
+              <div className="scanner-ai">
+                <p>{t('scanner.aiConsent')}</p>
+                <button type="button" className="primary" onClick={() => void readWithAi()}>{t('scanner.aiRead')}</button>
+              </div>
+            ) : (
+              <p className="muted scanner-read">{t('scanner.aiSignIn')}</p>
+            )}
+          </>
         )}
         <form
           className="scanner-manual"

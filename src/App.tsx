@@ -102,7 +102,7 @@ export default function App() {
         {route === 'privacy'
           ? <PrivacyPolicy onClose={() => navigate(lastView)} />
           : view === 'discover'
-            ? <SearchView key={homeVisits} library={library} onOpen={setOpenBook} onAdded={setToast} />
+            ? <SearchView key={homeVisits} library={library} onOpen={setOpenBook} onAdded={setToast} readCoverWithAi={backend && account ? (image) => backend.readCover(image) : undefined} />
             : <LibraryView library={library} onOpen={setOpenBook} onLeave={() => navigate('discover')} />}
       </main>
 

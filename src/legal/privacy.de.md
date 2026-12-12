@@ -59,6 +59,8 @@ Wenn du den Strichcode-Scanner nutzt, fragt dein Browser um Erlaubnis für die K
 
 Auch die Cover-Erkennung läuft vollständig auf deinem Gerät: Ein Foto der Vorderseite wird im Browser gelesen, die Texterkennung und ihre Sprachdaten liefert Lesenest selbst aus, und der Browser speichert sie zwischen. Das Foto wird weder gespeichert noch übertragen. Nur der gelesene Titel bzw. Autor geht als Suche an die Kataloge (Ziffer 5).
 
+Findet die Erkennung auf dem Gerät keinen Titel, kannst du angemeldet und nach einer Rückfrage die KI-Erkennung nutzen. Nur dann wird das Foto (verkleinert) über unsere Supabase-Funktion an die API von Anthropic (Anthropic PBC, USA) geschickt, die Titel und Autor zurückgibt. Wir speichern das Foto nicht, nur den Zeitpunkt der Anfrage, um ein Tageslimit durchzusetzen (gelöscht nach zwei Tagen). Anthropic verwendet API-Daten nicht zum Training und löscht Ein- und Ausgaben innerhalb von 30 Tagen: [Datenschutz bei Anthropic](https://privacy.claude.com).
+
 ## 7. Standort (aktuelles Wetter)
 
 Im 3D-Raum kannst du das aktuelle Wetter an deinem Ort anzeigen lassen. Erst wenn du dies wählst und zustimmst, fragt dein Browser um Erlaubnis für deinen Standort. Lesenest rundet die Koordinaten auf etwa 10 km und schickt nur diese gerundeten Werte direkt aus deinem Browser an den Wetterdienst Open-Meteo (OpenMeteo GmbH, Schweiz). Dabei erhält Open-Meteo auch deine IP-Adresse; seine Server-Protokolle werden nach 90 Tagen gelöscht: [Nutzungsbedingungen und Datenschutz](https://open-meteo.com/en/terms). Wir speichern deinen Standort nicht, weder auf deinem Gerät noch in deinem Konto. Gespeichert wird nur, dass du das aktuelle Wetter gewählt hast. Du kannst jederzeit wieder ein festes Wetter wählen und die Erlaubnis in deinem Browser entziehen.
@@ -73,11 +75,11 @@ Lesenest setzt keine Cookies zu Tracking- oder Werbezwecken. Im localStorage dei
 
 ## 10. Bekanntgabe ins Ausland
 
-Cloudflare, Supabase, Internet Archive und Project Gutenberg haben ihren Sitz in den USA. Deine Bibliotheksdaten liegen in Zürich. Bei einzelnen Diensten kann aber ein Zugriff aus den USA oder eine Bearbeitung dort nicht ausgeschlossen werden. Soweit nötig stützt sich die Bekanntgabe auf das Swiss-U.S. bzw. EU-U.S. Data Privacy Framework oder auf die Standardvertragsklauseln der EU-Kommission, die vom EDÖB anerkannt sind. Bei Abfragen, die du selbst auslöst (Suche, Links), erfolgt die Bekanntgabe zur Erfüllung deiner Anfrage.
+Cloudflare, Supabase, Anthropic, Internet Archive und Project Gutenberg haben ihren Sitz in den USA. Deine Bibliotheksdaten liegen in Zürich. Bei einzelnen Diensten kann aber ein Zugriff aus den USA oder eine Bearbeitung dort nicht ausgeschlossen werden. Soweit nötig stützt sich die Bekanntgabe auf das Swiss-U.S. bzw. EU-U.S. Data Privacy Framework oder auf die Standardvertragsklauseln der EU-Kommission, die vom EDÖB anerkannt sind. Bei Abfragen, die du selbst auslöst (Suche, Links), erfolgt die Bekanntgabe zur Erfüllung deiner Anfrage.
 
 ## 11. Rechtsgrundlagen (DSGVO)
 
-Für Nutzende aus der EU stützen wir die Bearbeitung auf folgende Grundlagen: den Vertrag über die Nutzung der App bei Konto und Synchronisation (Art. 6 Abs. 1 lit. b DSGVO) sowie unser berechtigtes Interesse an einem sicheren und funktionierenden Angebot bei Hosting, Sicherheitsprotokollen und Katalogabfragen (Art. 6 Abs. 1 lit. f DSGVO). Für die Kamera und den Standort gilt deine Einwilligung im Browser (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit widerrufen kannst.
+Für Nutzende aus der EU stützen wir die Bearbeitung auf folgende Grundlagen: den Vertrag über die Nutzung der App bei Konto und Synchronisation (Art. 6 Abs. 1 lit. b DSGVO) sowie unser berechtigtes Interesse an einem sicheren und funktionierenden Angebot bei Hosting, Sicherheitsprotokollen und Katalogabfragen (Art. 6 Abs. 1 lit. f DSGVO). Für die Kamera, den Standort und die KI-Erkennung gilt deine Einwilligung im Browser (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit widerrufen kannst.
 
 ## 12. Speicherdauer
 

@@ -59,6 +59,8 @@ Se usi lo scanner di codici a barre, il browser chiede il permesso di usare la f
 
 Anche il riconoscimento della copertina avviene interamente sul tuo dispositivo: una foto della copertina viene letta nel browser; Lesenest fornisce direttamente il riconoscimento del testo e i relativi dati linguistici, che il browser memorizza nella cache. La foto non viene né salvata né trasmessa. Solo il titolo o l’autore letti vengono inviati ai cataloghi come ricerca (punto 5).
 
+Se il riconoscimento sul dispositivo non trova alcun titolo, puoi usare il riconoscimento con IA se hai effettuato l’accesso e dopo una conferma. Solo allora la foto (ridotta) viene inviata tramite la nostra funzione Supabase all’API di Anthropic (Anthropic PBC, USA), che restituisce titolo e autore. Non salviamo la foto, solo l’ora della richiesta per applicare un limite giornaliero (cancellata dopo due giorni). Anthropic non usa i dati dell’API per l’addestramento e cancella input e output entro 30 giorni: [privacy di Anthropic](https://privacy.claude.com).
+
 ## 7. Posizione (meteo attuale)
 
 Nella stanza 3D puoi mostrare il meteo attuale del luogo in cui ti trovi. Solo quando lo scegli e acconsenti, il tuo browser chiede il permesso di usare la tua posizione. Lesenest arrotonda le coordinate a circa 10 km e invia solo questi valori arrotondati, direttamente dal tuo browser, al servizio meteo Open-Meteo (OpenMeteo GmbH, Svizzera). Open-Meteo riceve anche il tuo indirizzo IP; i suoi log del server vengono cancellati dopo 90 giorni: [condizioni e protezione dei dati](https://open-meteo.com/en/terms). Non salviamo la tua posizione, né sul tuo dispositivo né nel tuo account. Salviamo solo che hai scelto il meteo attuale. Puoi tornare in qualsiasi momento a un meteo fisso e revocare il permesso nel tuo browser.
@@ -73,11 +75,11 @@ Lesenest non imposta cookie a fini di tracciamento o pubblicità. Nel localStora
 
 ## 10. Comunicazione all’estero
 
-Cloudflare, Supabase, Internet Archive e Project Gutenberg hanno sede negli USA. I dati della tua biblioteca si trovano a Zurigo. Per alcuni servizi non si può tuttavia escludere un accesso dagli USA o un trattamento in quel paese. Ove necessario, la comunicazione si basa sullo Swiss-U.S. o EU-U.S. Data Privacy Framework o sulle clausole contrattuali tipo della Commissione europea, riconosciute dall’IFPDT. Le richieste che avvii tu stesso/a (ricerca, link) vengono comunicate per eseguire la tua richiesta.
+Cloudflare, Supabase, Anthropic, Internet Archive e Project Gutenberg hanno sede negli USA. I dati della tua biblioteca si trovano a Zurigo. Per alcuni servizi non si può tuttavia escludere un accesso dagli USA o un trattamento in quel paese. Ove necessario, la comunicazione si basa sullo Swiss-U.S. o EU-U.S. Data Privacy Framework o sulle clausole contrattuali tipo della Commissione europea, riconosciute dall’IFPDT. Le richieste che avvii tu stesso/a (ricerca, link) vengono comunicate per eseguire la tua richiesta.
 
 ## 11. Basi giuridiche (RGPD)
 
-Per gli utenti dell’UE il trattamento si basa su: il contratto di utilizzo dell’app per account e sincronizzazione (art. 6 par. 1 lett. b RGPD) e il nostro legittimo interesse a un servizio sicuro e funzionante per hosting, log di sicurezza e richieste ai cataloghi (art. 6 par. 1 lett. f RGPD). Per la fotocamera e la posizione vale il tuo consenso nel browser (art. 6 par. 1 lett. a RGPD), revocabile in qualsiasi momento.
+Per gli utenti dell’UE il trattamento si basa su: il contratto di utilizzo dell’app per account e sincronizzazione (art. 6 par. 1 lett. b RGPD) e il nostro legittimo interesse a un servizio sicuro e funzionante per hosting, log di sicurezza e richieste ai cataloghi (art. 6 par. 1 lett. f RGPD). Per la fotocamera, la posizione e il riconoscimento con IA vale il tuo consenso nel browser (art. 6 par. 1 lett. a RGPD), revocabile in qualsiasi momento.
 
 ## 12. Durata di conservazione
 

@@ -1,7 +1,7 @@
-import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
+import { FunctionsHttpError, createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
 import type { Book, LibraryBook, ReadingStatus, Shelf } from '../types'
 import type { LibraryChanges, LibraryState, RemoteLibrary } from '../storage/types'
-import type { Account, Backend } from './types'
+import { CoverError, type Account, type Backend, type CoverResult } from './types'
 
 // The only file that knows about Supabase. Table layout: supabase/migrations/.
 
@@ -109,5 +109,13 @@ export function createSupabaseBackend(url: string, key: string): Backend {
       await client.auth.signOut({ scope: 'local' })
     },
     library: () => new SupabaseLibrary(client),
+    async readCover(jpegBase64) {
+      const { data, error } = await client.functions.invoke<CoverResult>('read-cover', { body: { image: jpegBase64 } })
+      if (error) {
+        const status = error instanceof FunctionsHttpError ? (error.context as Response).status : 0
+        throw new CoverError(status === 401 ? 'signin' : status === 429 ? 'limit' : 'unavailable')
+      }
+      return data ?? { found: false }
+    },
   }
 }

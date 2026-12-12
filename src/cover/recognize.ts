@@ -6,27 +6,30 @@ import { coverQuery, coverScore, ocrLanguages, readText, type CoverLine } from '
  */
 const OCR_BASE = new URL('ocr/', document.baseURI).href
 
-/** Brings the photo to a size Tesseract reads well (small type gets too few pixels below that), in grey. */
-function prepare(source: CanvasImageSource, width: number, height: number): HTMLCanvasElement {
-  const scale = Math.min(2, 2000 / Math.max(width, height))
+/** Draws a picture onto a new canvas of the given size, through a CSS filter. */
+function draw(source: CanvasImageSource, width: number, height: number, filter = 'none'): HTMLCanvasElement {
   const canvas = document.createElement('canvas')
-  canvas.width = Math.round(width * scale)
-  canvas.height = Math.round(height * scale)
+  canvas.width = Math.round(width)
+  canvas.height = Math.round(height)
   const ctx = canvas.getContext('2d')!
-  ctx.filter = 'grayscale(1) contrast(1.4)'
+  ctx.filter = filter
   ctx.drawImage(source, 0, 0, canvas.width, canvas.height)
   return canvas
 }
 
-/** The same image with light and dark swapped: Tesseract reads dark type on light ground only. */
-function inverted(image: HTMLCanvasElement): HTMLCanvasElement {
-  const canvas = document.createElement('canvas')
-  canvas.width = image.width
-  canvas.height = image.height
-  const ctx = canvas.getContext('2d')!
-  ctx.filter = 'invert(1)'
-  ctx.drawImage(image, 0, 0)
-  return canvas
+/** The photo in colour, at a size Tesseract reads well (small type gets too few pixels below that). */
+function prepare(source: CanvasImageSource, width: number, height: number): HTMLCanvasElement {
+  const scale = Math.min(2, 2000 / Math.max(width, height))
+  return draw(source, width * scale, height * scale)
+}
+
+/**
+ * The photo as a base64 JPEG of at most 1024 px, for the AI fallback: enough to read a cover,
+ * small enough to upload quickly.
+ */
+export function jpegBase64(photo: HTMLCanvasElement): string {
+  const scale = Math.min(1, 1024 / Math.max(photo.width, photo.height))
+  return draw(photo, photo.width * scale, photo.height * scale).toDataURL('image/jpeg', 0.85).split(',')[1] ?? ''
 }
 
 export function frameOf(video: HTMLVideoElement): HTMLCanvasElement {
@@ -69,7 +72,9 @@ export async function readCover(image: HTMLCanvasElement, uiLanguage: string): P
         ),
       )
     }
-    const passes = [await read(image), await read(inverted(image))]
+    // Grey with more contrast, then the same with light and dark swapped: Tesseract reads dark type on light ground only.
+    const grey = draw(image, image.width, image.height, 'grayscale(1) contrast(1.4)')
+    const passes = [await read(grey), await read(draw(grey, grey.width, grey.height, 'invert(1)'))]
     const best = coverScore(passes[1]) > coverScore(passes[0]) ? passes[1] : passes[0]
     return { query: coverQuery(best), text: readText(best) }
   } finally {

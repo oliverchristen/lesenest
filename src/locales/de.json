@@ -149,7 +149,14 @@
     "coverReading": "Der Umschlag wird gelesen …",
     "coverNothing": "Auf dem Umschlag war kein Titel lesbar. Versuch es näher und gerader, oder tipp den Titel ein.",
     "coverRead": "Gelesen wurde: «{{text}}»",
-    "coverNoText": "Es wurde gar kein Text erkannt. Achte auf gutes Licht und darauf, dass der Umschlag das Bild füllt."
+    "coverNoText": "Es wurde gar kein Text erkannt. Achte auf gutes Licht und darauf, dass der Umschlag das Bild füllt.",
+    "aiConsent": "Soll eine KI das Foto lesen? Dafür geht das Foto an Claude von Anthropic (USA). Anthropic verwendet es nicht zum Training und löscht es innerhalb von 30 Tagen.",
+    "aiRead": "Mit KI lesen",
+    "aiReading": "Die KI liest den Umschlag …",
+    "aiNothing": "Auch die KI konnte keinen Titel lesen. Tipp ihn bitte ein.",
+    "aiLimit": "Für heute ist das Limit der KI-Erkennung erreicht. Morgen geht es wieder.",
+    "aiUnavailable": "Die KI-Erkennung ist gerade nicht verfügbar.",
+    "aiSignIn": "Mit einem Konto kann bei schwierigen Umschlägen eine KI beim Lesen helfen."
   },
   "account": {
     "signIn": "Anmelden",

@@ -13,6 +13,7 @@ import { GenreIcon } from './GenreIcon'
 import { Hero } from './Hero'
 import { IsbnScanner } from './IsbnScanner'
 import { toIsbn13 } from '../scanner/isbn'
+import type { CoverResult } from '../backend/types'
 
 const FIELDS: SearchField[] = ['all', 'title', 'author', 'genre']
 const LANGUAGES: LanguageFilter[] = ['ger', 'eng', 'fre', 'ita', 'any']
@@ -27,9 +28,11 @@ interface Props {
   library: Library
   onOpen: (book: Book) => void
   onAdded: (message: string) => void
+  /** The AI fallback for reading covers; only with an account. */
+  readCoverWithAi?: (jpegBase64: string) => Promise<CoverResult>
 }
 
-export function SearchView({ library, onOpen, onAdded }: Props) {
+export function SearchView({ library, onOpen, onAdded, readCoverWithAi }: Props) {
   const { t, i18n } = useTranslation()
   const [text, setText] = useState('')
   const [field, setField] = useState<SearchField>('all')
@@ -132,6 +135,7 @@ export function SearchView({ library, onOpen, onAdded }: Props) {
             setText(isbn)
             run({ text: isbn, field: 'isbn', freeOnly: false, language })
           }}
+          readCoverWithAi={readCoverWithAi}
           onCover={(query) => {
             setScanning(false)
             setText(query)
