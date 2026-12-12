@@ -74,7 +74,8 @@ signed-in users can, after a confirmation, have the photo read by Claude through
 
 1. Create an API key at [platform.claude.com](https://platform.claude.com) (API keys) and set up billing there.
    A reading costs well under one cent.
-2. Supabase → **Edge Functions → Secrets**: add `ANTHROPIC_API_KEY` with that key.
+2. GitHub → repository secret `ANTHROPIC_API_KEY` with that key. CI copies it into the function's secrets in
+   Supabase on every deployment, so it is kept in one place with the other secrets.
 3. Supabase → **SQL Editor**: run `supabase/migrations/20261212170000_cover_readings.sql`.
 4. Supabase → **Account → Access Tokens**: create a token. GitHub → repository secret `SUPABASE_ACCESS_TOKEN` with it.
    The next push to `main` deploys the function (job *functions* in CI).

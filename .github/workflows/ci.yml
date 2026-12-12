@@ -85,6 +85,7 @@ jobs:
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     steps:
       - name: Check Supabase settings
         id: settings
@@ -100,6 +101,15 @@ jobs:
           fi
       - if: steps.settings.outputs.ready == 'true'
         uses: actions/checkout@v7
+      - if: steps.settings.outputs.ready == 'true' && env.ANTHROPIC_API_KEY != ''
+        name: Copy the Anthropic API key into the function secrets
+        # Kept in GitHub with the other secrets; the function reads it from Supabase at run time.
+        # Passed through a temporary env file so the key never appears on a command line.
+        run: |
+          umask 077
+          printf 'ANTHROPIC_API_KEY=%s\n' "$ANTHROPIC_API_KEY" > "$RUNNER_TEMP/functions.env"
+          npx --yes supabase@2 secrets set --env-file "$RUNNER_TEMP/functions.env" --project-ref "${{ steps.settings.outputs.ref }}"
+          rm -f "$RUNNER_TEMP/functions.env"
       - if: steps.settings.outputs.ready == 'true'
         name: Deploy Edge Functions
         run: npx --yes supabase@2 functions deploy read-cover --project-ref "${{ steps.settings.outputs.ref }}" --use-api
