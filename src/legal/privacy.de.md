@@ -9,7 +9,7 @@ Diese Erklärung richtet sich nach dem Schweizer Datenschutzgesetz (DSG) und, so
 ## 1. Verantwortlicher
 
 Oliver Christen, Schweiz
-E-Mail: [E-Mail-Adresse]
+E-Mail: [lesenest@proton.me](mailto:lesenest@proton.me)
 
 Bei Fragen zum Datenschutz oder um deine Rechte auszuüben, schreib bitte an diese Adresse.
 

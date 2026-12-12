@@ -13,6 +13,10 @@ describe('Markdown', () => {
     )
   })
 
+  it('renders mail links without a new tab', () => {
+    expect(renderToStaticMarkup(<Markdown source={'[a@b.ch](mailto:a@b.ch)'} />)).toBe('<p><a href="mailto:a@b.ch">a@b.ch</a></p>')
+  })
+
   it('leaves other markup as plain text', () => {
     expect(renderToStaticMarkup(<Markdown source={'<b>x</b> [bad](javascript:alert(1))'} />)).toBe(
       '<p>&lt;b&gt;x&lt;/b&gt; [bad](javascript:alert(1))</p>',

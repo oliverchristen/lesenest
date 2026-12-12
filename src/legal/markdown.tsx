@@ -1,13 +1,14 @@
 import { Fragment, type ReactNode } from 'react'
 
-/** Inline markup: **bold** and [text](https://link). */
+/** Inline markup: **bold** and [text](https://link) or [text](mailto:address). */
 function inline(text: string): ReactNode[] {
   const parts: ReactNode[] = []
-  const pattern = /\*\*(.+?)\*\*|\[(.+?)\]\((https?:\/\/[^)\s]+)\)/g
+  const pattern = /\*\*(.+?)\*\*|\[(.+?)\]\(((?:https?:\/\/|mailto:)[^)\s]+)\)/g
   let last = 0
   for (const match of text.matchAll(pattern)) {
     if (match.index > last) parts.push(text.slice(last, match.index))
     if (match[1]) parts.push(<strong key={match.index}>{match[1]}</strong>)
+    else if (match[3].startsWith('mailto:')) parts.push(<a key={match.index} href={match[3]}>{match[2]}</a>)
     else parts.push(<a key={match.index} href={match[3]} target="_blank" rel="noreferrer">{match[2]}</a>)
     last = match.index + match[0].length
   }
