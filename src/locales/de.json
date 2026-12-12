@@ -131,5 +131,23 @@
     "unavailable": "Hier ist keine Kamera verfügbar. Tipp die ISBN unten ein.",
     "manual": "ISBN eintippen",
     "invalid": "Das ist keine gültige ISBN."
+  },
+  "account": {
+    "signIn": "Anmelden",
+    "signedInAs": "Angemeldet als {{email}}",
+    "intro": "Mit einem Konto ist deine Bibliothek auf allen Geräten dieselbe. Du bekommst einen Anmeldelink per E-Mail, ein Passwort brauchst du nicht.",
+    "email": "E-Mail",
+    "sendLink": "Link senden",
+    "linkSent": "Wir haben dir einen Link an {{email}} geschickt. Öffne ihn auf diesem Gerät.",
+    "failed": "Das hat nicht geklappt. Versuch es bitte nochmals.",
+    "signOut": "Abmelden",
+    "retry": "Nochmals versuchen",
+    "sync": {
+      "local": "Nur auf diesem Gerät gespeichert.",
+      "loading": "Bibliothek wird geladen …",
+      "synced": "Alles gespeichert.",
+      "saving": "Wird gespeichert …",
+      "error": "Speichern hat nicht geklappt. Deine Änderungen sind auf diesem Gerät noch da."
+    }
   }
 }

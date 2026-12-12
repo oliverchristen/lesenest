@@ -131,5 +131,23 @@
     "unavailable": "Aucune caméra disponible ici. Saisis l’ISBN ci-dessous.",
     "manual": "Saisir l’ISBN",
     "invalid": "Ce n’est pas un ISBN valide."
+  },
+  "account": {
+    "signIn": "Se connecter",
+    "signedInAs": "Connecté·e en tant que {{email}}",
+    "intro": "Avec un compte, ta bibliothèque est la même sur tous tes appareils. Tu reçois un lien de connexion par e-mail, sans mot de passe.",
+    "email": "E-mail",
+    "sendLink": "Envoyer le lien",
+    "linkSent": "Nous avons envoyé un lien à {{email}}. Ouvre-le sur cet appareil.",
+    "failed": "Cela n’a pas fonctionné. Réessaie, s’il te plaît.",
+    "signOut": "Se déconnecter",
+    "retry": "Réessayer",
+    "sync": {
+      "local": "Enregistré uniquement sur cet appareil.",
+      "loading": "Chargement de la bibliothèque …",
+      "synced": "Tout est enregistré.",
+      "saving": "Enregistrement …",
+      "error": "L’enregistrement a échoué. Tes modifications sont toujours sur cet appareil."
+    }
   }
 }

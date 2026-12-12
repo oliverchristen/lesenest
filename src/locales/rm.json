@@ -131,5 +131,23 @@
     "unavailable": "Nagina camera disponibla. Endatescha l’ISBN sutvart.",
     "manual": "Endatar l’ISBN",
     "invalid": "Quai n’è nagin ISBN valid."
+  },
+  "account": {
+    "signIn": "S’annunziar",
+    "signedInAs": "Annunzià sco {{email}}",
+    "intro": "Cun in conto è tia biblioteca la medema sin tut tes apparats. Ti retschaivas ina colliaziun d’annunzia per e-mail, senza pled-clav.",
+    "email": "E-mail",
+    "sendLink": "Trametter la colliaziun",
+    "linkSent": "Nus avain tramess ina colliaziun a {{email}}. Avra ella sin quest apparat.",
+    "failed": "Quai n’ha betg funcziunà. Emprova anc ina giada.",
+    "signOut": "Sortir",
+    "retry": "Empruvar anc ina giada",
+    "sync": {
+      "local": "Memorisà mo sin quest apparat.",
+      "loading": "La biblioteca vegn chargiada …",
+      "synced": "Tut memorisà.",
+      "saving": "Vegn memorisà …",
+      "error": "La memorisaziun n’ha betg funcziunà. Tias midadas èn anc sin quest apparat."
+    }
   }
 }

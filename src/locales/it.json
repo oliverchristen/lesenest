@@ -131,5 +131,23 @@
     "unavailable": "Nessuna fotocamera disponibile. Digita l’ISBN qui sotto.",
     "manual": "Digita ISBN",
     "invalid": "Questo non è un ISBN valido."
+  },
+  "account": {
+    "signIn": "Accedi",
+    "signedInAs": "Accesso come {{email}}",
+    "intro": "Con un account la tua biblioteca è la stessa su tutti i dispositivi. Ricevi un link di accesso via e-mail, senza password.",
+    "email": "E-mail",
+    "sendLink": "Invia link",
+    "linkSent": "Abbiamo inviato un link a {{email}}. Aprilo su questo dispositivo.",
+    "failed": "Non ha funzionato. Riprova, per favore.",
+    "signOut": "Esci",
+    "retry": "Riprova",
+    "sync": {
+      "local": "Salvato solo su questo dispositivo.",
+      "loading": "Caricamento della biblioteca …",
+      "synced": "Tutto salvato.",
+      "saving": "Salvataggio …",
+      "error": "Salvataggio non riuscito. Le tue modifiche sono ancora su questo dispositivo."
+    }
   }
 }

@@ -26,3 +26,46 @@ jobs:
         with:
           name: lesenest-single-file
           path: dist/index.html
+
+  deploy:
+    # Publishes main to Cloudflare Pages. Skipped until the Cloudflare secrets exist (see docs/hosting.md).
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: deploy-production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PAGES_PROJECT: lesenest
+    steps:
+      - name: Check Cloudflare settings
+        id: settings
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Cloudflare secrets are not set, skipping the deployment."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.settings.outputs.ready == 'true'
+        uses: actions/checkout@v7
+      - if: steps.settings.outputs.ready == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - if: steps.settings.outputs.ready == 'true'
+        run: npm ci
+      - if: steps.settings.outputs.ready == 'true'
+        name: Build
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      - if: steps.settings.outputs.ready == 'true'
+        name: Deploy to Cloudflare Pages
+        run: |
+          # Creates the Pages project on the first run; later runs only deploy.
+          npx --yes wrangler@4 pages project list | grep -qw "$PAGES_PROJECT" \
+            || npx --yes wrangler@4 pages project create "$PAGES_PROJECT" --production-branch=main
+          npx --yes wrangler@4 pages deploy dist --project-name="$PAGES_PROJECT" --branch=main --commit-hash="$GITHUB_SHA"

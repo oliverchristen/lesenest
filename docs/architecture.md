@@ -18,7 +18,18 @@ rank, number of DNB editions), then merged by normalised title + author surname 
 
 ## Library state
 
-`src/library/useLibrary.ts` keeps books and shelves in `localStorage` (`my-library/v1`, schema `version: 2`).
+`src/library/useLibrary.ts` holds books and shelves. Without an account they live in `localStorage`
+(`my-library/v1`, schema `version: 2`). With an account the server copy is the truth:
+
+- On sign-in the server library is loaded and a guest library from before is merged into it once
+  (server wins where both hold the same book), then the guest copy is cleared.
+- Every change is turned into a diff (`src/storage/diff.ts`) and sent as upserts and deletes.
+- A local copy per account (`lesenest/account/<id>`) is shown while the server copy loads.
+- If a save fails, the status turns to `error`; "Try again" reloads and re-sends the local changes.
+
+The server is reached only through the `Backend` interface in `src/backend/types.ts`; see
+[hosting.md](hosting.md).
+
 Shelves marked `auto` are created for a genre when the first book of that genre arrives and removed when they
 run empty. Books moved by hand are `pinned` and never re-sorted automatically.
 
@@ -30,5 +41,4 @@ book. `themes.ts` swaps materials between the comic (toon shading with outlines)
 
 ## Planned
 
-- Accounts and cloud storage (see the concept doc), with search moved to a server-side function so API keys
-  stay off the client.
+- Cover recognition as a server-side function, so the AI key stays off the client.

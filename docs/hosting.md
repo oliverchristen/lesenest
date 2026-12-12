@@ -1,0 +1,64 @@
+# Hosting
+
+| Part | Service | Where |
+| --- | --- | --- |
+| Web app (static files) | Cloudflare Pages | global CDN |
+| Accounts and libraries | Supabase (Postgres, Auth) | Central Europe, Zurich (`eu-central-2`) |
+
+The app talks to the server only through `src/backend/types.ts`. `src/backend/supabase.ts` is the one
+implementation; moving to another provider means writing a second one. The tables are plain Postgres
+(`supabase/migrations/`), so the data can be exported with `pg_dump` at any time.
+
+Without server settings the app still runs on its own and keeps the library in the browser
+(this is how the single-file build works).
+
+## One-time setup
+
+### 1. Supabase
+
+1. Create an account at [supabase.com](https://supabase.com) and a new project:
+   name `lesenest`, region **Central Europe (Zurich)**. Keep the database password in your password manager.
+2. **SQL Editor** → paste `supabase/migrations/20261212120000_library.sql` → **Run**.
+3. **Authentication → Sign In / Providers → Email**: keep it enabled (sign-in works with an emailed link, no password).
+4. **Authentication → URL Configuration**:
+   - Site URL: the Pages address, e.g. `https://lesenest.pages.dev`
+   - Redirect URLs: `https://lesenest.pages.dev/**`, `https://*.lesenest.pages.dev/**`, `http://localhost:5173/**`
+5. **Project Settings → API Keys**: note the project URL and the **publishable** key.
+   Never use the secret key in the app.
+6. Email delivery: Supabase's built-in mail server only sends to members of your Supabase organisation and
+   only a few mails per hour. That is enough for testing. Before inviting others, add your own SMTP server
+   under **Authentication → Emails → SMTP Settings** (e.g. Resend, Postmark or your mail provider).
+
+### 2. Cloudflare
+
+1. Create an account at [cloudflare.com](https://dash.cloudflare.com/sign-up).
+2. Copy the **Account ID** (dashboard, right-hand column of *Workers & Pages*, or *Account home → ⋯ → Copy account ID*).
+3. **My Profile → API Tokens → Create Token → Custom token**: permission *Account · Cloudflare Pages · Edit*,
+   limited to your account. Copy the token.
+
+The Pages project is created by the first deployment, so nothing else is needed in the dashboard.
+The repository is not connected to Cloudflare directly: it uses SHA-256 object IDs, which Cloudflare's
+Git integration does not handle, so GitHub Actions builds and uploads the site instead.
+
+### 3. GitHub
+
+Repository → **Settings → Secrets and variables → Actions**:
+
+| Kind | Name | Value |
+| --- | --- | --- |
+| Secret | `CLOUDFLARE_API_TOKEN` | the token from Cloudflare |
+| Secret | `CLOUDFLARE_ACCOUNT_ID` | the account ID |
+| Variable | `SUPABASE_URL` | project URL from Supabase |
+| Variable | `SUPABASE_PUBLISHABLE_KEY` | publishable key from Supabase |
+
+Every push to `main` then runs the checks and deploys. Until the secrets exist the deploy job is skipped.
+
+## Local development with accounts
+
+Copy `.env.example` to `.env.local`, fill in the two Supabase values and run `npm run dev`.
+
+## Later
+
+- Cover recognition: a Supabase Edge Function that sends the photo to a vision model; the API key lives
+  only in the function's secrets.
+- Custom domain: add it in Cloudflare Pages and as Site URL in Supabase.

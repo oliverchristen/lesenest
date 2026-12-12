@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAccount } from './backend/useAccount'
+import { AccountMenu } from './components/AccountMenu'
 import { BookDetail } from './components/BookDetail'
 import { LibraryView } from './components/LibraryView'
 import { SearchView } from './components/SearchView'
@@ -11,7 +13,9 @@ type View = 'discover' | 'library'
 
 export default function App() {
   const { t, i18n } = useTranslation()
-  const library = useLibrary()
+  const { backend, account } = useAccount()
+  const remote = useMemo(() => (backend && account ? { accountId: account.id, library: backend.library(account) } : null), [backend, account])
+  const library = useLibrary(remote)
   const [view, setView] = useState<View>('discover')
   const [openBook, setOpenBook] = useState<Book | null>(null)
   const [toast, setToast] = useState<string | null>(null)
@@ -30,6 +34,7 @@ export default function App() {
     <div className="app">
       <header className="top">
         <h1>{t('app.title')}</h1>
+        <div className="top-actions">
         <label className="ui-language" title={t('app.uiLanguage')}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="12" cy="12" r="9" />
@@ -40,6 +45,8 @@ export default function App() {
             {UI_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.code.toUpperCase()} · {l.label}</option>)}
           </select>
         </label>
+        {backend && <AccountMenu backend={backend} account={account} syncStatus={library.syncStatus} onRetry={library.retrySync} />}
+        </div>
       </header>
 
       <main>

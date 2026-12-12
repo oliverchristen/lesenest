@@ -1,44 +1,93 @@
-import { useCallback, useEffect, useState } from 'react'
-import type { Book, LibraryBook, ReadingStatus, Shelf } from '../types'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { Book, ReadingStatus, Shelf } from '../types'
+import { diffLibrary, hasChanges, mergeLibraries } from '../storage/diff'
+import { accountKey, clearLocal, GUEST_KEY, loadLocal, saveLocal } from '../storage/localStore'
+import type { LibraryState, RemoteLibrary } from '../storage/types'
 import { matchCategory, matchShelf, pruneShelves, resortBooks } from './sorting'
 
-// Stored per browser for now. Accounts and cloud storage follow in a later step.
-const STORAGE_KEY = 'my-library/v1'
-
-interface LibraryState {
-  version?: number
-  books: LibraryBook[]
-  shelves: Shelf[]
+/** A signed-in account's server library. */
+export interface Remote {
+  accountId: string
+  library: RemoteLibrary
 }
 
-// Shelves appear as soon as the first book of a genre arrives.
-const initialState: LibraryState = { version: 2, books: [], shelves: [] }
+export type SyncStatus = 'local' | 'loading' | 'synced' | 'saving' | 'error'
 
-function load(): LibraryState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return initialState
-    const state = JSON.parse(raw) as LibraryState
-    if (!state.version) {
-      // Version 1 started with four fixed shelves: drop the ones that stayed empty.
-      return { version: 2, books: state.books, shelves: state.shelves.filter((s) => state.books.some((b) => b.shelfId === s.id)) }
-    }
-    return state
-  } catch {
-    return initialState
+/**
+ * The library and its actions. Without an account it lives in the browser; with one, the server copy
+ * is the truth, a guest library is merged into it once, and every change is written back as a diff.
+ */
+export function useLibrary(remote: Remote | null = null) {
+  const storageKey = remote ? accountKey(remote.accountId) : GUEST_KEY
+  const [state, setState] = useState<LibraryState>(() => loadLocal(storageKey))
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>(remote ? 'loading' : 'local')
+  const [retry, setRetry] = useState(0)
+  const retrying = useRef(false)
+  // What the server holds as far as we know; null while nothing is loaded.
+  const serverState = useRef<LibraryState | null>(null)
+  const writes = useRef<Promise<void>>(Promise.resolve())
+  const [loadedKey, setLoadedKey] = useState(storageKey)
+
+  // Switching between guest and account shows that library's local copy at once.
+  if (loadedKey !== storageKey) {
+    setLoadedKey(storageKey)
+    setState(loadLocal(storageKey))
+    setSyncStatus(remote ? 'loading' : 'local')
   }
-}
-
-export function useLibrary() {
-  const [state, setState] = useState<LibraryState>(load)
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
-    } catch {
-      // Storage unavailable (private mode): the library lives for this session only.
+    serverState.current = null
+    if (!remote) return
+    let cancelled = false
+    remote.library.load().then(
+      (server) => {
+        if (cancelled) return
+        serverState.current = server
+        if (retrying.current) {
+          // After a failed save the local copy holds edits the server is missing: keep them.
+          retrying.current = false
+          setState((local) => mergeLibraries(local, server))
+        } else {
+          // A guest library from before signing in moves into the account once.
+          // The account's local copy is ignored here, so books removed on another device stay removed.
+          setState(mergeLibraries(server, loadLocal(GUEST_KEY)))
+          clearLocal(GUEST_KEY)
+        }
+        setSyncStatus('synced')
+      },
+      () => !cancelled && setSyncStatus('error'),
+    )
+    return () => {
+      cancelled = true
     }
-  }, [state])
+  }, [remote, retry])
+
+  useEffect(() => {
+    if (loadedKey !== storageKey) return
+    saveLocal(storageKey, state)
+    const base = serverState.current
+    if (!remote || !base) return
+    const changes = diffLibrary(base, state)
+    if (!hasChanges(changes)) return
+    serverState.current = state
+    setSyncStatus('saving')
+    writes.current = writes.current
+      .then(() => remote.library.apply(changes))
+      .then(
+        () => setSyncStatus((s) => (s === 'saving' ? 'synced' : s)),
+        () => {
+          serverState.current = null
+          setSyncStatus('error')
+        },
+      )
+  }, [state, remote, storageKey, loadedKey])
+
+  /** Loads the server copy again and sends what is missing there. */
+  const retrySync = useCallback(() => {
+    retrying.current = true
+    setSyncStatus('loading')
+    setRetry((n) => n + 1)
+  }, [])
 
   const has = useCallback((id: string) => state.books.some((b) => b.id === id), [state.books])
 
@@ -107,7 +156,7 @@ export function useLibrary() {
     })
   }, [])
 
-  return { ...state, has, addBook, removeBook, setStatus, moveBook, changeShelfCategory, addShelf, removeShelf }
+  return { ...state, syncStatus, retrySync, has, addBook, removeBook, setStatus, moveBook, changeShelfCategory, addShelf, removeShelf }
 }
 
 export type Library = ReturnType<typeof useLibrary>
