@@ -8,18 +8,13 @@ import { LibraryView } from './components/LibraryView'
 import { SearchView } from './components/SearchView'
 import { UI_LANGUAGES } from './i18n'
 import { useLibrary } from './library/useLibrary'
+import { routeFromHash, type Route, type View } from './navigation/routes'
 import type { Book } from './types'
 
-type View = 'discover' | 'library'
-
-// The privacy policy has its own address so it can be linked from outside (e.g. sign-in mails).
-const PRIVACY_HASH = '#privacy'
-// First published address, kept working for links already shared.
-const OLD_PRIVACY_HASH = '#datenschutz'
-
-function isPrivacyHash(): boolean {
-  if (window.location.hash === OLD_PRIVACY_HASH) history.replaceState(null, '', PRIVACY_HASH)
-  return window.location.hash === PRIVACY_HASH
+function currentRoute(): Route {
+  const { route, canonical } = routeFromHash(window.location.hash)
+  if (canonical) history.replaceState(null, '', canonical)
+  return route
 }
 
 export default function App() {
@@ -32,20 +27,26 @@ export default function App() {
   useEffect(() => {
     if (backend && account) backend.setLanguage(i18n.language).catch(() => {})
   }, [backend, account, i18n.language])
-  const [view, setView] = useState<View>('discover')
+  const [route, setRoute] = useState<Route>(currentRoute)
+  // The tab shown under the privacy policy and when it closes.
+  const [lastView, setLastView] = useState<View>(() => (route === 'privacy' ? 'discover' : route))
+  const view: View = route === 'privacy' ? lastView : route
   const [openBook, setOpenBook] = useState<Book | null>(null)
   const [toast, setToast] = useState<string | null>(null)
-  const [showPrivacy, setShowPrivacy] = useState(isPrivacyHash)
 
+  // Every page has its own address, so links work and the browser's back button goes back a page.
   useEffect(() => {
-    const onHash = () => setShowPrivacy(isPrivacyHash())
+    const onHash = () => {
+      const next = currentRoute()
+      setRoute(next)
+      if (next !== 'privacy') setLastView(next)
+    }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  const closePrivacy = useCallback(() => {
-    if (isPrivacyHash()) history.replaceState(null, '', window.location.pathname + window.location.search)
-    setShowPrivacy(false)
+  const navigate = useCallback((next: Route) => {
+    if (window.location.hash !== `#${next}`) window.location.hash = next
   }, [])
 
   useEffect(() => {
@@ -78,21 +79,21 @@ export default function App() {
       </header>
 
       <main>
-        {showPrivacy
-          ? <PrivacyPolicy onClose={closePrivacy} />
+        {route === 'privacy'
+          ? <PrivacyPolicy onClose={() => navigate(lastView)} />
           : view === 'discover'
             ? <SearchView library={library} onOpen={setOpenBook} onAdded={setToast} />
             : <LibraryView library={library} onOpen={setOpenBook} />}
       </main>
 
       <footer className="site-footer">
-        <a href={PRIVACY_HASH}>{t('legal.privacy')}</a>
+        <a href="#privacy">{t('legal.privacy')}</a>
         <a href="https://github.com/oliverchristen/lesenest" target="_blank" rel="noreferrer">{t('legal.sourceCode')}</a>
       </footer>
 
       <nav className="tabs">
         {(['discover', 'library'] as View[]).map((v) => (
-          <button key={v} type="button" className={view === v ? 'active' : ''} aria-current={view === v && !showPrivacy} onClick={() => { setView(v); closePrivacy() }}>
+          <button key={v} type="button" className={view === v ? 'active' : ''} aria-current={route === v} onClick={() => navigate(v)}>
             {t(`nav.${v}`)}
             {v === 'library' && library.books.length > 0 && <span className="count">{library.books.length}</span>}
           </button>
