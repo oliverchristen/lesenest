@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { libraryBook, shelf } from '../test/factories'
-import { CRATE, TABLE, TABLE_SPOTS, bookSize, computeLayout, tableBooks, tableToWorld } from './layout'
+import { BEAM_SPACING, CORRIDOR_END, CRATE, LAMP_SPACING, LOOP_PERIOD, LOOP_UNITS, TABLE, TABLE_SPOTS, UNIT_WIDTH, VIEW_DISTANCE, bookSize, computeLayout, decorUnit, lampWindow, loopShift, loopStartUnits, tableBooks, tableToWorld, unitsPerWall } from './layout'
 
 describe('computeLayout', () => {
   it('puts shelves on alternating walls', () => {
@@ -56,5 +56,48 @@ describe('tableBooks', () => {
   it('limits how many books lie on the table', () => {
     const wishes = Array.from({ length: 10 }, (_, i) => libraryBook({ id: `w${i}`, status: 'wantToRead' }))
     expect(tableBooks(wishes)).toHaveLength(6)
+  })
+})
+
+describe('endless corridor', () => {
+  it('repeats on a whole number of beams and lamps', () => {
+    expect(Number.isInteger(Math.round(LOOP_PERIOD / BEAM_SPACING * 1e6) / 1e6)).toBe(true)
+    expect(Number.isInteger(Math.round(LOOP_PERIOD / LAMP_SPACING * 1e6) / 1e6)).toBe(true)
+  })
+
+  it('starts the loop after the user shelves, on a whole period', () => {
+    expect(loopStartUnits({ left: 0, right: 0 })).toBe(LOOP_UNITS)
+    expect(loopStartUnits({ left: 31 * UNIT_WIDTH, right: 2 })).toBe(2 * LOOP_UNITS)
+  })
+
+  it('moves the camera back by whole periods once it is a period into the loop', () => {
+    const start = LOOP_UNITS
+    const limit = -start * UNIT_WIDTH - LOOP_PERIOD
+    expect(loopShift(limit + 0.1, start)).toBe(0)
+    expect(loopShift(limit - 0.1, start)).toBeCloseTo(LOOP_PERIOD)
+    expect(loopShift(limit - LOOP_PERIOD - 0.1, start)).toBeCloseTo(2 * LOOP_PERIOD)
+  })
+
+  it('builds enough corridor to see the view distance from the furthest camera position', () => {
+    for (const start of [LOOP_UNITS, 2 * LOOP_UNITS]) {
+      const furthest = -start * UNIT_WIDTH - LOOP_PERIOD
+      expect(-unitsPerWall(start) * UNIT_WIDTH).toBeLessThanOrEqual(furthest - VIEW_DISTANCE)
+      expect(CORRIDOR_END).toBeLessThanOrEqual(furthest - VIEW_DISTANCE)
+    }
+  })
+
+  it('gives units one period apart the same old books', () => {
+    expect(decorUnit(10, 30)).toBe(10)
+    expect(decorUnit(35, 30)).toBe(35)
+    expect(decorUnit(65, 30)).toBe(35)
+  })
+
+  it('keeps each lamp on the same light while the window slides', () => {
+    const near = new Map(lampWindow(-20, 4, 10))
+    const further = new Map(lampWindow(-22.7, 4, 10))
+    for (const [lamp, light] of further) if (near.has(lamp)) expect(near.get(lamp)).toBe(light)
+    // One period further, the same lights sit on the matching lamps.
+    const shifted = lampWindow(-20 - LOOP_PERIOD, 4, 10)
+    expect(shifted.map(([, light]) => light).sort()).toEqual([...near.values()].sort())
   })
 })

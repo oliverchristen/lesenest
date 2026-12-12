@@ -5,7 +5,6 @@ export const CORRIDOR_WIDTH = 2.8
 export const CEILING = 3.2
 export const ENTRANCE_DEPTH = 6
 export const ENTRANCE_WIDTH = 4.6
-export const CORRIDOR_END = -34
 export const UNIT_WIDTH = 0.9
 export const SHELF_DEPTH = 0.32
 export const BOARD_THICKNESS = 0.03
@@ -14,6 +13,57 @@ export const BOARD_Y = [0.1, 0.52, 0.94, 1.36, 1.78, 2.2, 2.62, 3.04]
 export const USER_ROWS = [3, 2, 4]
 export const DECOR_ROWS = [0, 1, 5, 6]
 const UNIT_PADDING = 0.04
+
+// ---------- endless corridor ----------
+// Beyond the user's shelves the corridor repeats every LOOP_UNITS shelf units. Walking past one period
+// moves the camera back by exactly that length; everything in view looks the same, so the corridor never ends.
+export const LOOP_UNITS = 30
+/** 27 m: a whole number of shelf units, ceiling beams (1.5 m), lamps (2.7 m) and floor tiles (1 m). */
+export const LOOP_PERIOD = LOOP_UNITS * UNIT_WIDTH
+export const BEAM_SPACING = 1.5
+export const LAMP_START = 4.4
+export const LAMP_SPACING = 2.7
+/** How far ahead the corridor must be built; the fog hides everything beyond. */
+export const VIEW_DISTANCE = 30
+/** The loop starts at most this many units in, so the fixed room geometry is long enough. */
+const MAX_LOOP_START_UNITS = 2 * LOOP_UNITS
+/** Floor, ceiling and lamps reach this far: the furthest the camera can be, plus the view distance. */
+export const CORRIDOR_END = -(MAX_LOOP_START_UNITS * UNIT_WIDTH + LOOP_PERIOD + VIEW_DISTANCE + 3)
+export const LAMP_COUNT = Math.floor((LAMP_START - CORRIDOR_END - 2) / LAMP_SPACING) + 1
+
+/** First shelf unit of the repeating part: after the user's shelves, on a whole period. */
+export function loopStartUnits(used: Record<'left' | 'right', number>): number {
+  const userUnits = Math.ceil(Math.max(used.left, used.right) / UNIT_WIDTH - 1e-6)
+  return Math.min(MAX_LOOP_START_UNITS, Math.max(LOOP_UNITS, Math.ceil(userUnits / LOOP_UNITS) * LOOP_UNITS))
+}
+
+/** Shelf units per wall: up to the furthest point the camera reaches plus the view distance. */
+export function unitsPerWall(loopStart: number): number {
+  return loopStart + LOOP_UNITS + Math.ceil((VIEW_DISTANCE + 3) / UNIT_WIDTH)
+}
+
+/** The unit whose old books a unit shows, so that the repeating part really repeats. */
+export function decorUnit(index: number, loopStart: number): number {
+  return index < loopStart ? index : loopStart + ((index - loopStart) % LOOP_UNITS)
+}
+
+/** How far to move a point at depth z back towards the entrance to keep it within one period. */
+export function loopShift(z: number, loopStart: number): number {
+  const limit = -loopStart * UNIT_WIDTH - LOOP_PERIOD
+  return z < limit ? Math.ceil((limit - z) / LOOP_PERIOD) * LOOP_PERIOD : 0
+}
+
+export const lampZ = (index: number) => LAMP_START - index * LAMP_SPACING
+
+/**
+ * Lamps around depth z that get one of `count` moving lights, as [lamp index, light index] pairs.
+ * A lamp always uses light (index % count), so lights never jump between lamps that are both in view.
+ */
+export function lampWindow(z: number, first: number, count: number): [number, number][] {
+  const centre = Math.round((LAMP_START - z) / LAMP_SPACING)
+  const start = Math.min(Math.max(first, centre - Math.floor(count / 2)), LAMP_COUNT - count)
+  return Array.from({ length: count }, (_, i) => [start + i, (start + i) % count])
+}
 const TABLE_STACK_MAX = 6
 
 export type Wall = 'left' | 'right'

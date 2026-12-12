@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 import { OutlineEffect } from 'three/examples/jsm/effects/OutlineEffect.js'
 import type { LibraryBook, Shelf } from '../types'
-import { MAT, buildRoom, buildShelves, type RoomParts, type ShelfStructure } from './furniture'
-import { BOARD_Y, CORRIDOR_END, CORRIDOR_WIDTH, ENTRANCE_DEPTH, ENTRANCE_WIDTH, SHELF_DEPTH, START, TABLE, TABLE_SPOTS, USER_ROWS, bookSize, computeLayout, shelfToWorld, type BookTarget, type Layout, type ShelfSlot } from './layout'
+import { LAMP_INTENSITY, MAT, SPOT_LAMPS, buildRoom, buildShelves, type RoomParts, type ShelfStructure } from './furniture'
+import { BOARD_Y, CORRIDOR_WIDTH, LOOP_UNITS, lampWindow, lampZ, loopShift, loopStartUnits, ENTRANCE_DEPTH, ENTRANCE_WIDTH, SHELF_DEPTH, START, TABLE, TABLE_SPOTS, USER_ROWS, bookSize, computeLayout, shelfToWorld, type BookTarget, type Layout, type ShelfSlot } from './layout'
 import { daySky, nightSky } from './outdoor'
 import { flakeTexture, plaqueTexture, spineTexture } from './textures'
 import { ROOM_THEMES, applyMaterials, applyTheme, forgetToon, type RoomTheme, type RoomThemeId } from './themes'
@@ -74,6 +74,8 @@ export class LibraryScene {
   private yaw = 0
   private pitch = -0.06
   private goal: { pos: THREE.Vector3; yaw?: number; pitch?: number } | null = null
+  /** First shelf unit of the repeating part of the corridor. */
+  private loopStart = LOOP_UNITS
   private keys = new Set<string>()
   private drag: { x: number; y: number; moved: boolean; id: number } | null = null
   private clock = new THREE.Clock()
@@ -140,6 +142,7 @@ export class LibraryScene {
   update(books: SceneBook[], shelves: Shelf[], labels: Map<string, string>): void {
     const layout = computeLayout(shelves, books.map((b) => b.book))
     this.layout = layout
+    this.loopStart = loopStartUnits(layout.used)
 
     const key = `${layout.used.left}|${layout.used.right}`
     if (key !== this.shelvesKey) {
@@ -482,9 +485,33 @@ export class LibraryScene {
     const half = CORRIDOR_WIDTH / 2
     const limit = p.z < 0.3 ? half - SHELF_DEPTH - 0.32 : ENTRANCE_WIDTH / 2 - 0.45
     p.x = THREE.MathUtils.clamp(p.x, -limit, limit)
-    p.z = THREE.MathUtils.clamp(p.z, CORRIDOR_END + 6, ENTRANCE_DEPTH - 0.4)
+    // No limit down the corridor: it never ends (see keepInLoop).
+    p.z = Math.min(p.z, ENTRANCE_DEPTH - 0.4)
     p.y = EYE
     return p
+  }
+
+  /** Deep in the repeating corridor, steps back by whole periods; the view stays exactly the same. */
+  private keepInLoop(): void {
+    const shift = loopShift(this.camera.position.z, this.loopStart)
+    if (!shift) return
+    this.camera.position.z += shift
+    if (this.goal) this.goal.pos.z += shift
+  }
+
+  /**
+   * Moves the lamp lights to the lamps around the camera, fading them out with distance before they
+   * reach the edge of the window. Lights are never hidden: that would change the light count.
+   */
+  private placeLampLights(): void {
+    const z = this.camera.position.z
+    const lights = this.room.lampLights
+    for (const [lamp, light] of lampWindow(z, SPOT_LAMPS, lights.length)) {
+      const lampAt = lampZ(lamp)
+      const fade = 1 - THREE.MathUtils.smoothstep(Math.abs(lampAt - z), 10, 15)
+      lights[light].position.z = lampAt
+      lights[light].intensity = LAMP_INTENSITY * fade
+    }
   }
 
   private resize(): void {
@@ -525,6 +552,8 @@ export class LibraryScene {
       if (this.camera.position.distanceTo(this.goal.pos) < 0.01 && (this.goal.yaw === undefined || Math.abs(Math.sin(this.yaw - this.goal.yaw)) < 0.005)) this.goal = null
     }
     this.camera.rotation.set(this.pitch, this.yaw, 0)
+    this.keepInLoop()
+    this.placeLampLights()
 
     this.camera.updateMatrixWorld()
     const held = this.presented

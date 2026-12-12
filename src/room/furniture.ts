@@ -2,12 +2,19 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {
   BOARD_THICKNESS, BOARD_Y, CEILING, CORRIDOR_END, CORRIDOR_WIDTH, CRATE, DECOR_ROWS, ENTRANCE_DEPTH, ENTRANCE_WIDTH, SHELF_DEPTH,
-  TABLE, TABLE_ROT_Y, TABLE_SPOTS, UNIT_WIDTH, WINDOW, shelfToWorld, wallX, type Layout, type Wall,
+  BEAM_SPACING, LAMP_COUNT, LAMP_SPACING, LAMP_START, TABLE, TABLE_ROT_Y, TABLE_SPOTS, UNIT_WIDTH, WINDOW,
+  decorUnit, loopStartUnits, shelfToWorld, unitsPerWall, wallX, type Layout, type Wall,
 } from './layout'
 import { buildOutdoor } from './outdoor'
 import { genericSpine, oakParquet, plaster, random, woodGrain } from './textures'
 
 const HALF = CORRIDOR_WIDTH / 2
+/** Lamps near the entrance with their own shadow-casting spot lights. */
+export const SPOT_LAMPS = 4
+/** Moving point lights for the lamps further down. */
+export const LAMP_LIGHTS = 12
+/** Brightness of a lamp light at full strength. */
+export const LAMP_INTENSITY = 5
 const EHALF = ENTRANCE_WIDTH / 2
 const shelfWoodH = woodGrain([120, 78, 48], true, 11)
 const shelfWoodV = woodGrain([120, 78, 48], false, 12)
@@ -67,6 +74,8 @@ export interface RoomParts {
   cabinWindows: THREE.MeshBasicMaterial
   cat: THREE.Group
   steam: THREE.Mesh[]
+  /** Lights that move along with the camera from lamp to lamp further down the corridor. */
+  lampLights: THREE.PointLight[]
   weatherBox: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number }
 }
 
@@ -91,13 +100,14 @@ export function buildRoom(): RoomParts {
 
   // Plaster ceiling with dark beams.
   const plasterMap = plaster()
-  plasterMap.repeat.set(2, length / 1.4)
+  // One tile per beam spacing, so the ceiling repeats with the corridor.
+  plasterMap.repeat.set(2, length / BEAM_SPACING)
   const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(ENTRANCE_WIDTH, length), new THREE.MeshStandardMaterial({ map: plasterMap, roughness: 0.95 }))
   ceiling.rotation.x = Math.PI / 2
   ceiling.position.set(0, CEILING, floor.position.z)
   ceiling.receiveShadow = true
   group.add(ceiling)
-  for (let z = ENTRANCE_DEPTH - 0.6; z > CORRIDOR_END; z -= 1.5) {
+  for (let z = ENTRANCE_DEPTH - 0.6; z > CORRIDOR_END; z -= BEAM_SPACING) {
     const beam = box(z > 0 ? ENTRANCE_WIDTH : CORRIDOR_WIDTH, 0.16, 0.14, MAT.beam, 0, CEILING - 0.08, z)
     beam.castShadow = false
     group.add(beam)
@@ -258,7 +268,8 @@ export function buildRoom(): RoomParts {
 
   // Pendant lamps down the corridor. Only the near ones cast shadows.
   const glassMat = new THREE.MeshStandardMaterial({ color: '#284a3a', roughness: 0.35, metalness: 0.4, side: THREE.DoubleSide })
-  for (let i = 0, z = 4.4; z > CORRIDOR_END + 2; i += 1, z -= 2.7) {
+  for (let i = 0; i < LAMP_COUNT; i += 1) {
+    const z = LAMP_START - i * LAMP_SPACING
     const pendant = new THREE.Group()
     pendant.add(cylinder(0.006, 0.006, 0.55, MAT.iron, 0, CEILING - 0.275, 0, 6))
     pendant.add(cylinder(0.05, 0.05, 0.06, MAT.brass, 0, CEILING - 0.58, 0, 16))
@@ -269,7 +280,7 @@ export function buildRoom(): RoomParts {
     bulb.position.y = CEILING - 0.76
     bulb.userData.keep = true
     pendant.add(bulb)
-    if (i < 4) {
+    if (i < SPOT_LAMPS) {
       const spot = new THREE.SpotLight('#ffd49a', 16, 9, 1.15, 0.75, 2)
       spot.position.set(0, CEILING - 0.78, 0)
       spot.target.position.set(0, 0, 0)
@@ -283,10 +294,6 @@ export function buildRoom(): RoomParts {
       const fill = new THREE.PointLight('#ffcf8f', 1.1, 3.5, 2)
       fill.position.y = CEILING - 0.6
       pendant.add(fill)
-    } else {
-      const point = new THREE.PointLight('#ffcf8f', 5, 6, 2)
-      point.position.y = CEILING - 0.8
-      pendant.add(point)
     }
     // Cords and shades would throw odd moonlight shadows on the walls.
     pendant.traverse((o) => { if (o instanceof THREE.Mesh) o.castShadow = false })
@@ -294,9 +301,19 @@ export function buildRoom(): RoomParts {
     group.add(pendant)
   }
 
+  // A fixed number of lights for all other lamps: the scene moves them to the lamps around the camera.
+  // Changing the number of lights would recompile every material.
+  const lampLights = Array.from({ length: LAMP_LIGHTS }, () => {
+    const point = new THREE.PointLight('#ffcf8f', 0, 6, 2)
+    point.position.y = CEILING - 0.8
+    group.add(point)
+    return point
+  })
+
   return {
     group,
     floor,
+    lampLights,
     sky: outdoor.sky,
     moon: outdoor.moon,
     sun: outdoor.sun,
@@ -509,11 +526,12 @@ export interface ShelfStructure {
 /** All shelf carcasses along both walls plus the old library books that fill them. */
 export function buildShelves(layout: Layout): ShelfStructure {
   const group = new THREE.Group()
-  const unitsPerWall = Math.ceil(-CORRIDOR_END / UNIT_WIDTH)
+  const loopStart = loopStartUnits(layout.used)
+  const perWall = unitsPerWall(loopStart)
   const units: { wall: Wall; index: number; userShelf: boolean }[] = []
   for (const wall of ['left', 'right'] as Wall[]) {
     const userUnits = Math.round(layout.used[wall] / UNIT_WIDTH)
-    for (let i = 0; i < unitsPerWall; i += 1) units.push({ wall, index: i, userShelf: i < userUnits })
+    for (let i = 0; i < perWall; i += 1) units.push({ wall, index: i, userShelf: i < userUnits })
   }
 
   const unitBox = new THREE.BoxGeometry(1, 1, 1)
@@ -544,7 +562,7 @@ export function buildShelves(layout: Layout): ShelfStructure {
     place(sides, ns++, u.wall, along, -UNIT_WIDTH / 2, CEILING / 2, 0, 0.035, CEILING, SHELF_DEPTH + 0.01)
   }
   for (const wall of ['left', 'right'] as Wall[]) {
-    place(sides, ns++, wall, unitsPerWall * UNIT_WIDTH, 0, CEILING / 2, 0, 0.035, CEILING, SHELF_DEPTH + 0.01)
+    place(sides, ns++, wall, perWall * UNIT_WIDTH, 0, CEILING / 2, 0, 0.035, CEILING, SHELF_DEPTH + 0.01)
   }
   boards.count = nb; sides.count = ns; backs.count = nk
   for (const mesh of [boards, sides, backs]) {
@@ -565,7 +583,7 @@ export function buildShelves(layout: Layout): ShelfStructure {
     const along = u.index * UNIT_WIDTH + UNIT_WIDTH / 2
     const rows = u.userShelf ? DECOR_ROWS : [0, 1, 2, 3, 4, 5, 6]
     for (const row of rows) {
-      const rnd = random((u.index + 1) * 977 + row * 131 + (u.wall === 'left' ? 7 : 13))
+      const rnd = random((decorUnit(u.index, loopStart) + 1) * 977 + row * 131 + (u.wall === 'left' ? 7 : 13))
       const base = BOARD_Y[row] + BOARD_THICKNESS / 2
       const clear = BOARD_Y[row + 1] - BOARD_Y[row] - BOARD_THICKNESS - 0.02
       let x = 0.03

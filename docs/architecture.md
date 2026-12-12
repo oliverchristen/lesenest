@@ -41,7 +41,9 @@ run empty. Books moved by hand are `pinned` and never re-sorted automatically.
 
 `src/room/layout.ts` is pure maths and unit-tested: it turns shelves and books into positions. `LibraryScene`
 renders them with three.js, animates books between positions, and handles walking, picking and presenting a
-book. `themes.ts` swaps materials between the comic (toon shading with outlines) and classic looks.
+book. The corridor never ends: beyond the user's shelves it repeats every 27 m (shelf units, beams, lamps
+and floor tiles all fit that period), and the camera steps back one period once it is a period deep, which
+looks identical. A fixed pool of lamp lights follows the camera so the light count never changes. `themes.ts` swaps materials between the comic (toon shading with outlines) and classic looks.
 
 ## Planned
 
