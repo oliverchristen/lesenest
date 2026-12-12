@@ -91,9 +91,10 @@ function Scene() {
   )
 }
 
-export function Hero({ children }: { children: React.ReactNode }) {
+/** compact: while results are shown, the picture makes room for them (on small screens it is hidden). */
+export function Hero({ children, compact = false }: { children: React.ReactNode; compact?: boolean }) {
   return (
-    <section className="hero">
+    <section className={compact ? 'hero hero-compact' : 'hero'}>
       <div className="hero-text">
         {children}
       </div>

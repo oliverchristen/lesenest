@@ -28,23 +28,27 @@ export function LibraryView({ library, onOpen, onLeave }: Props) {
   const visible = (b: LibraryBook) => filter === 'all' || b.status === filter
   const unsorted = library.books.filter((b) => b.shelfId === null)
 
+  const head = (
+    <div className="library-head">
+      <div className="chips" role="group">
+      {FILTERS.map((f) => (
+        <button key={f} type="button" className={`chip ${f !== 'all' ? `status-${f}` : ''} ${filter === f ? 'active' : ''}`} aria-pressed={filter === f} onClick={() => setFilter(f)}>
+          {f === 'all' ? t('library.filterAll') : t(`status.${f}`)}
+        </button>
+      ))}
+      </div>
+      {!roomUnavailable && (
+        <div className="view-toggle" role="group" aria-label={t('room.viewLabel')}>
+          <button type="button" className={mode === 'room' ? 'active' : ''} aria-pressed={mode === 'room'} onClick={() => setMode('room')}>{t('room.view')}</button>
+          <button type="button" className={mode === 'list' ? 'active' : ''} aria-pressed={mode === 'list'} onClick={() => setMode('list')}>{t('room.list')}</button>
+        </div>
+      )}
+    </div>
+  )
+
   return (
     <section className="library">
-      <div className="library-head">
-        <div className="chips" role="group">
-        {FILTERS.map((f) => (
-          <button key={f} type="button" className={`chip ${f !== 'all' ? `status-${f}` : ''} ${filter === f ? 'active' : ''}`} aria-pressed={filter === f} onClick={() => setFilter(f)}>
-            {f === 'all' ? t('library.filterAll') : t(`status.${f}`)}
-          </button>
-        ))}
-        </div>
-        {!roomUnavailable && (
-          <div className="view-toggle" role="group" aria-label={t('room.viewLabel')}>
-            <button type="button" className={mode === 'room' ? 'active' : ''} aria-pressed={mode === 'room'} onClick={() => setMode('room')}>{t('room.view')}</button>
-            <button type="button" className={mode === 'list' ? 'active' : ''} aria-pressed={mode === 'list'} onClick={() => setMode('list')}>{t('room.list')}</button>
-          </div>
-        )}
-      </div>
+      {head}
 
       {library.books.length === 0 && <p className="hint">{t('library.empty')}</p>}
       {roomUnavailable && <p className="preview-note">{t('room.unavailable')}</p>}
@@ -58,6 +62,7 @@ export function LibraryView({ library, onOpen, onLeave }: Props) {
             onAddShelf={() => setEditing('new')}
             onUnavailable={() => setRoomUnavailable(true)}
             onLeave={onLeave}
+            extras={head}
           />
           {editing && (
             <div className="overlay" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) setEditing(null) }}>

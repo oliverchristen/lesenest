@@ -43,6 +43,18 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi }: Props)
   const abortRef = useRef<AbortController | null>(null)
   const [scanning, setScanning] = useState(false)
 
+  const resultsRef = useRef<HTMLDivElement>(null)
+  // On a phone the results start below the screen: close the keyboard and scroll them into view.
+  const showResults = () => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    requestAnimationFrame(() => {
+      const el = resultsRef.current
+      if (el && el.getBoundingClientRect().top > window.innerHeight * 0.6) {
+        el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+      }
+    })
+  }
+
   const run = (params: SearchParams) => {
     if (!params.text.trim()) return
     abortRef.current?.abort()
@@ -50,6 +62,7 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi }: Props)
     abortRef.current = controller
     setLastParams(params)
     setState({ kind: 'loading' })
+    showResults()
     searchBooks(params, controller.signal)
       .then(async (books) => {
         // A scanned or typed ISBN that names exactly one book opens it straight away.
@@ -99,7 +112,7 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi }: Props)
 
   return (
     <section className="search">
-      <Hero>
+      <Hero compact={state.kind !== 'idle'}>
       <form
         className="search-bar"
         onSubmit={(e) => {
@@ -110,6 +123,7 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi }: Props)
       >
         <input
           type="search"
+          enterKeyHint="search"
           value={text}
           onChange={(e) => {
             setText(e.target.value)
@@ -125,7 +139,7 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi }: Props)
             <path d="M7 8v8M10 8v8M13 8v8M17 8v8" />
           </svg>
         </button>
-        <button type="submit" className="primary">{t('search.button')}</button>
+        <button type="submit" className="primary search-submit">{t('search.button')}</button>
       </form>
       {scanning && (
         <IsbnScanner
@@ -163,6 +177,7 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi }: Props)
       </div>
       </Hero>
 
+      <div ref={resultsRef} className="results-anchor" />
       {state.kind === 'idle' && (
         <div className="start">
           <section className="genres">
