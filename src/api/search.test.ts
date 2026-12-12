@@ -84,4 +84,14 @@ describe('searchBooks', () => {
       expect.objectContaining({ title: 'Effi Briest', freeToRead: true, readLink: 'https://www.gutenberg.org/ebooks/5323.html.images' }),
     ])
   })
+
+  it('looks up an ISBN by number in every catalogue', async () => {
+    mockFetch()
+    const books = await searchBooks({ text: '9783499013218', field: 'isbn', freeOnly: false, language: 'ger' })
+    const urls = vi.mocked(fetch).mock.calls.map(([url]) => decodeURIComponent(String(url)))
+    expect(urls.some((u) => u.includes('dnb.de') && u.includes('num="9783499013218"') && !u.includes('spr='))).toBe(true)
+    expect(urls.some((u) => u.includes('openlibrary.org') && u.includes('isbn=9783499013218'))).toBe(true)
+    expect(urls.some((u) => u.includes('gutenberg.org'))).toBe(false)
+    expect(books[0]).toMatchObject({ title: 'Tschick', isbn: '9783499013218' })
+  })
 })

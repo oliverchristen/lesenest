@@ -11,6 +11,8 @@ import { BookRow } from './BookRow'
 import { Cover } from './Cover'
 import { GenreIcon } from './GenreIcon'
 import { Hero } from './Hero'
+import { IsbnScanner } from './IsbnScanner'
+import { toIsbn13 } from '../scanner/isbn'
 
 const FIELDS: SearchField[] = ['all', 'title', 'author', 'genre']
 const LANGUAGES: LanguageFilter[] = ['ger', 'eng', 'fre', 'ita', 'any']
@@ -36,6 +38,7 @@ export function SearchView({ library, onOpen, onAdded }: Props) {
   const [state, setState] = useState<State>({ kind: 'idle' })
   const [lastParams, setLastParams] = useState<SearchParams | null>(null)
   const abortRef = useRef<AbortController | null>(null)
+  const [scanning, setScanning] = useState(false)
 
   const run = (params: SearchParams) => {
     if (!params.text.trim()) return
@@ -46,6 +49,8 @@ export function SearchView({ library, onOpen, onAdded }: Props) {
     setState({ kind: 'loading' })
     searchBooks(params, controller.signal)
       .then(async (books) => {
+        // A scanned or typed ISBN that names exactly one book opens it straight away.
+        if (params.field === 'isbn' && books.length === 1) onOpen(books[0])
         // Nothing in the chosen language: check whether other languages have it.
         if (books.length === 0 && params.language !== 'any') {
           const others = await searchBooks({ ...params, language: 'any' }, controller.signal)
@@ -96,7 +101,8 @@ export function SearchView({ library, onOpen, onAdded }: Props) {
         className="search-bar"
         onSubmit={(e) => {
           e.preventDefault()
-          run({ text, field, freeOnly, language })
+          const isbn = toIsbn13(text)
+          run(isbn ? { text: isbn, field: 'isbn', freeOnly: false, language } : { text, field, freeOnly, language })
         }}
       >
         <input
@@ -110,8 +116,24 @@ export function SearchView({ library, onOpen, onAdded }: Props) {
           placeholder={t('search.placeholder')}
           aria-label={t('search.placeholder')}
         />
+        <button type="button" className="scan-button" onClick={() => setScanning(true)} aria-label={t('scanner.open')} title={t('scanner.open')}>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
+            <path d="M7 8v8M10 8v8M13 8v8M17 8v8" />
+          </svg>
+        </button>
         <button type="submit" className="primary">{t('search.button')}</button>
       </form>
+      {scanning && (
+        <IsbnScanner
+          onClose={() => setScanning(false)}
+          onFound={(isbn) => {
+            setScanning(false)
+            setText(isbn)
+            run({ text: isbn, field: 'isbn', freeOnly: false, language })
+          }}
+        />
+      )}
 
       <div className="chips" role="group">
         {FIELDS.map((f) => (

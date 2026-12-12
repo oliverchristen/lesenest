@@ -121,5 +121,15 @@
   "themes": {
     "comic": "BD",
     "classic": "Classique"
+  },
+  "scanner": {
+    "open": "Scanner le code-barres",
+    "title": "Scanner l’ISBN",
+    "hint": "Place le code-barres au dos du livre dans le cadre.",
+    "starting": "Démarrage de la caméra …",
+    "denied": "L’accès à la caméra est bloqué. Autorise-le dans les réglages du navigateur ou saisis l’ISBN ci-dessous.",
+    "unavailable": "Aucune caméra disponible ici. Saisis l’ISBN ci-dessous.",
+    "manual": "Saisir l’ISBN",
+    "invalid": "Ce n’est pas un ISBN valide."
   }
 }

@@ -121,5 +121,15 @@
   "themes": {
     "comic": "Comic",
     "classic": "Klassisch"
+  },
+  "scanner": {
+    "open": "Strichcode scannen",
+    "title": "ISBN scannen",
+    "hint": "Halte den Strichcode auf der Rückseite des Buchs in den Rahmen.",
+    "starting": "Kamera startet …",
+    "denied": "Die Kamera ist nicht erlaubt. Du kannst sie in den Browser-Einstellungen freigeben oder die ISBN unten eintippen.",
+    "unavailable": "Hier ist keine Kamera verfügbar. Tipp die ISBN unten ein.",
+    "manual": "ISBN eintippen",
+    "invalid": "Das ist keine gültige ISBN."
   }
 }

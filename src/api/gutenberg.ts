@@ -11,8 +11,9 @@ const GENRE_TERMS: Record<string, string> = {
 /** Free public-domain books from Project Gutenberg, searched through its OPDS feed. */
 export async function searchGutenberg(params: SearchParams, signal?: AbortSignal): Promise<Book[]> {
   const text = params.text.trim().replace(/["]/g, '')
-  if (!text) return []
-  const prefix = { all: '', title: 't.', author: 'a.', genre: 's.' }[params.field]
+  // Gutenberg books have no ISBN.
+  if (!text || params.field === 'isbn') return []
+  const prefix = { all: '', title: 't.', author: 'a.', genre: 's.', isbn: '' }[params.field]
   const term = params.field === 'genre' ? (GENRE_TERMS[text.toLowerCase()] ?? text) : text
   const words = term.split(/\s+/).map((w) => prefix + w)
   if (params.language !== 'any') words.push(`l.${LANG_CODE[params.language]}`)

@@ -11,7 +11,8 @@ const FIELDS = [
 /** Open Library picks the edition in this language, so titles and covers come out in German. */
 const EDITION_LANG: Record<string, string> = { ger: 'de', eng: 'en', fre: 'fr', ita: 'it' }
 
-export type SearchField = 'all' | 'title' | 'author' | 'genre'
+/** 'isbn' is used by the barcode scanner and when an ISBN is typed into the search field. */
+export type SearchField = 'all' | 'title' | 'author' | 'genre' | 'isbn'
 export type LanguageFilter = 'ger' | 'eng' | 'fre' | 'ita' | 'any'
 
 export interface SearchParams {
@@ -70,8 +71,10 @@ export async function searchOpenLibrary(params: SearchParams, signal?: AbortSign
   if (params.field === 'title') query.set('title', text)
   else if (params.field === 'author') query.set('author', text)
   else if (params.field === 'genre') query.set('subject', text)
+  else if (params.field === 'isbn') query.set('isbn', text)
   else query.set('q', text)
-  if (params.language !== 'any') {
+  // A scanned book is the edition it is, whatever the language filter says.
+  if (params.language !== 'any' && params.field !== 'isbn') {
     query.set('language', params.language)
     query.set('lang', EDITION_LANG[params.language])
   }

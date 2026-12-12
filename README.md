@@ -12,6 +12,9 @@ The UI speaks German (default), English, French, Italian and Romansh.
   [German National Library (DNB)](https://www.dnb.de) and [Project Gutenberg](https://www.gutenberg.org)
   at once. Duplicates are merged, editions are grouped per work and study guides rank below the book itself.
   Filters: title, author, genre, language and "free to read".
+- **Barcode scanner**: the camera button next to the search reads the ISBN barcode on the back of a book
+  (native `BarcodeDetector` where available, otherwise ZXing compiled to WebAssembly, bundled with the app).
+  A typed ISBN works too. A single match opens the book straight away.
 - **3D library** (three.js): shelves per genre on both sides of a corridor, created automatically for the genres
   you own. Tap a book and it slides out of the shelf and opens; "read now" sends it flying onto the table by the
   armchair.
@@ -38,6 +41,7 @@ The library is stored in the browser's `localStorage` for now. Accounts and clou
 | Path | Contents |
 | --- | --- |
 | `src/api/` | Catalogue clients (`openLibrary`, `dnb`, `gutenberg`) and the merging search (`search.ts`) |
+| `src/scanner/` | ISBN validation and conversion, barcode detector selection |
 | `src/library/` | Library state (`useLibrary`), categories, shelf matching, languages |
 | `src/room/` | The 3D scene: layout maths, furniture, outdoor landscape, textures, themes |
 | `src/components/` | React views: search, library, 3D room, book detail / opened book |

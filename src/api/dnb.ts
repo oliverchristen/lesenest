@@ -90,14 +90,14 @@ export function workKey(title: string, author?: string): string {
 function buildQuery(params: SearchParams): string | null {
   const text = params.text.trim()
   if (!text) return null
-  const index = { all: 'woe', title: 'tit', author: 'per', genre: 'sw' }[params.field]
+  const index = { all: 'woe', title: 'tit', author: 'per', genre: 'sw', isbn: 'num' }[params.field]
   const terms = params.field === 'genre'
     ? [GENRE_TERMS[text.toLowerCase()] ?? text]
     : text.split(/\s+/).map((w) => w.replace(/["()=<>]/g, '')).filter(Boolean)
   if (terms.length === 0) return null
   const parts = terms.map((w) => `${index}="${w}"`)
   parts.push('mat=books')
-  if (params.language !== 'any') parts.push(`spr=${params.language}`)
+  if (params.language !== 'any' && params.field !== 'isbn') parts.push(`spr=${params.language}`)
   return parts.join(' and ')
 }
 
@@ -122,7 +122,7 @@ export async function searchDnb(params: SearchParams, signal?: AbortSignal): Pro
     const edition = toEdition(record)
     if (!edition || seen.has(edition.id)) continue
     // Bilingual or foreign editions slip through the language index.
-    if (params.language !== 'any' && edition.language && edition.language !== params.language) continue
+    if (params.language !== 'any' && params.field !== 'isbn' && edition.language && edition.language !== params.language) continue
     seen.add(edition.id)
     const key = workKey(edition.title, edition.author)
     groups.set(key, [...(groups.get(key) ?? []), edition])

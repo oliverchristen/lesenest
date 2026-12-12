@@ -12,6 +12,7 @@ function normalize(text: string): string {
 
 function textScore(book: Book, params: SearchParams): number {
   if (params.field === 'genre') return 0
+  if (params.field === 'isbn') return book.isbn === params.text ? 30 : 0
   const query = normalize(params.text)
   const title = normalize(book.title)
   const authors = normalize(book.authors.join(' '))

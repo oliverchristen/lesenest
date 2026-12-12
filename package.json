@@ -15,11 +15,13 @@
     "check": "npm run typecheck && npm run lint && npm run test"
   },
   "dependencies": {
+    "barcode-detector": "^3.2.6",
     "i18next": "^27.2.12",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.3",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "zxing-wasm": "^3.1.9"
   },
   "devDependencies": {
     "@types/jsdom": "^30.0.0",

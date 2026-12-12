@@ -121,5 +121,15 @@
   "themes": {
     "comic": "Comic",
     "classic": "Classic"
+  },
+  "scanner": {
+    "open": "Scannar il code da barras",
+    "title": "Scannar l’ISBN",
+    "hint": "Tegna il code da barras sin il dies dal cudesch en il rom.",
+    "starting": "La camera vegn aviada …",
+    "denied": "La camera n’è betg permessa. Ti pos la permetter en las configuraziuns dal navigatur u endatar l’ISBN sutvart.",
+    "unavailable": "Nagina camera disponibla. Endatescha l’ISBN sutvart.",
+    "manual": "Endatar l’ISBN",
+    "invalid": "Quai n’è nagin ISBN valid."
   }
 }
