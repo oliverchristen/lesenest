@@ -1,0 +1,87 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { searchBooks } from './search'
+import type { SearchParams } from './openLibrary'
+
+const params: SearchParams = { text: 'Tschick', field: 'all', freeOnly: false, language: 'ger' }
+
+function marcRecord(id: string, fields: Record<string, string>, types = 'Text'): string {
+  const datafields = Object.entries(fields)
+    .map(([key, value]) => {
+      const [tag, code] = key.split('$')
+      return `<datafield tag="${tag}"><subfield code="${code}">${value}</subfield></datafield>`
+    })
+    .join('')
+  return `<record type="Bibliographic"><controlfield tag="001">${id}</controlfield>${datafields}<datafield tag="336"><subfield code="a">${types}</subfield></datafield></record>`
+}
+
+const dnbXml = `<?xml version="1.0"?><searchRetrieveResponse><records>
+  <record><recordData>${marcRecord('1', { '245$a': 'Tschick', '100$a': 'Herrndorf, Wolfgang', '020$a': '978-3-499-01321-8', '041$a': 'ger', '264$c': '2023' })}</recordData></record>
+  <record><recordData>${marcRecord('2', { '245$a': 'Tschick', '100$a': 'Herrndorf, Wolfgang', '041$a': 'ger', '264$c': '2010' })}</recordData></record>
+  <record><recordData>${marcRecord('3', { '245$a': 'Tschick - Hörspiel', '100$a': 'Herrndorf, Wolfgang', '041$a': 'ger' }, 'gesprochenes Wort')}</recordData></record>
+  <record><recordData>${marcRecord('4', { '245$a': 'Textanalyse und Interpretation zu Wolfgang Herrndorf, Tschick', '100$a': 'Möbius, Thomas', '041$a': 'ger' })}</recordData></record>
+  <record><recordData>${marcRecord('5', { '245$a': 'Killer-Tschick', '100$a': 'Loibelsberger, Gerhard', '041$a': 'ger' })}</recordData></record>
+</records></searchRetrieveResponse>`
+
+const gutenbergXml = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">
+  <entry><id>https://www.gutenberg.org/ebooks/5323.opds</id><title>Effi Briest (German)</title><content type="text">Theodor Fontane</content></entry>
+</feed>`
+
+const openLibraryJson = {
+  docs: [
+    { key: '/works/OL1W', title: 'Tschick', author_name: ['Wolfgang Herrndorf'], cover_i: 42, isbn: ['9783499013218'], language: ['ger'] },
+  ],
+}
+
+function mockFetch(overrides: Partial<Record<'openlibrary' | 'dnb' | 'gutenberg', () => Response>> = {}) {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+    if (url.includes('openlibrary.org')) return overrides.openlibrary?.() ?? new Response(JSON.stringify(openLibraryJson))
+    if (url.includes('dnb.de')) return overrides.dnb?.() ?? new Response(dnbXml)
+    if (url.includes('gutenberg.org')) return overrides.gutenberg?.() ?? new Response(gutenbergXml)
+    throw new Error(`unexpected ${url}`)
+  }))
+}
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('searchBooks', () => {
+  it('merges the same work found in several catalogues', async () => {
+    mockFetch()
+    const books = await searchBooks(params)
+    expect(books.filter((b) => b.title === 'Tschick')).toHaveLength(1)
+    // The Open Library record keeps its cover id.
+    expect(books[0]).toMatchObject({ title: 'Tschick', coverId: 42 })
+  })
+
+  it('leaves out audiobooks from the DNB', async () => {
+    mockFetch()
+    const books = await searchBooks(params)
+    expect(books.some((b) => b.title.includes('Hörspiel'))).toBe(false)
+  })
+
+  it('ranks study guides below the book itself', async () => {
+    mockFetch()
+    const titles = (await searchBooks(params)).map((b) => b.title)
+    expect(titles.indexOf('Tschick')).toBeLessThan(titles.findIndex((t) => t.startsWith('Textanalyse')))
+  })
+
+  it('still answers when one catalogue is down', async () => {
+    mockFetch({ openlibrary: () => new Response('', { status: 503 }) })
+    const books = await searchBooks(params)
+    expect(books[0]).toMatchObject({ title: 'Tschick', source: 'dnb', authors: ['Wolfgang Herrndorf'] })
+  })
+
+  it('fails only when every catalogue fails', async () => {
+    const down = () => new Response('', { status: 503 })
+    mockFetch({ openlibrary: down, dnb: down, gutenberg: down })
+    await expect(searchBooks(params)).rejects.toThrow()
+  })
+
+  it('offers free Gutenberg books with a read link', async () => {
+    mockFetch({ openlibrary: () => new Response(JSON.stringify({ docs: [] })) })
+    const books = await searchBooks({ ...params, text: 'Effi Briest', freeOnly: true })
+    expect(books).toEqual([
+      expect.objectContaining({ title: 'Effi Briest', freeToRead: true, readLink: 'https://www.gutenberg.org/ebooks/5323.html.images' }),
+    ])
+  })
+})

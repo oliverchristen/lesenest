@@ -1,0 +1,43 @@
+import i18n from 'i18next'
+import { initReactI18next } from 'react-i18next'
+import de from './locales/de.json'
+import en from './locales/en.json'
+import fr from './locales/fr.json'
+import it from './locales/it.json'
+import rm from './locales/rm.json'
+
+export const UI_LANGUAGES = [
+  { code: 'de', label: 'Deutsch' },
+  { code: 'en', label: 'English' },
+  { code: 'fr', label: 'Français' },
+  { code: 'it', label: 'Italiano' },
+  { code: 'rm', label: 'Rumantsch' },
+] as const
+
+const STORAGE_KEY = 'my-library/ui-language'
+
+function savedLanguage(): string {
+  try {
+    return localStorage.getItem(STORAGE_KEY) ?? 'de'
+  } catch {
+    return 'de'
+  }
+}
+
+i18n.use(initReactI18next).init({
+  resources: { de: { translation: de }, en: { translation: en }, fr: { translation: fr }, it: { translation: it }, rm: { translation: rm } },
+  lng: savedLanguage(),
+  fallbackLng: 'de',
+  interpolation: { escapeValue: false },
+})
+
+i18n.on('languageChanged', (lng) => {
+  document.documentElement.lang = lng
+  try {
+    localStorage.setItem(STORAGE_KEY, lng)
+  } catch {
+    // ignore
+  }
+})
+
+export default i18n

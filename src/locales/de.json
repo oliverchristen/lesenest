@@ -1,0 +1,125 @@
+{
+  "app": {
+    "title": "Lesenest",
+    "uiLanguage": "Sprache der App",
+    "tagline": "Bücher finden, sammeln und gemütlich lesen."
+  },
+  "nav": {
+    "discover": "Entdecken",
+    "library": "Bibliothek"
+  },
+  "search": {
+    "placeholder": "Buch suchen …",
+    "button": "Suchen",
+    "field": {
+      "all": "Alles",
+      "title": "Titel",
+      "author": "Autor",
+      "genre": "Genre"
+    },
+    "free": "Gratis lesbar",
+    "bookLanguage": "Sprache der Bücher",
+    "genres": "Genres entdecken",
+    "loading": "Suche läuft …",
+    "empty": "Keine Bücher gefunden. Versuch es mit anderen Wörtern oder einer anderen Sprache.",
+    "error": "Die Suche hat nicht geklappt. Bitte später nochmals versuchen.",
+    "resultCount_one": "{{count}} Buch",
+    "resultCount_other": "{{count}} Bücher",
+    "reset": "Zurück zum Start",
+    "otherLanguages": "Auf {{language}} gibt es keine Treffer, in anderen Sprachen aber {{count}}.",
+    "showAllLanguages": "In allen Sprachen suchen"
+  },
+  "languages": {
+    "ger": "Deutsch",
+    "eng": "Englisch",
+    "fre": "Französisch",
+    "ita": "Italienisch",
+    "any": "Alle Sprachen"
+  },
+  "book": {
+    "add": "In meine Bibliothek",
+    "inLibrary": "In der Bibliothek",
+    "addedToShelf": "Ins Regal «{{shelf}}» gestellt",
+    "addedUnsorted": "In die Kiste «Unsortiert» gelegt",
+    "free": "Gratis lesbar",
+    "unknownAuthor": "Unbekannter Autor",
+    "pages": "{{count}} Seiten",
+    "loadingDescription": "Beschreibung wird geladen …",
+    "noDescription": "Keine Beschreibung vorhanden.",
+    "buy": "Kaufen bei",
+    "read": "Jetzt lesen",
+    "notFree": "Nicht gratis lesbar",
+    "shelf": "Regal",
+    "remove": "Aus der Bibliothek entfernen",
+    "close": "Schliessen",
+    "language": "Sprache",
+    "descriptionFromWork": "Beschreibung der Originalausgabe, darum eventuell in einer anderen Sprache."
+  },
+  "status": {
+    "label": "Status",
+    "none": "Kein Status",
+    "read": "Gelesen",
+    "reading": "Bin ich grad am lesen",
+    "wantToRead": "Möchte ich lesen"
+  },
+  "library": {
+    "empty": "Deine Bibliothek ist noch leer. Such ein Buch und stell es ins Regal.",
+    "unsorted": "Unsortiert",
+    "unsortedHint": "Bücher, die in kein Regal passen",
+    "addShelf": "Regal hinzufügen",
+    "filterAll": "Alle",
+    "changeCategory": "Kategorie wählen",
+    "customCategory": "Eigene Kategorie",
+    "customPlaceholder": "Name der Kategorie",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "removeShelf": "Regal entfernen",
+    "emptyShelf": "Noch leer",
+    "preview": "Vorschau: Die begehbare 3D-Bibliothek folgt in Etappe 2. Bis dahin stehen deine Bücher hier.",
+    "storageNote": "Deine Bibliothek wird vorerst nur in diesem Browser gespeichert."
+  },
+  "categories": {
+    "crime": "Krimi",
+    "adventure": "Abenteuer",
+    "novel": "Roman",
+    "comic": "Comic",
+    "thriller": "Thriller",
+    "horror": "Horror",
+    "fantasy": "Fantasy",
+    "scienceFiction": "Science-Fiction",
+    "romance": "Liebesroman",
+    "children": "Kinderbuch",
+    "biography": "Biografie",
+    "history": "Geschichte",
+    "poetry": "Gedichte",
+    "nonfiction": "Sachbuch"
+  },
+  "start": {
+    "reading": "Bin ich grad am lesen",
+    "wantToRead": "Möchte ich lesen"
+  },
+  "room": {
+    "view": "3D-Raum",
+    "list": "Liste",
+    "viewLabel": "Ansicht",
+    "label": "Deine Bibliothek als 3D-Raum",
+    "entrance": "Zum Eingang",
+    "goToShelf": "Zum Regal …",
+    "weather": "Wetter",
+    "hint": "Ziehen zum Umschauen · Boden antippen zum Hingehen · Mausrad oder W A S D zum Laufen · Buch oder Schild antippen",
+    "unavailable": "Dein Browser kann den 3D-Raum nicht anzeigen, deshalb siehst du die Liste.",
+    "theme": "Stil",
+    "fullscreen": "Vollbild",
+    "exitFullscreen": "Vollbild beenden"
+  },
+  "weather": {
+    "snow": "Schnee",
+    "rain": "Regen",
+    "clear": "Klar",
+    "sunny": "Sonnig"
+  },
+  "themes": {
+    "comic": "Comic",
+    "classic": "Klassisch"
+  }
+}

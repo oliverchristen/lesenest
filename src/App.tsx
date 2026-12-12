@@ -1,0 +1,64 @@
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { BookDetail } from './components/BookDetail'
+import { LibraryView } from './components/LibraryView'
+import { SearchView } from './components/SearchView'
+import { UI_LANGUAGES } from './i18n'
+import { useLibrary } from './library/useLibrary'
+import type { Book } from './types'
+
+type View = 'discover' | 'library'
+
+export default function App() {
+  const { t, i18n } = useTranslation()
+  const library = useLibrary()
+  const [view, setView] = useState<View>('discover')
+  const [openBook, setOpenBook] = useState<Book | null>(null)
+  const [toast, setToast] = useState<string | null>(null)
+
+  useEffect(() => {
+    document.title = t('app.title')
+  }, [t, i18n.language])
+
+  useEffect(() => {
+    if (!toast) return
+    const id = setTimeout(() => setToast(null), 2600)
+    return () => clearTimeout(id)
+  }, [toast])
+
+  return (
+    <div className="app">
+      <header className="top">
+        <h1>{t('app.title')}</h1>
+        <label className="ui-language" title={t('app.uiLanguage')}>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
+          </svg>
+          <span className="sr-only">{t('app.uiLanguage')}</span>
+          <select value={i18n.language} onChange={(e) => i18n.changeLanguage(e.target.value)}>
+            {UI_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.code.toUpperCase()} · {l.label}</option>)}
+          </select>
+        </label>
+      </header>
+
+      <main>
+        {view === 'discover'
+          ? <SearchView library={library} onOpen={setOpenBook} onAdded={setToast} />
+          : <LibraryView library={library} onOpen={setOpenBook} />}
+      </main>
+
+      <nav className="tabs">
+        {(['discover', 'library'] as View[]).map((v) => (
+          <button key={v} type="button" className={view === v ? 'active' : ''} aria-current={view === v} onClick={() => setView(v)}>
+            {t(`nav.${v}`)}
+            {v === 'library' && library.books.length > 0 && <span className="count">{library.books.length}</span>}
+          </button>
+        ))}
+      </nav>
+
+      {openBook && <BookDetail book={openBook} library={library} onClose={() => setOpenBook(null)} onAdded={setToast} />}
+      {toast && <div className="toast" role="status">{toast}</div>}
+    </div>
+  )
+}

@@ -1,0 +1,125 @@
+{
+  "app": {
+    "title": "Lesenest",
+    "uiLanguage": "Lingua da l'app",
+    "tagline": "Chattar cudeschs, als rimnar e leger cumadaivlamain."
+  },
+  "nav": {
+    "discover": "Scuvrir",
+    "library": "Biblioteca"
+  },
+  "search": {
+    "placeholder": "Tschertgar in cudesch …",
+    "button": "Tschertgar",
+    "field": {
+      "all": "Tut",
+      "title": "Titel",
+      "author": "Autur",
+      "genre": "Gener"
+    },
+    "free": "Gratuit da leger",
+    "bookLanguage": "Lingua dals cudeschs",
+    "genres": "Scuvrir geners",
+    "loading": "Tschertga …",
+    "empty": "Nagins cudeschs chattads. Emprova cun autras pleds u in'autra lingua.",
+    "error": "La tschertga n'ha betg funcziunà. Emprova pli tard anc ina giada.",
+    "resultCount_one": "{{count}} cudesch",
+    "resultCount_other": "{{count}} cudeschs",
+    "reset": "Enavos al cumenzament",
+    "otherLanguages": "Nagins resultats per {{language}}, ma {{count}} en autras linguas.",
+    "showAllLanguages": "Tschertgar en tut las linguas"
+  },
+  "languages": {
+    "ger": "Tudestg",
+    "eng": "Englais",
+    "fre": "Franzos",
+    "ita": "Talian",
+    "any": "Tut las linguas"
+  },
+  "book": {
+    "add": "En mia biblioteca",
+    "inLibrary": "En la biblioteca",
+    "addedToShelf": "Mess en la curuna «{{shelf}}»",
+    "addedUnsorted": "Mess en la stgatla «Betg zavrà»",
+    "free": "Gratuit da leger",
+    "unknownAuthor": "Autur nunenconuschent",
+    "pages": "{{count}} paginas",
+    "loadingDescription": "Chargiar la descripziun …",
+    "noDescription": "Nagina descripziun disponibla.",
+    "buy": "Cumprar tar",
+    "read": "Leger ussa",
+    "notFree": "Betg gratuit da leger",
+    "shelf": "Curuna",
+    "remove": "Allontanar da la biblioteca",
+    "close": "Serrar",
+    "language": "Lingua",
+    "descriptionFromWork": "Descripziun da l'ediziun originala, perquai eventualmain en in'autra lingua."
+  },
+  "status": {
+    "label": "Status",
+    "none": "Nagin status",
+    "read": "Legì",
+    "reading": "Leg gist",
+    "wantToRead": "Vuless leger"
+  },
+  "library": {
+    "empty": "Tia biblioteca è anc vida. Tschertga in cudesch e mettal en la curuna.",
+    "unsorted": "Betg zavrà",
+    "unsortedHint": "Cudeschs che na tutgan en nagina curuna",
+    "addShelf": "Agiuntar ina curuna",
+    "filterAll": "Tuts",
+    "changeCategory": "Tscherner la categoria",
+    "customCategory": "Atgna categoria",
+    "customPlaceholder": "Num da la categoria",
+    "save": "Memorisar",
+    "cancel": "Interrumper",
+    "removeShelf": "Allontanar la curuna",
+    "emptyShelf": "Anc vid",
+    "preview": "Prevista: la biblioteca 3D vegn en la etappa 2. Fin lura stattan tes cudeschs qua.",
+    "storageNote": "Per ussa vegn tia biblioteca memorisada mo en quest browser."
+  },
+  "categories": {
+    "crime": "Cudesch criminal",
+    "adventure": "Aventura",
+    "novel": "Roman",
+    "comic": "Comic",
+    "thriller": "Thriller",
+    "horror": "Horror",
+    "fantasy": "Fantasy",
+    "scienceFiction": "Science-fiction",
+    "romance": "Roman d'amur",
+    "children": "Cudesch d'uffants",
+    "biography": "Biografia",
+    "history": "Istorgia",
+    "poetry": "Poesia",
+    "nonfiction": "Cudesch spezialisà"
+  },
+  "start": {
+    "reading": "Leg gist",
+    "wantToRead": "Vuless leger"
+  },
+  "room": {
+    "view": "Stanza 3D",
+    "list": "Glista",
+    "viewLabel": "Vista",
+    "label": "Tia biblioteca sco stanza 3D",
+    "entrance": "Tar l'entrada",
+    "goToShelf": "Tar la curuna …",
+    "weather": "Aura",
+    "hint": "Trair per guardar enturn · Tutgar il palantschieu per ir là · Rodella u W A S D per ir · Tutgar in cudesch u ina tavla",
+    "unavailable": "Tes navigatur na po betg mussar la stanza 3D, perquai vesas ti la glista.",
+    "theme": "Stil",
+    "fullscreen": "Maletg entir",
+    "exitFullscreen": "Finir il maletg entir"
+  },
+  "weather": {
+    "snow": "Naiv",
+    "rain": "Plievgia",
+    "clear": "Cler",
+    "sunny": "Sulegliv"
+  },
+  "themes": {
+    "comic": "Comic",
+    "classic": "Classic"
+  }
+}

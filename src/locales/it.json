@@ -1,0 +1,125 @@
+{
+  "app": {
+    "title": "Lesenest",
+    "uiLanguage": "Lingua dell'app",
+    "tagline": "Trova libri, collezionali e leggi in tutta comodità."
+  },
+  "nav": {
+    "discover": "Scopri",
+    "library": "Biblioteca"
+  },
+  "search": {
+    "placeholder": "Cerca un libro …",
+    "button": "Cerca",
+    "field": {
+      "all": "Tutto",
+      "title": "Titolo",
+      "author": "Autore",
+      "genre": "Genere"
+    },
+    "free": "Lettura gratuita",
+    "bookLanguage": "Lingua dei libri",
+    "genres": "Scopri i generi",
+    "loading": "Ricerca in corso …",
+    "empty": "Nessun libro trovato. Prova con altre parole o un'altra lingua.",
+    "error": "La ricerca non è riuscita. Riprova più tardi.",
+    "resultCount_one": "{{count}} libro",
+    "resultCount_other": "{{count}} libri",
+    "reset": "Torna all'inizio",
+    "otherLanguages": "Nessun risultato in {{language}}, ma {{count}} in altre lingue.",
+    "showAllLanguages": "Cerca in tutte le lingue"
+  },
+  "languages": {
+    "ger": "Tedesco",
+    "eng": "Inglese",
+    "fre": "Francese",
+    "ita": "Italiano",
+    "any": "Tutte le lingue"
+  },
+  "book": {
+    "add": "Nella mia biblioteca",
+    "inLibrary": "Nella biblioteca",
+    "addedToShelf": "Messo sullo scaffale «{{shelf}}»",
+    "addedUnsorted": "Messo nella cassa «Non ordinati»",
+    "free": "Lettura gratuita",
+    "unknownAuthor": "Autore sconosciuto",
+    "pages": "{{count}} pagine",
+    "loadingDescription": "Caricamento della descrizione …",
+    "noDescription": "Nessuna descrizione disponibile.",
+    "buy": "Compra da",
+    "read": "Leggi ora",
+    "notFree": "Non in lettura gratuita",
+    "shelf": "Scaffale",
+    "remove": "Togli dalla biblioteca",
+    "close": "Chiudi",
+    "language": "Lingua",
+    "descriptionFromWork": "Descrizione dell'edizione originale, quindi può essere in un'altra lingua."
+  },
+  "status": {
+    "label": "Stato",
+    "none": "Nessuno stato",
+    "read": "Letto",
+    "reading": "Sto leggendo",
+    "wantToRead": "Da leggere"
+  },
+  "library": {
+    "empty": "La tua biblioteca è ancora vuota. Cerca un libro e mettilo su uno scaffale.",
+    "unsorted": "Non ordinati",
+    "unsortedHint": "Libri che non vanno su nessuno scaffale",
+    "addShelf": "Aggiungi scaffale",
+    "filterAll": "Tutti",
+    "changeCategory": "Scegli categoria",
+    "customCategory": "Categoria personale",
+    "customPlaceholder": "Nome della categoria",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "removeShelf": "Rimuovi scaffale",
+    "emptyShelf": "Ancora vuoto",
+    "preview": "Anteprima: la biblioteca 3D arriva nella fase 2. Fino ad allora i tuoi libri stanno qui.",
+    "storageNote": "Per ora la tua biblioteca è salvata solo in questo browser."
+  },
+  "categories": {
+    "crime": "Giallo",
+    "adventure": "Avventura",
+    "novel": "Romanzo",
+    "comic": "Fumetto",
+    "thriller": "Thriller",
+    "horror": "Horror",
+    "fantasy": "Fantasy",
+    "scienceFiction": "Fantascienza",
+    "romance": "Romanzo rosa",
+    "children": "Libro per bambini",
+    "biography": "Biografia",
+    "history": "Storia",
+    "poetry": "Poesia",
+    "nonfiction": "Saggistica"
+  },
+  "start": {
+    "reading": "Sto leggendo",
+    "wantToRead": "Da leggere"
+  },
+  "room": {
+    "view": "Stanza 3D",
+    "list": "Elenco",
+    "viewLabel": "Vista",
+    "label": "La tua biblioteca come stanza 3D",
+    "entrance": "All'ingresso",
+    "goToShelf": "Vai allo scaffale …",
+    "weather": "Meteo",
+    "hint": "Trascina per guardarti intorno · Tocca il pavimento per andarci · Rotella o W A S D per camminare · Tocca un libro o un cartello",
+    "unavailable": "Il tuo browser non può mostrare la stanza 3D, ecco l'elenco.",
+    "theme": "Stile",
+    "fullscreen": "Schermo intero",
+    "exitFullscreen": "Esci da schermo intero"
+  },
+  "weather": {
+    "snow": "Neve",
+    "rain": "Pioggia",
+    "clear": "Sereno",
+    "sunny": "Soleggiato"
+  },
+  "themes": {
+    "comic": "Fumetto",
+    "classic": "Classico"
+  }
+}

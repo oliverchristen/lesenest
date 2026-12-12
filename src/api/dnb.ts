@@ -1,0 +1,152 @@
+import type { Book } from '../types'
+import type { SearchParams } from './openLibrary'
+
+const BASE = 'https://services.dnb.de/sru/dnb'
+
+/** The DNB indexes German subject words; the genre tiles search with English Open Library subjects. */
+const GENRE_TERMS: Record<string, string> = {
+  mystery: 'Kriminalroman',
+  adventure: 'Abenteuerroman',
+  fiction: 'Roman',
+  comics: 'Comic',
+  fantasy: 'Fantasy',
+  'science fiction': 'Science-Fiction',
+  'juvenile fiction': 'Kinderbuch',
+  nonfiction: 'Sachbuch',
+}
+
+/** Study guides, theatre programmes and theses clutter the results without being books to read. */
+const SKIPPED_GENRES = ['lehr- und lernressource', 'programmheft', 'hochschulschrift', 'aufsatzsammlung']
+
+interface Edition {
+  id: string
+  title: string
+  author?: string
+  isbn?: string
+  language?: string
+  year?: number
+  pages?: number
+  subjects: string[]
+}
+
+function clean(text: string): string {
+  // MARC non-sorting markers and trailing ISBD punctuation.
+  return text.replace(/[\u0098\u009c¬]/g, '').replace(/\s*[/:;,.=]\s*$/, '').trim()
+}
+
+function invertName(name: string): string {
+  const [last, first] = name.split(',').map((s) => s.trim())
+  return first ? `${first} ${last}` : last
+}
+
+function fields(record: Element, tag: string, code: string): string[] {
+  const out: string[] = []
+  for (const field of Array.from(record.getElementsByTagNameNS('*', 'datafield'))) {
+    if (field.getAttribute('tag') !== tag) continue
+    for (const sub of Array.from(field.getElementsByTagNameNS('*', 'subfield'))) {
+      if (sub.getAttribute('code') === code && sub.textContent) out.push(sub.textContent)
+    }
+  }
+  return out
+}
+
+function controlNumber(record: Element): string | undefined {
+  for (const field of Array.from(record.getElementsByTagNameNS('*', 'controlfield'))) {
+    if (field.getAttribute('tag') === '001') return field.textContent ?? undefined
+  }
+  return undefined
+}
+
+function toEdition(record: Element): Edition | null {
+  const id = controlNumber(record)
+  const title = fields(record, '245', 'a')[0]
+  if (!id || !title) return null
+  const contentTypes = fields(record, '336', 'a').join(' ')
+  if (contentTypes && !contentTypes.includes('Text')) return null
+  const genres = fields(record, '655', 'a')
+  if (genres.some((g) => SKIPPED_GENRES.includes(g.toLowerCase()))) return null
+  const isbn = fields(record, '020', 'a').map((i) => i.replace(/-/g, '').match(/\d{13}|\d{9}[\dX]/)?.[0]).find(Boolean)
+  const year = fields(record, '264', 'c').concat(fields(record, '260', 'c')).map((c) => c.match(/\d{4}/)?.[0]).find(Boolean)
+  const pages = fields(record, '300', 'a').map((p) => p.match(/(\d+)\s*Seiten/)?.[1]).find(Boolean)
+  const author = fields(record, '100', 'a')[0] ?? fields(record, '700', 'a')[0]
+  return {
+    id,
+    title: clean(title),
+    author: author ? invertName(clean(author)) : undefined,
+    isbn: isbn ?? undefined,
+    language: fields(record, '041', 'a')[0],
+    year: year ? Number(year) : undefined,
+    pages: pages ? Number(pages) : undefined,
+    subjects: [...genres, ...fields(record, '650', 'a')].map(clean),
+  }
+}
+
+export function workKey(title: string, author?: string): string {
+  const t = title.toLowerCase().replace(/\s*[:(].*$/, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+  const surname = (author ?? '').toLowerCase().split(/\s+/).pop() ?? ''
+  return `${t}|${surname}`
+}
+
+function buildQuery(params: SearchParams): string | null {
+  const text = params.text.trim()
+  if (!text) return null
+  const index = { all: 'woe', title: 'tit', author: 'per', genre: 'sw' }[params.field]
+  const terms = params.field === 'genre'
+    ? [GENRE_TERMS[text.toLowerCase()] ?? text]
+    : text.split(/\s+/).map((w) => w.replace(/["()=<>]/g, '')).filter(Boolean)
+  if (terms.length === 0) return null
+  const parts = terms.map((w) => `${index}="${w}"`)
+  parts.push('mat=books')
+  if (params.language !== 'any') parts.push(`spr=${params.language}`)
+  return parts.join(' and ')
+}
+
+export interface DnbWork {
+  book: Book
+  /** Number of editions found: a rough measure of how well known a work is. */
+  editions: number
+}
+
+/** Searches the German National Library and groups the editions of each work. */
+export async function searchDnb(params: SearchParams, signal?: AbortSignal): Promise<DnbWork[]> {
+  const query = buildQuery(params)
+  if (!query) return []
+  const url = `${BASE}?${new URLSearchParams({ version: '1.1', operation: 'searchRetrieve', query, recordSchema: 'MARC21-xml', maximumRecords: '100' })}`
+  const response = await fetch(url, { signal })
+  if (!response.ok) throw new Error(`DNB search failed: ${response.status}`)
+  const xml = new DOMParser().parseFromString(await response.text(), 'application/xml')
+  const seen = new Set<string>()
+  const groups = new Map<string, Edition[]>()
+  for (const record of Array.from(xml.getElementsByTagNameNS('*', 'record'))) {
+    if (record.getAttribute('type') !== 'Bibliographic') continue
+    const edition = toEdition(record)
+    if (!edition || seen.has(edition.id)) continue
+    // Bilingual or foreign editions slip through the language index.
+    if (params.language !== 'any' && edition.language && edition.language !== params.language) continue
+    seen.add(edition.id)
+    const key = workKey(edition.title, edition.author)
+    groups.set(key, [...(groups.get(key) ?? []), edition])
+  }
+  return [...groups.values()].map((editions) => {
+    // Show the newest edition that has an ISBN, so cover and shop links work.
+    const best = [...editions].sort((a, b) => Number(Boolean(b.isbn)) - Number(Boolean(a.isbn)) || (b.year ?? 0) - (a.year ?? 0))[0]
+    const languages = [...new Set(editions.map((e) => e.language).filter((l): l is string => Boolean(l)))]
+    return {
+      editions: editions.length,
+      book: {
+        id: `dnb:${best.id}`,
+        title: best.title,
+        authors: best.author ? [best.author] : [],
+        year: Math.min(...editions.map((e) => e.year ?? 9999)) === 9999 ? undefined : Math.min(...editions.map((e) => e.year ?? 9999)),
+        isbn: best.isbn,
+        subjects: [...new Set(editions.flatMap((e) => e.subjects))].slice(0, 40),
+        language: best.language,
+        languages,
+        pages: best.pages,
+        freeToRead: false,
+        coverImage: best.isbn ? `https://covers.openlibrary.org/b/isbn/${best.isbn}-M.jpg` : undefined,
+        source: 'dnb',
+      },
+    }
+  })
+}

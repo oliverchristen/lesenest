@@ -1,0 +1,125 @@
+{
+  "app": {
+    "title": "Lesenest",
+    "uiLanguage": "App language",
+    "tagline": "Find books, collect them and read in comfort."
+  },
+  "nav": {
+    "discover": "Discover",
+    "library": "Library"
+  },
+  "search": {
+    "placeholder": "Search for a book …",
+    "button": "Search",
+    "field": {
+      "all": "All",
+      "title": "Title",
+      "author": "Author",
+      "genre": "Genre"
+    },
+    "free": "Free to read",
+    "bookLanguage": "Book language",
+    "genres": "Explore genres",
+    "loading": "Searching …",
+    "empty": "No books found. Try other words or another language.",
+    "error": "The search did not work. Please try again later.",
+    "resultCount_one": "{{count}} book",
+    "resultCount_other": "{{count}} books",
+    "reset": "Back to start",
+    "otherLanguages": "No results in {{language}}, but {{count}} in other languages.",
+    "showAllLanguages": "Search all languages"
+  },
+  "languages": {
+    "ger": "German",
+    "eng": "English",
+    "fre": "French",
+    "ita": "Italian",
+    "any": "All languages"
+  },
+  "book": {
+    "add": "Add to my library",
+    "inLibrary": "In your library",
+    "addedToShelf": "Put on the «{{shelf}}» shelf",
+    "addedUnsorted": "Put in the «Unsorted» box",
+    "free": "Free to read",
+    "unknownAuthor": "Unknown author",
+    "pages": "{{count}} pages",
+    "loadingDescription": "Loading description …",
+    "noDescription": "No description available.",
+    "buy": "Buy at",
+    "read": "Read now",
+    "notFree": "Not free to read",
+    "shelf": "Shelf",
+    "remove": "Remove from library",
+    "close": "Close",
+    "language": "Language",
+    "descriptionFromWork": "Description of the original edition, so it may be in another language."
+  },
+  "status": {
+    "label": "Status",
+    "none": "No status",
+    "read": "Read",
+    "reading": "Currently reading",
+    "wantToRead": "Want to read"
+  },
+  "library": {
+    "empty": "Your library is still empty. Search for a book and put it on a shelf.",
+    "unsorted": "Unsorted",
+    "unsortedHint": "Books that fit no shelf",
+    "addShelf": "Add shelf",
+    "filterAll": "All",
+    "changeCategory": "Choose category",
+    "customCategory": "Custom category",
+    "customPlaceholder": "Category name",
+    "save": "Save",
+    "cancel": "Cancel",
+    "removeShelf": "Remove shelf",
+    "emptyShelf": "Still empty",
+    "preview": "Preview: the walkable 3D library follows in step 2. Until then your books live here.",
+    "storageNote": "For now your library is saved in this browser only."
+  },
+  "categories": {
+    "crime": "Crime",
+    "adventure": "Adventure",
+    "novel": "Novel",
+    "comic": "Comic",
+    "thriller": "Thriller",
+    "horror": "Horror",
+    "fantasy": "Fantasy",
+    "scienceFiction": "Science fiction",
+    "romance": "Romance",
+    "children": "Children's books",
+    "biography": "Biography",
+    "history": "History",
+    "poetry": "Poetry",
+    "nonfiction": "Non-fiction"
+  },
+  "start": {
+    "reading": "Currently reading",
+    "wantToRead": "Want to read"
+  },
+  "room": {
+    "view": "3D room",
+    "list": "List",
+    "viewLabel": "View",
+    "label": "Your library as a 3D room",
+    "entrance": "To the entrance",
+    "goToShelf": "Go to shelf …",
+    "weather": "Weather",
+    "hint": "Drag to look around · Tap the floor to walk there · Mouse wheel or W A S D to move · Tap a book or sign",
+    "unavailable": "Your browser can't show the 3D room, so you see the list.",
+    "theme": "Style",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen"
+  },
+  "weather": {
+    "snow": "Snow",
+    "rain": "Rain",
+    "clear": "Clear",
+    "sunny": "Sunny"
+  },
+  "themes": {
+    "comic": "Comic",
+    "classic": "Classic"
+  }
+}

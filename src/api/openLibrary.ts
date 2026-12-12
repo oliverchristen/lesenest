@@ -1,0 +1,151 @@
+import type { Book } from '../types'
+
+const BASE = 'https://openlibrary.org'
+const FIELDS = [
+  'key', 'title', 'author_name', 'first_publish_year', 'cover_i', 'isbn',
+  'subject', 'language', 'ebook_access', 'ia', 'number_of_pages_median',
+  'editions', 'editions.key', 'editions.title', 'editions.isbn', 'editions.cover_i', 'editions.language',
+  'editions.ebook_access', 'editions.ia',
+].join(',')
+
+/** Open Library picks the edition in this language, so titles and covers come out in German. */
+const EDITION_LANG: Record<string, string> = { ger: 'de', eng: 'en', fre: 'fr', ita: 'it' }
+
+export type SearchField = 'all' | 'title' | 'author' | 'genre'
+export type LanguageFilter = 'ger' | 'eng' | 'fre' | 'ita' | 'any'
+
+export interface SearchParams {
+  text: string
+  field: SearchField
+  freeOnly: boolean
+  language: LanguageFilter
+  limit?: number
+}
+
+interface SearchDoc {
+  key: string
+  title: string
+  author_name?: string[]
+  first_publish_year?: number
+  cover_i?: number
+  isbn?: string[]
+  subject?: string[]
+  language?: string[]
+  ebook_access?: string
+  ia?: string[]
+  number_of_pages_median?: number
+  editions?: { docs: { key?: string; title?: string; isbn?: string[]; cover_i?: number; language?: string[]; ebook_access?: string; ia?: string[] }[] }
+}
+
+function pickIsbn(isbns?: string[]): string | undefined {
+  if (!isbns?.length) return undefined
+  return isbns.find((i) => i.length === 13 && (i.startsWith('9783') || i.startsWith('9780'))) ??
+    isbns.find((i) => i.length === 13) ?? isbns[0]
+}
+
+function toBook(doc: SearchDoc): Book {
+  const edition = doc.editions?.docs[0]
+  return {
+    id: doc.key,
+    title: edition?.title?.replace(/\.$/, '') ?? doc.title,
+    authors: doc.author_name ?? [],
+    year: doc.first_publish_year,
+    // With an edition, only its own ISBN counts: the work's list mixes in other languages.
+    isbn: edition ? pickIsbn(edition.isbn) : pickIsbn(doc.isbn),
+    coverId: edition?.cover_i ?? doc.cover_i,
+    subjects: (doc.subject ?? []).slice(0, 40),
+    language: edition?.language?.[0] ?? (doc.language?.length === 1 ? doc.language[0] : undefined),
+    languages: doc.language ?? [],
+    pages: doc.number_of_pages_median,
+    editionId: edition?.key,
+    // Free to read only if the shown edition itself is free: a free English scan does not count for a German edition.
+    freeToRead: (edition ? edition.ebook_access : doc.ebook_access) === 'public',
+    archiveId: edition ? edition.ia?.[0] : doc.ia?.[0],
+  }
+}
+
+export async function searchOpenLibrary(params: SearchParams, signal?: AbortSignal): Promise<Book[]> {
+  const query = new URLSearchParams({ fields: FIELDS, limit: String(params.limit ?? 40) })
+  const text = params.text.trim()
+  if (params.field === 'title') query.set('title', text)
+  else if (params.field === 'author') query.set('author', text)
+  else if (params.field === 'genre') query.set('subject', text)
+  else query.set('q', text)
+  if (params.language !== 'any') {
+    query.set('language', params.language)
+    query.set('lang', EDITION_LANG[params.language])
+  }
+  if (params.freeOnly) query.set('has_fulltext', 'true')
+
+  const response = await fetch(`${BASE}/search.json?${query}`, { signal })
+  if (!response.ok) throw new Error(`Search failed: ${response.status}`)
+  const data = (await response.json()) as { docs: SearchDoc[] }
+  const books = data.docs.map(toBook)
+  return params.freeOnly ? books.filter((b) => b.freeToRead) : books
+}
+
+export interface Description {
+  text: string
+  /** True when the text comes from the work, which is often in the original language. */
+  fromWork: boolean
+}
+
+async function readDescription(path: string, signal?: AbortSignal): Promise<string | null> {
+  const response = await fetch(`${BASE}${path}.json`, { signal })
+  if (!response.ok) return null
+  const record = (await response.json()) as { description?: string | { value: string } }
+  const d = record.description
+  if (!d) return null
+  return stripMarkdown(typeof d === 'string' ? d : d.value)
+}
+
+/** Descriptions often contain Markdown; show them as plain text. */
+function stripMarkdown(text: string): string {
+  return text
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/(\*\*|__|\*|_)(\S[^*_]*?)\1/g, '$2')
+    .replace(/^\s*\(?(Source|Quelle):.*$/gim, '')
+    .replace(/-{3,}/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
+/** Prefers the description of the shown edition, falls back to the work's. */
+export async function fetchDescription(book: Book, signal?: AbortSignal): Promise<Description | null> {
+  if (book.source === 'gutenberg') return null
+  if (book.source === 'dnb') {
+    // The DNB has no blurbs; Open Library may know the edition by its ISBN.
+    const text = book.isbn ? await readDescription(`/isbn/${book.isbn}`, signal) : null
+    return text ? { text, fromWork: false } : null
+  }
+  if (book.editionId) {
+    const text = await readDescription(book.editionId, signal)
+    if (text) return { text, fromWork: false }
+  }
+  const text = await readDescription(book.id, signal)
+  return text ? { text, fromWork: Boolean(book.editionId) } : null
+}
+
+export function coverUrl(coverId: number | undefined, size: 'S' | 'M' | 'L' = 'M'): string | null {
+  return coverId ? `https://covers.openlibrary.org/b/id/${coverId}-${size}.jpg` : null
+}
+
+export function readUrl(book: Book): string | null {
+  if (!book.freeToRead) return null
+  if (book.readLink) return book.readLink
+  // Project Gutenberg texts mirrored on archive.org ('…12345gut') have no page viewer there.
+  const gutenberg = book.archiveId?.match(/(\d+)gut$/)
+  if (gutenberg) return `https://www.gutenberg.org/ebooks/${gutenberg[1]}.html.images`
+  if (book.archiveId) return `https://archive.org/details/${book.archiveId}/mode/2up`
+  return `${BASE}${book.editionId ?? book.id}`
+}
+
+export function shopUrls(book: Book): { galaxus: string; orellFuessli: string } {
+  const byTitle = encodeURIComponent(book.title)
+  const byIsbn = book.isbn ? encodeURIComponent(book.isbn) : encodeURIComponent(`${book.title} ${book.authors[0] ?? ''}`.trim())
+  return {
+    // Galaxus finds books best by title alone; ISBN or added author names miss.
+    galaxus: `https://www.galaxus.ch/search?q=${byTitle}`,
+    orellFuessli: `https://www.orellfuessli.ch/suche?sq=${byIsbn}`,
+  }
+}

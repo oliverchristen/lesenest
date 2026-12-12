@@ -1,0 +1,125 @@
+{
+  "app": {
+    "title": "Lesenest",
+    "uiLanguage": "Langue de l'app",
+    "tagline": "Trouver des livres, les collectionner et lire bien au chaud."
+  },
+  "nav": {
+    "discover": "Découvrir",
+    "library": "Bibliothèque"
+  },
+  "search": {
+    "placeholder": "Chercher un livre …",
+    "button": "Chercher",
+    "field": {
+      "all": "Tout",
+      "title": "Titre",
+      "author": "Auteur",
+      "genre": "Genre"
+    },
+    "free": "Lecture gratuite",
+    "bookLanguage": "Langue des livres",
+    "genres": "Découvrir les genres",
+    "loading": "Recherche en cours …",
+    "empty": "Aucun livre trouvé. Essaie d'autres mots ou une autre langue.",
+    "error": "La recherche n'a pas fonctionné. Réessaie plus tard.",
+    "resultCount_one": "{{count}} livre",
+    "resultCount_other": "{{count}} livres",
+    "reset": "Retour au début",
+    "otherLanguages": "Aucun résultat en {{language}}, mais {{count}} dans d'autres langues.",
+    "showAllLanguages": "Chercher dans toutes les langues"
+  },
+  "languages": {
+    "ger": "Allemand",
+    "eng": "Anglais",
+    "fre": "Français",
+    "ita": "Italien",
+    "any": "Toutes les langues"
+  },
+  "book": {
+    "add": "Dans ma bibliothèque",
+    "inLibrary": "Dans la bibliothèque",
+    "addedToShelf": "Rangé sur l'étagère «{{shelf}}»",
+    "addedUnsorted": "Posé dans la caisse «Non classé»",
+    "free": "Lecture gratuite",
+    "unknownAuthor": "Auteur inconnu",
+    "pages": "{{count}} pages",
+    "loadingDescription": "Chargement de la description …",
+    "noDescription": "Pas de description disponible.",
+    "buy": "Acheter chez",
+    "read": "Lire maintenant",
+    "notFree": "Pas en lecture gratuite",
+    "shelf": "Étagère",
+    "remove": "Retirer de la bibliothèque",
+    "close": "Fermer",
+    "language": "Langue",
+    "descriptionFromWork": "Description de l'édition originale, elle peut donc être dans une autre langue."
+  },
+  "status": {
+    "label": "Statut",
+    "none": "Aucun statut",
+    "read": "Lu",
+    "reading": "En cours de lecture",
+    "wantToRead": "À lire"
+  },
+  "library": {
+    "empty": "Ta bibliothèque est encore vide. Cherche un livre et range-le sur une étagère.",
+    "unsorted": "Non classé",
+    "unsortedHint": "Livres qui ne vont sur aucune étagère",
+    "addShelf": "Ajouter une étagère",
+    "filterAll": "Tous",
+    "changeCategory": "Choisir la catégorie",
+    "customCategory": "Catégorie personnelle",
+    "customPlaceholder": "Nom de la catégorie",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "removeShelf": "Supprimer l'étagère",
+    "emptyShelf": "Encore vide",
+    "preview": "Aperçu : la bibliothèque 3D arrive à l'étape 2. D'ici là, tes livres sont rangés ici.",
+    "storageNote": "Pour l'instant, ta bibliothèque est enregistrée uniquement dans ce navigateur."
+  },
+  "categories": {
+    "crime": "Polar",
+    "adventure": "Aventure",
+    "novel": "Roman",
+    "comic": "BD",
+    "thriller": "Thriller",
+    "horror": "Horreur",
+    "fantasy": "Fantasy",
+    "scienceFiction": "Science-fiction",
+    "romance": "Roman d'amour",
+    "children": "Livre pour enfants",
+    "biography": "Biographie",
+    "history": "Histoire",
+    "poetry": "Poésie",
+    "nonfiction": "Documentaire"
+  },
+  "start": {
+    "reading": "En cours de lecture",
+    "wantToRead": "À lire"
+  },
+  "room": {
+    "view": "Salle 3D",
+    "list": "Liste",
+    "viewLabel": "Affichage",
+    "label": "Ta bibliothèque en salle 3D",
+    "entrance": "Vers l'entrée",
+    "goToShelf": "Aller à l'étagère …",
+    "weather": "Météo",
+    "hint": "Glisser pour regarder · Toucher le sol pour s'y rendre · Molette ou W A S D pour marcher · Toucher un livre ou un panneau",
+    "unavailable": "Ton navigateur ne peut pas afficher la salle 3D, voici la liste.",
+    "theme": "Style",
+    "fullscreen": "Plein écran",
+    "exitFullscreen": "Quitter le plein écran"
+  },
+  "weather": {
+    "snow": "Neige",
+    "rain": "Pluie",
+    "clear": "Dégagé",
+    "sunny": "Ensoleillé"
+  },
+  "themes": {
+    "comic": "BD",
+    "classic": "Classique"
+  }
+}

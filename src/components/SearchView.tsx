@@ -1,0 +1,198 @@
+import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { LanguageFilter, SearchField, SearchParams } from '../api/openLibrary'
+import { searchBooks } from '../api/search'
+import { GENRE_SEARCH_SUBJECT } from '../library/categories'
+import { shelfLabel } from '../library/labels'
+import { bookLanguageLabel } from '../library/languages'
+import type { Library } from '../library/useLibrary'
+import type { Book } from '../types'
+import { BookRow } from './BookRow'
+import { Cover } from './Cover'
+import { GenreIcon } from './GenreIcon'
+import { Hero } from './Hero'
+
+const FIELDS: SearchField[] = ['all', 'title', 'author', 'genre']
+const LANGUAGES: LanguageFilter[] = ['ger', 'eng', 'fre', 'ita', 'any']
+
+type State =
+  | { kind: 'idle' }
+  | { kind: 'loading' }
+  | { kind: 'error' }
+  | { kind: 'done'; books: Book[]; otherLanguages?: number }
+
+interface Props {
+  library: Library
+  onOpen: (book: Book) => void
+  onAdded: (message: string) => void
+}
+
+export function SearchView({ library, onOpen, onAdded }: Props) {
+  const { t, i18n } = useTranslation()
+  const [text, setText] = useState('')
+  const [field, setField] = useState<SearchField>('all')
+  const [freeOnly, setFreeOnly] = useState(false)
+  const [language, setLanguage] = useState<LanguageFilter>('ger')
+  const [state, setState] = useState<State>({ kind: 'idle' })
+  const [lastParams, setLastParams] = useState<SearchParams | null>(null)
+  const abortRef = useRef<AbortController | null>(null)
+
+  const run = (params: SearchParams) => {
+    if (!params.text.trim()) return
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
+    setLastParams(params)
+    setState({ kind: 'loading' })
+    searchBooks(params, controller.signal)
+      .then(async (books) => {
+        // Nothing in the chosen language: check whether other languages have it.
+        if (books.length === 0 && params.language !== 'any') {
+          const others = await searchBooks({ ...params, language: 'any' }, controller.signal)
+          setState({ kind: 'done', books, otherLanguages: others.length })
+        } else {
+          setState({ kind: 'done', books })
+        }
+      })
+      .catch((err: unknown) => {
+        if ((err as Error).name !== 'AbortError') setState({ kind: 'error' })
+      })
+  }
+
+  // A filter change re-runs the last search.
+  const changeFreeOnly = (value: boolean) => {
+    setFreeOnly(value)
+    if (lastParams) run({ ...lastParams, freeOnly: value })
+  }
+  const changeLanguage = (value: LanguageFilter) => {
+    setLanguage(value)
+    if (lastParams) run({ ...lastParams, language: value })
+  }
+
+  const reset = () => {
+    abortRef.current?.abort()
+    setText('')
+    setField('all')
+    setFreeOnly(false)
+    setLastParams(null)
+    setState({ kind: 'idle' })
+  }
+
+  const searchGenre = (category: string) => {
+    setField('genre')
+    setText(t(`categories.${category}`))
+    run({ text: GENRE_SEARCH_SUBJECT[category], field: 'genre', freeOnly, language })
+  }
+
+  const add = (book: Book) => {
+    const shelf = library.addBook(book)
+    onAdded(shelf ? t('book.addedToShelf', { shelf: shelfLabel(shelf, t) }) : t('book.addedUnsorted'))
+  }
+
+  return (
+    <section className="search">
+      <Hero>
+      <form
+        className="search-bar"
+        onSubmit={(e) => {
+          e.preventDefault()
+          run({ text, field, freeOnly, language })
+        }}
+      >
+        <input
+          type="search"
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value)
+            // Clearing the field (also with its ✕) goes back to the start.
+            if (!e.target.value) reset()
+          }}
+          placeholder={t('search.placeholder')}
+          aria-label={t('search.placeholder')}
+        />
+        <button type="submit" className="primary">{t('search.button')}</button>
+      </form>
+
+      <div className="chips" role="group">
+        {FIELDS.map((f) => (
+          <button key={f} type="button" className={`chip ${field === f ? 'active' : ''}`} aria-pressed={field === f} onClick={() => setField(f)}>
+            {t(`search.field.${f}`)}
+          </button>
+        ))}
+        <button type="button" className={`chip chip-free ${freeOnly ? 'active' : ''}`} aria-pressed={freeOnly} onClick={() => changeFreeOnly(!freeOnly)}>
+          {t('search.free')}
+        </button>
+        <label className={`chip chip-select ${language !== 'ger' ? 'active' : ''}`} title={t('search.bookLanguage')}>
+          <span className="sr-only">{t('search.bookLanguage')}</span>
+          <select value={language} onChange={(e) => changeLanguage(e.target.value as LanguageFilter)}>
+            {LANGUAGES.map((l) => <option key={l} value={l}>{t(`languages.${l}`)}</option>)}
+          </select>
+        </label>
+      </div>
+      </Hero>
+
+      {state.kind === 'idle' && (
+        <div className="start">
+          <section className="genres">
+            <h2>{t('search.genres')}</h2>
+            <div className="genre-tiles">
+              {Object.keys(GENRE_SEARCH_SUBJECT).map((c) => (
+                <button key={c} type="button" className={`genre-tile genre-${c}`} onClick={() => searchGenre(c)}>
+                  <GenreIcon category={c} />
+                  <span>{t(`categories.${c}`)}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+          <BookRow title={t('start.reading')} books={library.books.filter((b) => b.status === 'reading')} onOpen={onOpen} />
+          <BookRow title={t('start.wantToRead')} books={library.books.filter((b) => b.status === 'wantToRead')} onOpen={onOpen} />
+        </div>
+      )}
+      {state.kind === 'loading' && <p className="status-line">{t('search.loading')}</p>}
+      {state.kind === 'error' && (
+        <div className="result-head">
+          <p className="status-line error">{t('search.error')}</p>
+          <button type="button" className="chip" onClick={reset}>← {t('search.reset')}</button>
+        </div>
+      )}
+      {state.kind === 'done' && (
+        <>
+          <div className="result-head">
+            <p className="status-line">{state.books.length ? t('search.resultCount', { count: state.books.length }) : t('search.empty')}</p>
+            <button type="button" className="chip" onClick={reset}>← {t('search.reset')}</button>
+          </div>
+          {state.otherLanguages ? (
+            <div className="other-languages">
+              <p>{t('search.otherLanguages', { count: state.otherLanguages, language: t(`languages.${language}`) })}</p>
+              <button type="button" className="primary" onClick={() => changeLanguage('any')}>{t('search.showAllLanguages')}</button>
+            </div>
+          ) : null}
+          <ul className="results">
+            {state.books.map((book) => {
+              const inLibrary = library.has(book.id)
+              return (
+                <li key={book.id} className="result">
+                  <button type="button" className="result-open" onClick={() => onOpen(book)}>
+                    <Cover book={book} />
+                    <span className="result-text">
+                      <strong>{book.title}</strong>
+                      <span>{book.authors.join(', ') || t('book.unknownAuthor')}</span>
+                      {book.year && <span className="muted">{book.year}</span>}
+                      {bookLanguageLabel(book.language, book.languages, i18n.language) && (
+                        <span className="lang-badge">{bookLanguageLabel(book.language, book.languages, i18n.language)}</span>
+                      )}
+                      {book.freeToRead && <span className="badge">{t('book.free')}</span>}
+                    </span>
+                  </button>
+                  <button type="button" className={inLibrary ? 'added' : 'primary'} disabled={inLibrary} onClick={() => add(book)}>
+                    {inLibrary ? `✓ ${t('book.inLibrary')}` : t('book.add')}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </>
+      )}
+    </section>
+  )
+}
