@@ -193,5 +193,35 @@
     "sourceCode": "Codice sorgente",
     "back": "Indietro",
     "translationNote": "Questa è una traduzione. In caso di divergenze fa fede il testo tedesco."
+  },
+  "intro": {
+    "open": "Introduzione",
+    "skip": "Salta",
+    "back": "Indietro",
+    "next": "Avanti",
+    "start": "Iniziamo",
+    "demo": "Prova un esempio",
+    "demoQuery": "Heidi",
+    "progress": "Passo {{step}} di {{count}}",
+    "welcome": {
+      "title": "Benvenuto in Lesenest",
+      "text": "Trova libri, raccoglili nella tua biblioteca e leggi libri gratuiti direttamente nel browser. Ecco una breve guida."
+    },
+    "search": {
+      "title": "Cercare libri",
+      "text": "Scrivi un titolo, un'autrice o un genere. Lesenest cerca in più cataloghi contemporaneamente. «Lettura gratuita» mostra i libri che puoi leggere subito."
+    },
+    "scan": {
+      "title": "Scansionare un codice a barre",
+      "text": "Hai un libro in mano? Tocca il pulsante della fotocamera accanto alla ricerca e inquadra il codice a barre sul retro."
+    },
+    "shelf": {
+      "title": "Metterlo sullo scaffale",
+      "text": "Con «Nella mia biblioteca» il libro finisce sullo scaffale giusto. Ogni genere riceve automaticamente il suo scaffale."
+    },
+    "room": {
+      "title": "La tua biblioteca in 3D",
+      "text": "In «Biblioteca» passeggi nella tua sala di lettura. Tocca un libro per aprirlo e leggilo comodamente al tavolo. Provalo subito con un esempio."
+    }
   }
 }

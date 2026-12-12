@@ -409,7 +409,8 @@ html:has(.room-immersive) { overflow: hidden; }
 
 /* Footer and legal pages */
 .site-footer { display: flex; justify-content: center; gap: 18px; padding: 28px 0 8px; font-size: 14px; }
-.site-footer a { color: var(--muted); }
+.site-footer a, .site-footer .footer-link { color: var(--muted); }
+.site-footer .footer-link { min-height: 0; padding: 0; font-weight: 400; }
 .legal { max-width: 760px; margin: 8px auto 24px; padding: 24px clamp(18px, 4vw, 40px) 32px; background: var(--paper); border-radius: 20px; box-shadow: var(--shadow); line-height: 1.6; overflow-wrap: anywhere; }
 .legal h2 { margin: 12px 0 4px; color: var(--plum); font-size: clamp(26px, 4vw, 34px); }
 .legal h3 { margin: 28px 0 6px; color: var(--plum); font-size: 20px; }
@@ -421,3 +422,70 @@ html:has(.room-immersive) { overflow: hidden; }
 .account-delete { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: #fbe4e1; }
 .account-delete-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
 button.danger { background: #b3261e; border-color: #8c1d17; color: #fff; }
+
+/* Welcome tour on the first visit */
+.welcome-overlay { z-index: 50; }
+.welcome { width: min(480px, 100%); text-align: center; padding: 22px 22px 20px; }
+.welcome h2 { margin: 14px 0 6px; outline: none; }
+.welcome-text { margin: 0 auto; max-width: 36em; min-height: 4.65em; }
+.welcome-demo {
+  margin: 8px 30px 0; border-radius: 20px; padding: 10px;
+  background: radial-gradient(circle at 80% 20%, rgb(255 210 122 / .45), transparent 60%), linear-gradient(135deg, #1f5c63, #34456b 55%, #5a2e4f);
+  animation: welcome-in .35s ease-out;
+}
+.welcome-demo svg { display: block; width: 100%; height: auto; max-height: 24vh; max-height: 24dvh; margin: 0 auto; }
+.demo-room { padding: 0; }
+@keyframes welcome-in { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+.welcome-dots { display: flex; justify-content: center; gap: 4px; margin: 14px 0 12px; }
+/* Small dots with a big enough tap area around them. */
+.welcome-dots button { width: 28px; min-height: 28px; padding: 0; border: 0; box-shadow: none; background: transparent; }
+.welcome-dots button::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: rgb(58 42 63 / .25); transition: width .2s, background .2s; }
+.welcome-dots button.active::after { width: 22px; border-radius: 5px; background: var(--pumpkin); }
+.welcome-buttons { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.welcome-finish { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+@media (max-width: 420px) {
+  .welcome-demo { margin: 8px 0 0; }
+  .welcome-buttons, .welcome-finish { flex-direction: column-reverse; align-items: stretch; width: 100%; }
+  .welcome-buttons > button { width: 100%; }
+}
+
+/* The little demos: each loops so it can be watched again. */
+.demo-page { animation: demo-page 3.2s ease-in-out infinite; transform-origin: 160px 90px; }
+@keyframes demo-page { 0%, 20% { transform: scaleX(1); } 50%, 70% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
+.demo-sparkles path { animation: twinkle 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.demo-sparkles path:nth-child(2) { animation-delay: -.8s; } .demo-sparkles path:nth-child(3) { animation-delay: -1.6s; }
+
+.demo-typing { animation: demo-typing 5s steps(5) infinite; transform-box: fill-box; transform-origin: left center; }
+@keyframes demo-typing { 0%, 6% { transform: scaleX(0); } 30%, 100% { transform: scaleX(1); } }
+.demo-caret { animation: demo-caret 5s steps(5) infinite; }
+@keyframes demo-caret { 0%, 6% { transform: translateX(0); } 30%, 100% { transform: translateX(45px); } }
+.demo-result { opacity: 0; animation: demo-result 5s ease-out infinite; }
+@keyframes demo-result { 0%, 30% { opacity: 0; transform: translateY(8px); } 40%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+.demo-scanline { animation: demo-scan 3.4s ease-in-out infinite; }
+@keyframes demo-scan { 0%, 100% { transform: translateY(0); } 25% { transform: translateY(50px); } 50% { transform: translateY(0); } 60%, 99% { opacity: 0; } }
+.demo-found { opacity: 0; animation: demo-found 3.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes demo-found { 0%, 55% { opacity: 0; transform: scale(.4); } 65%, 92% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+
+.demo-flying-book { animation: demo-fly 3.6s ease-in-out infinite; }
+@keyframes demo-fly {
+  0%, 10% { transform: translate(250px, -10px) rotate(30deg); opacity: 0; }
+  20% { opacity: 1; }
+  60%, 92% { transform: translate(137px, 44px) rotate(0deg); opacity: 1; }
+  100% { transform: translate(137px, 44px); opacity: 0; }
+}
+.demo-shelf .demo-sparkles path { animation-duration: 1.8s; }
+
+.demo-open-book { animation: demo-open 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+@keyframes demo-open { 0%, 15% { transform: translateY(-90px) scale(.3); opacity: 0; } 45%, 90% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+.demo-glow { animation: demo-glow 2.2s ease-in-out infinite; }
+@keyframes demo-glow { 0%, 100% { opacity: .22; } 50% { opacity: .4; } }
+.demo-cat { animation: breathe 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-demo, .welcome-demo * { animation: none !important; }
+  .demo-result, .demo-found { opacity: 1; }
+  .demo-typing { transform: none; }
+  .demo-caret, .demo-scanline { display: none; }
+  .demo-flying-book { transform: translate(137px, 44px); }
+}

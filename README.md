@@ -22,6 +22,8 @@ The UI speaks German (default), English, French, Italian and Romansh.
 - **Room themes**: comic (default) and classic; weather: snow, sunny, rain, clear night.
 - **Accounts** (optional): sign in with an emailed link, the library syncs across devices.
   Hosting: Cloudflare Pages and Supabase in Zurich, see [docs/hosting.md](docs/hosting.md).
+- **Welcome tour**: on the first visit a short tour with animated demos explains search, scanner, shelves and
+  the 3D room, and can start an example search. The footer link "Introduction" opens it again.
 - **Buy links** to Galaxus and Orell Füssli.
 
 ## Getting started

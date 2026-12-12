@@ -193,5 +193,35 @@
     "sourceCode": "Code source",
     "back": "Retour",
     "translationNote": "Ceci est une traduction. En cas de divergence, le texte allemand fait foi."
+  },
+  "intro": {
+    "open": "Introduction",
+    "skip": "Passer",
+    "back": "Retour",
+    "next": "Suivant",
+    "start": "C'est parti",
+    "demo": "Essayer un exemple",
+    "demoQuery": "Heidi",
+    "progress": "Étape {{step}} sur {{count}}",
+    "welcome": {
+      "title": "Bienvenue sur Lesenest",
+      "text": "Trouve des livres, rassemble-les dans ta propre bibliothèque et lis des livres libres directement dans le navigateur. Voici une courte visite."
+    },
+    "search": {
+      "title": "Chercher des livres",
+      "text": "Tape un titre, une autrice ou un genre. Lesenest cherche dans plusieurs catalogues à la fois. « Lecture gratuite » montre les livres que tu peux lire tout de suite."
+    },
+    "scan": {
+      "title": "Scanner un code-barres",
+      "text": "Tu as un livre en main ? Touche le bouton caméra à côté de la recherche et place le code-barres au dos dans le cadre."
+    },
+    "shelf": {
+      "title": "Ranger dans l'étagère",
+      "text": "Avec « Dans ma bibliothèque », le livre arrive sur la bonne étagère. Chaque genre reçoit automatiquement sa propre étagère."
+    },
+    "room": {
+      "title": "Ta bibliothèque en 3D",
+      "text": "Sous « Bibliothèque », tu te promènes dans ta salle de lecture. Touche un livre pour l'ouvrir et lis-le tranquillement à la table. Essaie tout de suite avec un exemple."
+    }
   }
 }
