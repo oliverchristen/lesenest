@@ -59,10 +59,15 @@ jobs:
         run: npm ci
       - if: steps.settings.outputs.ready == 'true'
         name: Build
-        run: npm run build
+        # Accepts the Supabase settings as repository variables or as secrets.
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::warning::SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY is missing: the site is built without accounts."
+          fi
+          npm run build
         env:
-          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_PUBLISHABLE_KEY }}
       - if: steps.settings.outputs.ready == 'true'
         name: Deploy to Cloudflare Pages
         run: |
