@@ -1,0 +1,1 @@
+{{ $lang := or .Data.locale "de" }}{{ if eq $lang "en" }}Your sign-in link for Lesenest{{ else if eq $lang "fr" }}Ton lien de connexion pour Lesenest{{ else if eq $lang "it" }}Il tuo link di accesso per Lesenest{{ else if eq $lang "rm" }}Tia colliaziun d’annunzia per Lesenest{{ else }}Dein Anmeldelink für Lesenest{{ end }}

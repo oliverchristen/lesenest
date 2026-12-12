@@ -27,6 +27,11 @@ export default function App() {
   const { backend, account } = useAccount()
   const remote = useMemo(() => (backend && account ? { accountId: account.id, library: backend.library(account) } : null), [backend, account])
   const library = useLibrary(remote)
+
+  // Sign-in emails follow the language the app was last used in.
+  useEffect(() => {
+    if (backend && account) backend.setLanguage(i18n.language).catch(() => {})
+  }, [backend, account, i18n.language])
   const [view, setView] = useState<View>('discover')
   const [openBook, setOpenBook] = useState<Book | null>(null)
   const [toast, setToast] = useState<string | null>(null)

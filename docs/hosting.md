@@ -23,9 +23,10 @@ Without server settings the app still runs on its own and keeps the library in t
 4. **Authentication → URL Configuration**:
    - Site URL: the Pages address, e.g. `https://lesenest.pages.dev`
    - Redirect URLs: `https://lesenest.pages.dev/**`, `https://*.lesenest.pages.dev/**`, `http://localhost:5173/**`
-5. **Project Settings → API Keys**: note the project URL and the **publishable** key.
+5. **Authentication → Emails**: paste the templates from `supabase/templates/` (see the README there).
+6. **Project Settings → API Keys**: note the project URL and the **publishable** key.
    Never use the secret key in the app.
-6. Email delivery: Supabase's built-in mail server only sends to members of your Supabase organisation and
+7. Email delivery: Supabase's built-in mail server only sends to members of your Supabase organisation and
    only a few mails per hour. That is enough for testing. Before inviting others, add your own SMTP server
    under **Authentication → Emails → SMTP Settings** (e.g. Resend, Postmark or your mail provider).
 

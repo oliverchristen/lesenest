@@ -1,0 +1,1 @@
+{{ $lang := or .Data.locale "de" }}{{ if eq $lang "en" }}Welcome to Lesenest{{ else if eq $lang "fr" }}Bienvenue sur Lesenest{{ else if eq $lang "it" }}Benvenuto/a su Lesenest{{ else if eq $lang "rm" }}Bainvegni tar Lesenest{{ else }}Willkommen bei Lesenest{{ end }}

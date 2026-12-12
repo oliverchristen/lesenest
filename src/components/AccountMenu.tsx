@@ -16,7 +16,7 @@ type Deletion = 'idle' | 'confirm' | 'deleting' | 'failed'
 
 /** Sign-in with an emailed link, and the sync state once signed in. */
 export function AccountMenu({ backend, account, syncStatus, onRetry }: Props) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [open, setOpen] = useState(false)
   const [email, setEmail] = useState('')
   const [step, setStep] = useState<Step>('form')
@@ -40,7 +40,7 @@ export function AccountMenu({ backend, account, syncStatus, onRetry }: Props) {
   const send = async () => {
     setStep('sending')
     try {
-      await backend.sendSignInLink(email.trim())
+      await backend.sendSignInLink(email.trim(), i18n.language)
       setStep('sent')
     } catch {
       setStep('failed')

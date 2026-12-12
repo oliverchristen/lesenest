@@ -87,9 +87,16 @@ export function createSupabaseBackend(url: string, key: string): Backend {
       const { data } = client.auth.onAuthStateChange((_event, session) => listener(toAccount(session?.user)))
       return () => data.subscription.unsubscribe()
     },
-    async sendSignInLink(email) {
+    async sendSignInLink(email, language) {
       const redirect = window.location.origin + window.location.pathname
-      const { error } = await client.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect } })
+      // `data` becomes the new account's metadata; the email templates pick their language from `locale`.
+      const { error } = await client.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect, data: { locale: language } } })
+      if (error) throw new Error(error.message)
+    },
+    async setLanguage(language) {
+      const { data } = await client.auth.getSession()
+      if (!data.session || data.session.user.user_metadata?.locale === language) return
+      const { error } = await client.auth.updateUser({ data: { locale: language } })
       if (error) throw new Error(error.message)
     },
     async signOut() {
