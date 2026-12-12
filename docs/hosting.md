@@ -57,6 +57,13 @@ Every push to `main` then runs the checks and deploys. Until the secrets exist t
 
 Copy `.env.example` to `.env.local`, fill in the two Supabase values and run `npm run dev`.
 
+## Security headers
+
+`npm run build` writes `dist/_headers`, which Cloudflare Pages sends with every page: a Content-Security-Policy
+and a few related headers (`src/build/headers.ts`). The policy allows only the app itself, the catalogue APIs,
+the cover image hosts and the Supabase project from `VITE_SUPABASE_URL`. When the app starts loading something
+from a new host, add that host there, or the browser blocks it.
+
 ## Later
 
 - Cover recognition: a Supabase Edge Function that sends the photo to a vision model; the API key lives
