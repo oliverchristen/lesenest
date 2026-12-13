@@ -4,7 +4,7 @@
   "description": "Deine gemütliche Bibliothek: Bücher finden, sammeln und gemütlich lesen.",
   "lang": "de",
   "id": "./",
-  "start_url": "./#discover",
+  "start_url": "./#library",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
