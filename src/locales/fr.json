@@ -1,6 +1,7 @@
 {
   "app": {
     "title": "Lesenest",
+    "subtitle": "Ta bibliothèque douillette",
     "uiLanguage": "Langue de l'app",
     "tagline": "Trouver des livres, les collectionner et lire bien au chaud.",
     "share": "Partager l'app",
