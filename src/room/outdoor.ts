@@ -95,7 +95,7 @@ export function daySky(): THREE.CanvasTexture {
 }
 
 /** Layered mountain ranges with snowy slopes, transparent above. */
-function mountainTexture(): THREE.CanvasTexture {
+export function mountainTexture(): THREE.CanvasTexture {
   const [c, ctx] = canvas(2048, 512)
   const n = noise2(9)
   const ranges = [
@@ -125,7 +125,7 @@ function mountainTexture(): THREE.CanvasTexture {
   return texture(c)
 }
 
-function snowTexture(): { map: THREE.CanvasTexture; bump: THREE.CanvasTexture } {
+export function snowTexture(): { map: THREE.CanvasTexture; bump: THREE.CanvasTexture } {
   const size = 512
   const [c, ctx] = canvas(size, size)
   const [bc, bctx] = canvas(size, size)
@@ -155,7 +155,7 @@ function snowTexture(): { map: THREE.CanvasTexture; bump: THREE.CanvasTexture } 
 }
 
 /** One snowy fir as a single geometry with three material groups: bark, needles, snow. */
-function firGeometry(): THREE.BufferGeometry {
+export function firGeometry(): THREE.BufferGeometry {
   const trunk = new THREE.CylinderGeometry(0.08, 0.12, 1, 8).translate(0, 0.5, 0)
   const needles: THREE.BufferGeometry[] = []
   const snow: THREE.BufferGeometry[] = []

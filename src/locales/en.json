@@ -113,6 +113,7 @@
     "wantToRead": "Want to read"
   },
   "room": {
+    "skipEntry": "Skip",
     "view": "3D room",
     "list": "List",
     "viewLabel": "View",

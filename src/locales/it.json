@@ -113,6 +113,7 @@
     "wantToRead": "Da leggere"
   },
   "room": {
+    "skipEntry": "Salta",
     "view": "Stanza 3D",
     "list": "Elenco",
     "viewLabel": "Vista",

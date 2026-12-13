@@ -6,11 +6,12 @@ import {
   decorUnit, loopStartUnits, shelfToWorld, unitsPerWall, wallX, type Layout, type Wall,
 } from './layout'
 import { buildOutdoor } from './outdoor'
+import { DOORWAY } from './entry'
 import { chaletBoards, flameTexture, genericSpine, granite, softGlow, oakParquet, random, stackedStone, woodGrain, type Surface } from './textures'
 
 const HALF = CORRIDOR_WIDTH / 2
 /** The entrance door: hinge on the right (seen from the room), knob on the left. */
-const DOOR = { width: 1.0, height: 2.15, hingeX: 0.9 }
+const DOOR = { width: DOORWAY.width, height: DOORWAY.height, hingeX: DOORWAY.x + DOORWAY.width / 2 }
 /** Lamps near the entrance with their own shadow-casting spot lights. */
 export const SPOT_LAMPS = 4
 /** Moving point lights for the lamps further down. */
@@ -186,7 +187,14 @@ export function buildRoom(): RoomParts {
   const wz1 = WINDOW.z + WINDOW.width / 2
   wallWithOpening(-EHALF - wallT / 2, NICHE)
   wallWithOpening(EHALF + wallT / 2, WINDOW)
-  wall(ENTRANCE_WIDTH + 0.7, CEILING, 0.2, 0, CEILING / 2, ENTRANCE_DEPTH + 0.1)
+  // Back wall with the doorway: the door leads out onto the porch.
+  const backWidth = ENTRANCE_WIDTH + 0.7
+  const doorLeft = DOOR.hingeX - DOOR.width
+  const leftWidth = doorLeft + backWidth / 2
+  const rightWidth = backWidth / 2 - DOOR.hingeX
+  wall(leftWidth, CEILING, 0.2, -backWidth / 2 + leftWidth / 2, CEILING / 2, ENTRANCE_DEPTH + 0.1)
+  wall(rightWidth, CEILING, 0.2, backWidth / 2 - rightWidth / 2, CEILING / 2, ENTRANCE_DEPTH + 0.1)
+  wall(DOOR.width, CEILING - DOOR.height, 0.2, DOOR.hingeX - DOOR.width / 2, (CEILING + DOOR.height) / 2, ENTRANCE_DEPTH + 0.1)
   // Front wall where the corridor begins.
   const front = EHALF - HALF
   for (const side of [-1, 1]) wall(front, CEILING, 0.24, side * (HALF + front / 2), CEILING / 2, 0.12)
@@ -202,6 +210,8 @@ export function buildRoom(): RoomParts {
   door.add(panel, knob)
   group.add(door)
   const daylight = new THREE.Mesh(new THREE.PlaneGeometry(DOOR.width - 0.02, DOOR.height - 0.01), new THREE.MeshBasicMaterial({ color: '#fff4dc', fog: false, toneMapped: false }))
+  // A single face: from outside, on the way in, it must not show up as an outline either.
+  ;(daylight.material as THREE.Material).userData.outlineParameters = { visible: false }
   daylight.rotation.y = Math.PI
   daylight.position.set(DOOR.hingeX - DOOR.width / 2, DOOR.height / 2, ENTRANCE_DEPTH - 0.001)
   group.add(daylight)

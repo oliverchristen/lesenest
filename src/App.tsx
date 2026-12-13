@@ -12,6 +12,7 @@ import { Welcome } from './components/Welcome'
 import { UI_LANGUAGES } from './i18n'
 import { useLibrary } from './library/useLibrary'
 import { markIntroSeen, shouldShowIntro } from './onboarding/firstRun'
+import { useEntryPending } from './onboarding/entryGate'
 import { appUrl, canShareApp, shareApp } from './ui/share'
 import { routeFromHash, type Route, type View } from './navigation/routes'
 import type { Book } from './types'
@@ -74,6 +75,8 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null)
   // The welcome tour opens by itself on the first visit, and from the footer at any time.
   const [introOpen, setIntroOpen] = useState(() => route !== 'privacy' && shouldShowIntro())
+  // It waits until the visitor has come into the library at the start.
+  const entering = useEntryPending()
   // A search the library asked for: a query to run (a scanned ISBN, a read cover) or just the cursor in the field.
   const [searchRequest, setSearchRequest] = useState<{ query: string | null } | null>(null)
 
@@ -229,7 +232,7 @@ export default function App() {
           onClose={() => setAiConsentOpen(false)}
         />
       )}
-      {introOpen && <Welcome onClose={closeIntro} />}
+      {introOpen && !entering && <Welcome onClose={closeIntro} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   )

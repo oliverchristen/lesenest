@@ -4,6 +4,8 @@ import type { LibraryBook, Shelf } from '../types'
 import { BADGE_BOARD, LAMP_INTENSITY, MAT, SPOT_LAMPS, buildRoom, buildShelves, drawBadgeBoard, type BoardBadge, type RoomParts, type ShelfStructure } from './furniture'
 import { BOARD_THICKNESS, BOARD_Y, CORRIDOR_WIDTH, CRATE, LOOP_PERIOD, LOOP_UNITS, lampWindow, lampZ, loopShift, loopStartUnits, ENTRANCE_DEPTH, ENTRANCE_WIDTH, SHELF_DEPTH, START, TABLE, TABLE_SPOTS, USER_ROWS, bookSize, computeLayout, shelfToWorld, UNIT_WIDTH, type BookTarget, type Layout, type ShelfSlot } from './layout'
 import { daySky, nightSky } from './outdoor'
+import { ENTRY_DURATION, chooseEntry, entryPose, type EntryKind, type EntryStart } from './entry'
+import { buildExterior, type Exterior } from './exterior'
 import { flakeTexture, inviteCardTexture, plaqueTexture, spineTexture } from './textures'
 import { ROOM_THEMES, applyMaterials, applyTheme, forgetToon, type RoomTheme, type RoomThemeId } from './themes'
 import { FrameWatch, QUALITY, initialQuality, storeQuality, storedQuality, type Quality } from './quality'
@@ -43,6 +45,8 @@ export interface SceneCallbacks {
   onPetCat: () => void
   /** The board of badges was tapped. */
   onBadges: () => void
+  /** The way in at the start is over: the visitor stands inside and can look around. */
+  onEntered?: () => void
 }
 
 interface BookEntity {
@@ -124,6 +128,10 @@ export class LibraryScene {
   private decorLevel: number | null = null
   /** Seconds since the cat was last petted, or null. */
   private petted: number | null = null
+  /** The way in at the start while it plays, with the seconds played. */
+  private entry: { kind: EntryKind; t: number } | null = null
+  /** The chalet from outside, only while the visitor flies in. */
+  private exterior: Exterior | null = null
   private presented: { id: string; t: number; from: THREE.Vector3; fromQuat: THREE.Quaternion; arrived: boolean } | null = null
 
   constructor(container: HTMLElement, callbacks: SceneCallbacks, themeId: RoomThemeId) {
@@ -178,6 +186,56 @@ export class LibraryScene {
   }
 
   // ---------- public API ----------
+
+  /**
+   * Starts the way into the library: the full flight to the chalet the first time in a browser session,
+   * only the door afterwards. Reduced motion and weak devices get 'fade': the room is simply there, and
+   * the caller fades it in.
+   */
+  enter(seenThisSession: boolean): EntryStart {
+    const kind = chooseEntry({ reducedMotion, quality: this.quality, seenThisSession })
+    if (kind === 'fade') return kind
+    this.exterior = buildExterior(this.room.door)
+    this.exterior.setWeather(this.weather)
+    this.scene.add(this.exterior.group)
+    applyTheme(this.exterior.group, this.theme)
+    this.entry = { kind, t: 0 }
+    this.applyEntryPose()
+    return kind
+  }
+
+  /** Ends the way in at once, standing inside. */
+  skipEntry(): void {
+    if (!this.entry) return
+    this.entry.t = ENTRY_DURATION[this.entry.kind]
+    this.applyEntryPose()
+    this.finishEntry()
+  }
+
+  private applyEntryPose(): void {
+    if (!this.entry) return
+    const pose = entryPose(this.entry.kind, this.entry.t)
+    this.camera.position.set(pose.x, pose.y, pose.z)
+    this.yaw = pose.yaw
+    this.pitch = pose.pitch
+    this.room.door.rotation.y = pose.door
+  }
+
+  private finishEntry(): void {
+    this.entry = null
+    this.room.door.rotation.y = 0
+    if (this.exterior) {
+      this.scene.remove(this.exterior.group)
+      this.exterior.dispose()
+      this.exterior = null
+    }
+    this.callbacks.onEntered?.()
+  }
+
+  /** Seconds left of the way in. */
+  private entryLeft(): number {
+    return this.entry ? Math.max(0, ENTRY_DURATION[this.entry.kind] - this.entry.t) : 0
+  }
 
   setTheme(id: RoomThemeId): void {
     this.theme = ROOM_THEMES[id] ?? ROOM_THEMES.comic
@@ -330,6 +388,7 @@ export class LibraryScene {
     material.needsUpdate = true
     this.room.moon.visible = weather === 'snow' || weather === 'clear'
     this.room.sun.visible = weather === 'sunny'
+    this.exterior?.setWeather(weather)
     this.particles.visible = weather === 'snow' || weather === 'rain'
     const pm = this.particles.material as THREE.PointsMaterial
     pm.size = weather === 'rain' ? 0.018 : 0.03
@@ -419,6 +478,8 @@ export class LibraryScene {
     this.timer.dispose()
     this.resizeObserver.disconnect()
     this.unbindInput()
+    this.exterior?.dispose()
+    this.exterior = null
     this.shelves?.dispose()
     for (const b of this.books.values()) this.disposeBook(b)
     for (const p of this.plaques.values()) this.disposePlaque(p)
@@ -558,12 +619,20 @@ export class LibraryScene {
       const rot = new THREE.Euler(0, target.rotY, target.lying ? Math.PI / 2 : 0, 'YXZ')
       entity = { mesh, key, from: pos.clone(), to: pos.clone(), fromRot: rot.clone(), toRot: rot.clone(), t: 1, delay: 0, lift: 0, fromQuat: new THREE.Quaternion().setFromEuler(rot) }
       if ((this.initialised || item.arriving) && !reducedMotion) {
-        // New books fly in from the visitor, so it is clear where they went.
-        this.camera.updateMatrixWorld()
-        entity.from.copy(new THREE.Vector3(0.15, -0.25, -0.7).applyMatrix4(this.camera.matrixWorld))
+        // New books fly in from the visitor, so it is clear where they went. While the visitor is still
+        // on the way in, they wait for them inside.
+        const viewer = this.camera
+        if (this.entry) {
+          const end = entryPose(this.entry.kind, ENTRY_DURATION[this.entry.kind])
+          viewer.position.set(end.x, end.y, end.z)
+          viewer.rotation.set(end.pitch, end.yaw, 0)
+        }
+        viewer.updateMatrixWorld()
+        entity.from.copy(new THREE.Vector3(0.15, -0.25, -0.7).applyMatrix4(viewer.matrixWorld))
+        if (this.entry) this.applyEntryPose()
         entity.t = 0
         // Books found while away wait a moment, until the room is on screen.
-        entity.delay = this.initialised ? 0.15 : 0.9
+        entity.delay = this.entry ? this.entryLeft() + 0.3 : this.initialised ? 0.15 : 0.9
       }
       mesh.position.copy(entity.t < 1 ? entity.from : pos)
       mesh.rotation.copy(rot)
@@ -601,6 +670,11 @@ export class LibraryScene {
   // ---------- input ----------
 
   private onPointerDown = (e: PointerEvent) => {
+    // A tap during the way in skips it.
+    if (this.entry) {
+      this.skipEntry()
+      return
+    }
     this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
     this.renderer.domElement.setPointerCapture(e.pointerId)
     // A second finger turns looking around into walking: spread the fingers to go forward, pinch to go back.
@@ -618,6 +692,7 @@ export class LibraryScene {
   }
 
   private onPointerMove = (e: PointerEvent) => {
+    if (this.entry) return
     if (this.touches.has(e.pointerId)) this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
     if (this.pinch !== null) {
       if (this.touches.size < 2) return
@@ -682,6 +757,10 @@ export class LibraryScene {
 
   private onWheel = (e: WheelEvent) => {
     e.preventDefault()
+    if (this.entry) {
+      this.skipEntry()
+      return
+    }
     this.walk(-e.deltaY * 0.004)
   }
 
@@ -693,6 +772,10 @@ export class LibraryScene {
   }
 
   private onKeyDown = (e: KeyboardEvent) => {
+    if (this.entry) {
+      this.skipEntry()
+      return
+    }
     if (['w', 'a', 's', 'd', 'q', 'e', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(e.key.toLowerCase())) {
       e.preventDefault()
       this.keys.add(e.key.toLowerCase())
@@ -852,14 +935,22 @@ export class LibraryScene {
     const elapsed = this.timer.getDelta()
     if (this.quality < 2 && this.frameWatch.add(elapsed)) this.stepDown()
     const dt = Math.min(elapsed, 0.05)
+    // The way in keeps to the clock even on slow devices, so it never drags on.
+    if (this.entry) this.entry.t += Math.min(elapsed, 0.25) - dt
     this.step(dt, this.timer.getElapsed())
     if (this.theme.outline) this.outline.render(this.scene, this.camera)
     else this.renderer.render(this.scene, this.camera)
   }
 
   private step(dt: number, time: number): void {
+    if (this.entry) {
+      this.entry.t += dt
+      this.applyEntryPose()
+      this.exterior?.update(dt, time)
+      if (this.entry.t >= ENTRY_DURATION[this.entry.kind]) this.finishEntry()
+    }
     const k = this.keys
-    if (k.size) {
+    if (k.size && !this.entry) {
       const turn = (k.has('arrowleft') || k.has('q') ? 1 : 0) - (k.has('arrowright') || k.has('e') ? 1 : 0)
       this.yaw += turn * dt * 1.8
       const forward = (k.has('w') || k.has('arrowup') ? 1 : 0) - (k.has('s') || k.has('arrowdown') ? 1 : 0)
@@ -869,7 +960,7 @@ export class LibraryScene {
       this.clampPosition(this.camera.position)
     }
 
-    if (this.goal) {
+    if (this.goal && !this.entry) {
       const f = reducedMotion ? 1 : 1 - Math.exp(-dt * 3.5)
       this.camera.position.lerp(this.goal.pos, f)
       if (this.goal.yaw !== undefined) this.yaw = angleLerp(this.yaw, this.goal.yaw, f)

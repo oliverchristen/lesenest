@@ -13,6 +13,7 @@ import { LocationDenied, fetchLiveWeather } from '../weather/live'
 import { SMALL_TOUCH_SCREEN, TOUCH_SCREEN, useMediaQuery } from '../ui/useMediaQuery'
 import type { BoardBadge } from '../room/furniture'
 import { petCat } from '../achievements/store'
+import { enteredThisSession, entryPending, entryStarted, finishEntry, markEnteredThisSession } from '../onboarding/entryGate'
 
 const THEME_KEY = 'my-library/room-theme'
 
@@ -79,6 +80,9 @@ interface Props {
 
 export type RoomWalk = { to: 'invite' } | { to: 'decor'; index: number } | { to: 'badges' }
 
+/** Rooms on screen; one at a time in practice. */
+let mountedRooms = 0
+
 export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavailable, onLeave, extras, arrivals, inviteLabel, onInvite, suggestion, onSuggestion, decorLevel, overlay, walkTo, badges, onBadges }: Props) {
   const { t } = useTranslation()
   // On phones the room fills the whole screen, so wiping never has to scroll the page past it.
@@ -89,6 +93,9 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
   const mount = useRef<HTMLDivElement>(null)
   const scene = useRef<LibraryScene | null>(null)
   const [ready, setReady] = useState(false)
+  // At the start the visitor first comes in from outside; the room's own cards and walks wait for that.
+  const [entered, setEntered] = useState(() => !entryPending())
+  const [fading, setFading] = useState(false)
   const [hover, setHover] = useState<{ label: string; x: number; y: number } | null>(null)
   const [weatherMode, setWeatherMode] = useState<WeatherMode>(loadWeatherMode)
   /** The last fixed weather, shown until the live weather has arrived and when it fails. */
@@ -111,11 +118,14 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
   useEffect(() => {
     let disposed = false
     let instance: LibraryScene | null = null
+    let fadeTimer: ReturnType<typeof setTimeout> | undefined
+    mountedRooms += 1
     ;(async () => {
       await document.fonts?.ready
-      const { LibraryScene } = await import('../room/LibraryScene')
       if (disposed || !mount.current) return
       try {
+        const { LibraryScene } = await import('../room/LibraryScene')
+        if (disposed || !mount.current) return
         instance = new LibraryScene(mount.current, {
           onOpenBook: (id) => setHeld({ id, open: false }),
           onBookPresented: (id) => {
@@ -145,17 +155,41 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
             if (document.fullscreenElement) void document.exitFullscreen()
             callbacks.current.onBadges()
           },
+          onEntered: () => {
+            setEntered(true)
+            finishEntry()
+          },
         }, initialTheme.current)
         scene.current = instance
         setReady(true)
+        if (entryPending()) {
+          const kind = instance.enter(enteredThisSession())
+          markEnteredThisSession()
+          entryStarted()
+          if (kind === 'fade') {
+            setFading(true)
+            fadeTimer = setTimeout(() => {
+              setEntered(true)
+              finishEntry()
+            }, 700)
+          }
+        } else {
+          setEntered(true)
+        }
       } catch {
+        finishEntry()
         onUnavailable()
       }
     })()
     return () => {
       disposed = true
+      clearTimeout(fadeTimer)
       instance?.dispose()
       scene.current = null
+      mountedRooms -= 1
+      // Leaving the library before the way in ended: nothing waits for it any more. Not when the room
+      // is only mounted again straight away (React's strict mode does that during development).
+      setTimeout(() => { if (mountedRooms === 0) finishEntry() }, 0)
     }
     // The scene lives as long as the component.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -220,10 +254,10 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
   // A new book: walk to where it went, so its flight ends in view.
   const latest = arrivals.latest
   useEffect(() => {
-    if (!ready || !latest) return
+    if (!ready || !entered || !latest) return
     const id = setTimeout(() => scene.current?.focusBook(latest), 120)
     return () => clearTimeout(id)
-  }, [ready, latest, arrivals])
+  }, [ready, entered, latest, arrivals])
 
   // A book just taken up for reading goes onto the table by the armchair: look there.
   const statuses = useRef<Map<string, string> | null>(null)
@@ -261,11 +295,22 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
   }, [ready, badges, t])
 
   useEffect(() => {
-    if (!ready || !walkTo) return
+    if (!ready || !entered || !walkTo) return
     if (walkTo.to === 'invite') scene.current?.goToInvite()
     else if (walkTo.to === 'badges') scene.current?.lookAtBadges()
     else scene.current?.lookAtDecor(walkTo.index)
-  }, [ready, walkTo])
+  }, [ready, entered, walkTo])
+
+  // Any key skips the way in, like a tap on the room. Tab still reaches the skip button.
+  useEffect(() => {
+    if (!ready || entered) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Tab' || e.key === 'Shift') return
+      scene.current?.skipEntry()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [ready, entered])
 
   const changeTheme = (id: RoomThemeId) => {
     setTheme(id)
@@ -332,7 +377,7 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
     <div ref={room} className={immersive ? 'room room-immersive' : 'room'}>
       <div
         ref={mount}
-        className="room-canvas"
+        className={fading ? 'room-canvas room-fade' : 'room-canvas'}
         aria-label={t('room.label')}
         role="application"
         onPointerDown={() => { setHintSeen(true); setMenuOpen(false) }}
@@ -340,7 +385,10 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
       {hover && (
         <div className="room-tooltip" style={{ left: hover.x, top: hover.y }}>{hover.label}</div>
       )}
-      <div className="room-controls">
+      {ready && !entered && !fading && (
+        <button type="button" className="room-skip" onClick={() => scene.current?.skipEntry()}>{t('room.skipEntry')}</button>
+      )}
+      {entered && <div className="room-controls">
         <button type="button" className="room-menu-button" aria-expanded={menuOpen} aria-controls="room-menu" onClick={() => setMenuOpen((o) => !o)}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
             {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -352,7 +400,7 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
             {fullscreen ? t('room.exitFullscreen') : t('room.fullscreen')}
           </button>
         )}
-      </div>
+      </div>}
       {menuOpen && (
         <div id="room-menu" className="room-menu">
           {immersive && extras}
@@ -418,8 +466,8 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
           )}
         </div>
       )}
-      {overlay && !menuOpen && <div className="room-guide">{overlay}</div>}
-      {(!immersive || (!hintSeen && !menuOpen && !overlay)) && <p className="room-hint">{t(touch ? 'room.hintTouch' : 'room.hint')}</p>}
+      {entered && overlay && !menuOpen && <div className="room-guide">{overlay}</div>}
+      {entered && (!immersive || (!hintSeen && !menuOpen && !overlay)) && <p className="room-hint">{t(touch ? 'room.hintTouch' : 'room.hint')}</p>}
     </div>
   )
 }
