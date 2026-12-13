@@ -677,7 +677,23 @@ function furTexture(): { map: THREE.CanvasTexture; bump: THREE.CanvasTexture } {
   return { map, bump: bumpTex }
 }
 
-/** A cute black cat sitting upright on the sill, big round eyes, tail curled round its paws. Local +x is where it looks. */
+/**
+ * Gives a part of the cat a second pose for when it sleeps curled up (see CatNap).
+ * Missing rotation or scale keep the sitting values.
+ */
+function curlPose(part: THREE.Object3D, position: [number, number, number], rotation?: [number, number, number], scale?: [number, number, number]) {
+  part.userData.sit = { position: part.position.clone(), rotation: part.rotation.clone(), scale: part.scale.clone() }
+  part.userData.curl = {
+    position: new THREE.Vector3(...position),
+    rotation: rotation ? new THREE.Euler(...rotation) : part.rotation.clone(),
+    scale: scale ? new THREE.Vector3(...scale) : part.scale.clone(),
+  }
+}
+
+/**
+ * A cute black cat sitting upright on the sill, big round eyes, tail curled round its paws. Local +x is where it looks.
+ * Its parts also carry a curled-up lying pose for its nap.
+ */
 function buildCat(): THREE.Group {
   const cat = new THREE.Group()
   const furTex = furTexture()
@@ -704,14 +720,19 @@ function buildCat(): THREE.Group {
   const ball = (r: number) => new THREE.SphereGeometry(r, 40, 28)
 
   // Round haunches and a soft pear-shaped chest.
-  part(ball(0.1), fur, -0.03, 0.075, 0, 1.05, 0.78, 1.15)
+  // Curled up, both become one low round loaf.
+  const haunches = part(ball(0.1), fur, -0.03, 0.075, 0, 1.05, 0.78, 1.15)
+  curlPose(haunches, [-0.03, 0.06, 0], undefined, [1.15, 0.62, 1.3])
   const body = part(ball(0.072), fur, 0.015, 0.15, 0, 0.95, 1.35, 0.95)
   body.name = 'body'
   body.userData.baseY = 1.35
-  // Front legs and little round paws.
+  curlPose(body, [0.03, 0.055, -0.03], undefined, [1.3, 0.75, 1.3])
+  // Front legs and little round paws; curled up they are tucked forward under the chin.
   for (const z of [-0.03, 0.03]) {
-    part(new THREE.CapsuleGeometry(0.017, 0.1, 6, 12), fur, 0.055, 0.075, z)
-    part(ball(0.022), fur, 0.068, 0.014, z, 1.3, 0.6, 1)
+    const leg = part(new THREE.CapsuleGeometry(0.017, 0.1, 6, 12), fur, 0.055, 0.075, z)
+    curlPose(leg, [0.08, 0.02, z * 0.8 + 0.03], [0, 0, -Math.PI / 2], [0.9, 0.6, 0.9])
+    const paw = part(ball(0.022), fur, 0.068, 0.014, z, 1.3, 0.6, 1)
+    curlPose(paw, [0.12, 0.016, z * 0.8 + 0.03])
   }
 
   // Big round head, slightly tilted for charm.
@@ -720,6 +741,8 @@ function buildCat(): THREE.Group {
   head.rotation.set(0.12, 0, 0.05)
   head.name = 'head'
   head.userData.baseRot = head.rotation.clone()
+  // Curled up, the head rests low on the paws, turned a little towards the room.
+  curlPose(head, [0.1, 0.075, 0.07], [0.1, -0.75, 0.05])
   cat.add(head)
   part(ball(0.075), fur, 0, 0, 0, 0.92, 0.88, 1.05, head)
   for (const s of [-1, 1]) {
@@ -760,6 +783,8 @@ function buildCat(): THREE.Group {
   ])
   part(new THREE.TubeGeometry(curve, 40, 0.019, 12, false), fur, 0, 0, 0, 1, 1, 1, tail)
   part(ball(0.019), fur, 0.11, 0.02, -0.02, 1, 1, 1, tail)
+  // Curled up, the tail wraps round the whole loaf to the nose.
+  curlPose(tail, [0.025, 0, 0.005], undefined, [1.25, 1, 1.35])
   cat.add(tail)
   return cat
 }
