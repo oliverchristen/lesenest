@@ -6,6 +6,7 @@ import { bookLanguageLabel } from '../library/languages'
 import type { Library } from '../library/useLibrary'
 import type { Book, ReadingStatus } from '../types'
 import { Cover } from './Cover'
+import { bookBirthday } from '../eggs/eggs'
 import { useCloseOnBack, useSwipeDown } from '../ui/useDismiss'
 import { useMediaQuery } from '../ui/useMediaQuery'
 
@@ -64,6 +65,9 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
     onAdded(shelf ? t('book.addedToShelf', { shelf: shelfLabel(shelf, t) }) : t('book.addedUnsorted'))
   }
 
+  // A book that moved in on this day, years ago, celebrates its birthday.
+  const [today] = useState(() => new Date())
+  const birthday = entry ? bookBirthday(entry.addedAt, today) : null
   const facts = [book.year, book.pages && t('book.pages', { count: book.pages })].filter(Boolean)
 
   const header = (
@@ -73,6 +77,7 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
         <h2>{book.title}</h2>
         <p className="authors">{book.authors.join(', ') || t('book.unknownAuthor')}</p>
         {facts.length > 0 && <p className="facts">{facts.join(' · ')}</p>}
+        {birthday !== null && <p className="book-birthday">{t('eggs.birthday', { count: birthday })}</p>}
         <div className="badges">
           {languageLabel && <span className="lang-badge" title={t('book.language')}>{languageLabel}</span>}
           {book.freeToRead
