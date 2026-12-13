@@ -94,6 +94,9 @@ export interface BookTarget {
   z: number
   rotY: number
   lying: boolean
+  /** Where the book is: on one of the user's shelves (with its id), on the reading table or in the crate. */
+  place: 'shelf' | 'table' | 'crate'
+  shelfId?: string
 }
 
 export interface Layout {
@@ -101,7 +104,12 @@ export interface Layout {
   books: Map<string, BookTarget>
   /** Length of each wall taken by the user's shelves. */
   used: Record<Wall, number>
+  /** The empty unit after the user's shelves that invites the next book; null when not asked for. */
+  invite: ShelfSlot | null
 }
+
+/** Id of the inviting empty unit; never the id of a real shelf. */
+export const INVITE_ID = '__invite'
 
 export function hash(text: string): number {
   let h = 2166136261
@@ -150,7 +158,11 @@ export function tableBooks(books: LibraryBook[]): LibraryBook[] {
   ]
 }
 
-export function computeLayout(shelves: Shelf[], books: LibraryBook[]): Layout {
+/**
+ * Where every shelf and book goes. With `invite`, one empty unit follows the user's shelves: its rows at
+ * eye level stay free for the next book, so the room always shows where a new book will go.
+ */
+export function computeLayout(shelves: Shelf[], books: LibraryBook[], invite = false): Layout {
   const onTable = new Set(tableBooks(books).map((b) => b.id))
   const sorted = [...books].sort((a, b) => a.addedAt.localeCompare(b.addedAt))
   const used: Record<Wall, number> = { left: 0, right: 0 }
@@ -182,8 +194,15 @@ export function computeLayout(shelves: Shelf[], books: LibraryBook[]): Layout {
     for (const p of placed) {
       const lz = SHELF_DEPTH / 2 - p.depth / 2 - 0.015
       const w = shelfToWorld(slot, p.lx - width / 2, lz)
-      targets.set(p.book.id, { x: w.x, y: p.y, z: w.z, rotY: slot.rotY, lying: false })
+      targets.set(p.book.id, { x: w.x, y: p.y, z: w.z, rotY: slot.rotY, lying: false, place: 'shelf', shelfId: shelf.id })
     }
+  }
+
+  let inviteSlot: ShelfSlot | null = null
+  if (invite) {
+    const wall: Wall = used.left <= used.right ? 'left' : 'right'
+    inviteSlot = { id: INVITE_ID, units: 1, width: UNIT_WIDTH, wall, start: used[wall], x: wallX(wall), z: -(used[wall] + UNIT_WIDTH / 2), rotY: wall === 'left' ? Math.PI / 2 : -Math.PI / 2 }
+    used[wall] += UNIT_WIDTH
   }
 
   // Wish list: a stack on the little table at the entrance.
@@ -192,13 +211,13 @@ export function computeLayout(shelves: Shelf[], books: LibraryBook[]): Layout {
   for (const book of books.filter((b) => onTable.has(b.id) && b.status === 'reading')) {
     const size = bookSize(book)
     const spot = tableToWorld(TABLE_SPOTS.reading, 0)
-    targets.set(book.id, { x: spot.x, y: readingY + size.thickness / 2, z: spot.z, rotY: TABLE_ROT_Y + ((hash(book.id) % 5) - 2) * 0.04, lying: true })
+    targets.set(book.id, { x: spot.x, y: readingY + size.thickness / 2, z: spot.z, rotY: TABLE_ROT_Y + ((hash(book.id) % 5) - 2) * 0.04, lying: true, place: 'table' })
     readingY += size.thickness
   }
   for (const book of books.filter((b) => onTable.has(b.id) && b.status !== 'reading')) {
     const size = bookSize(book)
     const spot = tableToWorld(TABLE_SPOTS.stack, 0)
-    targets.set(book.id, { x: spot.x, y: stackY + size.thickness / 2, z: spot.z, rotY: TABLE_ROT_Y - Math.PI / 2 + ((hash(book.id) % 7) - 3) * 0.05, lying: true })
+    targets.set(book.id, { x: spot.x, y: stackY + size.thickness / 2, z: spot.z, rotY: TABLE_ROT_Y - Math.PI / 2 + ((hash(book.id) % 7) - 3) * 0.05, lying: true, place: 'table' })
     stackY += size.thickness
   }
 
@@ -214,11 +233,12 @@ export function computeLayout(shelves: Shelf[], books: LibraryBook[]): Layout {
       z: CRATE.z + (column === 0 ? -0.12 : 0.12),
       rotY: ((hash(book.id) % 5) - 2) * 0.08,
       lying: true,
+      place: 'crate',
     })
     stacks[column] += size.thickness
   })
 
-  return { shelves: slots, books: targets, used }
+  return { shelves: slots, books: targets, used, invite: inviteSlot }
 }
 
 export const WINDOW = { z: 3.3, width: 1.4, bottom: 0.85, top: 2.5, depth: 0.34 }

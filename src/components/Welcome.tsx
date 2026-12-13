@@ -1,17 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-const STEPS = ['welcome', 'search', 'scan', 'shelf', 'room'] as const
+const STEPS = ['welcome', 'add', 'room'] as const
 type Step = (typeof STEPS)[number]
 
 interface Props {
   onClose: () => void
-  /** Runs a real example search, so the tour ends in the app itself. */
-  onDemo: () => void
 }
 
-/** Welcome tour shown on the first visit: what Lesenest does, each step with a small animated demo. */
-export function Welcome({ onClose, onDemo }: Props) {
+/** Short welcome tour on the first visit. It ends in the reader's library, where the guide takes over. */
+export function Welcome({ onClose }: Props) {
   const { t } = useTranslation()
   const [index, setIndex] = useState(0)
   const step = STEPS[index]
@@ -53,10 +51,7 @@ export function Welcome({ onClose, onDemo }: Props) {
             ? <button type="button" onClick={() => setIndex(index - 1)}>{t('intro.back')}</button>
             : <button type="button" className="link" onClick={onClose}>{t('intro.skip')}</button>}
           {last ? (
-            <span className="welcome-finish">
-              <button type="button" onClick={onDemo}>{t('intro.demo')}</button>
-              <button type="button" className="primary" onClick={onClose}>{t('intro.start')}</button>
-            </span>
+            <button type="button" className="primary" onClick={onClose}>{t('intro.start')}</button>
           ) : (
             <button type="button" className="primary" onClick={() => setIndex(index + 1)}>{t('intro.next')}</button>
           )}
@@ -87,28 +82,7 @@ function Demo({ step }: { step: Step }) {
           </g>
         </svg>
       )
-    case 'search':
-      return (
-        <svg viewBox="0 0 320 170">
-          <rect x="20" y="14" width="280" height="36" rx="12" fill="#fffaf0" stroke="#3a2a3f" strokeWidth="2.5" />
-          <clipPath id="demo-typing"><rect className="demo-typing" x="34" y="20" width="50" height="26" /></clipPath>
-          <text x="36" y="39" fontSize="17" fontWeight="700" fill="#3a2a3f" clipPath="url(#demo-typing)">Heidi</text>
-          <rect className="demo-caret" x="36" y="22" width="2.5" height="22" fill="#d9643a" />
-          <rect x="236" y="19" width="58" height="26" rx="9" fill="#d9643a" />
-          <text x="265" y="37" fontSize="12" fontWeight="800" fill="#fff" textAnchor="middle">🔍</text>
-          {[0, 1, 2].map((i) => (
-            <g key={i} className="demo-result" style={{ animationDelay: `${i * 0.15}s` }}>
-              <rect x="20" y={62 + i * 34} width="280" height="28" rx="9" fill="#fffaf0" stroke="#3a2a3f" strokeWidth="1.5" />
-              <rect x="28" y={66 + i * 34} width="15" height="20" rx="2" fill={BOOK_COLORS[i]} />
-              <rect x="52" y={70 + i * 34} width={120 - i * 18} height="5" rx="2.5" fill="#3a2a3f" />
-              <rect x="52" y={79 + i * 34} width={70 - i * 8} height="4" rx="2" fill="#7b6672" />
-              {i !== 1 && <rect x="190" y={69 + i * 34} width="44" height="14" rx="7" fill="#4f8a5c" />}
-              <rect x="244" y={67 + i * 34} width="48" height="18" rx="7" fill="#d9643a" />
-            </g>
-          ))}
-        </svg>
-      )
-    case 'scan':
+    case 'add':
       return (
         <svg viewBox="0 0 320 170">
           <rect x="105" y="12" width="110" height="148" rx="6" fill="#1f6f78" stroke="#3a2a3f" strokeWidth="3" />
@@ -124,26 +98,6 @@ function Demo({ step }: { step: Step }) {
           </g>
           <rect x="125" y="30" width="70" height="8" rx="4" fill="#fffaf0" opacity=".85" />
           <rect x="135" y="46" width="50" height="6" rx="3" fill="#fffaf0" opacity=".6" />
-        </svg>
-      )
-    case 'shelf':
-      return (
-        <svg viewBox="0 0 320 170">
-          <rect x="30" y="20" width="260" height="140" rx="10" fill="#8a5a3b" />
-          <rect x="44" y="34" width="232" height="52" rx="4" fill="#5e3a26" />
-          <rect x="44" y="98" width="232" height="52" rx="4" fill="#5e3a26" />
-          <rect x="40" y="84" width="240" height="8" rx="2" fill="#b07a4f" />
-          <rect x="40" y="148" width="240" height="8" rx="2" fill="#b07a4f" />
-          {[0, 1, 2, 3, 4].map((i) => <rect key={`a${i}`} x={52 + i * 17} y={44 + (i % 2) * 4} width="14" height={40 - (i % 2) * 4} rx="2" fill={BOOK_COLORS[i]} />)}
-          {[0, 1, 2, 3].map((i) => <rect key={`b${i}`} x={52 + i * 17} y={108 + (i % 3) * 3} width="14" height={40 - (i % 3) * 3} rx="2" fill={BOOK_COLORS[(i + 3) % 7]} />)}
-          <rect x="196" y="22" width="64" height="14" rx="4" fill="#e3b04b" />
-          <g className="demo-flying-book">
-            <rect x="0" y="0" width="16" height="40" rx="2" fill="#d9643a" stroke="#3a2a3f" strokeWidth="1.5" />
-            <rect x="3" y="8" width="10" height="3" rx="1" fill="#fffaf0" />
-          </g>
-          <g className="demo-sparkles">
-            <path d="M150 104 l1.6 4.4 l4.4 1.6 l-4.4 1.6 l-1.6 4.4 l-1.6 -4.4 l-4.4 -1.6 l4.4 -1.6 z" fill="#e3b04b" />
-          </g>
         </svg>
       )
     case 'room':

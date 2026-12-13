@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Library } from '../library/useLibrary'
-import type { ReadingStatus } from '../types'
+import type { Book, ReadingStatus } from '../types'
+import type { Arrivals } from '../library/useArrivals'
 import { BookDetail } from './BookDetail'
 import { colorFor } from '../library/colors'
 import { languageCode } from '../library/languages'
@@ -53,9 +54,24 @@ interface Props {
   onLeave: () => void
   /** Filters and the view switch: on phones the room fills the screen, so they move into its menu. */
   extras?: ReactNode
+  /** Books new since the room was last seen: they fly in, and the room walks to the newest. */
+  arrivals: Arrivals
+  /** Words on the inviting empty shelf. */
+  inviteLabel: string
+  /** The empty shelf was tapped. */
+  onInvite: () => void
+  /** A suggestion to lean into the empty shelf, opened when tapped. */
+  suggestion: Book | null
+  onSuggestion: () => void
+  /** Pieces of decoration earned. */
+  decorLevel: number
+  /** The guide's card, shown over the bottom of the room. */
+  overlay?: ReactNode
+  /** Asks the room to walk somewhere; a new object each time. */
+  walkTo?: { to: 'invite' } | { to: 'decor'; index: number } | null
 }
 
-export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavailable, onLeave, extras }: Props) {
+export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavailable, onLeave, extras, arrivals, inviteLabel, onInvite, suggestion, onSuggestion, decorLevel, overlay, walkTo }: Props) {
   const { t } = useTranslation()
   // On phones the room fills the whole screen, so wiping never has to scroll the page past it.
   const immersive = useMediaQuery(SMALL_TOUCH_SCREEN)
@@ -79,9 +95,9 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
   const [held, setHeld] = useState<{ id: string; open: boolean } | null>(null)
   const [readLink, setReadLink] = useState<string | null>(null)
   const initialTheme = useRef(theme)
-  const callbacks = useRef({ onEditShelf, onLeave, books: library.books })
+  const callbacks = useRef({ onEditShelf, onLeave, onInvite, onSuggestion, books: library.books })
   useEffect(() => {
-    callbacks.current = { onEditShelf, onLeave, books: library.books }
+    callbacks.current = { onEditShelf, onLeave, onInvite, onSuggestion, books: library.books }
   })
 
   useEffect(() => {
@@ -107,6 +123,14 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
           onLeave: () => {
             if (document.fullscreenElement) void document.exitFullscreen()
             callbacks.current.onLeave()
+          },
+          onInvite: () => {
+            if (document.fullscreenElement) void document.exitFullscreen()
+            callbacks.current.onInvite()
+          },
+          onSuggestion: () => {
+            if (document.fullscreenElement) void document.exitFullscreen()
+            callbacks.current.onSuggestion()
           },
         }, initialTheme.current)
         scene.current = instance
@@ -173,11 +197,57 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
         color: colorFor(book.id),
         languageCode: book.language ? languageCode(book.language) : null,
         faded: filter !== 'all' && book.status !== filter,
+        arriving: arrivals.ids.has(book.id),
       })),
       library.shelves,
       labels,
     )
-  }, [ready, library.books, library.shelves, labels, filter])
+  }, [ready, library.books, library.shelves, labels, filter, arrivals])
+
+  // A new book: walk to where it went, so its flight ends in view.
+  const latest = arrivals.latest
+  useEffect(() => {
+    if (!ready || !latest) return
+    const id = setTimeout(() => scene.current?.focusBook(latest), 120)
+    return () => clearTimeout(id)
+  }, [ready, latest, arrivals])
+
+  // A book just taken up for reading goes onto the table by the armchair: look there.
+  const statuses = useRef<Map<string, string> | null>(null)
+  useEffect(() => {
+    if (!ready) return
+    const before = statuses.current
+    statuses.current = new Map(library.books.map((b) => [b.id, b.status]))
+    if (!before || held) return
+    const started = library.books.find((b) => b.status === 'reading' && before.has(b.id) && before.get(b.id) !== 'reading')
+    if (started) scene.current?.focusBook(started.id)
+    // Only status changes matter here, not opening or closing a book.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, library.books])
+
+  useEffect(() => {
+    if (ready) scene.current?.setInviteLabel(inviteLabel, t('guide.invite.plaque'))
+  }, [ready, inviteLabel, t])
+
+  useEffect(() => {
+    if (!ready) return
+    scene.current?.setSuggestion(suggestion ? {
+      id: suggestion.id,
+      title: suggestion.title,
+      label: t('guide.suggestionLabel', { title: suggestion.title }),
+      color: colorFor(suggestion.id),
+    } : null)
+  }, [ready, suggestion, t])
+
+  useEffect(() => {
+    if (ready) scene.current?.setDecor(decorLevel)
+  }, [ready, decorLevel])
+
+  useEffect(() => {
+    if (!ready || !walkTo) return
+    if (walkTo.to === 'invite') scene.current?.goToInvite()
+    else scene.current?.lookAtDecor(walkTo.index)
+  }, [ready, walkTo])
 
   const changeTheme = (id: RoomThemeId) => {
     setTheme(id)
@@ -327,7 +397,8 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
           )}
         </div>
       )}
-      {(!immersive || (!hintSeen && !menuOpen)) && <p className="room-hint">{t(touch ? 'room.hintTouch' : 'room.hint')}</p>}
+      {overlay && <div className="room-guide">{overlay}</div>}
+      {(!immersive || (!hintSeen && !menuOpen && !overlay)) && <p className="room-hint">{t(touch ? 'room.hintTouch' : 'room.hint')}</p>}
     </div>
   )
 }

@@ -1,29 +1,136 @@
-import { useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { searchBooks } from '../api/search'
+import type { CoverResult } from '../backend/types'
 import { CATEGORIES } from '../library/categories'
 import { shelfLabel } from '../library/labels'
+import { useArrivals } from '../library/useArrivals'
 import type { Library } from '../library/useLibrary'
-import type { LibraryBook, ReadingStatus, Shelf } from '../types'
+import { TASTE_GOAL, decorLevel, dismissStep, guideStep, loadGuideMemory, saveGuideMemory, type GuideMemory, type GuideStep } from '../onboarding/guide'
+import { deviceHints, startsFlat, storedQuality } from '../room/quality'
+import { today, type SuggestionsState } from '../suggestions/useSuggestions'
+import type { Book, LibraryBook, ReadingStatus, Shelf } from '../types'
 import { colorFor } from '../library/colors'
 import { languageCode, languageName } from '../library/languages'
 import { backendConfigured } from '../backend'
+import { IsbnScanner } from './IsbnScanner'
+import { AddBookSheet, LibraryGuide } from './LibraryGuide'
 import { LibraryRoom } from './LibraryRoom'
 
 const FILTERS: (ReadingStatus | 'all')[] = ['all', 'reading', 'wantToRead', 'read']
 
 interface Props {
   library: Library
-  onOpen: (book: LibraryBook) => void
+  onOpen: (book: Book) => void
   /** Leaves the library through the door of the 3D room. */
   onLeave: () => void
+  /** «For you»: classics while the library is small, the reader's own suggestions later. */
+  suggestions: SuggestionsState
+  /** Tells the reader where a new book went. */
+  onAdded: (message: string) => void
+  /** Opens the search, with a query to run or with the cursor in the empty field. */
+  onSearch: (query?: string) => void
+  /** Shows the «For you» row on the discover page. */
+  onShowForYou: () => void
+  /** The AI fallback for reading covers; only with an account. */
+  readCoverWithAi?: (jpegBase64: string) => Promise<CoverResult>
 }
 
-export function LibraryView({ library, onOpen, onLeave }: Props) {
+export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, onSearch, onShowForYou, readCoverWithAi }: Props) {
   const { t } = useTranslation()
   const [filter, setFilter] = useState<ReadingStatus | 'all'>('all')
   const [editing, setEditing] = useState<string | 'new' | null>(null)
-  const [mode, setMode] = useState<'room' | 'list'>('room')
+  // Weak phones start on the flat shelves, so the library opens without waiting for the 3D room.
+  const [mode, setMode] = useState<'room' | 'list'>(() => (startsFlat(deviceHints(), storedQuality()) ? 'list' : 'room'))
   const [roomUnavailable, setRoomUnavailable] = useState(false)
+  const inRoom = mode === 'room' && !roomUnavailable
+
+  // ---------- guide ----------
+  const count = library.books.length
+  const [memory, setMemory] = useState<GuideMemory>(() => loadGuideMemory(count))
+  const remember = (next: GuideMemory) => {
+    setMemory(next)
+    saveGuideMemory(next)
+  }
+  const fresh = useMemo(() => suggestions.items.map((s) => s.book).filter((b) => !library.has(b.id)), [suggestions.items, library])
+  // Once the taste is known, one personal suggestion leans in the empty shelf.
+  const suggestion = count >= TASTE_GOAL && suggestions.kind !== 'classics' ? fresh[0] ?? null : null
+  const [day] = useState(today)
+  // After the reader put a note away, no nudge follows in the same visit: one thing at a time.
+  const [calm, setCalm] = useState(false)
+  const step = guideStep(library.books, calm ? { ...memory, nudgeRest: day } : memory, day, Boolean(suggestion))
+  const dismiss = (shown: GuideStep) => {
+    setCalm(true)
+    remember(dismissStep(memory, shown, day))
+  }
+  const arrivals = useArrivals(library.books)
+  // An empty library starts in front of the empty shelf that waits for the first book.
+  const [walkTo, setWalkTo] = useState<{ to: 'invite' } | { to: 'decor'; index: number } | null>(() => (count === 0 ? { to: 'invite' } : null))
+
+  // ---------- adding books ----------
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [scanning, setScanning] = useState(false)
+  const [lookingUp, setLookingUp] = useState(false)
+
+  const add = useCallback((book: Book) => {
+    const shelf = library.addBook(book)
+    setSheetOpen(false)
+    onAdded(shelf ? t('book.addedToShelf', { shelf: shelfLabel(shelf, t) }) : t('book.addedUnsorted'))
+  }, [library, onAdded, t])
+
+  const search = (query?: string) => {
+    setSheetOpen(false)
+    setScanning(false)
+    onSearch(query)
+  }
+
+  const scan = () => {
+    setSheetOpen(false)
+    setScanning(true)
+  }
+
+  // A scanned book that the catalogues know goes straight onto the shelf; anything unclear goes to the search.
+  const lookUpIsbn = async (isbn: string) => {
+    setScanning(false)
+    setLookingUp(true)
+    try {
+      const found = await searchBooks({ text: isbn, field: 'isbn', freeOnly: false, language: 'any' })
+      const book = found.find((b) => b.isbn === isbn) ?? (found.length === 1 ? found[0] : null)
+      if (book && !library.has(book.id)) add(book)
+      else if (book) onOpen(book)
+      else search(isbn)
+    } catch {
+      search(isbn)
+    } finally {
+      setLookingUp(false)
+    }
+  }
+
+  const guide = step && (
+    <LibraryGuide
+      step={step}
+      busy={lookingUp}
+      books={library.books}
+      suggestions={fresh}
+      suggestion={suggestion}
+      inRoom={inRoom}
+      onScan={scan}
+      onSearch={() => search()}
+      onAdd={add}
+      onMore={() => setSheetOpen(true)}
+      onOpen={onOpen}
+      onStartReading={(book) => {
+        library.setStatus(book.id, 'reading')
+        dismiss(step)
+      }}
+      onShowForYou={() => {
+        dismiss(step)
+        onShowForYou()
+      }}
+      onShowDecor={(index) => setWalkTo({ to: 'decor', index })}
+      onDismiss={() => dismiss(step)}
+    />
+  )
 
   const visible = (b: LibraryBook) => filter === 'all' || b.status === filter
   const unsorted = library.books.filter((b) => b.shelfId === null)
@@ -50,10 +157,10 @@ export function LibraryView({ library, onOpen, onLeave }: Props) {
     <section className="library">
       {head}
 
-      {library.books.length === 0 && <p className="hint">{t('library.empty')}</p>}
       {roomUnavailable && <p className="preview-note">{t('room.unavailable')}</p>}
+      {!inRoom && guide}
 
-      {mode === 'room' && !roomUnavailable ? (
+      {inRoom ? (
         <>
           <LibraryRoom
             library={library}
@@ -63,6 +170,14 @@ export function LibraryView({ library, onOpen, onLeave }: Props) {
             onUnavailable={() => setRoomUnavailable(true)}
             onLeave={onLeave}
             extras={head}
+            arrivals={arrivals}
+            inviteLabel={t(count ? 'guide.invite.next' : 'guide.invite.first')}
+            onInvite={() => setSheetOpen(true)}
+            suggestion={suggestion}
+            onSuggestion={() => suggestion && onOpen(suggestion)}
+            decorLevel={decorLevel(count)}
+            overlay={guide || undefined}
+            walkTo={walkTo}
           />
           {editing && (
             <div className="overlay" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) setEditing(null) }}>
@@ -100,9 +215,18 @@ export function LibraryView({ library, onOpen, onLeave }: Props) {
                 {shelfLabel(shelf, t)}
               </button>
             )}
-            <Board books={library.books.filter((b) => b.shelfId === shelf.id)} visible={visible} onOpen={onOpen} />
+            <Board books={library.books.filter((b) => b.shelfId === shelf.id)} visible={visible} onOpen={onOpen} arriving={arrivals.ids} />
           </div>
         ))}
+
+        <div className="shelf">
+          <div className="board board-invite">
+            <button type="button" className="invite-slot" onClick={() => setSheetOpen(true)}>
+              <span aria-hidden="true">+</span>
+              {t(count ? 'guide.invite.next' : 'guide.invite.first')}
+            </button>
+          </div>
+        </div>
 
         {editing === 'new' ? (
           <div className="shelf">
@@ -119,10 +243,30 @@ export function LibraryView({ library, onOpen, onLeave }: Props) {
       <div className="unsorted-box">
         <h3>{t('library.unsorted')}</h3>
         <p className="muted">{t('library.unsortedHint')}</p>
-        <Board books={unsorted} visible={visible} onOpen={onOpen} />
+        <Board books={unsorted} visible={visible} onOpen={onOpen} arriving={arrivals.ids} />
       </div>
 
       </>
+      )}
+
+      {sheetOpen && (
+        <AddBookSheet
+          suggestions={fresh}
+          classics={count < TASTE_GOAL || suggestions.kind === 'classics'}
+          onScan={scan}
+          onSearch={() => search()}
+          onAdd={add}
+          onClose={() => setSheetOpen(false)}
+        />
+      )}
+      {scanning && (
+        <IsbnScanner
+          onClose={() => setScanning(false)}
+          onFound={(isbn) => void lookUpIsbn(isbn)}
+          readCoverWithAi={readCoverWithAi}
+          hasResults={async (query) => (await searchBooks({ text: query, field: 'all', freeOnly: false, language: 'any' })).length > 0}
+          onCover={(query) => search(query)}
+        />
       )}
 
       <p className="storage-note">{t(library.syncStatus !== 'local' ? 'library.storageNoteAccount' : backendConfigured ? 'library.storageNoteGuest' : 'library.storageNote')}</p>
@@ -130,7 +274,7 @@ export function LibraryView({ library, onOpen, onLeave }: Props) {
   )
 }
 
-function Board({ books, visible, onOpen }: { books: LibraryBook[]; visible: (b: LibraryBook) => boolean; onOpen: (b: LibraryBook) => void }) {
+function Board({ books, visible, onOpen, arriving }: { books: LibraryBook[]; visible: (b: LibraryBook) => boolean; onOpen: (b: LibraryBook) => void; arriving: Set<string> }) {
   const { t, i18n } = useTranslation()
   return (
     <div className="board">
@@ -139,7 +283,7 @@ function Board({ books, visible, onOpen }: { books: LibraryBook[]; visible: (b: 
         <button
           key={book.id}
           type="button"
-          className={`spine ${visible(book) ? '' : 'faded'}`}
+          className={`spine ${visible(book) ? '' : 'faded'} ${arriving.has(book.id) ? 'arriving' : ''}`}
           style={{ background: colorFor(book.id), height: `${150 + (book.title.length % 5) * 8}px` }}
           onClick={() => onOpen(book)}
           title={`${book.title} – ${book.authors.join(', ')}${book.language ? ` (${languageName(book.language, i18n.language)})` : ''}`}

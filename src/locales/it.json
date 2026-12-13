@@ -76,7 +76,6 @@
     "wantToRead": "Da leggere"
   },
   "library": {
-    "empty": "La tua biblioteca è ancora vuota. Cerca un libro e mettilo su uno scaffale.",
     "unsorted": "Non ordinati",
     "unsortedHint": "Libri che non vanno su nessuno scaffale",
     "addShelf": "Aggiungi scaffale",
@@ -127,7 +126,7 @@
     "theme": "Stile",
     "fullscreen": "Schermo intero",
     "exitFullscreen": "Esci da schermo intero",
-    "door": "Apri la porta: torna a Scopri",
+    "door": "Apri la porta: verso Scopri",
     "menu": "Menu",
     "closeMenu": "Chiudi il menu"
   },
@@ -214,29 +213,19 @@
     "skip": "Salta",
     "back": "Indietro",
     "next": "Avanti",
-    "start": "Iniziamo",
-    "demo": "Prova un esempio",
-    "demoQuery": "Heidi",
+    "start": "Alla mia biblioteca",
     "progress": "Passo {{step}} di {{count}}",
     "welcome": {
       "title": "Benvenuto in Lesenest",
-      "text": "Trova libri, raccoglili nella tua biblioteca e leggi libri gratuiti direttamente nel browser. Ecco una breve guida."
-    },
-    "search": {
-      "title": "Cercare libri",
-      "text": "Scrivi un titolo, un'autrice o un genere. Lesenest cerca in più cataloghi contemporaneamente. «Lettura gratuita» mostra i libri che puoi leggere subito."
-    },
-    "scan": {
-      "title": "Scansionare un codice a barre",
-      "text": "Hai un libro in mano? Tocca il pulsante della fotocamera accanto alla ricerca e inquadra il codice a barre sul retro."
-    },
-    "shelf": {
-      "title": "Metterlo sullo scaffale",
-      "text": "Con «Nella mia biblioteca» il libro finisce sullo scaffale giusto. Ogni genere riceve automaticamente il suo scaffale."
+      "text": "Questa è la tua biblioteca personale. Gli scaffali sono ancora vuoti. Riempiamoli insieme, libro dopo libro."
     },
     "room": {
-      "title": "La tua biblioteca in 3D",
-      "text": "In «Biblioteca» passeggi nella tua sala di lettura. Tocca un libro per aprirlo e leggilo comodamente al tavolo. Provalo subito con un esempio."
+      "title": "La tua sala di lettura",
+      "text": "Passeggia nella tua biblioteca e tocca un libro per aprirlo. Con ogni libro la stanza diventa più accogliente."
+    },
+    "add": {
+      "title": "Aggiungere libri",
+      "text": "Scansiona il codice a barre di un libro, cerca il titolo o scegli un suggerimento. Ogni libro vola sullo scaffale giusto."
     }
   },
   "forYou": {
@@ -267,7 +256,64 @@
       "failed": "Non ha funzionato. Riprova, per favore."
     },
     "aiLoading": "L’IA cerca suggerimenti per te …",
-    "aiError": "I suggerimenti IA non sono disponibili al momento. Ecco suggerimenti dal catalogo."
+    "aiError": "I suggerimenti IA non sono disponibili al momento. Ecco suggerimenti dal catalogo.",
+    "lockedHint_one": "Classici amati, da leggere gratis. Ancora un libro e Lesenest impara i tuoi gusti.",
+    "lockedHint_other": "Classici amati, da leggere gratis. Ancora {{count}} libri e Lesenest impara i tuoi gusti."
+  },
+  "guide": {
+    "first": {
+      "title": "Quale libro hai accanto a te?",
+      "text": "Scansiona il codice a barre e sarà subito sul tuo scaffale."
+    },
+    "scan": "Scansiona un libro",
+    "search": "Cerca",
+    "suggestions": "Vedi suggerimenti",
+    "classics": "Nessuno a portata di mano? Inizia con un classico:",
+    "addTitle": "Metti «{{title}}» sullo scaffale",
+    "looking": "Ricerca del libro …",
+    "progressLabel": "Progresso",
+    "taste": "{{count}} di {{goal}}: poi Lesenest impara i tuoi gusti",
+    "addBook": "Libro",
+    "later": "Più tardi",
+    "ok": "Bello",
+    "unlocked": {
+      "title": "«Per te» è sbloccato",
+      "text": "Lesenest ora conosce i tuoi gusti e cerca libri adatti a te.",
+      "show": "Vedi suggerimenti"
+    },
+    "milestone": {
+      "title": "{{count}} libri!",
+      "globe": "Per festeggiare, ora nella stanza c'è un mappamondo.",
+      "lights": "Sopra il corridoio ora pende una catena di luci.",
+      "clock": "Accanto alla porta ora ticchetta una pendola.",
+      "show": "Fammi vedere"
+    },
+    "reading": {
+      "title": "Cosa stai leggendo?",
+      "text": "Toccalo e ti aspetterà sul tavolino accanto alla poltrona.",
+      "pick": "Sto leggendo «{{title}}»",
+      "other": "Un altro libro",
+      "none": "Niente al momento"
+    },
+    "suggestion": {
+      "title": "Un suggerimento per te",
+      "inRoom": "«{{title}}» di {{author}} è appoggiato di sbieco nello scaffale vuoto.",
+      "text": "«{{title}}» di {{author}} potrebbe piacerti.",
+      "open": "Guarda"
+    },
+    "suggestionLabel": "Suggerimento per te: {{title}}",
+    "invite": {
+      "first": "Il tuo primo libro qui",
+      "next": "Spazio per il tuo prossimo libro",
+      "plaque": "+ Nuovo libro"
+    },
+    "sheet": {
+      "title": "Aggiungi un libro",
+      "scanHint": "Codice a barre sul retro",
+      "searchHint": "Titolo, autrice o genere",
+      "suggestionsHint": "Idee da «Per te»",
+      "classicsHint": "Classici amati, gratis"
+    }
   },
   "series": {
     "title": "Novità nelle tue serie",

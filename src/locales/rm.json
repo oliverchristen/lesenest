@@ -76,7 +76,6 @@
     "wantToRead": "Vuless leger"
   },
   "library": {
-    "empty": "Tia biblioteca è anc vida. Tschertga in cudesch e mettal en la curuna.",
     "unsorted": "Betg zavrà",
     "unsortedHint": "Cudeschs che na tutgan en nagina curuna",
     "addShelf": "Agiuntar ina curuna",
@@ -127,7 +126,7 @@
     "theme": "Stil",
     "fullscreen": "Maletg entir",
     "exitFullscreen": "Finir il maletg entir",
-    "door": "Avrir l’isch: enavos a Scuvrir",
+    "door": "Avrir l'isch: tar Scuvrir",
     "menu": "Menu",
     "closeMenu": "Serrar il menu"
   },
@@ -214,29 +213,19 @@
     "skip": "Sursiglir",
     "back": "Enavos",
     "next": "Vinavant",
-    "start": "Partin",
-    "demo": "Empruvar in exempel",
-    "demoQuery": "Heidi",
+    "start": "Tar mia biblioteca",
     "progress": "Pass {{step}} da {{count}}",
     "welcome": {
       "title": "Bainvegni en il Lesenest",
-      "text": "Qua chattas ti cudeschs, als rimnas en tia atgna biblioteca e legias cudeschs libers directamain en il navigatur. Nus ta mussain curt co che quai funcziuna."
-    },
-    "search": {
-      "title": "Tschertgar cudeschs",
-      "text": "Tippa in titel, in'autura u in gener. Lesenest tschertga en plirs catalogs a medem temp. «Gratuit da leger» mussa cudeschs che ti pos leger immediatamain."
-    },
-    "scan": {
-      "title": "Scannar il code da barras",
-      "text": "Has ti in cudesch en maun? Tutga il buttun da la camera sper la tschertga e tegna il code da barras sin il dies en il rom."
-    },
-    "shelf": {
-      "title": "Metter en la curuna",
-      "text": "Cun «En mia biblioteca» arriva in cudesch en la curuna adattada. Mintga gener survegn automaticamain sia atgna curuna."
+      "text": "Quai è tia atgna biblioteca. Las curunas èn anc vidas. Nus las emplain ensemen, cudesch per cudesch."
     },
     "room": {
-      "title": "Tia biblioteca en 3D",
-      "text": "Sut «Biblioteca» spassegias ti tras tia sala da lectura. Tutga in cudesch per l'avrir e legia el cun calm a la maisa. Emprova quai gist cun in exempel."
+      "title": "Tia sala da lectura",
+      "text": "Spassegia tras tia biblioteca e tutga in cudesch per l'avrir. Cun mintga cudesch daventa la stanza pli confortabla."
+    },
+    "add": {
+      "title": "Agiuntar cudeschs",
+      "text": "Scannescha il code da stritgs d'in cudesch, tschertga il titel u prenda ina proposta. Mintga cudesch sgola en la dretga curuna."
     }
   },
   "forYou": {
@@ -267,7 +256,64 @@
       "failed": "Quai n’ha betg funcziunà. Emprova anc ina giada, per plaschair."
     },
     "aiLoading": "La IA tschertga propostas per tai …",
-    "aiError": "Las propostas da la IA n’èn betg disponiblas per il mument. Qua vesas propostas dal catalog."
+    "aiError": "Las propostas da la IA n’èn betg disponiblas per il mument. Qua vesas propostas dal catalog.",
+    "lockedHint_one": "Classichers populars, da leger gratuitamain. Anc in cudesch, lura emprenda Lesenest tes gust.",
+    "lockedHint_other": "Classichers populars, da leger gratuitamain. Anc {{count}} cudeschs, lura emprenda Lesenest tes gust."
+  },
+  "guide": {
+    "first": {
+      "title": "Tge cudesch è gist sper tai?",
+      "text": "Scannescha ses code da stritgs, lura stat el immediat en tia curuna."
+    },
+    "scan": "Scannar in cudesch",
+    "search": "Tschertgar",
+    "suggestions": "Guardar propostas",
+    "classics": "Nagin per maun? Cumenza cun in classicher:",
+    "addTitle": "Metter «{{title}}» en la curuna",
+    "looking": "Il cudesch vegn tschertgà …",
+    "progressLabel": "Progress",
+    "taste": "{{count}} da {{goal}}: lura emprenda Lesenest tes gust",
+    "addBook": "Cudesch",
+    "later": "Pli tard",
+    "ok": "Bel",
+    "unlocked": {
+      "title": "«Per tai» è activà",
+      "text": "Lesenest enconuscha ussa tes gust e tschertga cudeschs che ta plaschan.",
+      "show": "Guardar propostas"
+    },
+    "milestone": {
+      "title": "{{count}} cudeschs!",
+      "globe": "Per festivar stat ussa in globus en la stanza.",
+      "lights": "Sur il corridor penda ussa ina chadaina da glischs.",
+      "clock": "Sper l'isch tictaca ussa in'ura da pendel.",
+      "show": "Mussa"
+    },
+    "reading": {
+      "title": "Tge legias ti gist?",
+      "text": "Tutga el, lura è el pront sin la maisa sper la sutga da bratsch.",
+      "pick": "Jau leg gist «{{title}}»",
+      "other": "In auter cudesch",
+      "none": "Gist nagut"
+    },
+    "suggestion": {
+      "title": "Ina proposta per tai",
+      "inRoom": "«{{title}}» da {{author}} è pusà sbies en la curuna vida.",
+      "text": "«{{title}}» da {{author}} pudess ta plaschair.",
+      "open": "Guardar"
+    },
+    "suggestionLabel": "Proposta per tai: {{title}}",
+    "invite": {
+      "first": "Tes emprim cudesch qua",
+      "next": "Plaz per tes proxim cudesch",
+      "plaque": "+ Nov cudesch"
+    },
+    "sheet": {
+      "title": "Agiuntar in cudesch",
+      "scanHint": "Code da stritgs sin il dies",
+      "searchHint": "Titel, autura u gener",
+      "suggestionsHint": "Ideas da «Per tai»",
+      "classicsHint": "Classichers populars, gratuits"
+    }
   },
   "series": {
     "title": "Nov en tias serias",

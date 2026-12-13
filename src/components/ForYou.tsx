@@ -3,6 +3,7 @@ import type { Library } from '../library/useLibrary'
 import type { SuggestionsState } from '../suggestions/useSuggestions'
 import type { Book } from '../types'
 import { Cover } from './Cover'
+import { TASTE_GOAL } from '../onboarding/guide'
 
 interface Props {
   suggestions: SuggestionsState
@@ -23,7 +24,11 @@ export function ForYou({ suggestions, library, onOpen, onAdd, onOfferAi }: Props
   return (
     <section className="book-row for-you" aria-busy={suggestions.status === 'loading'}>
       <h2>{t('forYou.title')}</h2>
-      {suggestions.kind === 'classics' && <p className="muted for-you-hint">{t('forYou.classicsHint')}</p>}
+      {suggestions.kind === 'classics' && (
+        <p className="muted for-you-hint">
+          {library.books.length < TASTE_GOAL ? t('forYou.lockedHint', { count: TASTE_GOAL - library.books.length }) : t('forYou.classicsHint')}
+        </p>
+      )}
       {suggestions.kind !== 'ai' && suggestions.ai === 'limit' && <p className="muted for-you-hint">{t('forYou.aiLimit')}</p>}
       {suggestions.kind !== 'ai' && suggestions.ai === 'loading' && <p className="muted for-you-hint" role="status">{t('forYou.aiLoading')}</p>}
       {suggestions.kind !== 'ai' && suggestions.ai === 'error' && <p className="muted for-you-hint">{t('forYou.aiError')}</p>}
