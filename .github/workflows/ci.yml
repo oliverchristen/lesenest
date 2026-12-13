@@ -80,7 +80,8 @@ jobs:
     # Applies the database migrations and deploys the Supabase Edge Functions (AI cover reading and suggestions).
     # Skipped until SUPABASE_ACCESS_TOKEN is set; migrations also need SUPABASE_DB_PASSWORD (see docs/hosting.md).
     needs: check
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    # A manual run (Actions → CI → Run workflow) also runs it from another branch, to try a change before merging.
+    if: github.event_name == 'workflow_dispatch' || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     concurrency: deploy-functions
     env:
