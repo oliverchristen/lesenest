@@ -108,8 +108,8 @@ Signed-in readers see new volumes of the series they collect (two or more books 
 the library, with a dot on the Library tab. The hint is on unless switched off in the account menu; push messages
 are off until switched on per device.
 
-- **Weekly check:** the workflow *Series check* (`.github/workflows/series-check.yml`) calls the Edge Function
-  `supabase/functions/check-series` on Mondays at 05:17 UTC. It finds each book's series (DNB record by ISBN or
+- **Daily check:** the workflow *Series check* (`.github/workflows/series-check.yml`) calls the Edge Function
+  `supabase/functions/check-series` every day at 05:17 UTC (06:17 in Zurich in winter, 07:17 in summer). A volume is reported once: `series_news` holds one row per reader and volume, and only newly inserted rows lead to a hint or a push message. It finds each book's series (DNB record by ISBN or
   another edition, Open Library, else the title), asks the DNB for volumes of each series from the last year or
   announced, and stores new ones in `series_news` (`supabase/migrations/20261213110000_series_news.sql`).
   Series lookups are cached in `series_lookups` for 90 days, so later runs ask the catalogues much less.
@@ -122,7 +122,7 @@ Setup, once:
    GitHub → repository **variable** `VAPID_PUBLIC_KEY` with the public key, repository **secret** `VAPID_PRIVATE_KEY`
    with the private key. Never put the private key anywhere else.
 2. GitHub → repository **secret** `SERIES_CHECK_TOKEN` with a long random string (e.g. `openssl rand -hex 32`).
-   Only the weekly workflow knows it; the function refuses calls without it.
+   Only the daily workflow knows it; the function refuses calls without it.
 3. Merge to `main`: CI applies the migration, copies the three values into the function secrets, deploys
    `check-series` and builds the app with the public key. To run a check right away:
    **Actions → Series check → Run workflow**. The log shows only counts.

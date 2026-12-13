@@ -96,7 +96,7 @@ jobs:
 
   functions:
     # Applies the database migrations and deploys the Supabase Edge Functions (AI cover reading and suggestions,
-    # weekly check for new volumes of a series).
+    # daily check for new volumes of a series).
     # Skipped until SUPABASE_ACCESS_TOKEN is set; migrations also need SUPABASE_DB_PASSWORD (see docs/hosting.md).
     needs: check
     # A manual run (Actions → CI → Run workflow) also runs it from another branch, to try a change before merging.
@@ -185,7 +185,7 @@ jobs:
           rm -f "$RUNNER_TEMP/functions.env"
       - if: steps.settings.outputs.ready == 'true'
         name: Deploy Edge Functions
-        # check-series is called by the weekly workflow with its own token, not with a user's session.
+        # check-series is called by the daily workflow with its own token, not with a user's session.
         run: |
           npx --yes supabase@2 functions deploy read-cover suggest-books --project-ref "${{ steps.settings.outputs.ref }}" --use-api
           npx --yes supabase@2 functions deploy check-series --no-verify-jwt --project-ref "${{ steps.settings.outputs.ref }}" --use-api

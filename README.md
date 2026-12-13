@@ -22,7 +22,7 @@ The UI speaks German (default), English, French, Italian and Romansh.
 - **Room themes**: comic (default) and classic; weather: snow, sunny, rain, clear night.
 - **Accounts** (optional): sign in with an emailed link, the library syncs across devices.
   Hosting: Cloudflare Pages and Supabase in Zurich, see [docs/hosting.md](docs/hosting.md).
-- **New volumes of your series**: with an account, a weekly check reports new or announced volumes of series you
+- **New volumes of your series**: with an account, a daily check reports new or announced volumes of series you
   own two or more books of, in the app (on by default) and, if switched on, as a push message.
 - **Welcome tour**: on the first visit a short tour with animated demos explains search, scanner, shelves and
   the 3D room, and can start an example search. The footer link "Introduction" opens it again.
