@@ -14,6 +14,7 @@ import { useLibrary } from './library/useLibrary'
 import { markIntroSeen, shouldShowIntro } from './onboarding/firstRun'
 import { useEntryPending } from './onboarding/entryGate'
 import { appUrl, canShareApp, shareApp } from './ui/share'
+import { NestMark } from './components/NestMark'
 import { routeFromHash, type Route, type View } from './navigation/routes'
 import type { Book } from './types'
 import { PERSONAL_FROM } from './suggestions/taste'
@@ -158,6 +159,7 @@ export default function App() {
               }}
             >
               {t('app.title')}
+              <NestMark />
             </a>
           </h1>
           <p className="subtitle">{t('app.subtitle')}</p>
