@@ -44,20 +44,27 @@ function shelfKind(shelf: Shelf): string {
 }
 
 /**
- * Folds a second shelf of the same kind into the first one. Two devices, or a guest library merged into
- * an account, can each have created an automatic shelf for the same genre; only the first ever gets new
- * books, so the other stands there empty. Its books move over; shelves the reader made by hand stay as they are.
+ * Folds every further shelf of the same kind into the first one, with its books. Two devices, or a guest
+ * library merged into an account, can each have made a shelf for the same genre, and a shelf added or
+ * changed by hand can repeat one that exists: two shelves with the same sign only split the books.
+ * The shelf that stays counts as made by hand when any of the folded shelves was.
  */
 export function mergeDuplicateShelves(shelves: Shelf[], books: LibraryBook[]): { shelves: Shelf[]; books: LibraryBook[] } {
-  const first = new Map<string, Shelf>()
+  const first = new Map<string, number>()
   const moved = new Map<string, string>()
   const kept: Shelf[] = []
   for (const shelf of shelves) {
-    const keeper = first.get(shelfKind(shelf))
-    if (keeper && shelf.auto) moved.set(shelf.id, keeper.id)
-    else {
-      if (!keeper) first.set(shelfKind(shelf), shelf)
+    const at = first.get(shelfKind(shelf))
+    if (at === undefined) {
+      first.set(shelfKind(shelf), kept.length)
       kept.push(shelf)
+      continue
+    }
+    const keeper = kept[at]
+    moved.set(shelf.id, keeper.id)
+    if (keeper.auto && !shelf.auto) {
+      const { auto: _auto, ...manual } = keeper
+      kept[at] = manual
     }
   }
   if (moved.size === 0) return { shelves, books }
@@ -67,7 +74,7 @@ export function mergeDuplicateShelves(shelves: Shelf[], books: LibraryBook[]): {
   }
 }
 
-/** Cleans up a library that came together from several places: duplicate automatic shelves, and automatic shelves left empty. */
+/** Cleans up the shelves: one shelf per genre or label, and no automatic shelf left empty. */
 export function tidyShelves<T extends { shelves: Shelf[]; books: LibraryBook[] }>(state: T): T {
   const merged = mergeDuplicateShelves(state.shelves, state.books)
   const shelves = pruneShelves(merged.shelves, merged.books)

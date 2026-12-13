@@ -62,8 +62,23 @@ describe('tidyShelves', () => {
     expect(tidy.shelves.map((s) => s.id)).toEqual(['c'])
   })
 
-  it('leaves shelves the reader made by hand alone', () => {
-    const shelves = [shelf('history', { id: 'h1', auto: true }), shelf('history', { id: 'h2' }), shelf('custom', { id: 'x', customLabel: 'Ferien' })]
+  it('folds a shelf made by hand into an earlier one of the same genre, which then stays', () => {
+    const shelves = [shelf('history', { id: 'h1', auto: true }), shelf('comic', { id: 'c', auto: true }), shelf('history', { id: 'h2' })]
+    const books = [libraryBook({ id: 'a', shelfId: 'h1' }), libraryBook({ id: 'b', shelfId: 'c' })]
+    const tidy = tidyShelves({ shelves, books })
+    expect(tidy.shelves.map((s) => s.id)).toEqual(['h1', 'c'])
+    expect(tidy.shelves[0].auto).toBeUndefined()
+  })
+
+  it('folds two custom shelves with the same label, whatever the case', () => {
+    const shelves = [shelf('custom', { id: 'x', customLabel: 'Ferien' }), shelf('custom', { id: 'y', customLabel: ' ferien ' })]
+    const tidy = tidyShelves({ shelves, books: [libraryBook({ id: 'a', shelfId: 'y' })] })
+    expect(tidy.shelves.map((s) => s.id)).toEqual(['x'])
+    expect(tidy.books[0].shelfId).toBe('x')
+  })
+
+  it('leaves a tidy library as it is', () => {
+    const shelves = [shelf('history', { id: 'h1', auto: true }), shelf('poetry', { id: 'p' }), shelf('custom', { id: 'x', customLabel: 'Ferien' })]
     const state = { shelves, books: [libraryBook({ shelfId: 'h1' })] }
     expect(tidyShelves(state)).toBe(state)
   })
