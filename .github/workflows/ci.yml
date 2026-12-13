@@ -111,10 +111,25 @@ jobs:
         # Runs the files in supabase/migrations/ that the database has not recorded yet, before the functions
         # that use them. Every migration is written to be safe on a database that already has it, so files
         # that were once run by hand in the SQL editor are simply run again and recorded.
-        # The CLI reads the database password from SUPABASE_DB_PASSWORD.
+        # GitHub runners have no IPv6 and the database's direct address has only IPv6, so the push goes
+        # through Supabase's session pooler (IPv4), whose address the Management API gives (the token needs
+        # the permission database_pooling_config_read for it).
         run: |
-          npx --yes supabase@2 link --project-ref "${{ steps.settings.outputs.ref }}"
-          npx --yes supabase@2 db push --yes
+          set -euo pipefail
+          ref="${{ steps.settings.outputs.ref }}"
+          pooler=$(curl -sS --fail-with-body -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$ref/config/database/pooler" \
+            | jq -c '[.[] | select(.database_type == "PRIMARY")][0]')
+          if [ -z "$pooler" ] || [ "$pooler" = "null" ]; then
+            echo "::error::The Management API returned no pooler for project $ref."
+            exit 1
+          fi
+          host=$(jq -r .db_host <<< "$pooler")
+          user=$(jq -r .db_user <<< "$pooler")
+          name=$(jq -r .db_name <<< "$pooler")
+          password=$(jq -rn --arg p "$SUPABASE_DB_PASSWORD" '$p | @uri')
+          echo "::add-mask::$password"
+          # Port 5432 is the session mode of the pooler, which migrations need (6543 is transaction mode).
+          npx --yes supabase@2 db push --yes --db-url "postgresql://$user:$password@$host:5432/$name"
       - if: steps.settings.outputs.ready == 'true' && env.ANTHROPIC_API_KEY != ''
         name: Copy the Anthropic API key into the function secrets
         # Kept in GitHub with the other secrets; the function reads it from Supabase at run time.
