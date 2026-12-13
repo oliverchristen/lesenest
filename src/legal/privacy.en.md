@@ -57,9 +57,9 @@ These requests do not pass through our servers. We do not see your search terms.
 
 When you use the barcode scanner, your browser asks for permission to use the camera. The camera image is analysed only on your device. No images are stored or transmitted. Only the recognised ISBN is sent to the catalogues, like a normal search (section 5).
 
-Cover recognition also runs entirely on your device: a photo of the front cover is read in your browser; Lesenest itself serves the text recognition and its language data, which your browser caches. The photo is neither stored nor transmitted. Only the title or author that was read is sent to the catalogues as a search (section 5).
+Without AI, cover recognition also runs entirely on your device: a photo of the front cover is read in your browser; Lesenest itself serves the text recognition and its language data, which your browser caches. The photo is neither stored nor transmitted. Only the title or author that was read is sent to the catalogues as a search (section 5).
 
-If on-device recognition finds no title, you can use AI recognition when signed in, after being asked. Only then is the (downscaled) photo sent through our Supabase function to the API of Anthropic (Anthropic PBC, USA), which returns title and author. We do not store the photo, only the time of the request to enforce a daily limit (deleted after two days). Anthropic does not use API data for training and deletes inputs and outputs within 30 days: [Anthropic privacy](https://privacy.claude.com).
+When signed in, you can use AI recognition instead. With the first photo, the app asks whether covers should be read by AI from now on; if you agree, this applies on this device until you switch it off in the scanner (“Switch off AI recognition”). Without that consent, you can use the AI for a single photo when on-device recognition finds no title. Only in these cases is the (downscaled) photo sent through our Supabase function to the API of Anthropic (Anthropic PBC, USA), which returns title and author. We do not store the photo, only the time of the request to enforce a daily limit (deleted after two days). Anthropic does not use API data for training and deletes inputs and outputs within 30 days: [Anthropic privacy](https://privacy.claude.com).
 
 ## 7. Book suggestions
 

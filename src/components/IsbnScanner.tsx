@@ -9,20 +9,37 @@ interface Props {
   onFound: (isbn: string) => void
   /** Title and author read from a photo of the front cover. */
   onCover: (query: string) => void
+  /** True when a search for the query finds at least one book; checks a cover reading before it is used. */
+  hasResults?: (query: string) => Promise<boolean>
   /** Reads a cover with the AI fallback; missing without an account. */
   readCoverWithAi?: (jpegBase64: string) => Promise<CoverResult>
   onClose: () => void
+}
+
+/** Set once the reader agreed that cover photos may go to the AI; removed when they switch it off. */
+const AI_CONSENT_KEY = 'lesenest.coverAi'
+
+function aiConsented(): boolean {
+  try {
+    return localStorage.getItem(AI_CONSENT_KEY) === 'yes'
+  } catch {
+    return false
+  }
 }
 
 type Status = 'starting' | 'scanning' | 'denied' | 'unavailable'
 
 /**
  * Reads the ISBN barcode on the back of a book from the camera.
- * Without a barcode, the front cover can be read instead; that runs on the device.
+ * Without a barcode, the front cover can be read instead: by the AI for signed-in readers who agreed to that,
+ * otherwise on the device.
  */
-export function IsbnScanner({ onFound, onCover, readCoverWithAi, onClose }: Props) {
+export function IsbnScanner({ onFound, onCover, hasResults, readCoverWithAi, onClose }: Props) {
   const { t, i18n } = useTranslation()
-  const [cover, setCover] = useState<'idle' | 'reading' | 'nothing' | 'unsure' | 'ai' | 'aiNothing' | 'aiLimit' | 'aiUnavailable'>('idle')
+  const [aiAlways, setAiAlways] = useState(aiConsented)
+  /** Why the AI could not read the last photo, when it was tried and failed. */
+  const [aiFailed, setAiFailed] = useState<'aiLimit' | 'aiUnavailable' | null>(null)
+  const [cover, setCover] = useState<'idle' | 'reading' | 'askAi' | 'nothing' | 'unsure' | 'ai' | 'aiNothing' | 'aiLimit' | 'aiUnavailable'>('idle')
   const [coverText, setCoverText] = useState('')
   /** What on-device recognition made of an unclear cover, offered as a search instead of run straight away. */
   const [coverGuess, setCoverGuess] = useState('')
@@ -99,15 +116,33 @@ export function IsbnScanner({ onFound, onCover, readCoverWithAi, onClose }: Prop
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  const readFrom = async (image: () => Promise<HTMLCanvasElement>) => {
+  /** Takes the photo, then reads it with the AI where the reader agreed to that, otherwise on the device. */
+  const capture = async (image: () => Promise<HTMLCanvasElement>) => {
     setCover('reading')
+    setAiFailed(null)
     try {
       photo.current = await image()
+    } catch {
+      setCoverText('')
+      setCover('nothing')
+      return
+    }
+    if (readCoverWithAi && aiAlways) void readWithAi()
+    else if (readCoverWithAi) setCover('askAi')
+    else void readOnDevice()
+  }
+
+  const readOnDevice = async () => {
+    if (!photo.current) return
+    setCover('reading')
+    try {
       const reading = await readCover(photo.current, i18n.language)
       setCoverText(reading.text)
       setCoverGuess(reading.query)
       // Only a clearly read title is searched right away: a guess from drawn lettering would search for nonsense.
-      if (reading.query && reading.sure) onCover(reading.query)
+      // A reading that finds no book at all was misread: offer the AI instead of an empty result list.
+      const sure = reading.query && reading.sure && (await (hasResults?.(reading.query) ?? Promise.resolve(true)).catch(() => true))
+      if (sure) onCover(reading.query)
       else setCover(reading.query ? 'unsure' : 'nothing')
     } catch {
       setCoverText('')
@@ -124,8 +159,29 @@ export function IsbnScanner({ onFound, onCover, readCoverWithAi, onClose }: Prop
       if (result.found) onCover([result.title, result.author].filter(Boolean).join(' '))
       else setCover('aiNothing')
     } catch (error) {
-      setCover(error instanceof CoverError && error.reason === 'limit' ? 'aiLimit' : 'aiUnavailable')
+      // The AI is out for today or unreachable: the device still gets a go at the photo.
+      setAiFailed(error instanceof CoverError && error.reason === 'limit' ? 'aiLimit' : 'aiUnavailable')
+      await readOnDevice()
     }
+  }
+
+  const allowAiAlways = () => {
+    try {
+      localStorage.setItem(AI_CONSENT_KEY, 'yes')
+    } catch {
+      // Not stored: the reader is asked again next time.
+    }
+    setAiAlways(true)
+    void readWithAi()
+  }
+
+  const stopAi = () => {
+    try {
+      localStorage.removeItem(AI_CONSENT_KEY)
+    } catch {
+      // Nothing was stored.
+    }
+    setAiAlways(false)
   }
 
   return (
@@ -141,36 +197,50 @@ export function IsbnScanner({ onFound, onCover, readCoverWithAi, onClose }: Prop
         {status === 'scanning' && <p className="muted">{t('scanner.hint')}</p>}
         <div className="scanner-cover">
           {status === 'scanning' && (
-            <button type="button" disabled={cover === 'reading' || cover === 'ai'} onClick={() => video.current && void readFrom(async () => frameOf(video.current!))}>
+            <button type="button" disabled={cover === 'reading' || cover === 'ai' || cover === 'askAi'} onClick={() => video.current && void capture(async () => frameOf(video.current!))}>
               {t('scanner.readCover')}
             </button>
           )}
-          <label className={`button ${cover === 'reading' || cover === 'ai' ? 'disabled' : ''}`}>
+          <label className={`button ${cover === 'reading' || cover === 'ai' || cover === 'askAi' ? 'disabled' : ''}`}>
             {t('scanner.coverPhoto')}
             <input
               type="file"
               accept="image/*"
               capture="environment"
               className="sr-only"
-              disabled={cover === 'reading' || cover === 'ai'}
+              disabled={cover === 'reading' || cover === 'ai' || cover === 'askAi'}
               onChange={(e) => {
                 const file = e.target.files?.[0]
                 e.target.value = ''
-                if (file) void readFrom(() => imageOf(file))
+                if (file) void capture(() => imageOf(file))
               }}
             />
           </label>
         </div>
-        <p className={cover === 'idle' || cover === 'reading' || cover === 'ai' ? 'muted' : 'scanner-error'} role="status">
-          {t(`scanner.${{ idle: 'coverHint', reading: 'coverReading', nothing: 'coverNothing', unsure: 'coverUnsure', ai: 'aiReading', aiNothing: 'aiNothing', aiLimit: 'aiLimit', aiUnavailable: 'aiUnavailable' }[cover]}`)}
+        <p className={cover === 'idle' || cover === 'reading' || cover === 'ai' || cover === 'askAi' ? 'muted' : 'scanner-error'} role="status">
+          {t(`scanner.${{ idle: aiAlways && readCoverWithAi ? 'coverHintAi' : 'coverHint', reading: 'coverReading', askAi: 'aiAsk', nothing: 'coverNothing', unsure: 'coverUnsure', ai: 'aiReading', aiNothing: 'aiNothing', aiLimit: 'aiLimit', aiUnavailable: 'aiUnavailable' }[cover]}`)}
         </p>
+        {cover === 'askAi' && (
+          <div className="scanner-ai">
+            <p>{t('scanner.aiConsentAlways')}</p>
+            <div className="scanner-cover">
+              <button type="button" className="primary" onClick={allowAiAlways}>{t('scanner.aiAllow')}</button>
+              <button type="button" onClick={() => void readOnDevice()}>{t('scanner.aiDecline')}</button>
+            </div>
+          </div>
+        )}
+        {cover === 'idle' && aiAlways && readCoverWithAi && (
+          <button type="button" className="link scanner-read" onClick={stopAi}>{t('scanner.aiStop')}</button>
+        )}
         {(cover === 'nothing' || cover === 'unsure') && (
           <>
             <p className="muted scanner-read">{coverText ? t('scanner.coverRead', { text: coverText }) : t('scanner.coverNoText')}</p>
             {cover === 'unsure' && (
               <button type="button" onClick={() => onCover(coverGuess)}>{t('scanner.coverSearchGuess', { query: coverGuess })}</button>
             )}
-            {readCoverWithAi ? (
+            {aiFailed ? (
+              <p className="muted scanner-read">{t(`scanner.${aiFailed}`)}</p>
+            ) : readCoverWithAi ? (
               <div className="scanner-ai">
                 <p>{t('scanner.aiConsent')}</p>
                 <button type="button" className="primary" onClick={() => void readWithAi()}>{t('scanner.aiRead')}</button>

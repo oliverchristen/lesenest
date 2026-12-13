@@ -70,8 +70,13 @@ export function coverQueryIsSure(lines: CoverLine[]): boolean {
   if (title.length === 0) return false
   const letters = title.reduce((sum, l) => sum + (l.text.match(/\p{L}/gu)?.length ?? 0), 0)
   const confidence = title.reduce((sum, l) => sum + l.confidence * l.text.length, 0) / title.reduce((sum, l) => sum + l.text.length, 0)
-  const longWord = title.some((l) => l.text.split(' ').some((w) => (w.match(/\p{L}/gu)?.length ?? 0) >= 4))
-  return letters >= 6 && longWord && confidence >= 75
+  const words = title.flatMap((l) => l.text.split(' ')).filter(Boolean)
+  const lettersIn = (w: string) => w.match(/\p{L}/gu)?.length ?? 0
+  const longWord = words.some((w) => lettersIn(w) >= 4)
+  // Fragments of a misread line come out as short scraps ("cl n Ill chen bis zum Plat"): real titles have few.
+  const scraps = words.filter((w) => lettersIn(w) === 2 && !/^\p{Lu}?\p{Ll}{1,2}$/u.test(w)).length + words.filter((w) => lettersIn(w) === 1 && !/^[AaIiOoYyEeàÀèÈ]$/u.test(w)).length
+  const mixedCase = words.some((w) => /\p{Ll}\p{Lu}|^\p{Lu}\p{Lu}\p{Ll}|^[Il1|]{2,}$/u.test(w))
+  return letters >= 6 && longWord && confidence >= 75 && scraps === 0 && !mixedCase
 }
 
 /** Tesseract languages to read a cover with, by UI language. Romansh covers are read with German. */
