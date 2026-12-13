@@ -17,6 +17,7 @@ import { routeFromHash, type Route, type View } from './navigation/routes'
 import type { Book } from './types'
 import { PERSONAL_FROM } from './suggestions/taste'
 import { clearAiSuggestions, useSuggestions } from './suggestions/useSuggestions'
+import { useDismissals } from './suggestions/useDismissals'
 import { useSeriesNews } from './series/useSeriesNews'
 
 function currentRoute(): Route {
@@ -37,7 +38,9 @@ export default function App() {
     () => (backend && account && aiOn ? { accountId: account.id, suggest: backend.suggestBooks.bind(backend) } : null),
     [backend, account, aiOn],
   )
-  const suggestions = useSuggestions(library.books, i18n.language, aiSource)
+  // Suggestions the reader dismissed stay out of «For you» for good.
+  const dismissals = useDismissals(backend, account)
+  const suggestions = useSuggestions(library.books, i18n.language, aiSource, dismissals)
   // New volumes of series the reader collects, found daily on the server; shown above the library.
   const seriesNews = useSeriesNews(backend, account, library.books)
   const [aiConsentOpen, setAiConsentOpen] = useState(false)
@@ -176,7 +179,7 @@ export default function App() {
         {route === 'privacy'
           ? <PrivacyPolicy onClose={() => navigate(lastView)} />
           : view === 'discover'
-            ? <SearchView key={searchVisits} initialQuery={searchRequest?.query} focusSearch={searchRequest !== null && !searchRequest.query} library={library} onOpen={setOpenBook} onAdded={setToast} readCoverWithAi={backend && account ? (image) => backend.readCover(image) : undefined} suggestions={suggestions} onOfferAi={offerAi ? () => setAiConsentOpen(true) : undefined} />
+            ? <SearchView key={searchVisits} initialQuery={searchRequest?.query} focusSearch={searchRequest !== null && !searchRequest.query} library={library} onOpen={setOpenBook} onAdded={setToast} readCoverWithAi={backend && account ? (image) => backend.readCover(image) : undefined} suggestions={suggestions} onDismiss={dismissals.dismiss} onUndoDismiss={dismissals.undo} onOfferAi={offerAi ? () => setAiConsentOpen(true) : undefined} />
             : (
               <>
                 <SeriesNewsPanel news={seriesNews} onOpen={setOpenBook} />

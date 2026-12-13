@@ -650,3 +650,11 @@ html:has(.room-immersive) .series-new-badge { top: -2px; left: -2px; font-size: 
 html:has(.room-immersive) .series-dismiss { top: -4px; right: -4px; width: 24px; height: 24px; font-size: 15px; }
 /* Out of the way while the room's menu, an opened book or the guide is shown. */
 html:has(.room-immersive .room-menu, .open-book-overlay, .room-guide) .series-news { display: none; }
+.for-you-item { position: relative; }
+.for-you-dismiss {
+  position: absolute; top: 6px; right: 6px; z-index: 1; width: 30px; height: 30px; min-height: 0; padding: 0; border-radius: 50%;
+  border: 0; background: rgb(42 28 46 / .6); color: #fff; font-size: 20px; line-height: 1; box-shadow: none;
+}
+.for-you-dismiss:hover { background: rgb(42 28 46 / .85); }
+.for-you-undo { margin: 4px 0 0; font-size: 15px; }
+.for-you-undo .link { padding: 0 2px; min-height: 0; font-size: inherit; }

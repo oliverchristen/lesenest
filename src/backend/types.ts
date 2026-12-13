@@ -37,6 +37,15 @@ export interface AiSuggestionChoice {
   declinedAt?: string
 }
 
+/** A suggestion the reader dismissed: it is never suggested again. */
+export interface Dismissal {
+  /** Work key (normalised title and author surname), so other editions are left out too. */
+  key: string
+  title: string
+  author: string
+  dismissedAt: string
+}
+
 export interface Account {
   id: string
   email?: string
@@ -85,7 +94,12 @@ export interface Backend {
    */
   setAiSuggestions(choice: 'on' | 'off' | 'declined'): Promise<void>
   /** Suggests books matching the given library with an AI service. Signed-in users who switched it on only. */
-  suggestBooks(books: { title: string; author: string }[], language: string): Promise<AiSuggestion[]>
+  suggestBooks(books: { title: string; author: string }[], language: string, exclude?: { title: string; author: string }[]): Promise<AiSuggestion[]>
+  /** Suggestions the reader dismissed. */
+  dismissals(): Promise<Dismissal[]>
+  /** Keeps a dismissal in the account, or takes it back. */
+  dismiss(dismissal: Dismissal): Promise<void>
+  undismiss(key: string): Promise<void>
   /** New volumes of the reader's series that are not dismissed, newest first. */
   seriesNews(): Promise<SeriesNews[]>
   /** Marks new volumes as seen (the dot on the tab goes) or dismissed (they are not shown again). */
