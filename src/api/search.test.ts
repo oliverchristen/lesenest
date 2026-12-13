@@ -66,6 +66,16 @@ describe('searchBooks', () => {
     expect(titles.filter((t) => t.startsWith('Tschick'))).toHaveLength(1)
   })
 
+  it('leaves out translations that only list the filtered language as their original', async () => {
+    const docs = [{
+      key: '/works/OL5W', title: 'Heidi', author_name: ['Johanna Spyri'], language: ['eng', 'ger'],
+      editions: { docs: [{ key: '/books/OL6M', title: 'Heidi', language: ['eng', 'ger'], ebook_access: 'public' }] },
+    }]
+    mockFetch({ openlibrary: () => new Response(JSON.stringify({ docs })), dnb: () => new Response('<records/>'), gutenberg: () => new Response('<feed/>') })
+    expect(await searchBooks({ ...params, text: 'Heidi' })).toHaveLength(0)
+    expect(await searchBooks({ ...params, text: 'Heidi', language: 'any' })).toHaveLength(1)
+  })
+
   it('leaves out audiobooks from the DNB', async () => {
     mockFetch()
     const books = await searchBooks(params)

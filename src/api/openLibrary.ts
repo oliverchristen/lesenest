@@ -83,7 +83,10 @@ export async function searchOpenLibrary(params: SearchParams, signal?: AbortSign
   const response = await fetch(`${BASE}/search.json?${query}`, { signal })
   if (!response.ok) throw new Error(`Search failed: ${response.status}`)
   const data = (await response.json()) as { docs: SearchDoc[] }
-  const books = data.docs.map(toBook)
+  // Open Library's language filter matches any listed language, and a translation also lists the
+  // language it was translated from: an English "Heidi" passes as German. The edition's first language is its own.
+  const language = params.language !== 'any' && params.field !== 'isbn' ? params.language : null
+  const books = data.docs.map(toBook).filter((b) => !language || !b.language || b.language === language)
   return params.freeOnly ? books.filter((b) => b.freeToRead) : books
 }
 
