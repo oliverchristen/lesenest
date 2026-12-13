@@ -81,10 +81,12 @@ Deno.serve(async (req) => {
   try {
     const response = await anthropic.messages.parse({
       model: 'claude-haiku-5-5',
-      max_tokens: 2048,
+      // Room for ten suggestions with reasons in any language, so the JSON is never cut off.
+      max_tokens: 8192,
       output_config: { effort: 'low', format: zodOutputFormat(Suggestions) },
       messages: [{ role: 'user', content: prompt(input.data.books, input.data.language) }],
     })
+    if (response.stop_reason !== 'end_turn') console.error('Unexpected stop reason', response.stop_reason, response.usage.output_tokens)
     const parsed = response.stop_reason === 'refusal' ? null : response.parsed_output
     const suggestions = (parsed?.suggestions ?? [])
       .map((s) => ({ title: s.title.trim(), author: s.author.trim(), reason: s.reason.trim() }))
@@ -98,6 +100,9 @@ Deno.serve(async (req) => {
       console.error('Anthropic API error', error.status, error.message)
       return json({ error: 'upstream' }, 502)
     }
-    throw error
+    // Anything else (an unreadable answer, a bug) still gets a JSON answer with CORS headers, so the
+    // browser sees the error instead of a CORS failure. Only the kind of error is logged, no content.
+    console.error('Unexpected error', error instanceof Error ? `${error.name}: ${error.message.slice(0, 200)}` : String(error))
+    return json({ error: 'internal' }, 500)
   }
 })

@@ -78,6 +78,9 @@ Deno.serve(async (req) => {
       console.error('Anthropic API error', error.status, error.message)
       return json({ error: 'upstream' }, 502)
     }
-    throw error
+    // Anything else (an unreadable answer, a bug) still gets a JSON answer with CORS headers, so the
+    // browser sees the error instead of a CORS failure. Only the kind of error is logged, no content.
+    console.error('Unexpected error', error instanceof Error ? `${error.name}: ${error.message.slice(0, 200)}` : String(error))
+    return json({ error: 'internal' }, 500)
   }
 })
