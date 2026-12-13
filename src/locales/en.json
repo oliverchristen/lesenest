@@ -286,7 +286,11 @@
       "globe": "To celebrate, there is now a globe in the room.",
       "lights": "Fairy lights now hang over the corridor.",
       "clock": "A grandfather clock now ticks by the door.",
-      "show": "Show me"
+      "show": "Show me",
+      "armchair": "A second reading chair with a reading lamp now stands in the corner by the door.",
+      "ladder": "A library ladder now leans against the shelves in the corridor.",
+      "chandelier": "A chandelier now hangs above the entrance.",
+      "gallery": "A spiral staircase now leads up to the gallery."
     },
     "reading": {
       "title": "What are you reading right now?",
@@ -331,6 +335,89 @@
       "pushUnsupported": "This browser cannot receive push messages.",
       "pushDenied": "Notifications are blocked for Lesenest. You can allow them in your browser settings.",
       "failed": "That didn't work. Please try again."
+    }
+  },
+  "badges": {
+    "title": "Badges",
+    "chip": "Badges {{count}}/{{total}}",
+    "boardLabel": "See your badges",
+    "catLabel": "Pet the cat",
+    "secretName": "Hidden badge",
+    "secretHint": "It’s a secret. Maybe you’ll find it by chance.",
+    "hiddenTitle": "Hidden badges: {{found}} of {{total}} found",
+    "nextDecor_one": "One more book until {{at}}: then {{decor}} comes into the room.",
+    "nextDecor_other": "{{count}} more books until {{at}}: then {{decor}} comes into the room.",
+    "allDecor": "Your room is fully furnished. Impressive!",
+    "decor": {
+      "globe": "a globe",
+      "lights": "fairy lights",
+      "clock": "a grandfather clock",
+      "armchair": "a reading chair with a lamp",
+      "ladder": "a library ladder",
+      "chandelier": "a chandelier",
+      "gallery": "a gallery"
+    },
+    "new": "New badge: {{name}}",
+    "newSecret": "Secret badge found: {{name}}",
+    "showWall": "Show on the wall",
+    "showAll": "All badges",
+    "seriesHero": {
+      "name": "Series Hero",
+      "done": "A series on the shelf from volume 1, without a gap.",
+      "todo_one": "One more volume and a series stands on the shelf from volume 1, without a gap.",
+      "todo_other": "{{count}} more volumes and a series stands on the shelf from volume 1, without a gap."
+    },
+    "bookworm": {
+      "name": "Bookworm",
+      "done": "10 books read.",
+      "todo_one": "Mark one more book as “Read”.",
+      "todo_other": "Mark {{count}} more books as “Read”."
+    },
+    "globetrotter": {
+      "name": "Globetrotter",
+      "done": "Books in 3 languages on the shelf.",
+      "todo_one": "One more book in another language.",
+      "todo_other": "Books in {{count}} more languages."
+    },
+    "allRounder": {
+      "name": "All-Rounder",
+      "done": "Books on 5 different shelves.",
+      "todo_one": "Fill one more shelf with another genre.",
+      "todo_other": "Fill {{count}} more shelves with other genres."
+    },
+    "explorer": {
+      "name": "Explorer",
+      "done": "5 books taken from “For you”.",
+      "todo_one": "Put one more book from “For you” on the shelf.",
+      "todo_other": "Put {{count}} more books from “For you” on the shelf."
+    },
+    "nightOwl": {
+      "name": "Night Owl",
+      "done": "Put a book on the shelf after midnight."
+    },
+    "brick": {
+      "name": "Doorstopper",
+      "done": "A book with more than 1000 pages on the shelf."
+    },
+    "tongueTwister": {
+      "name": "Tongue Twister",
+      "done": "A title with a word of more than 25 letters."
+    },
+    "repeatOffender": {
+      "name": "Déjà Vu",
+      "done": "Scanned a book that was already on the shelf."
+    },
+    "timeTraveller": {
+      "name": "Time Traveller",
+      "done": "A book published before 1900."
+    },
+    "eternalBeginner": {
+      "name": "Eternal Beginner",
+      "done": "5 books started at the same time."
+    },
+    "catLover": {
+      "name": "Cat Lover",
+      "done": "Petted the cat 20 times. It purrs."
     }
   }
 }

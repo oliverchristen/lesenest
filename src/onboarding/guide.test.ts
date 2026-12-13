@@ -26,6 +26,12 @@ describe('guideStep', () => {
     expect(guideStep(books(12, 'read'), dismissStep(memory, step, DAY), DAY, false)).toBeNull()
   })
 
+  it('celebrates the big milestones with new furniture', () => {
+    const memory = { ...fresh, unlockSeen: true, milestonesSeen: [5, 10, 25] }
+    expect(guideStep(books(50, 'read'), memory, DAY, false)).toEqual({ kind: 'milestone', at: 50, decor: 'armchair' })
+    expect(guideStep(books(500, 'read'), memory, DAY, false)).toEqual({ kind: 'milestone', at: 500, decor: 'gallery' })
+  })
+
   it('asks what is being read, then offers a suggestion, and rests for the day when put away', () => {
     const memory = { ...fresh, unlockSeen: true }
     expect(guideStep(books(3), memory, DAY, true)).toEqual({ kind: 'nudge', nudge: 'reading' })
@@ -51,6 +57,6 @@ describe('memory', () => {
   })
 
   it('counts decoration by milestones', () => {
-    expect([0, 4, 5, 9, 10, 25, 100].map(decorLevel)).toEqual([0, 0, 1, 1, 2, 3, 3])
+    expect([0, 4, 5, 9, 10, 25, 49, 50, 100, 250, 499, 500, 900].map(decorLevel)).toEqual([0, 0, 1, 1, 2, 3, 3, 4, 5, 6, 6, 7, 7])
   })
 })

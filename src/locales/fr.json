@@ -286,7 +286,11 @@
       "globe": "Pour fêter ça, un globe se trouve maintenant dans la pièce.",
       "lights": "Une guirlande lumineuse est maintenant suspendue au-dessus du couloir.",
       "clock": "Une horloge comtoise fait maintenant tic-tac près de la porte.",
-      "show": "Montre-moi"
+      "show": "Montre-moi",
+      "armchair": "Un deuxième fauteuil de lecture avec sa liseuse se trouve maintenant dans le coin près de la porte.",
+      "ladder": "Une échelle de bibliothèque est maintenant appuyée contre les étagères du couloir.",
+      "chandelier": "Un lustre est maintenant suspendu au-dessus de l’entrée.",
+      "gallery": "Un escalier en colimaçon mène maintenant à la galerie."
     },
     "reading": {
       "title": "Que lis-tu en ce moment ?",
@@ -331,6 +335,89 @@
       "pushUnsupported": "Ce navigateur ne peut pas recevoir de notifications push.",
       "pushDenied": "Les notifications sont bloquées pour Lesenest. Tu peux les autoriser dans les réglages du navigateur.",
       "failed": "Cela n'a pas fonctionné. Réessaie, s'il te plaît."
+    }
+  },
+  "badges": {
+    "title": "Badges",
+    "chip": "Badges {{count}}/{{total}}",
+    "boardLabel": "Voir tes badges",
+    "catLabel": "Caresser le chat",
+    "secretName": "Badge caché",
+    "secretHint": "C’est un secret. Tu le trouveras peut-être par hasard.",
+    "hiddenTitle": "Badges cachés : {{found}} sur {{total}} trouvés",
+    "nextDecor_one": "Encore un livre jusqu’à {{at}} : alors {{decor}} arrive dans la pièce.",
+    "nextDecor_other": "Encore {{count}} livres jusqu’à {{at}} : alors {{decor}} arrive dans la pièce.",
+    "allDecor": "Ta pièce est entièrement meublée. Bravo !",
+    "decor": {
+      "globe": "un globe",
+      "lights": "une guirlande lumineuse",
+      "clock": "une horloge comtoise",
+      "armchair": "un fauteuil de lecture avec liseuse",
+      "ladder": "une échelle de bibliothèque",
+      "chandelier": "un lustre",
+      "gallery": "une galerie"
+    },
+    "new": "Nouveau badge : {{name}}",
+    "newSecret": "Badge secret trouvé : {{name}}",
+    "showWall": "Montrer au mur",
+    "showAll": "Tous les badges",
+    "seriesHero": {
+      "name": "Héros des séries",
+      "done": "Une série sur l’étagère dès le tome 1, sans trou.",
+      "todo_one": "Encore un tome, et une série sera complète dès le tome 1.",
+      "todo_other": "Encore {{count}} tomes, et une série sera complète dès le tome 1."
+    },
+    "bookworm": {
+      "name": "Rat de bibliothèque",
+      "done": "10 livres lus.",
+      "todo_one": "Marque encore un livre comme « Lu ».",
+      "todo_other": "Marque encore {{count}} livres comme « Lu »."
+    },
+    "globetrotter": {
+      "name": "Globe-trotter",
+      "done": "Des livres en 3 langues sur l’étagère.",
+      "todo_one": "Encore un livre dans une autre langue.",
+      "todo_other": "Des livres dans {{count}} autres langues."
+    },
+    "allRounder": {
+      "name": "Touche-à-tout",
+      "done": "Des livres sur 5 étagères différentes.",
+      "todo_one": "Remplis encore une étagère d’un autre genre.",
+      "todo_other": "Remplis encore {{count}} étagères d’autres genres."
+    },
+    "explorer": {
+      "name": "Explorateur",
+      "done": "5 livres repris de « Pour toi ».",
+      "todo_one": "Mets encore un livre de « Pour toi » sur l’étagère.",
+      "todo_other": "Mets encore {{count}} livres de « Pour toi » sur l’étagère."
+    },
+    "nightOwl": {
+      "name": "Oiseau de nuit",
+      "done": "Un livre ajouté après minuit."
+    },
+    "brick": {
+      "name": "Pavé",
+      "done": "Un livre de plus de 1000 pages sur l’étagère."
+    },
+    "tongueTwister": {
+      "name": "Casse-langue",
+      "done": "Un titre avec un mot de plus de 25 lettres."
+    },
+    "repeatOffender": {
+      "name": "Récidiviste",
+      "done": "Scanné un livre déjà sur l’étagère."
+    },
+    "timeTraveller": {
+      "name": "Voyageur temporel",
+      "done": "Un livre paru avant 1900."
+    },
+    "eternalBeginner": {
+      "name": "Éternel débutant",
+      "done": "5 livres commencés en même temps."
+    },
+    "catLover": {
+      "name": "Ami des chats",
+      "done": "Caressé le chat 20 fois. Il ronronne."
     }
   }
 }

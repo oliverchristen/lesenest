@@ -15,7 +15,11 @@ import { languageCode, languageName } from '../library/languages'
 import { backendConfigured } from '../backend'
 import { IsbnScanner } from './IsbnScanner'
 import { AddBookSheet, LibraryGuide } from './LibraryGuide'
-import { LibraryRoom } from './LibraryRoom'
+import { LibraryRoom, type RoomWalk } from './LibraryRoom'
+import { BadgeCard, BadgesDialog } from './Badges'
+import { boardBadges } from '../achievements/board'
+import { celebrate, recordTriedTwice, useAchievements } from '../achievements/store'
+import { BADGES } from '../achievements/badges'
 
 const FILTERS: (ReadingStatus | 'all')[] = ['all', 'reading', 'wantToRead', 'read']
 
@@ -65,7 +69,12 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
   }
   const arrivals = useArrivals(library.books)
   // An empty library starts in front of the empty shelf that waits for the first book.
-  const [walkTo, setWalkTo] = useState<{ to: 'invite' } | { to: 'decor'; index: number } | null>(() => (count === 0 ? { to: 'invite' } : null))
+  const [walkTo, setWalkTo] = useState<RoomWalk | null>(() => (count === 0 ? { to: 'invite' } : null))
+
+  // ---------- badges ----------
+  const achievements = useAchievements(library.books)
+  const [badgesOpen, setBadgesOpen] = useState(false)
+  const board = useMemo(() => boardBadges(achievements.earned, t), [achievements.earned, t])
 
   // ---------- adding books ----------
   const [sheetOpen, setSheetOpen] = useState(false)
@@ -97,7 +106,10 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
       const found = await searchBooks({ text: isbn, field: 'isbn', freeOnly: false, language: 'any' })
       const book = found.find((b) => b.isbn === isbn) ?? (found.length === 1 ? found[0] : null)
       if (book && !library.has(book.id)) add(book)
-      else if (book) onOpen(book)
+      else if (book) {
+        recordTriedTwice()
+        onOpen(book)
+      }
       else search(isbn)
     } catch {
       search(isbn)
@@ -106,7 +118,19 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
     }
   }
 
-  const guide = step && (
+  const pending = achievements.pending
+  const guide = pending ? (
+    <BadgeCard
+      id={pending}
+      inRoom={inRoom}
+      onShow={() => {
+        celebrate(pending)
+        if (inRoom) setWalkTo({ to: 'badges' })
+        else setBadgesOpen(true)
+      }}
+      onDismiss={() => celebrate(pending)}
+    />
+  ) : step && (
     <LibraryGuide
       step={step}
       busy={lookingUp}
@@ -143,6 +167,9 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
           {f === 'all' ? t('library.filterAll') : t(`status.${f}`)}
         </button>
       ))}
+        <button type="button" className="chip badges-chip" onClick={() => setBadgesOpen(true)}>
+          <span aria-hidden="true">🏅</span> {t('badges.chip', { count: achievements.earned.size, total: BADGES.length })}
+        </button>
       </div>
       {!roomUnavailable && (
         <div className="view-toggle" role="group" aria-label={t('room.viewLabel')}>
@@ -178,6 +205,8 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
             decorLevel={decorLevel(count)}
             overlay={guide || undefined}
             walkTo={walkTo}
+            badges={board}
+            onBadges={() => setBadgesOpen(true)}
           />
           {editing && (
             <div className="overlay" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) setEditing(null) }}>
@@ -259,6 +288,7 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
           onClose={() => setSheetOpen(false)}
         />
       )}
+      {badgesOpen && <BadgesDialog books={library.books} feats={achievements.state.feats} earned={achievements.earned} onClose={() => setBadgesOpen(false)} />}
       {scanning && (
         <IsbnScanner
           onClose={() => setScanning(false)}

@@ -650,3 +650,22 @@ html:has(.room-immersive) .series-new-badge { top: -2px; left: -2px; font-size: 
 html:has(.room-immersive) .series-dismiss { top: -4px; right: -4px; width: 24px; height: 24px; font-size: 15px; }
 /* Out of the way while the room's menu, an opened book or the guide is shown. */
 html:has(.room-immersive .room-menu, .open-book-overlay, .room-guide) .series-news { display: none; }
+
+/* ---------- badges ---------- */
+.badges-chip { white-space: nowrap; }
+.badges-dialog { width: min(560px, 100%); }
+.badges-dialog h2 { outline: none; margin-bottom: 4px; }
+.badges-dialog h3 { margin: 18px 0 8px; font-size: 17px; }
+.badge-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.badge-item { display: flex; gap: 12px; align-items: center; padding: 8px 10px; border-radius: 14px; background: rgb(58 42 63 / .05); }
+.badge-item.earned { background: rgb(227 176 75 / .22); }
+.badge-icon {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  font-size: 24px; font-weight: 700; color: var(--muted);
+  background: rgb(58 42 63 / .1); filter: grayscale(1); opacity: .6;
+}
+.badge-item.earned .badge-icon { background: radial-gradient(circle at 35% 35%, #f6dc98, #c79a45 70%, #8c6428); filter: none; opacity: 1; }
+.badge-text { flex: 1; display: grid; gap: 2px; line-height: 1.35; }
+.badge-text > span { font-size: 14px; color: var(--muted); }
+.badge-progress { display: block; height: 6px; margin-top: 4px; border-radius: 3px; background: rgb(58 42 63 / .12); overflow: hidden; }
+.badge-progress > span { display: block; height: 100%; background: var(--teal); }

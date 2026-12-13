@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GuideStep } from '../onboarding/guide'
-import { readingCandidates } from '../onboarding/guide'
+import { DECOR, readingCandidates } from '../onboarding/guide'
 import type { Book, LibraryBook } from '../types'
 import { Cover } from './Cover'
 
@@ -109,7 +109,7 @@ export function LibraryGuide(props: GuideProps) {
   }
 
   if (step.kind === 'milestone') {
-    const index = ['globe', 'lights', 'clock'].indexOf(step.decor)
+    const index = DECOR.indexOf(step.decor)
     return (
       <div className="guide-card guide-celebrate" role="status">
         <span className="guide-badge" aria-hidden="true">🎉</span>
