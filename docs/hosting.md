@@ -82,6 +82,21 @@ signed-in users can, after a confirmation, have the photo read by Claude through
 
 Until then the AI button reports that the service is not available; on-device reading keeps working.
 
+## Book suggestions
+
+The «For you» row on the start page works without a server: the browser searches Open Library for the
+reader's favourite authors and subjects (`src/suggestions/`). Signed-in readers who switch on AI suggestions
+(dated consent and an 18+ confirmation in the user metadata `ai_suggestions`) also get suggestions with a
+reason from Claude through the Edge Function `supabase/functions/suggest-books`, at most once a day per device
+and 5 times a day per account (`supabase/migrations/20261213090000_ai_suggestions.sql`). Only titles and
+authors are sent; the function checks the consent itself.
+
+1. Supabase → **SQL Editor**: run `supabase/migrations/20261213090000_ai_suggestions.sql`.
+2. The function is deployed by CI with `read-cover`, using the same `ANTHROPIC_API_KEY`.
+
+A round costs about half a Rappen. Until the migration has run, the AI round fails quietly and the row shows
+the catalogue suggestions.
+
 ## Later
 
 - Custom domain: add it in Cloudflare Pages and as Site URL in Supabase.

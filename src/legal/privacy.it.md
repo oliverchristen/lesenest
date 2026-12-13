@@ -1,6 +1,6 @@
 # Informativa sulla protezione dei dati
 
-Aggiornata al: 12 dicembre 2026
+Aggiornata al: 13 dicembre 2026
 
 Lesenest è un’app web per cercare libri e gestire la propria biblioteca. Trattiamo il minor numero possibile di dati personali: niente pubblicità, niente tracciamento, nessuno strumento di analisi e nessun cookie a fini di marketing.
 
@@ -39,7 +39,7 @@ Trattiamo:
 
 **Protezione degli accessi:** ogni voce della banca dati è collegata al tuo account. La banca dati consente solo accessi effettuati con il tuo account.
 
-**Cancellazione:** puoi eliminare il tuo account in qualsiasi momento (menu dell’account → «Elimina account»). Il tuo indirizzo e-mail, l’account e tutte le voci della tua biblioteca vengono allora cancellati subito e definitivamente. I log tecnici scompaiono al termine della loro durata di conservazione (punto 12). Puoi anche scriverci (vedi punto 1).
+**Cancellazione:** puoi eliminare il tuo account in qualsiasi momento (menu dell’account → «Elimina account»). Il tuo indirizzo e-mail, l’account e tutte le voci della tua biblioteca vengono allora cancellati subito e definitivamente. I log tecnici scompaiono al termine della loro durata di conservazione (punto 13). Puoi anche scriverci (vedi punto 1).
 
 Ulteriori informazioni: [informativa sulla privacy di Supabase](https://supabase.com/privacy)
 
@@ -61,36 +61,46 @@ Anche il riconoscimento della copertina avviene interamente sul tuo dispositivo:
 
 Se il riconoscimento sul dispositivo non trova alcun titolo, puoi usare il riconoscimento con IA se hai effettuato l’accesso e dopo una conferma. Solo allora la foto (ridotta) viene inviata tramite la nostra funzione Supabase all’API di Anthropic (Anthropic PBC, USA), che restituisce titolo e autore. Non salviamo la foto, solo l’ora della richiesta per applicare un limite giornaliero (cancellata dopo due giorni). Anthropic non usa i dati dell’API per l’addestramento e cancella input e output entro 30 giorni: [privacy di Anthropic](https://privacy.claude.com).
 
-## 7. Posizione (meteo attuale)
+## 7. Suggerimenti di libri
+
+**Suggerimenti dal catalogo.** Nella pagina iniziale, Lesenest mostra sotto «Per te» libri adatti alla tua biblioteca. A tal fine l’app analizza la tua biblioteca nel browser e invia solo alcuni nomi di autori e temi, come normali ricerche, direttamente a Open Library (Internet Archive, USA), come per una ricerca (punto 5). Non vengono trasmessi né un account, né un identificativo, né dati sulla tua persona. Se hai meno di tre libri, la fila mostra classici amati, leggibili gratuitamente. I suggerimenti vengono memorizzati temporaneamente nel localStorage del browser.
+
+**Suggerimenti IA (facoltativi).** Con l’accesso puoi attivare suggerimenti più personali con una breve motivazione. Restano disattivati finché non dai il tuo consenso esplicito nella finestra informativa e confermi di avere almeno 18 anni. Allora l’app invia, al massimo una volta al giorno, i titoli e gli autori della tua biblioteca (i 150 libri più recenti) tramite la nostra funzione Supabase all’API di Anthropic (Anthropic PBC, USA), che restituisce suggerimenti con motivazione. Il tuo nome, il tuo indirizzo e-mail e l’ID del tuo account non vengono trasmessi ad Anthropic. Il browser cerca poi i titoli suggeriti su Open Library per mostrarne le copertine (punto 5). Non salviamo sul nostro server né i tuoi titoli né i suggerimenti, solo l’ora della richiesta per applicare un limite giornaliero (cancellata dopo due giorni) e il tuo consenso con data nel tuo account. I suggerimenti del giorno restano nel localStorage del browser. Anthropic non usa i dati dell’API per l’addestramento e cancella input e output entro 30 giorni, salvo violazioni delle sue regole d’uso: [protezione dei dati presso Anthropic](https://privacy.claude.com).
+
+Una lista di lettura può rivelare opinioni personali, religione o salute. Per questo la usiamo per i suggerimenti IA solo con il tuo consenso esplicito. Puoi revocarlo in qualsiasi momento nel menu dell’account («Disattiva i suggerimenti IA»). In seguito non vengono più trasmessi titoli e i suggerimenti su questo dispositivo vengono cancellati.
+
+**Protezione dei minori.** Lesenest non suggerisce mai libri i cui temi indicano contenuti erotici o sessualmente espliciti. Nei risultati di ricerca sono nascosti per impostazione predefinita; puoi mostrarli sul tuo dispositivo. I suggerimenti IA sono riservati alle persone dai 18 anni in su.
+
+## 8. Posizione (meteo attuale)
 
 Nella stanza 3D puoi mostrare il meteo attuale del luogo in cui ti trovi. Solo quando lo scegli e acconsenti, il tuo browser chiede il permesso di usare la tua posizione. Lesenest arrotonda le coordinate a circa 10 km e invia solo questi valori arrotondati, direttamente dal tuo browser, al servizio meteo Open-Meteo (OpenMeteo GmbH, Svizzera). Open-Meteo riceve anche il tuo indirizzo IP; i suoi log del server vengono cancellati dopo 90 giorni: [condizioni e protezione dei dati](https://open-meteo.com/en/terms). Non salviamo la tua posizione, né sul tuo dispositivo né nel tuo account. Salviamo solo che hai scelto il meteo attuale. Puoi tornare in qualsiasi momento a un meteo fisso e revocare il permesso nel tuo browser.
 
-## 8. Link a negozi e siti di lettura
+## 9. Link a negozi e siti di lettura
 
 L’app contiene link a Galaxus, Orell Füssli, Project Gutenberg e Internet Archive. La pagina del fornitore si apre solo quando clicchi un link, e si applica allora la sua informativa sulla privacy. Il titolo del libro o l’ISBN viene trasmesso al negozio come termine di ricerca.
 
-## 9. Cookie e memoria locale
+## 10. Cookie e memoria locale
 
-Lesenest non imposta cookie a fini di tracciamento o pubblicità. Nel localStorage del browser vengono salvati solo i dati necessari al funzionamento dell’app (biblioteca, impostazioni, accesso). Per questo non serve un banner dei cookie.
+Lesenest non imposta cookie a fini di tracciamento o pubblicità. Nel localStorage del browser vengono salvati solo i dati necessari al funzionamento dell’app (biblioteca, impostazioni, accesso, suggerimenti di libri). Per questo non serve un banner dei cookie.
 
-## 10. Comunicazione all’estero
+## 11. Comunicazione all’estero
 
-Cloudflare, Supabase, Anthropic, Internet Archive e Project Gutenberg hanno sede negli USA. I dati della tua biblioteca si trovano a Zurigo. Per alcuni servizi non si può tuttavia escludere un accesso dagli USA o un trattamento in quel paese. Ove necessario, la comunicazione si basa sullo Swiss-U.S. o EU-U.S. Data Privacy Framework o sulle clausole contrattuali tipo della Commissione europea, riconosciute dall’IFPDT. Le richieste che avvii tu stesso/a (ricerca, link) vengono comunicate per eseguire la tua richiesta.
+Cloudflare, Supabase, Anthropic, Internet Archive e Project Gutenberg hanno sede negli USA. I dati della tua biblioteca si trovano a Zurigo. Per alcuni servizi non si può tuttavia escludere un accesso dagli USA o un trattamento in quel paese. Ove necessario, la comunicazione si basa sullo Swiss-U.S. o EU-U.S. Data Privacy Framework o sulle clausole contrattuali tipo della Commissione europea, riconosciute dall’IFPDT. Le richieste che avvii tu stesso/a (ricerca, link) vengono comunicate per eseguire la tua richiesta. Per Anthropic, la comunicazione si basa sulle clausole contrattuali tipo della Commissione europea con gli adeguamenti per la Svizzera, previste nell’accordo sul trattamento dei dati di Anthropic.
 
-## 11. Basi giuridiche (RGPD)
+## 12. Basi giuridiche (RGPD)
 
-Per gli utenti dell’UE il trattamento si basa su: il contratto di utilizzo dell’app per account e sincronizzazione (art. 6 par. 1 lett. b RGPD) e il nostro legittimo interesse a un servizio sicuro e funzionante per hosting, log di sicurezza e richieste ai cataloghi (art. 6 par. 1 lett. f RGPD). Per la fotocamera, la posizione e il riconoscimento con IA vale il tuo consenso nel browser (art. 6 par. 1 lett. a RGPD), revocabile in qualsiasi momento.
+Per gli utenti dell’UE il trattamento si basa su: il contratto di utilizzo dell’app per account e sincronizzazione (art. 6 par. 1 lett. b RGPD) e il nostro legittimo interesse a un servizio sicuro e funzionante per hosting, log di sicurezza e richieste ai cataloghi (art. 6 par. 1 lett. f RGPD). Per la fotocamera, la posizione e il riconoscimento con IA vale il tuo consenso nel browser (art. 6 par. 1 lett. a RGPD), revocabile in qualsiasi momento. Per i suggerimenti IA vale il tuo consenso esplicito nella finestra informativa (art. 6 par. 1 lett. a e art. 9 par. 2 lett. a RGPD), che puoi revocare in qualsiasi momento nel menu dell’account.
 
-## 12. Durata di conservazione
+## 13. Durata di conservazione
 
 Conserviamo i dati dell’account e la biblioteca finché il tuo account esiste. I log tecnici presso Cloudflare e Supabase vengono cancellati automaticamente dopo breve tempo, secondo le regole di questi fornitori. I dati nel localStorage restano sul tuo dispositivo finché non li cancelli.
 
-## 13. I tuoi diritti
+## 14. I tuoi diritti
 
 Hai il diritto di accedere ai tuoi dati, di farli rettificare o cancellare e di riceverli in un formato comune. Puoi opporti al trattamento e revocare un consenso in qualsiasi momento. Per farlo, scrivi all’indirizzo del punto 1.
 
 Puoi inoltre presentare reclamo a un’autorità di controllo: in Svizzera all’[Incaricato federale della protezione dei dati e della trasparenza (IFPDT)](https://www.edoeb.admin.ch), nell’UE all’autorità del tuo paese di residenza.
 
-## 14. Modifiche
+## 15. Modifiche
 
 Adattiamo questa informativa quando cambiano l’app o il diritto. Vale la versione pubblicata qui.

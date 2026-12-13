@@ -1,0 +1,53 @@
+import { useTranslation } from 'react-i18next'
+import type { Library } from '../library/useLibrary'
+import type { SuggestionsState } from '../suggestions/useSuggestions'
+import type { Book } from '../types'
+import { Cover } from './Cover'
+
+interface Props {
+  suggestions: SuggestionsState
+  library: Library
+  onOpen: (book: Book) => void
+  onAdd: (book: Book) => void
+  /** Shown to signed-in readers with enough books who have not answered the AI offer yet. */
+  onOfferAi?: () => void
+}
+
+/** The «For you» row on the start page: suggestions with cover and «Add», AI reasons where switched on. */
+export function ForYou({ suggestions, library, onOpen, onAdd, onOfferAi }: Props) {
+  const { t } = useTranslation()
+  // A suggestion taken into the library leaves the row.
+  const items = suggestions.items.filter((s) => !library.has(s.book.id))
+  if (suggestions.status === 'error' && !items.length) return null
+
+  return (
+    <section className="book-row for-you" aria-busy={suggestions.status === 'loading'}>
+      <h2>{t('forYou.title')}</h2>
+      {suggestions.kind === 'classics' && <p className="muted for-you-hint">{t('forYou.classicsHint')}</p>}
+      {suggestions.ai === 'limit' && <p className="muted for-you-hint">{t('forYou.aiLimit')}</p>}
+      <div className="row-scroll">
+        {onOfferAi && (
+          <button type="button" className="for-you-offer" onClick={onOfferAi}>
+            <span className="for-you-offer-icon" aria-hidden="true">✨</span>
+            <strong>{t('forYou.offer.title')}</strong>
+            <span>{t('forYou.offer.text')}</span>
+          </button>
+        )}
+        {suggestions.status === 'loading' && !items.length
+          ? Array.from({ length: 5 }, (_, i) => <div key={i} className="for-you-item for-you-placeholder" aria-hidden="true"><div className="cover" /></div>)
+          : items.map(({ book, reason }) => (
+            <div key={book.id} className="for-you-item">
+              <button type="button" className="row-item" onClick={() => onOpen(book)} title={book.title}>
+                <Cover book={book} />
+                <span className="row-title">{book.title}</span>
+                <span className="row-author">{book.authors[0] ?? ''}</span>
+              </button>
+              {reason && <p className="for-you-reason">{reason}</p>}
+              <button type="button" className="primary for-you-add" onClick={() => onAdd(book)}>{t('book.add')}</button>
+            </div>
+          ))}
+      </div>
+      {suggestions.status === 'loading' && <p className="sr-only" role="status">{t('forYou.loading')}</p>}
+    </section>
+  )
+}

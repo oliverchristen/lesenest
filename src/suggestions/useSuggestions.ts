@@ -1,0 +1,177 @@
+import { useEffect, useMemo, useState } from 'react'
+import type { AiSuggestion } from '../backend/types'
+import type { Book, LibraryBook } from '../types'
+import { findSuggestedBook, suggestFromOpenLibrary, type Suggestions } from './openLibrary'
+import { PERSONAL_FROM, isUnsuitable, libraryFingerprint, tasteProfile, workKey } from './taste'
+
+export interface Suggestion {
+  book: Book
+  /** Why it fits, from the AI; missing for catalogue suggestions. */
+  reason?: string
+}
+
+export interface SuggestionsState {
+  status: 'loading' | 'ready' | 'error'
+  kind: Suggestions['kind'] | 'ai'
+  items: Suggestion[]
+  /** State of the AI round, when the reader switched it on. */
+  ai: 'off' | 'loading' | 'ready' | 'limit' | 'error'
+}
+
+export interface AiSource {
+  accountId: string
+  suggest: (books: { title: string; author: string }[], language: string) => Promise<AiSuggestion[]>
+}
+
+const CATALOGUE_KEY = 'lesenest/suggestions'
+const aiKey = (accountId: string) => `lesenest/suggestions-ai/${accountId}`
+/** Titles and authors sent to the AI: the newest books say most about current taste. */
+const AI_BOOKS = 150
+
+/** The local date, so a new day starts at the reader's midnight. */
+export function today(now = new Date()): string {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+}
+
+function read<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key)
+    return raw ? (JSON.parse(raw) as T) : null
+  } catch {
+    return null
+  }
+}
+
+function write(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // Storage full or blocked: the suggestions are simply worked out again next time.
+  }
+}
+
+interface CatalogueCache {
+  day: string
+  fingerprint: string
+  uiLanguage: string
+  result: Suggestions
+}
+
+interface AiCache {
+  day: string
+  uiLanguage: string
+  items: { book: Book; reason: string }[]
+}
+
+/** Forgets the AI suggestions kept on this device, for when the reader switches them off. */
+export function clearAiSuggestions(accountId: string) {
+  try {
+    localStorage.removeItem(aiKey(accountId))
+  } catch {
+    // Nothing kept.
+  }
+}
+
+/**
+ * The «For you» row: catalogue suggestions for everyone, worked out again when books come or go or a day passed;
+ * AI suggestions with reasons on top for readers who switched them on, asked for at most once a day.
+ */
+export function useSuggestions(books: LibraryBook[], uiLanguage: string, ai: AiSource | null): SuggestionsState {
+  const fingerprint = libraryFingerprint(books)
+  const day = today()
+  const catalogueKey = `${fingerprint}|${uiLanguage}|${day}`
+  // The books at the time the fingerprint last changed; status changes alone do not start a new round.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const snapshot = useMemo(() => books, [fingerprint])
+
+  // Results of finished rounds, each with the key it was worked out for.
+  const [catalogueDone, setCatalogueDone] = useState<{ key: string; result: Suggestions | null; failed?: boolean } | null>(null)
+  const cachedCatalogue = useMemo(() => {
+    const cached = read<CatalogueCache>(CATALOGUE_KEY)
+    return { cached, fresh: Boolean(cached && `${cached.fingerprint}|${cached.uiLanguage}|${cached.day}` === catalogueKey) }
+  }, [catalogueKey])
+
+  useEffect(() => {
+    if (cachedCatalogue.fresh) return
+    const controller = new AbortController()
+    suggestFromOpenLibrary(snapshot, uiLanguage, controller.signal)
+      .then((result) => {
+        write(CATALOGUE_KEY, { day, fingerprint, uiLanguage, result } satisfies CatalogueCache)
+        setCatalogueDone({ key: catalogueKey, result })
+      })
+      .catch((error: unknown) => {
+        if ((error as Error).name !== 'AbortError') setCatalogueDone({ key: catalogueKey, result: null, failed: true })
+      })
+    return () => controller.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [catalogueKey])
+
+  const accountId = ai?.accountId
+  const suggest = ai?.suggest
+  const enoughBooks = snapshot.length >= PERSONAL_FROM
+  const aiKeyNow = accountId && suggest && enoughBooks ? `${accountId}|${uiLanguage}|${day}` : null
+  const [aiDone, setAiDone] = useState<{ key: string; items: { book: Book; reason: string }[]; status: 'ready' | 'limit' | 'error' } | null>(null)
+  const cachedAi = useMemo(() => {
+    if (!aiKeyNow || !accountId) return { cached: null, fresh: false }
+    const cached = read<AiCache>(aiKey(accountId))
+    return { cached, fresh: Boolean(cached && cached.day === day && cached.uiLanguage === uiLanguage) }
+  }, [aiKeyNow, accountId, day, uiLanguage])
+
+  useEffect(() => {
+    if (!aiKeyNow || !accountId || !suggest || cachedAi.fresh) return
+    const controller = new AbortController()
+    const newest = [...snapshot].sort((a, b) => b.addedAt.localeCompare(a.addedAt)).slice(0, AI_BOOKS)
+    const language = tasteProfile(snapshot, uiLanguage).language
+    suggest(newest.map((b) => ({ title: b.title, author: b.authors[0] ?? '' })), uiLanguage)
+      .then(async (suggestions) => {
+        // Each suggestion is looked up in the catalogue for its cover; ones not found are left out.
+        const found = await Promise.all(suggestions.map(async (s) => {
+          const book = await findSuggestedBook(s.title, s.author, language, controller.signal).catch(() => null)
+          return book && !isUnsuitable(book) ? { book, reason: s.reason } : null
+        }))
+        const seen = new Set(snapshot.map(workKey))
+        const items = found.filter((f): f is { book: Book; reason: string } => {
+          if (!f || seen.has(workKey(f.book))) return false
+          seen.add(workKey(f.book))
+          return true
+        })
+        if (controller.signal.aborted) return
+        write(aiKey(accountId), { day, uiLanguage, items } satisfies AiCache)
+        setAiDone({ key: aiKeyNow, items, status: 'ready' })
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return
+        const reason = (error as { reason?: string }).reason
+        setAiDone({ key: aiKeyNow, items: [], status: reason === 'limit' ? 'limit' : 'error' })
+      })
+    return () => controller.abort()
+    // A new round only on a new day or language, not for every added book: each round costs money.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aiKeyNow])
+
+  // What to show now: a finished round for the current key, the cache, or the last result while loading.
+  const catalogueResult = catalogueDone?.key === catalogueKey ? catalogueDone.result : cachedCatalogue.cached?.result ?? catalogueDone?.result ?? null
+  const catalogueStatus = cachedCatalogue.fresh ? 'ready' : catalogueDone?.key === catalogueKey ? (catalogueDone.failed ? 'error' : 'ready') : 'loading'
+  let aiStatus: SuggestionsState['ai'] = 'off'
+  let aiItems: { book: Book; reason: string }[] = []
+  if (aiKeyNow) {
+    if (aiDone?.key === aiKeyNow) {
+      aiStatus = aiDone.status
+      aiItems = aiDone.items.length ? aiDone.items : cachedAi.cached?.items ?? []
+    } else if (cachedAi.fresh) {
+      aiStatus = 'ready'
+      aiItems = cachedAi.cached?.items ?? []
+    } else {
+      aiStatus = 'loading'
+      aiItems = cachedAi.cached?.items ?? []
+    }
+  }
+
+  const useAi = aiItems.length >= 4
+  return {
+    status: useAi ? 'ready' : catalogueStatus === 'error' && catalogueResult ? 'ready' : catalogueStatus,
+    kind: useAi ? 'ai' : catalogueResult?.kind ?? (enoughBooks ? 'personal' : 'classics'),
+    items: useAi ? aiItems : (catalogueResult?.books ?? []).map((book) => ({ book })),
+    ai: aiStatus,
+  }
+}

@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 12 December 2026
+Last updated: 13 December 2026
 
 Lesenest is a web app for finding books and keeping your own library. We process as little personal data as possible: there is no advertising, no tracking, no analytics and no marketing cookies.
 
@@ -39,7 +39,7 @@ We process:
 
 **Access protection:** Every entry in the database is linked to your account. The database only allows access when signed in with your account.
 
-**Deletion:** You can delete your account yourself at any time (account menu → “Delete account”). Your email address, your account and all entries in your library are then deleted immediately and for good. Technical logs disappear when their retention period ends (section 12). You can also write to us (see section 1).
+**Deletion:** You can delete your account yourself at any time (account menu → “Delete account”). Your email address, your account and all entries in your library are then deleted immediately and for good. Technical logs disappear when their retention period ends (section 13). You can also write to us (see section 1).
 
 More information: [Supabase privacy policy](https://supabase.com/privacy)
 
@@ -61,36 +61,46 @@ Cover recognition also runs entirely on your device: a photo of the front cover 
 
 If on-device recognition finds no title, you can use AI recognition when signed in, after being asked. Only then is the (downscaled) photo sent through our Supabase function to the API of Anthropic (Anthropic PBC, USA), which returns title and author. We do not store the photo, only the time of the request to enforce a daily limit (deleted after two days). Anthropic does not use API data for training and deletes inputs and outputs within 30 days: [Anthropic privacy](https://privacy.claude.com).
 
-## 7. Location (current weather)
+## 7. Book suggestions
+
+**Suggestions from the catalogue.** On the start page, Lesenest shows books that match your library under “For you”. To do so, the app analyses your library in your browser and sends only a few author names and subjects as ordinary search requests directly to Open Library (Internet Archive, USA), as with a search (section 5). No account, no identifier and no details about you are transmitted. If you have fewer than three books, the row shows popular classics that are free to read. The suggestions are cached in your browser's localStorage.
+
+**AI suggestions (optional).** When signed in, you can switch on more personal suggestions with a short reason. They stay off until you expressly agree in the notice window and confirm that you are at least 18 years old. The app then sends the titles and authors of your library (the 150 newest books), at most once a day, through our Supabase function to the API of Anthropic (Anthropic PBC, USA), which returns suggestions with reasons. Your name, your email address and your account ID are not transmitted to Anthropic. Your browser then looks up the suggested titles at Open Library to show their covers (section 5). We store neither your titles nor the suggestions on our server, only the time of the request to enforce a daily limit (deleted after two days), and your consent with its date in your account. The day's suggestions are kept in your browser's localStorage. Anthropic does not use API data for training and deletes inputs and outputs within 30 days, except where its usage policy has been violated: [Privacy at Anthropic](https://privacy.claude.com).
+
+A reading list can reveal personal views, religion or health. That is why we use it for AI suggestions only with your express consent. You can withdraw it at any time in the account menu (“Switch off AI suggestions”). After that, no more titles are transmitted, and the suggestions on this device are deleted.
+
+**Youth protection.** Lesenest never suggests books whose subjects point to erotic or sexually explicit content. In search results they are hidden by default; you can show them on your device. AI suggestions are only for people aged 18 or over.
+
+## 8. Location (current weather)
 
 In the 3D room you can show the current weather where you are. Only when you choose this and agree does your browser ask for permission to use your location. Lesenest rounds the coordinates to about 10 km and sends only these rounded values directly from your browser to the weather service Open-Meteo (OpenMeteo GmbH, Switzerland). Open-Meteo also receives your IP address; its server logs are deleted after 90 days: [terms and privacy](https://open-meteo.com/en/terms). We do not store your location, neither on your device nor in your account. We only store that you chose the current weather. You can switch back to a fixed weather at any time and withdraw the permission in your browser.
 
-## 8. Links to shops and reading sites
+## 9. Links to shops and reading sites
 
 The app contains links to Galaxus, Orell Füssli, Project Gutenberg and the Internet Archive. The provider's page only opens when you click a link, and its privacy policy then applies. The book title or ISBN is passed to the shop as a search term.
 
-## 9. Cookies and local storage
+## 10. Cookies and local storage
 
-Lesenest does not set cookies for tracking or advertising. Only data needed for the app to work is kept in your browser's localStorage (library, settings, sign-in). A cookie banner is therefore not needed.
+Lesenest does not set cookies for tracking or advertising. Only data needed for the app to work is kept in your browser's localStorage (library, settings, sign-in, book suggestions). A cookie banner is therefore not needed.
 
-## 10. Disclosure abroad
+## 11. Disclosure abroad
 
-Cloudflare, Supabase, Anthropic, Internet Archive and Project Gutenberg are based in the USA. Your library data is stored in Zurich. For some services, however, access from or processing in the USA cannot be ruled out. Where necessary, the disclosure relies on the Swiss-U.S. or EU-U.S. Data Privacy Framework or on the European Commission's standard contractual clauses, which are recognised by the FDPIC. Requests you trigger yourself (search, links) are disclosed to fulfil your request.
+Cloudflare, Supabase, Anthropic, Internet Archive and Project Gutenberg are based in the USA. Your library data is stored in Zurich. For some services, however, access from or processing in the USA cannot be ruled out. Where necessary, the disclosure relies on the Swiss-U.S. or EU-U.S. Data Privacy Framework or on the European Commission's standard contractual clauses, which are recognised by the FDPIC. Requests you trigger yourself (search, links) are disclosed to fulfil your request. For Anthropic, the disclosure relies on the European Commission's standard contractual clauses with the adaptations for Switzerland, as provided in Anthropic's data processing addendum.
 
-## 11. Legal bases (GDPR)
+## 12. Legal bases (GDPR)
 
-For users in the EU, we base processing on: the contract for using the app for accounts and sync (Art. 6(1)(b) GDPR), and our legitimate interest in a secure and working service for hosting, security logs and catalogue requests (Art. 6(1)(f) GDPR). For the camera, your location and AI recognition, your consent in the browser applies (Art. 6(1)(a) GDPR), which you can withdraw at any time.
+For users in the EU, we base processing on: the contract for using the app for accounts and sync (Art. 6(1)(b) GDPR), and our legitimate interest in a secure and working service for hosting, security logs and catalogue requests (Art. 6(1)(f) GDPR). For the camera, your location and AI recognition, your consent in the browser applies (Art. 6(1)(a) GDPR), which you can withdraw at any time. For AI suggestions, your express consent in the notice window applies (Art. 6(1)(a) and Art. 9(2)(a) GDPR), which you can withdraw at any time in the account menu.
 
-## 12. Retention
+## 13. Retention
 
 We keep account data and your library as long as your account exists. Technical logs at Cloudflare and Supabase are deleted automatically after a short period, according to these providers' rules. Data in localStorage stays on your device until you delete it.
 
-## 13. Your rights
+## 14. Your rights
 
 You have the right to access your data, to have it corrected or deleted, and to receive it in a common format. You can object to processing and withdraw consent at any time. To do so, write to the address in section 1.
 
 You can also lodge a complaint with a supervisory authority: in Switzerland the [Federal Data Protection and Information Commissioner (FDPIC)](https://www.edoeb.admin.ch), in the EU the authority of your country of residence.
 
-## 14. Changes
+## 15. Changes
 
 We update this policy when the app or the law changes. The version published here applies.

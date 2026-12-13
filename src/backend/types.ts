@@ -12,9 +12,34 @@ export class CoverError extends Error {
   }
 }
 
+/** A book the AI suggests, with one sentence on why it fits, in the UI language. */
+export interface AiSuggestion {
+  title: string
+  author: string
+  reason: string
+}
+
+/** Why the AI could not suggest books: not signed in, no consent given, daily limit reached, or the service is failing. */
+export class SuggestionError extends Error {
+  readonly reason: 'signin' | 'consent' | 'limit' | 'unavailable'
+  constructor(reason: 'signin' | 'consent' | 'limit' | 'unavailable') {
+    super(reason)
+    this.reason = reason
+  }
+}
+
+/** The reader's answer to the offer of AI suggestions, with the date it was given. */
+export interface AiSuggestionChoice {
+  /** When the reader switched AI suggestions on and confirmed being 18 or older; missing while off. */
+  consentedAt?: string
+  /** When the reader said «No thanks», so the offer is not shown again. */
+  declinedAt?: string
+}
+
 export interface Account {
   id: string
   email?: string
+  aiSuggestions?: AiSuggestionChoice
 }
 
 /**
@@ -35,4 +60,11 @@ export interface Backend {
   library(account: Account): RemoteLibrary
   /** Reads title and author from a cover photo (base64 JPEG) with an AI service. Signed-in users only. */
   readCover(jpegBase64: string): Promise<CoverResult>
+  /**
+   * Stores the reader's choice about AI suggestions in the account: 'on' (consent, 18 or older, dated),
+   * 'off' (consent withdrawn) or 'declined' (offer turned down).
+   */
+  setAiSuggestions(choice: 'on' | 'off' | 'declined'): Promise<void>
+  /** Suggests books matching the given library with an AI service. Signed-in users who switched it on only. */
+  suggestBooks(books: { title: string; author: string }[], language: string): Promise<AiSuggestion[]>
 }

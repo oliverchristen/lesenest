@@ -31,7 +31,14 @@
     "resultCount_other": "{{count}} cudeschs",
     "reset": "Enavos al cumenzament",
     "otherLanguages": "Nagins resultats per {{language}}, ma {{count}} en autras linguas.",
-    "showAllLanguages": "Tschertgar en tut las linguas"
+    "showAllLanguages": "Tschertgar en tut las linguas",
+    "youthFilter": {
+      "hidden_one": "In cudesch per creschids è zuppà.",
+      "hidden_other": "{{count}} cudeschs per creschids èn zuppads.",
+      "show": "Tuttina mussar",
+      "off": "Il filter da protecziun da la giuventetgna è deactivà.",
+      "switchOn": "Puspè activar"
+    }
   },
   "languages": {
     "ger": "Tudestg",
@@ -220,6 +227,34 @@
     "room": {
       "title": "Tia biblioteca en 3D",
       "text": "Sut «Biblioteca» spassegias ti tras tia sala da lectura. Tutga in cudesch per l'avrir e legia el cun calm a la maisa. Emprova quai gist cun in exempel."
+    }
+  },
+  "forYou": {
+    "title": "Per tai",
+    "loading": "Tschertg propostas …",
+    "classicsHint": "Classichers populars, da leger gratuitamain. Agiunta cudeschs, lura vegnan las propostas persunalas.",
+    "aiLimit": "Las propostas da la IA èn consumadas per oz. Qua vesas propostas dal catalog.",
+    "offer": {
+      "title": "Propostas pli persunalas cun IA?",
+      "text": "Cun ina curta motivaziun, pertge ch’in cudesch ta cunvegn."
+    },
+    "consent": {
+      "title": "Propostas cun IA",
+      "what": "Ina giada al di ta propona ina IA (Claude dad Anthropic) cudeschs che correspundan a tia biblioteca e di curt pertge.",
+      "data": "Per quai van ils titels e auturs da tes cudeschs ad Anthropic (USA), senza tes num e tia adressa dad e-mail. Anthropic n’als dovra betg per il trenament. Nus n’als memorisain betg.",
+      "more": "Dapli en la",
+      "adult": "Jau hai almain 18 onns.",
+      "accept": "Activar",
+      "decline": "Na, grazia",
+      "failed": "Quai n’ha betg funcziunà. Emprova anc ina giada, per plaschair."
+    },
+    "settings": {
+      "title": "Propostas da la IA:",
+      "on": "activadas",
+      "off": "deactivadas",
+      "switchOn": "Activar las propostas da la IA …",
+      "switchOff": "Deactivar las propostas da la IA",
+      "failed": "Quai n’ha betg funcziunà. Emprova anc ina giada, per plaschair."
     }
   }
 }

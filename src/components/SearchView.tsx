@@ -15,6 +15,9 @@ import { IsbnScanner } from './IsbnScanner'
 import { toIsbn13 } from '../scanner/isbn'
 import type { CoverResult } from '../backend/types'
 import { AUTO_SEARCH_DELAY_MS, shouldAutoSearch } from '../search/autoSearch'
+import type { SuggestionsState } from '../suggestions/useSuggestions'
+import { ForYou } from './ForYou'
+import { applyYouthFilter, saveYouthFilter, youthFilterOn } from '../search/youthFilter'
 
 const FIELDS: SearchField[] = ['all', 'title', 'author', 'genre']
 const LANGUAGES: LanguageFilter[] = ['ger', 'eng', 'fre', 'ita', 'any']
@@ -33,9 +36,13 @@ interface Props {
   readCoverWithAi?: (jpegBase64: string) => Promise<CoverResult>
   /** A search to run when the page opens, as in the welcome tour's demo. */
   initialQuery?: string | null
+  /** The «For you» row on the start page. */
+  suggestions?: SuggestionsState
+  /** Opens the offer of AI suggestions; only while it is unanswered. */
+  onOfferAi?: () => void
 }
 
-export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQuery }: Props) {
+export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQuery, suggestions, onOfferAi }: Props) {
   const { t, i18n } = useTranslation()
   const [text, setText] = useState(initialQuery ?? '')
   const [field, setField] = useState<SearchField>('all')
@@ -47,6 +54,12 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
   const [lastParams, setLastParams] = useState<SearchParams | null>(demoParams)
   const abortRef = useRef<AbortController | null>(null)
   const [scanning, setScanning] = useState(false)
+  // Child protection: results with adult subjects are hidden unless the reader switched this off.
+  const [youthFilter, setYouthFilter] = useState(youthFilterOn)
+  const changeYouthFilter = (on: boolean) => {
+    saveYouthFilter(on)
+    setYouthFilter(on)
+  }
   const typingTimer = useRef<number | undefined>(undefined)
   const stopTypingTimer = () => window.clearTimeout(typingTimer.current)
   useEffect(() => stopTypingTimer, [])
@@ -221,6 +234,7 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
       <div ref={resultsRef} className="results-anchor" />
       {state.kind === 'idle' && (
         <div className="start">
+          {suggestions && <ForYou suggestions={suggestions} library={library} onOpen={onOpen} onAdd={add} onOfferAi={onOfferAi} />}
           <section className="genres">
             <h2>{t('search.genres')}</h2>
             <div className="genre-tiles">
@@ -243,10 +257,12 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
           <button type="button" className="chip" onClick={reset}>← {t('search.reset')}</button>
         </div>
       )}
-      {state.kind === 'done' && (
+      {state.kind === 'done' && (() => {
+        const { books, hidden } = applyYouthFilter(state.books, youthFilter)
+        return (
         <>
           <div className="result-head">
-            <p className="status-line">{state.books.length ? t('search.resultCount', { count: state.books.length }) : t('search.empty')}</p>
+            <p className="status-line">{books.length ? t('search.resultCount', { count: books.length }) : t('search.empty')}</p>
             <button type="button" className="chip" onClick={reset}>← {t('search.reset')}</button>
           </div>
           {state.otherLanguages ? (
@@ -255,8 +271,20 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
               <button type="button" className="primary" onClick={() => changeLanguage('any')}>{t('search.showAllLanguages')}</button>
             </div>
           ) : null}
+          {hidden > 0 && (
+            <p className="muted youth-filter-note">
+              {t('search.youthFilter.hidden', { count: hidden })}{' '}
+              <button type="button" className="link" onClick={() => changeYouthFilter(false)}>{t('search.youthFilter.show')}</button>
+            </p>
+          )}
+          {!youthFilter && (
+            <p className="muted youth-filter-note">
+              {t('search.youthFilter.off')}{' '}
+              <button type="button" className="link" onClick={() => changeYouthFilter(true)}>{t('search.youthFilter.switchOn')}</button>
+            </p>
+          )}
           <ul className="results">
-            {state.books.map((book) => {
+            {books.map((book) => {
               const inLibrary = library.has(book.id)
               return (
                 <li key={book.id} className="result">
@@ -280,7 +308,8 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
             })}
           </ul>
         </>
-      )}
+        )
+      })()}
     </section>
   )
 }

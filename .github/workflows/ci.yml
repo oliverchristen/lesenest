@@ -112,4 +112,4 @@ jobs:
           rm -f "$RUNNER_TEMP/functions.env"
       - if: steps.settings.outputs.ready == 'true'
         name: Deploy Edge Functions
-        run: npx --yes supabase@2 functions deploy read-cover --project-ref "${{ steps.settings.outputs.ref }}" --use-api
+        run: npx --yes supabase@2 functions deploy read-cover suggest-books --project-ref "${{ steps.settings.outputs.ref }}" --use-api

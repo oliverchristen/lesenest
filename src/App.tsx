@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAccount } from './backend/useAccount'
 import { AccountMenu } from './components/AccountMenu'
+import { AiConsentDialog } from './components/AiConsentDialog'
 import { BookDetail } from './components/BookDetail'
 import { PrivacyPolicy } from './components/PrivacyPolicy'
 import { LibraryView } from './components/LibraryView'
@@ -13,6 +14,8 @@ import { markIntroSeen, shouldShowIntro } from './onboarding/firstRun'
 import { appUrl, canShareApp, shareApp } from './ui/share'
 import { routeFromHash, type Route, type View } from './navigation/routes'
 import type { Book } from './types'
+import { PERSONAL_FROM } from './suggestions/taste'
+import { clearAiSuggestions, useSuggestions } from './suggestions/useSuggestions'
 
 function currentRoute(): Route {
   const { route, canonical } = routeFromHash(window.location.hash)
@@ -25,6 +28,28 @@ export default function App() {
   const { backend, account } = useAccount()
   const remote = useMemo(() => (backend && account ? { accountId: account.id, library: backend.library(account) } : null), [backend, account])
   const library = useLibrary(remote)
+
+  // «For you»: catalogue suggestions for everyone, AI suggestions for signed-in adults who switched them on.
+  const aiOn = Boolean(account?.aiSuggestions?.consentedAt)
+  const aiSource = useMemo(
+    () => (backend && account && aiOn ? { accountId: account.id, suggest: backend.suggestBooks.bind(backend) } : null),
+    [backend, account, aiOn],
+  )
+  const suggestions = useSuggestions(library.books, i18n.language, aiSource)
+  const [aiConsentOpen, setAiConsentOpen] = useState(false)
+  // Hides the offer at once; the account confirms the answer a moment later.
+  const [aiAnswered, setAiAnswered] = useState(false)
+  const offerAi = backend && account && !aiOn && !aiAnswered && !account.aiSuggestions?.declinedAt && library.books.length >= PERSONAL_FROM
+  const declineAi = () => {
+    setAiAnswered(true)
+    setAiConsentOpen(false)
+    backend?.setAiSuggestions('declined').catch(() => {})
+  }
+  const switchAiOff = async () => {
+    if (!backend || !account) return
+    await backend.setAiSuggestions('off')
+    clearAiSuggestions(account.id)
+  }
 
   // Sign-in emails follow the language the app was last used in.
   useEffect(() => {
@@ -134,7 +159,7 @@ export default function App() {
             </svg>
           </button>
         )}
-        {backend && <AccountMenu backend={backend} account={account} syncStatus={library.syncStatus} onRetry={library.retrySync} />}
+        {backend && <AccountMenu backend={backend} account={account} syncStatus={library.syncStatus} onRetry={library.retrySync} aiSuggestionsOn={aiOn} onAiSuggestionsOn={() => setAiConsentOpen(true)} onAiSuggestionsOff={switchAiOff} />}
         </div>
       </header>
 
@@ -142,7 +167,7 @@ export default function App() {
         {route === 'privacy'
           ? <PrivacyPolicy onClose={() => navigate(lastView)} />
           : view === 'discover'
-            ? <SearchView key={homeVisits} initialQuery={demoQuery} library={library} onOpen={setOpenBook} onAdded={setToast} readCoverWithAi={backend && account ? (image) => backend.readCover(image) : undefined} />
+            ? <SearchView key={homeVisits} initialQuery={demoQuery} library={library} onOpen={setOpenBook} onAdded={setToast} readCoverWithAi={backend && account ? (image) => backend.readCover(image) : undefined} suggestions={suggestions} onOfferAi={offerAi ? () => setAiConsentOpen(true) : undefined} />
             : <LibraryView library={library} onOpen={setOpenBook} onLeave={() => navigate('discover')} />}
       </main>
 
@@ -162,6 +187,17 @@ export default function App() {
       </nav>
 
       {openBook && <BookDetail book={openBook} library={library} onClose={() => setOpenBook(null)} onAdded={setToast} />}
+      {aiConsentOpen && backend && account && (
+        <AiConsentDialog
+          onAccept={async () => {
+            await backend.setAiSuggestions('on')
+            setAiAnswered(true)
+            setAiConsentOpen(false)
+          }}
+          onDecline={declineAi}
+          onClose={() => setAiConsentOpen(false)}
+        />
+      )}
       {introOpen && <Welcome onClose={closeIntro} onDemo={startDemo} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>

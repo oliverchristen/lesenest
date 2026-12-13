@@ -31,7 +31,14 @@
     "resultCount_other": "{{count}} libri",
     "reset": "Torna all'inizio",
     "otherLanguages": "Nessun risultato in {{language}}, ma {{count}} in altre lingue.",
-    "showAllLanguages": "Cerca in tutte le lingue"
+    "showAllLanguages": "Cerca in tutte le lingue",
+    "youthFilter": {
+      "hidden_one": "Un libro per adulti è nascosto.",
+      "hidden_other": "{{count}} libri per adulti sono nascosti.",
+      "show": "Mostra comunque",
+      "off": "Il filtro di protezione dei minori è disattivato.",
+      "switchOn": "Riattivalo"
+    }
   },
   "languages": {
     "ger": "Tedesco",
@@ -220,6 +227,34 @@
     "room": {
       "title": "La tua biblioteca in 3D",
       "text": "In «Biblioteca» passeggi nella tua sala di lettura. Tocca un libro per aprirlo e leggilo comodamente al tavolo. Provalo subito con un esempio."
+    }
+  },
+  "forYou": {
+    "title": "Per te",
+    "loading": "Cerco suggerimenti …",
+    "classicsHint": "Classici amati, da leggere gratis. Aggiungi libri e i suggerimenti diventeranno personali.",
+    "aiLimit": "I suggerimenti IA per oggi sono esauriti. Ecco suggerimenti dal catalogo.",
+    "offer": {
+      "title": "Suggerimenti più personali con l’IA?",
+      "text": "Con una breve spiegazione del perché un libro fa per te."
+    },
+    "consent": {
+      "title": "Suggerimenti con l’IA",
+      "what": "Una volta al giorno un’IA (Claude di Anthropic) ti suggerisce libri adatti alla tua biblioteca e spiega brevemente perché.",
+      "data": "Per farlo, i titoli e gli autori dei tuoi libri vengono inviati ad Anthropic (USA), senza il tuo nome né il tuo indirizzo e-mail. Anthropic non li usa per l’addestramento. Noi non li salviamo.",
+      "more": "Maggiori dettagli nella",
+      "adult": "Ho almeno 18 anni.",
+      "accept": "Attiva",
+      "decline": "No, grazie",
+      "failed": "Non ha funzionato. Riprova, per favore."
+    },
+    "settings": {
+      "title": "Suggerimenti IA:",
+      "on": "attivi",
+      "off": "disattivati",
+      "switchOn": "Attiva i suggerimenti IA …",
+      "switchOff": "Disattiva i suggerimenti IA",
+      "failed": "Non ha funzionato. Riprova, per favore."
     }
   }
 }
