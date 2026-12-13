@@ -467,6 +467,16 @@
       "gallery": "eine Wendeltreppe zur Galerie"
     }
   },
+  "eggs": {
+    "birthday_one": "Heute vor einem Jahr ist dieses Buch bei dir eingezogen. Alles Gute zum Geburtstag! 🎂",
+    "birthday_other": "Heute vor {{count}} Jahren ist dieses Buch bei dir eingezogen. Alles Gute zum Geburtstag! 🎂",
+    "chronicle": {
+      "label": "Ein ganz besonderes Buch",
+      "title": "Die Chronik des Lesenests",
+      "author": "aufgeschrieben von der Katze am Fenster",
+      "text": "Es war einmal ein Wunsch: eine Bibliothek im Browser, in der man Bücher findet, sammelt und liest. Aus dem Wunsch wurde ein Chalet mit knisterndem Kamin, Regalen, die nie aufhören, und Schnee vor dem Fenster. Oli hat es sich ausgedacht, Claude hat Zeile für Zeile mitgebaut, und ich habe vom Fenstersims aus zugeschaut und die besten Ideen gehabt. Miau."
+    }
+  },
   "install": {
     "title": "Lesenest auf den Home-Bildschirm holen?",
     "text": "Dann öffnet es sich wie eine App, im ganzen Bildschirm und auch ohne Internet.",

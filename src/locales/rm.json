@@ -468,6 +468,16 @@
       "gallery": "ina stgala a lumaga a la galleria"
     }
   },
+  "eggs": {
+    "birthday_one": "Oz avant in onn è quest cudesch vegnì tar tai. Tut il bun per il anniversari! 🎂",
+    "birthday_other": "Oz avant {{count}} onns è quest cudesch vegnì tar tai. Tut il bun per il anniversari! 🎂",
+    "chronicle": {
+      "label": "In cudesch fitg special",
+      "title": "La cronica da Lesenest",
+      "author": "scritta dal giat sin il bancal da la fanestra",
+      "text": "I era ina giada in giavisch: ina biblioteca en il navigatur, nua ch'ins chatta, rimna e legia cudeschs. Ord il giavisch è daventà in chalet cun in fieu che scruscha, curuns che na finan mai e naiv davant la fanestra. Oli ha inventà quai, Claude l'ha construì lingia per lingia, ed jau hai guardà tut dal bancal da la fanestra ed hai gì las meglras ideas. Miau."
+    }
+  },
   "install": {
     "title": "Metter Lesenest sin il visur da partenza?",
     "text": "Lura s'avra el sco ina app, sin l'entir visur ed era senza internet.",

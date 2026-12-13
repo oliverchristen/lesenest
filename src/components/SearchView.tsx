@@ -19,6 +19,8 @@ import { AUTO_SEARCH_DELAY_MS, shouldAutoSearch } from '../search/autoSearch'
 import type { SuggestionsState } from '../suggestions/useSuggestions'
 import { ForYou } from './ForYou'
 import { applyYouthFilter, saveYouthFilter, youthFilterOn } from '../search/youthFilter'
+import { searchEgg } from '../eggs/eggs'
+import { Chronicle, FondueDrips } from './SearchEggs'
 
 const FIELDS: SearchField[] = ['all', 'title', 'author', 'genre']
 const LANGUAGES: LanguageFilter[] = ['ger', 'eng', 'fre', 'ita', 'any']
@@ -171,6 +173,8 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
     run({ text: GENRE_SEARCH_SUBJECT[category], field: 'genre', freeOnly, language })
   }
 
+  const egg = lastParams && lastParams.field !== 'isbn' ? searchEgg(lastParams.text) : null
+
   const add = (book: Book) => {
     const shelf = library.addBook(book)
     onAdded(shelf ? t('book.addedToShelf', { shelf: shelfLabel(shelf, t) }) : t('book.addedUnsorted'))
@@ -270,6 +274,8 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
         </div>
       )}
       {state.kind === 'loading' && <p className="status-line">{t('search.loading')}</p>}
+      {/* Hidden surprises for a few search words; they show even when the catalogues are out of reach. */}
+      {egg && state.kind !== 'loading' && state.kind !== 'idle' && (egg === 'lesenest' ? <Chronicle /> : <FondueDrips key={lastParams?.text} />)}
       {state.kind === 'error' && (
         <div className="result-head">
           <p className="status-line error">{t('search.error')}</p>

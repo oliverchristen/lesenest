@@ -468,6 +468,16 @@
       "gallery": "una scala a chiocciola verso la galleria"
     }
   },
+  "eggs": {
+    "birthday_one": "Un anno fa, proprio oggi, questo libro è arrivato da te. Buon compleanno! 🎂",
+    "birthday_other": "{{count}} anni fa, proprio oggi, questo libro è arrivato da te. Buon compleanno! 🎂",
+    "chronicle": {
+      "label": "Un libro molto speciale",
+      "title": "La cronaca di Lesenest",
+      "author": "scritta dal gatto sul davanzale",
+      "text": "C'era una volta un desiderio: una biblioteca nel browser per trovare, raccogliere e leggere libri. Il desiderio è diventato uno chalet con un fuoco scoppiettante, scaffali che non finiscono mai e la neve fuori dalla finestra. Oli l'ha immaginato, Claude l'ha costruito riga dopo riga, e io ho guardato tutto dal davanzale e ho avuto le idee migliori. Miao."
+    }
+  },
   "install": {
     "title": "Mettere Lesenest nella schermata Home?",
     "text": "Così si apre come un'app, a schermo intero e anche senza internet.",
