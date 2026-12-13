@@ -204,6 +204,7 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
             run({ text: isbn, field: 'isbn', freeOnly: false, language })
           }}
           readCoverWithAi={readCoverWithAi}
+          hasResults={async (query) => (await searchBooks({ text: query, field: 'all', freeOnly: false, language: 'any' })).length > 0}
           onCover={(query) => {
             setScanning(false)
             setText(query)

@@ -9,6 +9,8 @@ interface Props {
   onFound: (isbn: string) => void
   /** Title and author read from a photo of the front cover. */
   onCover: (query: string) => void
+  /** True when a search for the query finds at least one book; checks a cover reading before it is used. */
+  hasResults?: (query: string) => Promise<boolean>
   /** Reads a cover with the AI fallback; missing without an account. */
   readCoverWithAi?: (jpegBase64: string) => Promise<CoverResult>
   onClose: () => void
@@ -20,7 +22,7 @@ type Status = 'starting' | 'scanning' | 'denied' | 'unavailable'
  * Reads the ISBN barcode on the back of a book from the camera.
  * Without a barcode, the front cover can be read instead; that runs on the device.
  */
-export function IsbnScanner({ onFound, onCover, readCoverWithAi, onClose }: Props) {
+export function IsbnScanner({ onFound, onCover, hasResults, readCoverWithAi, onClose }: Props) {
   const { t, i18n } = useTranslation()
   const [cover, setCover] = useState<'idle' | 'reading' | 'nothing' | 'unsure' | 'ai' | 'aiNothing' | 'aiLimit' | 'aiUnavailable'>('idle')
   const [coverText, setCoverText] = useState('')
@@ -107,7 +109,9 @@ export function IsbnScanner({ onFound, onCover, readCoverWithAi, onClose }: Prop
       setCoverText(reading.text)
       setCoverGuess(reading.query)
       // Only a clearly read title is searched right away: a guess from drawn lettering would search for nonsense.
-      if (reading.query && reading.sure) onCover(reading.query)
+      // A reading that finds no book at all was misread: offer the AI instead of an empty result list.
+      const sure = reading.query && reading.sure && (await (hasResults?.(reading.query) ?? Promise.resolve(true)).catch(() => true))
+      if (sure) onCover(reading.query)
       else setCover(reading.query ? 'unsure' : 'nothing')
     } catch {
       setCoverText('')

@@ -58,4 +58,12 @@ describe('coverQueryIsSure', () => {
     expect(coverQueryIsSure([line('Hooky Ma', 120, 200, 55)])).toBe(false)
     expect(coverQueryIsSure([])).toBe(false)
   })
+
+  it('does not trust a line read in scraps', () => {
+    expect(coverQueryIsSure([line('cl n Ill chen bis zum Plat', 90, 500, 80)])).toBe(false)
+    expect(coverQueryIsSure([line('Das Witzebuch', 100, 400, 85), line('Lachen bis zum Platzen', 70, 500, 82)])).toBe(true)
+    expect(coverQueryIsSure([line('Es war einmal', 100, 400, 85)])).toBe(true)
+    expect(coverQueryIsSure([line('All Quiet on the Western Front', 100, 400, 85)])).toBe(true)
+    expect(coverQueryIsSure([line('A Man Called Ove', 100, 400, 85)])).toBe(true)
+  })
 })
