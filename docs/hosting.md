@@ -118,6 +118,7 @@ signed-in users can, after a confirmation, have the photo read by Claude through
    - Edge Functions: read and write
    - Edge function secrets: read and write
    - Connection pooling: read only (database migrations)
+   - API keys and API key secrets: read only (used by the Supabase CLI)
 
    GitHub → repository secret `SUPABASE_ACCESS_TOKEN` with it.
    The next push to `main` deploys the function (job *Update database and Supabase functions* in the workflow *Check and deploy*).
