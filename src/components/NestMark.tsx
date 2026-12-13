@@ -1,4 +1,4 @@
-/** The Lesenest mark: a hanging wicker egg chair with a cushion and an open book, a reading nest to snuggle into. */
+/** The Lesenest mark: an open book in a bird's nest, so the name reads without knowing German. */
 export function NestMark() {
   return (
     <svg className="nest-mark" viewBox="2 0 44 60" aria-hidden="true" focusable="false">
@@ -43,8 +43,6 @@ export function NestMark() {
 <path d="M25 13 C34 13 39 25 39 36" fill="none" stroke="var(--plum)" strokeWidth="0"/>
 <path d="M15 34 C14 24 18 19 25 19 C32 19 36 24 35 34 Z" fill="#2a8a94" stroke="var(--plum)" strokeWidth="1.9" strokeLinejoin="round"/>
 <path d="M14 47 C12.5 38 16 32 25 32 C34 32 37.5 38 36 47 C32 50.5 18 50.5 14 47 Z" fill="var(--teal)" stroke="var(--plum)" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round"/>
-<path d="M25 44 C22 41.5 18.5 41 16 41.5 V34 C18.5 33.5 22 34 25 36.5 Z" fill="var(--paper)" stroke="var(--plum)" strokeWidth="1.9" strokeLinejoin="round"/>
-<path d="M25 44 C28 41.5 31.5 41 34 41.5 V34 C31.5 33.5 28 34 25 36.5 Z" fill="var(--mustard)" stroke="var(--plum)" strokeWidth="1.9" strokeLinejoin="round"/>
 
     </svg>
   )
