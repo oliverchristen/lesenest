@@ -355,7 +355,7 @@ button:focus-visible, .button:focus-visible, input:focus-visible, select:focus-v
 .room-menu {
   position: absolute; top: 62px; left: 12px; z-index: 3; display: flex; flex-direction: column; align-items: stretch; gap: 8px;
   width: min(320px, calc(100% - 24px)); max-height: calc(100% - 74px); overflow: auto; padding: 12px; border-radius: 18px;
-  background: rgb(255 250 240 / .97); box-shadow: 0 12px 30px rgb(58 42 63 / .3);
+  background: var(--paper); box-shadow: 0 12px 30px rgb(58 42 63 / .3);
 }
 .room-menu button, .room-menu select { width: 100%; min-height: 44px; }
 .room-menu .room-shelf-select select { box-shadow: none; background: var(--paper); }

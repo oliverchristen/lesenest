@@ -308,6 +308,8 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
   const heldBook = held?.open ? library.books.find((b) => b.id === held.id) : undefined
 
   const chooseWeather = (value: string) => {
+    // Like every other choice in the menu, this closes it, so its note never shows behind the menu.
+    setMenuOpen(false)
     if (value === 'live') {
       // Explain first; the browser asks for the location only after the user agrees.
       setWeatherNote('consent')
@@ -395,7 +397,8 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
           {t('book.read')}
         </a>
       )}
-      {weatherNote && (
+      {/* One card at a time: the menu covers the same corner, so the note waits until the menu is closed. */}
+      {weatherNote && !menuOpen && (
         <div className="room-weather-note" role="status">
           <p>
             {t(`weather.${weatherNote}`)}
@@ -415,7 +418,7 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
           )}
         </div>
       )}
-      {overlay && <div className="room-guide">{overlay}</div>}
+      {overlay && !menuOpen && <div className="room-guide">{overlay}</div>}
       {(!immersive || (!hintSeen && !menuOpen && !overlay)) && <p className="room-hint">{t(touch ? 'room.hintTouch' : 'room.hint')}</p>}
     </div>
   )
