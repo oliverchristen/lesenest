@@ -43,9 +43,12 @@ interface Props {
   suggestions?: SuggestionsState
   /** Opens the offer of AI suggestions; only while it is unanswered. */
   onOfferAi?: () => void
+  /** Dismisses a suggestion for good, and takes that back. */
+  onDismiss?: (book: Book) => void
+  onUndoDismiss?: (key: string) => void
 }
 
-export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQuery, focusSearch, suggestions, onOfferAi }: Props) {
+export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQuery, focusSearch, suggestions, onOfferAi, onDismiss, onUndoDismiss }: Props) {
   const { t, i18n } = useTranslation()
   const [text, setText] = useState(initialQuery ?? '')
   const [field, setField] = useState<SearchField>('all')
@@ -250,7 +253,7 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
       <div ref={resultsRef} className="results-anchor" />
       {state.kind === 'idle' && (
         <div className="start">
-          {suggestions && <ForYou suggestions={suggestions} library={library} onOpen={onOpen} onAdd={add} onOfferAi={onOfferAi} />}
+          {suggestions && <ForYou suggestions={suggestions} library={library} onOpen={onOpen} onAdd={add} onOfferAi={onOfferAi} onDismiss={onDismiss} onUndoDismiss={onUndoDismiss} />}
           <section className="genres">
             <h2>{t('search.genres')}</h2>
             <div className="genre-tiles">

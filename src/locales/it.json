@@ -258,7 +258,11 @@
     "aiLoading": "L’IA cerca suggerimenti per te …",
     "aiError": "I suggerimenti IA non sono disponibili al momento. Ecco suggerimenti dal catalogo.",
     "lockedHint_one": "Classici amati, da leggere gratis. Ancora un libro e Lesenest impara i tuoi gusti.",
-    "lockedHint_other": "Classici amati, da leggere gratis. Ancora {{count}} libri e Lesenest impara i tuoi gusti."
+    "lockedHint_other": "Classici amati, da leggere gratis. Ancora {{count}} libri e Lesenest impara i tuoi gusti.",
+    "dismiss": "Non suggerire più {{title}}",
+    "dismissShort": "Non suggerire più",
+    "dismissed": "«{{title}}» non verrà più suggerito.",
+    "undo": "Annulla"
   },
   "guide": {
     "first": {

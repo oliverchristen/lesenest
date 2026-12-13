@@ -1,7 +1,7 @@
 import { FunctionsHttpError, createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
 import type { Book, LibraryBook, ReadingStatus, Shelf } from '../types'
 import type { LibraryChanges, LibraryState, RemoteLibrary } from '../storage/types'
-import { CoverError, SuggestionError, type Account, type AiSuggestion, type AiSuggestionChoice, type Backend, type CoverResult, type SeriesNews } from './types'
+import { CoverError, SuggestionError, type Account, type AiSuggestion, type AiSuggestionChoice, type Backend, type Dismissal, type CoverResult, type SeriesNews } from './types'
 
 // The only file that knows about Supabase. Table layout: supabase/migrations/.
 
@@ -163,13 +163,27 @@ export function createSupabaseBackend(url: string, key: string): Backend {
       const { error } = await client.auth.updateUser({ data: { ai_suggestions: aiChoiceMetadata(choice) } })
       if (error) throw new Error(error.message)
     },
-    async suggestBooks(books, language) {
-      const { data, error } = await client.functions.invoke<{ suggestions: AiSuggestion[] }>('suggest-books', { body: { books, language } })
+    async suggestBooks(books, language, exclude = []) {
+      const { data, error } = await client.functions.invoke<{ suggestions: AiSuggestion[] }>('suggest-books', { body: { books, language, exclude } })
       if (error) {
         const status = error instanceof FunctionsHttpError ? (error.context as Response).status : 0
         throw new SuggestionError(status === 401 ? 'signin' : status === 403 ? 'consent' : status === 429 ? 'limit' : 'unavailable')
       }
       return data?.suggestions ?? []
+    },
+    async dismissals() {
+      const { data, error } = await client.from('dismissed_suggestions').select('key, title, author, dismissed_at').order('dismissed_at')
+      if (error) throw new Error(error.message)
+      return (data as { key: string; title: string; author: string; dismissed_at: string }[])
+        .map((r): Dismissal => ({ key: r.key, title: r.title, author: r.author, dismissedAt: r.dismissed_at }))
+    },
+    async dismiss({ key, title, author, dismissedAt }) {
+      const { error } = await client.from('dismissed_suggestions').upsert({ key, title, author, dismissed_at: dismissedAt })
+      if (error) throw new Error(error.message)
+    },
+    async undismiss(key) {
+      const { error } = await client.from('dismissed_suggestions').delete().eq('key', key)
+      if (error) throw new Error(error.message)
     },
     async seriesNews() {
       const { data, error } = await client.from('series_news').select('id, series_name, book, found_at, seen_at')

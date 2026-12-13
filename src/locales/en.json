@@ -258,7 +258,11 @@
     "aiLoading": "The AI is looking for suggestions for you …",
     "aiError": "AI suggestions are not available right now. Here are suggestions from the catalogue.",
     "lockedHint_one": "Popular classics, free to read. One more book and Lesenest learns your taste.",
-    "lockedHint_other": "Popular classics, free to read. {{count}} more books and Lesenest learns your taste."
+    "lockedHint_other": "Popular classics, free to read. {{count}} more books and Lesenest learns your taste.",
+    "dismiss": "Stop suggesting {{title}}",
+    "dismissShort": "Don’t suggest again",
+    "dismissed": "“{{title}}” will not be suggested again.",
+    "undo": "Undo"
   },
   "guide": {
     "first": {

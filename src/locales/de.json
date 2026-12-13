@@ -257,7 +257,11 @@
     "aiLoading": "Die KI sucht Vorschläge für dich …",
     "aiError": "Die KI-Vorschläge sind gerade nicht verfügbar. Hier siehst du Vorschläge aus dem Katalog.",
     "lockedHint_one": "Beliebte Klassiker, gratis zu lesen. Noch ein Buch, dann lernt Lesenest deinen Geschmack.",
-    "lockedHint_other": "Beliebte Klassiker, gratis zu lesen. Noch {{count}} Bücher, dann lernt Lesenest deinen Geschmack."
+    "lockedHint_other": "Beliebte Klassiker, gratis zu lesen. Noch {{count}} Bücher, dann lernt Lesenest deinen Geschmack.",
+    "dismiss": "{{title}} nicht mehr vorschlagen",
+    "dismissShort": "Nicht mehr vorschlagen",
+    "dismissed": "«{{title}}» wird nicht mehr vorgeschlagen.",
+    "undo": "Rückgängig"
   },
   "guide": {
     "first": {

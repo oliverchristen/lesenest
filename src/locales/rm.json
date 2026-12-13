@@ -258,7 +258,11 @@
     "aiLoading": "La IA tschertga propostas per tai …",
     "aiError": "Las propostas da la IA n’èn betg disponiblas per il mument. Qua vesas propostas dal catalog.",
     "lockedHint_one": "Classichers populars, da leger gratuitamain. Anc in cudesch, lura emprenda Lesenest tes gust.",
-    "lockedHint_other": "Classichers populars, da leger gratuitamain. Anc {{count}} cudeschs, lura emprenda Lesenest tes gust."
+    "lockedHint_other": "Classichers populars, da leger gratuitamain. Anc {{count}} cudeschs, lura emprenda Lesenest tes gust.",
+    "dismiss": "Betg pli proponer {{title}}",
+    "dismissShort": "Betg pli proponer",
+    "dismissed": "«{{title}}» na vegn betg pli proponì.",
+    "undo": "Revocar"
   },
   "guide": {
     "first": {
