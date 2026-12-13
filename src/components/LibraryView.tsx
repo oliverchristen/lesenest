@@ -7,7 +7,6 @@ import { shelfLabel } from '../library/labels'
 import { useArrivals } from '../library/useArrivals'
 import type { Library } from '../library/useLibrary'
 import { TASTE_GOAL, decorLevel, dismissStep, guideStep, loadGuideMemory, saveGuideMemory, type GuideMemory, type GuideStep } from '../onboarding/guide'
-import { deviceHints, startsFlat, storedQuality } from '../room/quality'
 import { today, type SuggestionsState } from '../suggestions/useSuggestions'
 import type { Book, LibraryBook, ReadingStatus, Shelf } from '../types'
 import { colorFor } from '../library/colors'
@@ -49,8 +48,9 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
   const { t } = useTranslation()
   const [filter, setFilter] = useState<ReadingStatus | 'all'>('all')
   const [editing, setEditing] = useState<string | 'new' | null>(null)
-  // Weak phones start on the flat shelves, so the library opens without waiting for the 3D room.
-  const [mode, setMode] = useState<'room' | 'list'>(() => (startsFlat(deviceHints(), storedQuality()) ? 'list' : 'room'))
+  // The library always opens in the 3D room, on weak devices at the low level remembered from earlier
+  // visits. Only when it is still too slow there does it hand over to the flat shelves.
+  const [mode, setMode] = useState<'room' | 'list'>('room')
   const [roomUnavailable, setRoomUnavailable] = useState(false)
   /** Why the room handed over to the flat shelves during this visit, if it did. */
   const [tooSlow, setTooSlow] = useState<'slow' | 'lost' | null>(null)
@@ -239,6 +239,7 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
             onEditShelf={setEditing}
             onAddShelf={() => setEditing('new')}
             onUnavailable={() => setRoomUnavailable(true)}
+            stayAnyway={tooSlow !== null}
             onTooSlow={(reason) => {
               setTooSlow(reason)
               setMode('list')

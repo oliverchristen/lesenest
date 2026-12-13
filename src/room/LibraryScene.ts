@@ -130,7 +130,7 @@ export class LibraryScene {
   private frame = 0
   /** Set once the room gave up on this device; it no longer draws. */
   private gaveUp = false
-  /** The visitor came back after the room gave up: it stays, at the lowest level, without asking again. */
+  /** The visitor came back after the room gave up in this visit: it stays, at the lowest level, without giving up again. */
   private stayAnyway: boolean
   private disposed = false
   private initialised = false
@@ -166,7 +166,7 @@ export class LibraryScene {
   private righting: number | null = null
   private rightingDelay = new WeakMap<BookEntity, number>()
 
-  /** stayAnyway: the visitor asked for the room after it gave up on this device before. */
+  /** stayAnyway: the visitor asked for the room again after it gave up earlier in this visit. */
   constructor(container: HTMLElement, callbacks: SceneCallbacks, themeId: RoomThemeId, stayAnyway = false) {
     this.container = container
     this.callbacks = callbacks
