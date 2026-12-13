@@ -76,14 +76,16 @@ interface Props {
   badges: BoardBadge[]
   /** The board of badges was tapped. */
   onBadges: () => void
+  /** Badges earned, whose rewards stand in the room. */
+  earnedBadges: string[]
 }
 
-export type RoomWalk = { to: 'invite' } | { to: 'decor'; index: number } | { to: 'badges' }
+export type RoomWalk = { to: 'invite' } | { to: 'decor'; index: number } | { to: 'badges' } | { to: 'reward'; id: string }
 
 /** Rooms on screen; one at a time in practice. */
 let mountedRooms = 0
 
-export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavailable, onLeave, extras, arrivals, inviteLabel, onInvite, suggestion, onSuggestion, decorLevel, overlay, walkTo, badges, onBadges }: Props) {
+export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavailable, onLeave, extras, arrivals, inviteLabel, onInvite, suggestion, onSuggestion, decorLevel, overlay, walkTo, badges, onBadges, earnedBadges }: Props) {
   const { t } = useTranslation()
   // On phones the room fills the whole screen, so wiping never has to scroll the page past it.
   const immersive = useMediaQuery(SMALL_TOUCH_SCREEN)
@@ -295,9 +297,14 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
   }, [ready, badges, t])
 
   useEffect(() => {
+    if (ready) scene.current?.setBadgeRewards(earnedBadges)
+  }, [ready, earnedBadges])
+
+  useEffect(() => {
     if (!ready || !entered || !walkTo) return
     if (walkTo.to === 'invite') scene.current?.goToInvite()
     else if (walkTo.to === 'badges') scene.current?.lookAtBadges()
+    else if (walkTo.to === 'reward') scene.current?.lookAtReward(walkTo.id)
     else scene.current?.lookAtDecor(walkTo.index)
   }, [ready, entered, walkTo])
 

@@ -130,7 +130,7 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
       inRoom={inRoom}
       onShow={() => {
         celebrate(pending)
-        if (inRoom) setWalkTo({ to: 'badges' })
+        if (inRoom) setWalkTo({ to: 'reward', id: pending })
         else setBadgesOpen(true)
       }}
       onDismiss={() => celebrate(pending)}
@@ -212,6 +212,7 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
             walkTo={walkTo}
             badges={board}
             onBadges={() => setBadgesOpen(true)}
+            earnedBadges={achievements.state.earned}
           />
           {editing && (
             <div className="overlay" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) setEditing(null) }}>
@@ -293,7 +294,18 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
           onClose={() => setSheetOpen(false)}
         />
       )}
-      {badgesOpen && <BadgesDialog books={library.books} feats={achievements.state.feats} earned={achievements.earned} onClose={() => setBadgesOpen(false)} />}
+      {badgesOpen && (
+        <BadgesDialog
+          books={library.books}
+          feats={achievements.state.feats}
+          earned={achievements.earned}
+          onShow={inRoom ? (what) => {
+            setBadgesOpen(false)
+            setWalkTo('badge' in what ? { to: 'reward', id: what.badge } : { to: 'decor', index: what.decor })
+          } : undefined}
+          onClose={() => setBadgesOpen(false)}
+        />
+      )}
       {scanning && (
         <IsbnScanner
           onClose={() => setScanning(false)}

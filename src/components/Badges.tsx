@@ -4,15 +4,21 @@ import { BADGES, progress, type Badge, type BadgeId, type Feats } from '../achie
 import { DECOR, MILESTONES } from '../onboarding/guide'
 import type { LibraryBook } from '../types'
 
+const DECOR_ICONS: Record<(typeof DECOR)[number], string> = {
+  globe: '🌐', lights: '💡', clock: '🕰️', armchair: '🛋️', ladder: '🪜', chandelier: '🕯️', gallery: '🏛️',
+}
+
 interface DialogProps {
   books: LibraryBook[]
   feats: Feats
   earned: Set<BadgeId>
+  /** Shows a badge's reward or a piece of decoration in the room; missing outside the room. */
+  onShow?: (what: { badge: BadgeId } | { decor: number }) => void
   onClose: () => void
 }
 
 /** All badges: earned ones, what is still missing for the others, and «?» for hidden ones not found yet. */
-export function BadgesDialog({ books, feats, earned, onClose }: DialogProps) {
+export function BadgesDialog({ books, feats, earned, onShow, onClose }: DialogProps) {
   const { t } = useTranslation()
   const titleRef = useRef<HTMLHeadingElement>(null)
   useEffect(() => titleRef.current?.focus(), [])
@@ -34,6 +40,10 @@ export function BadgesDialog({ books, feats, earned, onClose }: DialogProps) {
           <strong>{secret ? t('badges.secretName') : t(`badges.${badge.id}.name`)}</strong>
           <span>
             {has ? t(`badges.${badge.id}.done`) : secret ? t('badges.secretHint') : t(`badges.${badge.id}.todo`, { count: badge.goal - count })}
+          </span>
+          <span className="badge-reward">
+            {has ? t('badges.earnedReward', { reward: t(`badges.${badge.id}.reward`) }) : secret ? t('badges.secretReward') : t('badges.openReward', { reward: t(`badges.${badge.id}.reward`) })}
+            {has && onShow && <> <button type="button" className="link" onClick={() => onShow({ badge: badge.id })}>{t('badges.show')}</button></>}
           </span>
           {!has && !secret && badge.goal > 1 && (
             <span className="badge-progress" role="progressbar" aria-valuemin={0} aria-valuemax={badge.goal} aria-valuenow={count} aria-label={t(`badges.${badge.id}.name`)}>
@@ -58,6 +68,31 @@ export function BadgesDialog({ books, feats, earned, onClose }: DialogProps) {
         <ul className="badge-list">{BADGES.filter((b) => !b.hidden).map(item)}</ul>
         <h3>{t('badges.hiddenTitle', { found: BADGES.filter((b) => b.hidden && earned.has(b.id)).length, total: BADGES.filter((b) => b.hidden).length })}</h3>
         <ul className="badge-list">{BADGES.filter((b) => b.hidden).map(item)}</ul>
+        <h3>{t('badges.milestonesTitle')}</h3>
+        <ul className="badge-list">
+          {MILESTONES.map((at, i) => {
+            const has = books.length >= at
+            const decor = DECOR[i]
+            return (
+              <li key={at} className={`badge-item ${has ? 'earned' : ''}`}>
+                <span className="badge-icon" aria-hidden="true">{DECOR_ICONS[decor]}</span>
+                <span className="badge-text">
+                  <strong>{t('badges.milestoneName', { count: at })}</strong>
+                  {!has && <span>{t('badges.milestoneTodo', { count: at - books.length })}</span>}
+                  <span className="badge-reward">
+                    {t(has ? 'badges.earnedReward' : 'badges.openReward', { reward: t(`badges.decorReward.${decor}`) })}
+                    {has && onShow && <> <button type="button" className="link" onClick={() => onShow({ decor: i })}>{t('badges.show')}</button></>}
+                  </span>
+                  {!has && (
+                    <span className="badge-progress" role="progressbar" aria-valuemin={0} aria-valuemax={at} aria-valuenow={books.length} aria-label={t('badges.milestoneName', { count: at })}>
+                      <span style={{ width: `${(books.length / at) * 100}%` }} />
+                    </span>
+                  )}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
       </div>
     </div>
   )
@@ -79,8 +114,9 @@ export function BadgeCard({ id, inRoom, onShow, onDismiss }: CardProps) {
       <span className="guide-badge" aria-hidden="true">{badge.icon}</span>
       <h2>{t(badge.hidden ? 'badges.newSecret' : 'badges.new', { name: t(`badges.${id}.name`) })}</h2>
       <p>{t(`badges.${id}.done`)}</p>
+      <p className="badge-reward">{t('badges.earnedReward', { reward: t(`badges.${id}.reward`) })}</p>
       <div className="guide-actions">
-        <button type="button" className="primary" onClick={onShow}>{t(inRoom ? 'badges.showWall' : 'badges.showAll')}</button>
+        <button type="button" className="primary" onClick={onShow}>{t(inRoom ? 'badges.showReward' : 'badges.showAll')}</button>
         <button type="button" onClick={onDismiss}>{t('guide.ok')}</button>
       </div>
     </div>
