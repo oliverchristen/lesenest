@@ -18,7 +18,7 @@ Without server settings the app still runs on its own and keeps the library in t
 
 1. Create an account at [supabase.com](https://supabase.com) and a new project:
    name `lesenest`, region **Central Europe (Zurich)**. Keep the database password in your password manager.
-2. Database tables: the CI job *functions* applies every file in `supabase/migrations/` with `supabase db push` on each
+2. Database tables: the CI job *Datenbank und Supabase-Funktionen aktualisieren* (`functions`) applies every file in `supabase/migrations/` with `supabase db push` on each
    push to `main`, once the GitHub secrets `SUPABASE_ACCESS_TOKEN` (see the AI section below) and `SUPABASE_DB_PASSWORD`
    (the database password from step 1; **Project Settings → Database → Reset database password** if it is lost) are set.
    Without them, run the files by hand in the **SQL Editor**, in order. Every migration must stay safe to run on a
@@ -57,7 +57,7 @@ Repository → **Settings → Secrets and variables → Actions**:
 | Variable | `SUPABASE_URL` | project URL from Supabase |
 | Variable | `SUPABASE_PUBLISHABLE_KEY` | publishable key from Supabase |
 
-Every push to `main` then runs the checks and deploys. Until the secrets exist the deploy job is skipped.
+Every push to `main` then runs the checks and deploys. Until the secrets exist the job *Website veröffentlichen (Cloudflare)* is skipped. Each job writes a short summary on the run's page: what it did, or what it skipped and why.
 
 ## Local development with accounts
 
@@ -83,7 +83,7 @@ signed-in users can, after a confirmation, have the photo read by Claude through
    Supabase on every deployment, so it is kept in one place with the other secrets.
 3. The table for the daily limit comes with the migrations (step 2 of the Supabase setup).
 4. Supabase → **Account → Access Tokens**: create a token. GitHub → repository secret `SUPABASE_ACCESS_TOKEN` with it.
-   The next push to `main` deploys the function (job *functions* in CI).
+   The next push to `main` deploys the function (job *Datenbank und Supabase-Funktionen aktualisieren* in the workflow *Prüfen und veröffentlichen*).
 
 Until then the AI button reports that the service is not available; on-device reading keeps working.
 
@@ -108,7 +108,7 @@ Signed-in readers see new volumes of the series they collect (two or more books 
 the library, with a dot on the Library tab. The hint is on unless switched off in the account menu; push messages
 are off until switched on per device.
 
-- **Daily check:** the workflow *Series check* (`.github/workflows/series-check.yml`) calls the Edge Function
+- **Daily check:** the workflow *Neue Serienbände suchen* (`.github/workflows/series-check.yml`) calls the Edge Function
   `supabase/functions/check-series` every day at 07:17 Zurich time, summer and winter (the schedule's `timezone`). A volume is reported once: `series_news` holds one row per reader and volume, and only newly inserted rows lead to a hint or a push message. It finds each book's series (DNB record by ISBN or
   another edition, Open Library, else the title), asks the DNB for volumes of each series from the last year or
   announced, and stores new ones in `series_news` (`supabase/migrations/20261213110000_series_news.sql`).
@@ -125,7 +125,7 @@ Setup, once:
    Only the daily workflow knows it; the function refuses calls without it.
 3. Merge to `main`: CI applies the migration, copies the three values into the function secrets, deploys
    `check-series` and builds the app with the public key. To run a check right away:
-   **Actions → Series check → Run workflow**. The log shows only counts.
+   **Actions → Neue Serienbände suchen → Run workflow**. The log shows only counts.
 
 Without the VAPID keys the in-app hint still works and the app offers no push; without `SERIES_CHECK_TOKEN`
 the check does not run.
