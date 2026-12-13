@@ -10,6 +10,7 @@ import { flakeTexture, ghostSpineTexture, inviteCardTexture, plaqueTexture, spin
 import { ROOM_THEMES, type RoomTheme, type RoomThemeId } from './themes'
 import { applyMaterials, applyTheme, forgetToon } from './toon'
 import { ShadowCache } from './shadowCache'
+import { mergeStatic } from './mergeStatic'
 import { FrameWatch, LOWEST, QUALITY, initialQuality, storeQuality, storedQuality, type Quality } from './quality'
 import { CatNap, FrostedPane, partyHat } from './eggs'
 import { bookGeometry } from './bookGeometry'
@@ -229,6 +230,7 @@ export class LibraryScene {
       ...(this.room.badgeRewards.get('tongueTwister')?.children.filter((o) => o.userData.bubble !== undefined) ?? []),
     ]
     for (const part of restless) part.traverse((o) => { o.castShadow = false })
+    this.mergeRoom()
     this.scene.add(this.frost.mesh)
 
     const b = this.room.weatherBox
@@ -1298,6 +1300,25 @@ export class LibraryScene {
     }
     if (this.theme.outline && QUALITY[this.quality].outline) this.outline.render(this.scene, this.camera)
     else this.renderer.render(this.scene, this.camera)
+  }
+
+  /**
+   * Joins the room's fixed parts into one mesh per material (see mergeStatic). Everything the scene
+   * moves, shows, hides or lets the visitor tap stays a separate object. The rewards are joined each
+   * on their own, since they appear and grow as a whole.
+   */
+  private mergeRoom(): void {
+    const room = this.room
+    const rewards = [...room.decor, ...room.badgeRewards.values()]
+    const live = new Set<THREE.Object3D>([
+      room.door, room.cat, room.catHit, room.floor, room.sky, room.moon, room.sun, room.badgeBoard.mesh,
+      ...room.steam, room.fire.candle.flame, room.fire.candle.glow, room.pendulum, ...room.crystals,
+      ...rewards,
+    ])
+    // Materials the scene changes later must not stand in for other parts.
+    const changing = new Set<THREE.Material>([room.cabinWindows, room.fire.embers])
+    mergeStatic(room.group, live, changing)
+    for (const reward of rewards) mergeStatic(reward, new Set([room.pendulum, ...room.crystals]), changing)
   }
 
   /** Marks the room as in use, so it draws every frame again. */
