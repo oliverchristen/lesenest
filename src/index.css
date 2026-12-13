@@ -374,9 +374,6 @@ html:has(.room-immersive) { overflow: hidden; }
 @keyframes scan-line { from { top: 15%; } to { top: 85%; } }
 @media (prefers-reduced-motion: reduce) { .scanner-frame span { animation: none; } }
 .scanner-status { position: relative; color: #fff; padding: 16px; text-align: center; }
-.scanner-manual { display: flex; gap: 10px; align-items: flex-end; margin-top: 16px; }
-.scanner-manual label { flex: 1; display: flex; flex-direction: column; gap: 4px; font-weight: 700; color: var(--ink); }
-.scanner-manual input { min-height: 46px; border: var(--line); border-radius: 12px; padding: 8px 12px; font-size: 17px; color: var(--ink); background: #fff; }
 .scanner-error { color: #b3261e; margin: 8px 0 0; font-weight: 700; }
 
 /* Account */

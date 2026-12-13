@@ -148,8 +148,6 @@
     "starting": "Starting camera …",
     "denied": "Camera access is blocked. Allow it in your browser settings or type the ISBN below.",
     "unavailable": "No camera available here. Type the ISBN below.",
-    "manual": "Type ISBN",
-    "invalid": "That is not a valid ISBN.",
     "readCover": "Read the cover",
     "coverPhoto": "Photo of the cover",
     "coverHint": "No barcode? Hold the front cover up to the camera and tap “Read the cover”. The image is only processed on your device.",

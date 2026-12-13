@@ -17,7 +17,7 @@ interface Props {
 type Status = 'starting' | 'scanning' | 'denied' | 'unavailable'
 
 /**
- * Reads the ISBN barcode on the back of a book from the camera, with a field to type it as a fallback.
+ * Reads the ISBN barcode on the back of a book from the camera.
  * Without a barcode, the front cover can be read instead; that runs on the device.
  */
 export function IsbnScanner({ onFound, onCover, readCoverWithAi, onClose }: Props) {
@@ -28,8 +28,6 @@ export function IsbnScanner({ onFound, onCover, readCoverWithAi, onClose }: Prop
   const photo = useRef<HTMLCanvasElement | null>(null)
   const video = useRef<HTMLVideoElement>(null)
   const [status, setStatus] = useState<Status>('starting')
-  const [typed, setTyped] = useState('')
-  const [invalid, setInvalid] = useState(false)
   const found = useRef(onFound)
   useEffect(() => {
     found.current = onFound
@@ -125,12 +123,6 @@ export function IsbnScanner({ onFound, onCover, readCoverWithAi, onClose }: Prop
     }
   }
 
-  const submitTyped = () => {
-    const isbn = toIsbn13(typed)
-    if (isbn) onFound(isbn)
-    else setInvalid(true)
-  }
-
   return (
     <div className="overlay" onClick={onClose}>
       <section className="scanner" role="dialog" aria-modal="true" aria-label={t('scanner.title')} onClick={(e) => e.stopPropagation()}>
@@ -180,27 +172,6 @@ export function IsbnScanner({ onFound, onCover, readCoverWithAi, onClose }: Prop
             )}
           </>
         )}
-        <form
-          className="scanner-manual"
-          onSubmit={(e) => {
-            e.preventDefault()
-            submitTyped()
-          }}
-        >
-          <label>
-            <span>{t('scanner.manual')}</span>
-            <input
-              inputMode="numeric"
-              autoComplete="off"
-              value={typed}
-              onChange={(e) => { setTyped(e.target.value); setInvalid(false) }}
-              placeholder="978-3-…"
-              aria-invalid={invalid}
-            />
-          </label>
-          <button type="submit" className="primary">{t('search.button')}</button>
-        </form>
-        {invalid && <p className="scanner-error" role="alert">{t('scanner.invalid')}</p>}
       </section>
     </div>
   )

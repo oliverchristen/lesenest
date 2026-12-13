@@ -148,8 +148,6 @@
     "starting": "Démarrage de la caméra …",
     "denied": "L’accès à la caméra est bloqué. Autorise-le dans les réglages du navigateur ou saisis l’ISBN ci-dessous.",
     "unavailable": "Aucune caméra disponible ici. Saisis l’ISBN ci-dessous.",
-    "manual": "Saisir l’ISBN",
-    "invalid": "Ce n’est pas un ISBN valide.",
     "readCover": "Lire la couverture",
     "coverPhoto": "Photo de la couverture",
     "coverHint": "Pas de code-barres ? Montre la couverture à la caméra et touche « Lire la couverture ». L’image est analysée uniquement sur ton appareil.",
