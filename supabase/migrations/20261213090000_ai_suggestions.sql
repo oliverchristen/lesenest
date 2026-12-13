@@ -3,16 +3,16 @@
 -- Only the security definer function below touches the table; nothing else may read or write it.
 -- Consent itself lives in the user's metadata (ai_suggestions), next to the UI language.
 
-create table public.suggestion_requests (
+create table if not exists public.suggestion_requests (
   user_id uuid not null references auth.users (id) on delete cascade,
   requested_at timestamptz not null default now()
 );
-create index suggestion_requests_user_time on public.suggestion_requests (user_id, requested_at);
+create index if not exists suggestion_requests_user_time on public.suggestion_requests (user_id, requested_at);
 alter table public.suggestion_requests enable row level security;
 revoke all on public.suggestion_requests from public, anon, authenticated;
 
 -- Records one request for the caller and says whether it is within the daily limit.
-create function public.claim_suggestion_request(daily_limit int default 5) returns boolean
+create or replace function public.claim_suggestion_request(daily_limit int default 5) returns boolean
 language plpgsql
 security definer
 set search_path = ''

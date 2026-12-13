@@ -3,7 +3,7 @@
 -- Runs with the owner's rights because the browser may not touch auth.users directly;
 -- it can only ever delete the caller's own row.
 
-create function public.delete_own_account() returns void
+create or replace function public.delete_own_account() returns void
 language plpgsql
 security definer
 set search_path = ''
