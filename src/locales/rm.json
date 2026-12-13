@@ -188,7 +188,14 @@
   "account": {
     "signIn": "S’annunziar",
     "signedInAs": "Annunzià sco {{email}}",
-    "intro": "Cun in conto è tia biblioteca la medema sin tut tes apparats. Ti retschaivas ina colliaziun d’annunzia per e-mail, senza pled-clav.",
+    "benefitsTitle": "Cun in conto",
+    "benefits": {
+      "sync": "Tia biblioteca è la medema sin tut tes apparats",
+      "aiCover": "Ina IA gida a leger cuvertas difficilas",
+      "aiSuggestions": "Sche ti vuls, propostas persunalas da la IA en «Per tai»",
+      "series": "Avis davart novs toms da tias serias, er sco messadi push"
+    },
+    "noPassword": "Ti retschaivas ina colliaziun d’annunzia per e-mail, senza pled-clav.",
     "email": "E-mail",
     "sendLink": "Trametter la colliaziun",
     "linkSent": "Nus avain tramess ina colliaziun a {{email}}. Avra ella sin quest apparat.",

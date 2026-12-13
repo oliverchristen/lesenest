@@ -188,7 +188,14 @@
   "account": {
     "signIn": "Se connecter",
     "signedInAs": "Connecté·e en tant que {{email}}",
-    "intro": "Avec un compte, ta bibliothèque est la même sur tous tes appareils. Tu reçois un lien de connexion par e-mail, sans mot de passe.",
+    "benefitsTitle": "Avec un compte",
+    "benefits": {
+      "sync": "Ta bibliothèque est la même sur tous tes appareils",
+      "aiCover": "Une IA aide à lire les couvertures difficiles",
+      "aiSuggestions": "Si tu veux, des suggestions IA personnelles dans «Pour toi»",
+      "series": "Des alertes pour les nouveaux tomes de tes séries, aussi en notification push"
+    },
+    "noPassword": "Tu reçois un lien de connexion par e-mail, sans mot de passe.",
     "email": "E-mail",
     "sendLink": "Envoyer le lien",
     "linkSent": "Nous avons envoyé un lien à {{email}}. Ouvre-le sur cet appareil.",

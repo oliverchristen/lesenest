@@ -124,7 +124,11 @@ export function AccountMenu({ backend, account, syncStatus, onRetry, aiSuggestio
           ) : (
             <form onSubmit={(e) => { e.preventDefault(); void send() }}>
               <h2>{t('account.signIn')}</h2>
-              <p className="muted">{t('account.intro')}</p>
+              <p className="account-benefits-title">{t('account.benefitsTitle')}</p>
+              <ul className="account-benefits">
+                {(['sync', 'aiCover', 'aiSuggestions', 'series'] as const).map((key) => <li key={key}>{t(`account.benefits.${key}`)}</li>)}
+              </ul>
+              <p className="muted">{t('account.noPassword')}</p>
               <label>
                 <span>{t('account.email')}</span>
                 <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />

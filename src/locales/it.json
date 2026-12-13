@@ -188,7 +188,14 @@
   "account": {
     "signIn": "Accedi",
     "signedInAs": "Accesso come {{email}}",
-    "intro": "Con un account la tua biblioteca è la stessa su tutti i dispositivi. Ricevi un link di accesso via e-mail, senza password.",
+    "benefitsTitle": "Con un account",
+    "benefits": {
+      "sync": "La tua biblioteca è la stessa su tutti i dispositivi",
+      "aiCover": "Un’IA aiuta a leggere le copertine difficili",
+      "aiSuggestions": "Se vuoi, suggerimenti IA personali in «Per te»",
+      "series": "Avvisi sui nuovi volumi delle tue serie, anche come notifica push"
+    },
+    "noPassword": "Ricevi un link di accesso via e-mail, senza password.",
     "email": "E-mail",
     "sendLink": "Invia link",
     "linkSent": "Abbiamo inviato un link a {{email}}. Aprilo su questo dispositivo.",

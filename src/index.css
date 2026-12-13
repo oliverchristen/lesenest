@@ -488,6 +488,10 @@ html:has(.room-immersive) { overflow: hidden; }
 .account-panel form { display: flex; flex-direction: column; gap: 10px; }
 .account-panel label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
 .account-panel input { min-height: 46px; border: var(--line); border-radius: 12px; padding: 8px 12px; font-size: 17px; color: var(--ink); background: #fff; }
+.account-panel .account-benefits-title { font-weight: 700; }
+.account-benefits { margin: -4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.account-benefits li { position: relative; padding-left: 22px; line-height: 1.35; }
+.account-benefits li::before { content: '✓'; position: absolute; left: 2px; top: 0; color: var(--plum); font-weight: 700; }
 .account-email { font-weight: 700; overflow-wrap: anywhere; }
 @media (max-width: 480px) {
   .top-actions { gap: 6px; }
