@@ -191,6 +191,17 @@ button:focus-visible, .button:focus-visible, input:focus-visible, select:focus-v
 .status-toggle legend { font-weight: 700; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 8px; padding: 0; }
 .segments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .segments .chip { min-height: 46px; padding: 6px 8px; border-radius: 14px; line-height: 1.2; text-align: center; background: var(--paper); }
+.star-rating { border: 0; padding: 0; margin: 0; }
+.star-rating legend { font-weight: 700; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 4px; padding: 0; }
+.stars { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+.star { min-height: 44px; min-width: 44px; padding: 0; border: 0; background: none; box-shadow: none; display: grid; place-items: center; border-radius: 12px; }
+.star svg { fill: transparent; stroke: var(--line-color); stroke-width: 1.8; stroke-linejoin: round; transition: transform .12s ease, fill .12s ease; }
+.star.on svg { fill: var(--mustard); }
+.star:hover svg, .star:focus-visible svg { transform: scale(1.12); }
+.star:active svg { transform: scale(.92); }
+.rating-text { margin-left: 8px; font-weight: 700; color: var(--plum); }
+.read-at { margin: -6px 0 0; font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .star svg { transition: none; } }
 .shelf-select { display: flex; align-items: center; gap: 10px; font-weight: 700; }
 .shelf-select select { flex: 1; }
 .detail-remove { display: block; margin: 12px auto 0; font-size: 14px; font-weight: 600; }
@@ -734,6 +745,17 @@ button.danger { background: #b3261e; border-color: #8c1d17; color: #fff; }
   .add-way > :first-child { grid-row: span 2; }
   .add-way span:last-child { grid-column: 2; }
 }
+
+.import-way { width: 100%; justify-content: center; gap: 10px; }
+.import-sheet { width: min(520px, 100%); }
+.import-sheet h2 { outline: none; margin-bottom: 12px; }
+.import-steps { padding-left: 22px; margin: 0 0 12px; line-height: 1.45; }
+.import-steps li + li { margin-top: 6px; }
+.import-steps a { color: var(--teal); font-weight: 700; overflow-wrap: anywhere; }
+.import-error { color: #a33a1f; font-weight: 700; }
+.import-progress progress { width: 100%; height: 14px; accent-color: var(--pumpkin); }
+.import-done p { margin: 0 0 8px; }
+.import-sheet .primary { margin-top: 8px; }
 
 /* The empty shelf in the flat view, and books dropping in */
 .board-invite { align-items: center; justify-content: center; min-height: 170px; padding-bottom: 14px; }

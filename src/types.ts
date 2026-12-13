@@ -33,6 +33,10 @@ export interface LibraryBook extends Book {
   /** Placed by hand: automatic re-sorting leaves it where it is. */
   pinned: boolean
   addedAt: string
+  /** The reader's own rating, 1 to 5 stars. */
+  rating?: number
+  /** Day the reader finished the book (YYYY-MM-DD), e.g. from a Goodreads import. */
+  readAt?: string
 }
 
 export interface Shelf {

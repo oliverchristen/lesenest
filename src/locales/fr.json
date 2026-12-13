@@ -499,5 +499,37 @@
       "share": "Touche «Partager». Dans le nouveau Safari, c'est sous «•••».",
       "add": "Choisis «Sur l'écran d'accueil» (si besoin sous «Plus»)."
     }
+  },
+  "rating": {
+    "label": "Ma note",
+    "stars_one": "{{count}} étoile",
+    "stars_other": "{{count}} étoiles",
+    "clear": "Retirer la note",
+    "word1": "Pas pour moi",
+    "word2": "Bof",
+    "word3": "Bien",
+    "word4": "Très bien",
+    "word5": "Coup de cœur",
+    "readAt": "Lu le {{date}}"
+  },
+  "import": {
+    "open": "Importer depuis Goodreads",
+    "title": "Emporte tes livres Goodreads",
+    "step1": "Sur Goodreads, ouvre « My Books → Import and export » et clique sur « Export Library » :",
+    "step2": "Attends un instant, puis télécharge le fichier par le lien « Your export from … ».",
+    "step3": "Choisis ce fichier ici. Étagères, notes et dates de lecture suivent.",
+    "privacy": "Le fichier est lu uniquement sur cet appareil. Pour trouver les couvertures, Lesenest cherche ISBN, titre et auteur dans les catalogues publics, comme une recherche.",
+    "choose": "Choisir le fichier Goodreads",
+    "notGoodreads": "Ce n’est pas un export Goodreads. Choisis le fichier .csv de Goodreads.",
+    "empty": "Le fichier ne contient aucun livre.",
+    "working": "Recherche des livres : {{done}} sur {{total}}",
+    "workingHint": "Cela prend quelques secondes par dizaine de livres. Garde cette fenêtre ouverte.",
+    "added_one": "{{count}} livre a rejoint ta bibliothèque.",
+    "added_other": "{{count}} livres ont rejoint ta bibliothèque.",
+    "updated_one": "{{count}} livre y était déjà et a reçu son statut ou sa note.",
+    "updated_other": "{{count}} livres y étaient déjà et ont reçu leur statut ou leur note.",
+    "notFound_one": "{{count}} livre n’a été trouvé dans aucun catalogue et attend sans couverture dans la caisse «Non classé».",
+    "notFound_other": "{{count}} livres n’ont été trouvés dans aucun catalogue et attendent sans couverture dans la caisse «Non classé».",
+    "finish": "Vers ma bibliothèque"
   }
 }

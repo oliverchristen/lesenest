@@ -499,5 +499,37 @@
       "share": "Tap «Share». In the new Safari it is under «•••».",
       "add": "Choose «Add to Home Screen» (under «More» if needed)."
     }
+  },
+  "rating": {
+    "label": "My rating",
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars",
+    "clear": "Remove rating",
+    "word1": "Not for me",
+    "word2": "So-so",
+    "word3": "Good",
+    "word4": "Really good",
+    "word5": "A favourite",
+    "readAt": "Finished on {{date}}"
+  },
+  "import": {
+    "open": "Import from Goodreads",
+    "title": "Bring your Goodreads books along",
+    "step1": "On Goodreads, open «My Books → Import and export» and click «Export Library»:",
+    "step2": "Wait a moment, then download the file from the link «Your export from …».",
+    "step3": "Choose that file here. Shelves, ratings and reading dates come along.",
+    "privacy": "The file is read on this device only. To find covers, Lesenest looks up ISBN, title and author in the public catalogues, just like a search.",
+    "choose": "Choose Goodreads file",
+    "notGoodreads": "This is not a Goodreads export. Please choose the .csv file from Goodreads.",
+    "empty": "The file holds no books.",
+    "working": "Looking up books: {{done}} of {{total}}",
+    "workingHint": "This takes a few seconds per ten books. Keep this window open.",
+    "added_one": "{{count}} book has moved into your library.",
+    "added_other": "{{count}} books have moved into your library.",
+    "updated_one": "{{count}} book was already there and got its status or rating.",
+    "updated_other": "{{count}} books were already there and got their status or rating.",
+    "notFound_one": "{{count}} book was not found in any catalogue and waits without a cover in the «Unsorted» box.",
+    "notFound_other": "{{count}} books were not found in any catalogue and wait without a cover in the «Unsorted» box.",
+    "finish": "To my library"
   }
 }

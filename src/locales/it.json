@@ -499,5 +499,37 @@
       "share": "Tocca «Condividi». Nel nuovo Safari è sotto «•••».",
       "add": "Scegli «Aggiungi alla schermata Home» (se serve sotto «Altro»)."
     }
+  },
+  "rating": {
+    "label": "Il mio voto",
+    "stars_one": "{{count}} stella",
+    "stars_other": "{{count}} stelle",
+    "clear": "Togli il voto",
+    "word1": "Non fa per me",
+    "word2": "Così così",
+    "word3": "Bello",
+    "word4": "Molto bello",
+    "word5": "Un preferito",
+    "readAt": "Letto il {{date}}"
+  },
+  "import": {
+    "open": "Importa da Goodreads",
+    "title": "Porta con te i tuoi libri di Goodreads",
+    "step1": "Su Goodreads apri «My Books → Import and export» e clicca «Export Library»:",
+    "step2": "Aspetta un momento, poi scarica il file dal link «Your export from …».",
+    "step3": "Scegli qui quel file. Scaffali, voti e date di lettura vengono con te.",
+    "privacy": "Il file viene letto solo su questo dispositivo. Per trovare le copertine, Lesenest cerca ISBN, titolo e autore nei cataloghi pubblici, come in una ricerca.",
+    "choose": "Scegli il file di Goodreads",
+    "notGoodreads": "Questo non è un export di Goodreads. Scegli il file .csv di Goodreads.",
+    "empty": "Il file non contiene libri.",
+    "working": "Cerco i libri: {{done}} di {{total}}",
+    "workingHint": "Ci vogliono alcuni secondi ogni dieci libri. Tieni aperta questa finestra.",
+    "added_one": "{{count}} libro è entrato nella tua biblioteca.",
+    "added_other": "{{count}} libri sono entrati nella tua biblioteca.",
+    "updated_one": "{{count}} libro c’era già e ha ricevuto stato o voto.",
+    "updated_other": "{{count}} libri c’erano già e hanno ricevuto stato o voto.",
+    "notFound_one": "{{count}} libro non è in nessun catalogo e aspetta senza copertina nella cassa «Non ordinati».",
+    "notFound_other": "{{count}} libri non sono in nessun catalogo e aspettano senza copertina nella cassa «Non ordinati».",
+    "finish": "Alla mia biblioteca"
   }
 }

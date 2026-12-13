@@ -34,9 +34,13 @@ export function languageForUi(uiLanguage: string): LanguageFilter {
   return UI_TO_FILTER[uiLanguage] ?? 'ger'
 }
 
-/** Read or being read says more about taste than a book merely kept. */
+/** How much the reader's stars change a book's say: a book they disliked hardly counts. */
+const RATING_FACTOR = [1, 0.2, 0.5, 1, 1.3, 1.6]
+
+/** Read or being read says more about taste than a book merely kept; so do the reader's stars. */
 function weight(book: LibraryBook): number {
-  return book.status === 'read' || book.status === 'reading' ? 2 : book.status === 'wantToRead' ? 1.5 : 1
+  const base = book.status === 'read' || book.status === 'reading' ? 2 : book.status === 'wantToRead' ? 1.5 : 1
+  return base * (RATING_FACTOR[book.rating ?? 0] ?? 1)
 }
 
 function top(counts: Map<string, { score: number; order: number }>, n: number): string[] {

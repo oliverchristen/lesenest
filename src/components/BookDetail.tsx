@@ -6,6 +6,7 @@ import { bookLanguageLabel } from '../library/languages'
 import type { Library } from '../library/useLibrary'
 import type { Book, ReadingStatus } from '../types'
 import { Cover } from './Cover'
+import { StarRating } from './StarRating'
 import { bookBirthday } from '../eggs/eggs'
 import { useCloseOnBack, useSwipeDown } from '../ui/useDismiss'
 import { useMediaQuery } from '../ui/useMediaQuery'
@@ -144,6 +145,10 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
           ))}
         </div>
       </fieldset>
+      <StarRating rating={entry.rating} onRate={(rating) => library.setRating(book.id, rating)} />
+      {entry.status === 'read' && entry.readAt && (
+        <p className="read-at muted">{t('rating.readAt', { date: new Date(`${entry.readAt}T12:00:00`).toLocaleDateString(i18n.language, { dateStyle: 'long' }) })}</p>
+      )}
       <label className="shelf-select">
         <span>{t('book.shelf')}</span>
         <select value={entry.shelfId ?? ''} onChange={(e) => library.moveBook(book.id, e.target.value || null)}>

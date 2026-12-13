@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Book, ReadingStatus, Shelf } from '../types'
+import type { Book, LibraryBook, ReadingStatus, Shelf } from '../types'
 import { applyChanges, diffLibrary, hasChanges, mergeLibraries } from '../storage/diff'
 import { accountKey, clearLocal, GUEST_KEY, loadLocal, loadStored, saveLocal, syncedKey } from '../storage/localStore'
 import type { LibraryState, RemoteLibrary } from '../storage/types'
@@ -9,6 +9,17 @@ import { matchCategory, matchShelf, pruneShelves, resortBooks, tidyShelves } fro
 export interface Remote {
   accountId: string
   library: RemoteLibrary
+}
+
+/** A book from an import, with what the reader recorded about it elsewhere. */
+export interface ImportedBook {
+  book: Book
+  /** The library book it stands for, when it is there already. */
+  existingId?: string
+  status: ReadingStatus
+  rating?: number
+  readAt?: string
+  addedAt?: string
 }
 
 export type SyncStatus = 'local' | 'loading' | 'synced' | 'saving' | 'error'
@@ -151,6 +162,58 @@ export function useLibrary(remote: Remote | null = null) {
     setState((s) => ({ ...s, books: s.books.map((b) => (b.id === id ? { ...b, status } : b)) }))
   }, [])
 
+  /** Sets the reader's stars; null takes the rating away. */
+  const setRating = useCallback((id: string, rating: number | null) => {
+    setState((s) => ({
+      ...s,
+      books: s.books.map((b) => {
+        if (b.id !== id) return b
+        const { rating: _old, ...rest } = b
+        return rating ? { ...rest, rating } : rest
+      }),
+    }))
+  }, [])
+
+  /**
+   * Adds many books at once (an import), each sorted onto the shelf of its genre. Books already in the
+   * library keep their place; they only get a status, rating or reading date they did not have yet.
+   */
+  const importBooks = useCallback((entries: ImportedBook[]) => {
+    setState((s) => {
+      let shelves = s.shelves
+      const books = [...s.books]
+      const index = new Map(books.map((b, i) => [b.id, i]))
+      for (const { book, existingId, status, rating, readAt, addedAt } of entries) {
+        const at = index.get(existingId ?? book.id)
+        if (at !== undefined) {
+          const old = books[at]
+          books[at] = {
+            ...old,
+            status: old.status === 'none' ? status : old.status,
+            ...(old.rating ?? rating ? { rating: old.rating ?? rating } : {}),
+            ...(old.readAt ?? readAt ? { readAt: old.readAt ?? readAt } : {}),
+          }
+          continue
+        }
+        let shelfId = matchShelf(book.subjects, shelves)
+        if (!shelfId) {
+          const category = matchCategory(book.subjects)
+          if (category) {
+            const created: Shelf = { id: `shelf-${category}-${Date.now().toString(36)}`, category, auto: true }
+            shelves = [...shelves, created]
+            shelfId = created.id
+          }
+        }
+        const entry: LibraryBook = { ...book, shelfId, status, pinned: false, addedAt: addedAt ?? new Date().toISOString() }
+        if (rating) entry.rating = rating
+        if (readAt) entry.readAt = readAt
+        index.set(book.id, books.length)
+        books.push(entry)
+      }
+      return tidyShelves({ ...s, shelves, books })
+    })
+  }, [])
+
   const moveBook = useCallback((id: string, shelfId: string | null) => {
     setState((s) => {
       const books = s.books.map((b) => (b.id === id ? { ...b, shelfId, pinned: shelfId !== null } : b))
@@ -187,7 +250,7 @@ export function useLibrary(remote: Remote | null = null) {
   }, [])
 
   // Which library this is (guest or an account), for what is remembered about it.
-  return { ...state, key: loadedKey, syncStatus, retrySync, has, addBook, removeBook, setStatus, moveBook, changeShelfCategory, addShelf, removeShelf }
+  return { ...state, key: loadedKey, syncStatus, retrySync, has, addBook, removeBook, setStatus, setRating, importBooks, moveBook, changeShelfCategory, addShelf, removeShelf }
 }
 
 export type Library = ReturnType<typeof useLibrary>

@@ -112,3 +112,36 @@ describe('useLibrary with an account', () => {
     await view.unmount()
   })
 })
+
+describe('ratings and imports', () => {
+  it('sets and takes away a rating', async () => {
+    const view = await renderLibrary(null)
+    await act(async () => void view.library().addBook(libraryBook({ id: 'x' })))
+    await act(async () => view.library().setRating('x', 4))
+    expect(view.library().books[0].rating).toBe(4)
+    await act(async () => view.library().setRating('x', null))
+    expect('rating' in view.library().books[0]).toBe(false)
+    await view.unmount()
+  })
+
+  it('imports books onto genre shelves and only fills in gaps of books already there', async () => {
+    const view = await renderLibrary(null)
+    await act(async () => void view.library().addBook(libraryBook({ id: 'old' })))
+    await act(async () => view.library().setStatus('old', 'reading'))
+    await act(async () => view.library().importBooks([
+      { book: libraryBook({ id: 'old' }), existingId: 'old', status: 'read', rating: 5 },
+      { book: libraryBook({ id: 'f1', subjects: ['Fantasy fiction'] }), status: 'read', rating: 3, readAt: '2024-03-17', addedAt: '2023-12-01T12:00:00.000Z' },
+      { book: libraryBook({ id: 'f2', subjects: ['Fantasy'] }), status: 'wantToRead' },
+      { book: libraryBook({ id: 'plain' }), status: 'none' },
+    ]))
+    const { books, shelves } = view.library()
+    const byId = (id: string) => books.find((b) => b.id === id)!
+    // The reader's own status stays; the missing rating is filled in.
+    expect(byId('old')).toMatchObject({ status: 'reading', rating: 5 })
+    expect(byId('f1')).toMatchObject({ status: 'read', rating: 3, readAt: '2024-03-17', addedAt: '2023-12-01T12:00:00.000Z' })
+    expect(shelves.filter((s) => s.category === 'fantasy')).toHaveLength(1)
+    expect(byId('f1').shelfId).toBe(byId('f2').shelfId)
+    expect(byId('plain').shelfId).toBeNull()
+    await view.unmount()
+  })
+})

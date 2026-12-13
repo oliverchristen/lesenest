@@ -160,11 +160,13 @@ interface SheetProps extends Actions {
   suggestions: Book[]
   /** True below the taste goal: the suggestions are classics, not personal yet. */
   classics: boolean
+  /** Opens the Goodreads import. */
+  onImport: () => void
   onClose: () => void
 }
 
 /** Three ways to the next book, opened from the empty shelf or the guide. */
-export function AddBookSheet({ suggestions, classics, onScan, onSearch, onAdd, onClose }: SheetProps) {
+export function AddBookSheet({ suggestions, classics, onScan, onSearch, onAdd, onImport, onClose }: SheetProps) {
   const { t } = useTranslation()
   const [showSuggestions, setShowSuggestions] = useState(false)
   const titleRef = useRef<HTMLHeadingElement>(null)
@@ -200,6 +202,9 @@ export function AddBookSheet({ suggestions, classics, onScan, onSearch, onAdd, o
         {showSuggestions && (
           <CoverPicks books={suggestions.slice(0, 9)} onPick={onAdd} label={(b) => t('guide.addTitle', { title: b.title })} />
         )}
+        <button type="button" className="import-way" onClick={onImport}>
+          <span aria-hidden="true">📚</span> {t('import.open')}
+        </button>
       </div>
     </div>
   )

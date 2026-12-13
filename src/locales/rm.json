@@ -499,5 +499,37 @@
       "share": "Tutga «Parter». En il nov Safari è quai sut «•••».",
       "add": "Tscherna «Al visur da partenza» (sche necessari sut «Dapli»)."
     }
+  },
+  "rating": {
+    "label": "Mia valitaziun",
+    "stars_one": "{{count}} staila",
+    "stars_other": "{{count}} stailas",
+    "clear": "Allontanar la valitaziun",
+    "word1": "Betg per mai",
+    "word2": "Uschè-uschè",
+    "word3": "Bun",
+    "word4": "Fitg bun",
+    "word5": "In cudesch preferì",
+    "readAt": "Legì ils {{date}}"
+  },
+  "import": {
+    "open": "Importar da Goodreads",
+    "title": "Prender cun tai tes cudeschs da Goodreads",
+    "step1": "Avra sin Goodreads «My Books → Import and export» e clicca sin «Export Library»:",
+    "step2": "Spetga in mument e chargia lura giu la datoteca cun la colliaziun «Your export from …».",
+    "step3": "Tscherna qua questa datoteca. Curuneras, valitaziuns e datas da lectura vegnan cun.",
+    "privacy": "La datoteca vegn legida mo sin quest apparat. Per chattar las cuvertas tschertga Lesenest ISBN, titel ed autur en ils catalogs publics, sco tar ina tschertga.",
+    "choose": "Tscherner la datoteca da Goodreads",
+    "notGoodreads": "Quai n’è nagin export da Goodreads. Tscherna per plaschair la datoteca .csv da Goodreads.",
+    "empty": "En la datoteca n’èn nagins cudeschs.",
+    "working": "Tschertgar cudeschs: {{done}} da {{total}}",
+    "workingHint": "Quai dura intginas secundas per diesch cudeschs. Lascha avert questa fanestra.",
+    "added_one": "{{count}} cudesch è entrà en tia biblioteca.",
+    "added_other": "{{count}} cudeschs èn entrads en tia biblioteca.",
+    "updated_one": "{{count}} cudesch era gia qua ed ha survegnì status u valitaziun.",
+    "updated_other": "{{count}} cudeschs eran gia qua ed han survegnì status u valitaziun.",
+    "notFound_one": "{{count}} cudesch n’è en nagin catalog e spetga senza cuverta en la stgatla «Betg zavrà».",
+    "notFound_other": "{{count}} cudeschs n’èn en nagin catalog e spetgan senza cuverta en la stgatla «Betg zavrà».",
+    "finish": "Tar mia biblioteca"
   }
 }

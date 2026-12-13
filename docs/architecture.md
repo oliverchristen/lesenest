@@ -37,6 +37,17 @@ The server is reached only through the `Backend` interface in `src/backend/types
 Shelves marked `auto` are created for a genre when the first book of that genre arrives and removed when they
 run empty. Books moved by hand are `pinned` and never re-sorted automatically.
 
+## Goodreads import and ratings
+
+Goodreads has no API any more, so `src/import/goodreads.ts` reads its library export (CSV, «My Books → Import and
+export»): ISBN, title, authors, the exclusive shelf as reading status, the reader's stars and the dates read and
+added. The file never leaves the device. `src/import/resolve.ts` looks each book up in the catalogues, four at a
+time (by ISBN, then by title and author), for its cover and genre; a book no catalogue knows is kept as it is in the
+export, with an id `goodreads/<id>`. Books already in the library keep their status and only get what they lacked.
+
+`LibraryBook.rating` (1 to 5) and `readAt` travel in the `book` jsonb column, so they need no migration. A rating
+also changes a book's weight in the taste profile for suggestions.
+
 ## 3D room
 
 `src/room/layout.ts` is pure maths and unit-tested: it turns shelves and books into positions. `LibraryScene`
