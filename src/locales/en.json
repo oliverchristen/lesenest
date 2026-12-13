@@ -76,7 +76,6 @@
     "wantToRead": "Want to read"
   },
   "library": {
-    "empty": "Your library is still empty. Search for a book and put it on a shelf.",
     "unsorted": "Unsorted",
     "unsortedHint": "Books that fit no shelf",
     "addShelf": "Add shelf",
@@ -127,7 +126,7 @@
     "theme": "Style",
     "fullscreen": "Full screen",
     "exitFullscreen": "Exit full screen",
-    "door": "Open the door: back to Discover",
+    "door": "Open the door: to Discover",
     "menu": "Menu",
     "closeMenu": "Close menu"
   },
@@ -214,29 +213,19 @@
     "skip": "Skip",
     "back": "Back",
     "next": "Next",
-    "start": "Let's go",
-    "demo": "Try an example",
-    "demoQuery": "Heidi",
+    "start": "To my library",
     "progress": "Step {{step}} of {{count}}",
     "welcome": {
       "title": "Welcome to Lesenest",
-      "text": "Find books, collect them in your own library and read free books right in the browser. Here is a quick tour."
-    },
-    "search": {
-      "title": "Search for books",
-      "text": "Type a title, an author or a genre. Lesenest searches several catalogues at once. \"Free to read\" shows books you can read straight away."
-    },
-    "scan": {
-      "title": "Scan a barcode",
-      "text": "Holding a book? Tap the camera button next to the search and hold the barcode on the back inside the frame."
-    },
-    "shelf": {
-      "title": "Put it on a shelf",
-      "text": "\"Add to my library\" puts a book on the right shelf. Each genre gets its own shelf automatically."
+      "text": "This is your very own library. The shelves are still empty. Let's fill them together, book by book."
     },
     "room": {
-      "title": "Your 3D library",
-      "text": "Under \"Library\" you stroll through your reading room. Tap a book to open it and read it at the table. Try it now with an example."
+      "title": "Your reading room",
+      "text": "Stroll through your library and tap a book to open it. With every book the room gets cosier."
+    },
+    "add": {
+      "title": "Adding books",
+      "text": "Scan a book's barcode, search for its title or take a suggestion. Every book flies onto the right shelf."
     }
   },
   "forYou": {
@@ -267,6 +256,63 @@
       "failed": "That did not work. Please try again."
     },
     "aiLoading": "The AI is looking for suggestions for you …",
-    "aiError": "AI suggestions are not available right now. Here are suggestions from the catalogue."
+    "aiError": "AI suggestions are not available right now. Here are suggestions from the catalogue.",
+    "lockedHint_one": "Popular classics, free to read. One more book and Lesenest learns your taste.",
+    "lockedHint_other": "Popular classics, free to read. {{count}} more books and Lesenest learns your taste."
+  },
+  "guide": {
+    "first": {
+      "title": "Which book is lying next to you?",
+      "text": "Scan its barcode and it's on your shelf straight away."
+    },
+    "scan": "Scan a book",
+    "search": "Search",
+    "suggestions": "See suggestions",
+    "classics": "None at hand? Start with a classic:",
+    "addTitle": "Put “{{title}}” on the shelf",
+    "looking": "Looking for the book …",
+    "progressLabel": "Progress",
+    "taste": "{{count}} of {{goal}}: then Lesenest learns your taste",
+    "addBook": "Book",
+    "later": "Later",
+    "ok": "Lovely",
+    "unlocked": {
+      "title": "“For you” is unlocked",
+      "text": "Lesenest now knows your taste and looks for books that suit you.",
+      "show": "See suggestions"
+    },
+    "milestone": {
+      "title": "{{count}} books!",
+      "globe": "To celebrate, there is now a globe in the room.",
+      "lights": "Fairy lights now hang over the corridor.",
+      "clock": "A grandfather clock now ticks by the door.",
+      "show": "Show me"
+    },
+    "reading": {
+      "title": "What are you reading right now?",
+      "text": "Tap it and it will be waiting on the table by the armchair.",
+      "pick": "I'm reading “{{title}}”",
+      "other": "Another book",
+      "none": "Nothing right now"
+    },
+    "suggestion": {
+      "title": "A suggestion for you",
+      "inRoom": "“{{title}}” by {{author}} is leaning in the empty shelf.",
+      "text": "You might like “{{title}}” by {{author}}.",
+      "open": "Take a look"
+    },
+    "suggestionLabel": "Suggestion for you: {{title}}",
+    "invite": {
+      "first": "Your first book goes here",
+      "next": "Room for your next book",
+      "plaque": "+ New book"
+    },
+    "sheet": {
+      "title": "Add a book",
+      "scanHint": "Barcode on the back",
+      "searchHint": "Title, author or genre",
+      "suggestionsHint": "Ideas from “For you”",
+      "classicsHint": "Popular classics, free"
+    }
   }
 }

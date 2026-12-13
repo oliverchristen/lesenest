@@ -57,14 +57,14 @@ export default function App() {
   }, [backend, account, i18n.language])
   const [route, setRoute] = useState<Route>(currentRoute)
   // The tab shown under the privacy policy and when it closes.
-  const [lastView, setLastView] = useState<View>(() => (route === 'privacy' ? 'discover' : route))
+  const [lastView, setLastView] = useState<View>(() => (route === 'privacy' ? 'library' : route))
   const view: View = route === 'privacy' ? lastView : route
   const [openBook, setOpenBook] = useState<Book | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   // The welcome tour opens by itself on the first visit, and from the footer at any time.
   const [introOpen, setIntroOpen] = useState(() => route !== 'privacy' && shouldShowIntro())
-  // An example search the tour's demo starts on the discover page.
-  const [demoQuery, setDemoQuery] = useState<string | null>(null)
+  // A search the library asked for: a query to run (a scanned ISBN, a read cover) or just the cursor in the field.
+  const [searchRequest, setSearchRequest] = useState<{ query: string | null } | null>(null)
 
   // Every page has its own address, so links work and the browser's back button goes back a page.
   useEffect(() => {
@@ -83,12 +83,26 @@ export default function App() {
     if (window.location.hash !== `#${next}`) window.location.hash = next
   }, [])
 
-  // The logo leads to the start page: the discover tab with a fresh search.
-  const [homeVisits, setHomeVisits] = useState(0)
+  // The logo leads to the start page: the library.
+  const [searchVisits, setSearchVisits] = useState(0)
   const goHome = () => {
     setOpenBook(null)
-    setDemoQuery(null)
-    setHomeVisits((n) => n + 1)
+    navigate('library')
+    window.scrollTo(0, 0)
+  }
+
+  // From the library to the search: a fresh page with the query running, or the cursor in the field.
+  const openSearch = (query?: string) => {
+    setOpenBook(null)
+    setSearchRequest({ query: query ?? null })
+    setSearchVisits((n) => n + 1)
+    navigate('discover')
+    window.scrollTo(0, 0)
+  }
+
+  const showForYou = () => {
+    setSearchRequest(null)
+    setSearchVisits((n) => n + 1)
     navigate('discover')
     window.scrollTo(0, 0)
   }
@@ -97,15 +111,6 @@ export default function App() {
     markIntroSeen()
     setIntroOpen(false)
   }, [])
-
-  const startDemo = () => {
-    closeIntro()
-    setOpenBook(null)
-    setDemoQuery(t('intro.demoQuery'))
-    setHomeVisits((n) => n + 1)
-    navigate('discover')
-    window.scrollTo(0, 0)
-  }
 
   useEffect(() => {
     document.title = t('app.title')
@@ -130,7 +135,7 @@ export default function App() {
       <header className="top">
         <h1>
           <a
-            href="#discover"
+            href="#library"
             className="home-link"
             onClick={(e) => {
               e.preventDefault()
@@ -167,8 +172,17 @@ export default function App() {
         {route === 'privacy'
           ? <PrivacyPolicy onClose={() => navigate(lastView)} />
           : view === 'discover'
-            ? <SearchView key={homeVisits} initialQuery={demoQuery} library={library} onOpen={setOpenBook} onAdded={setToast} readCoverWithAi={backend && account ? (image) => backend.readCover(image) : undefined} suggestions={suggestions} onOfferAi={offerAi ? () => setAiConsentOpen(true) : undefined} />
-            : <LibraryView library={library} onOpen={setOpenBook} onLeave={() => navigate('discover')} />}
+            ? <SearchView key={searchVisits} initialQuery={searchRequest?.query} focusSearch={searchRequest !== null && !searchRequest.query} library={library} onOpen={setOpenBook} onAdded={setToast} readCoverWithAi={backend && account ? (image) => backend.readCover(image) : undefined} suggestions={suggestions} onOfferAi={offerAi ? () => setAiConsentOpen(true) : undefined} />
+            : <LibraryView
+                library={library}
+                onOpen={setOpenBook}
+                onLeave={() => navigate('discover')}
+                suggestions={suggestions}
+                onAdded={setToast}
+                onSearch={openSearch}
+                onShowForYou={showForYou}
+                readCoverWithAi={backend && account ? (image) => backend.readCover(image) : undefined}
+              />}
       </main>
 
       <footer className="site-footer">
@@ -178,8 +192,8 @@ export default function App() {
       </footer>
 
       <nav className="tabs">
-        {(['discover', 'library'] as View[]).map((v) => (
-          <button key={v} type="button" className={view === v ? 'active' : ''} aria-current={route === v} onClick={() => navigate(v)}>
+        {(['library', 'discover'] as View[]).map((v) => (
+          <button key={v} type="button" className={view === v ? 'active' : ''} aria-current={route === v} onClick={() => { if (v === 'discover') setSearchRequest(null); navigate(v) }}>
             {t(`nav.${v}`)}
             {v === 'library' && library.books.length > 0 && <span className="count">{library.books.length}</span>}
           </button>
@@ -198,7 +212,7 @@ export default function App() {
           onClose={() => setAiConsentOpen(false)}
         />
       )}
-      {introOpen && <Welcome onClose={closeIntro} onDemo={startDemo} />}
+      {introOpen && <Welcome onClose={closeIntro} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   )

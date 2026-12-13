@@ -2,9 +2,9 @@ import * as THREE from 'three'
 import { OutlineEffect } from 'three/examples/jsm/effects/OutlineEffect.js'
 import type { LibraryBook, Shelf } from '../types'
 import { LAMP_INTENSITY, MAT, SPOT_LAMPS, buildRoom, buildShelves, type RoomParts, type ShelfStructure } from './furniture'
-import { BOARD_Y, CORRIDOR_WIDTH, LOOP_PERIOD, LOOP_UNITS, lampWindow, lampZ, loopShift, loopStartUnits, ENTRANCE_DEPTH, ENTRANCE_WIDTH, SHELF_DEPTH, START, TABLE, TABLE_SPOTS, USER_ROWS, bookSize, computeLayout, shelfToWorld, type BookTarget, type Layout, type ShelfSlot } from './layout'
+import { BOARD_THICKNESS, BOARD_Y, CORRIDOR_WIDTH, CRATE, LOOP_PERIOD, LOOP_UNITS, lampWindow, lampZ, loopShift, loopStartUnits, ENTRANCE_DEPTH, ENTRANCE_WIDTH, SHELF_DEPTH, START, TABLE, TABLE_SPOTS, USER_ROWS, bookSize, computeLayout, shelfToWorld, UNIT_WIDTH, type BookTarget, type Layout, type ShelfSlot } from './layout'
 import { daySky, nightSky } from './outdoor'
-import { flakeTexture, plaqueTexture, spineTexture } from './textures'
+import { flakeTexture, inviteCardTexture, plaqueTexture, spineTexture } from './textures'
 import { ROOM_THEMES, applyMaterials, applyTheme, forgetToon, type RoomTheme, type RoomThemeId } from './themes'
 import { FrameWatch, QUALITY, initialQuality, storeQuality, storedQuality, type Quality } from './quality'
 
@@ -15,6 +15,16 @@ export interface SceneBook {
   color: string
   languageCode: string | null
   faded: boolean
+  /** New since the room was last open: it flies in from the visitor instead of standing there already. */
+  arriving?: boolean
+}
+
+/** A suggested book, shown leaning in the inviting empty shelf. */
+export interface SceneSuggestion {
+  id: string
+  title: string
+  label: string
+  color: string
 }
 
 export interface SceneCallbacks {
@@ -25,6 +35,10 @@ export interface SceneCallbacks {
   onHover: (label: string | null, x: number, y: number) => void
   /** The door was opened: the visitor leaves the library. */
   onLeave: () => void
+  /** The inviting empty shelf was tapped: the visitor wants to add a book. */
+  onInvite: () => void
+  /** The suggested book leaning in the empty shelf was tapped. */
+  onSuggestion: () => void
 }
 
 interface BookEntity {
@@ -96,6 +110,14 @@ export class LibraryScene {
   private frame = 0
   private initialised = false
   private resizeObserver: ResizeObserver
+  /** The inviting empty shelf: a card, glowing placeholder books and a plaque. */
+  private invite: { group: THREE.Group; key: string; ghosts: THREE.MeshBasicMaterial[] } | null = null
+  private inviteLabel = ''
+  private invitePlaque = ''
+  private suggestion: { mesh: THREE.Mesh; key: string } | null = null
+  private suggestionData: SceneSuggestion | null = null
+  /** Pieces of decoration earned so far; each grows into the room when it arrives. */
+  private decorLevel: number | null = null
   private presented: { id: string; t: number; from: THREE.Vector3; fromQuat: THREE.Quaternion; arrived: boolean } | null = null
 
   constructor(container: HTMLElement, callbacks: SceneCallbacks, themeId: RoomThemeId) {
@@ -161,7 +183,7 @@ export class LibraryScene {
   }
 
   update(books: SceneBook[], shelves: Shelf[], labels: Map<string, string>): void {
-    const layout = computeLayout(shelves, books.map((b) => b.book))
+    const layout = computeLayout(shelves, books.map((b) => b.book), true)
     this.layout = layout
     this.loopStart = loopStartUnits(layout.used)
 
@@ -202,7 +224,78 @@ export class LibraryScene {
         this.books.delete(id)
       }
     }
+    this.syncInvite()
     this.initialised = true
+  }
+
+  /** Text on the card and plaque of the inviting empty shelf. */
+  setInviteLabel(label: string, plaque: string): void {
+    if (label === this.inviteLabel && plaque === this.invitePlaque) return
+    this.inviteLabel = label
+    this.invitePlaque = plaque
+    this.syncInvite()
+  }
+
+  /** A suggested book to lean into the empty shelf, or null for none. */
+  setSuggestion(suggestion: SceneSuggestion | null): void {
+    this.suggestionData = suggestion
+    this.syncInvite()
+  }
+
+  /** How many pieces of decoration the library has earned (see onboarding/guide). */
+  setDecor(level: number): void {
+    this.room.decor.forEach((group, i) => {
+      const earned = i < level
+      if (earned && !group.visible) {
+        group.visible = true
+        // Pieces earned while the room is open grow into place; earlier ones are simply there.
+        group.scale.setScalar(this.decorLevel !== null && i >= this.decorLevel && !reducedMotion ? 0.01 : 1)
+      } else if (!earned) {
+        group.visible = false
+      }
+    })
+    this.decorLevel = level
+  }
+
+  /** Walks to where a book now stands: its shelf, the reading table or the crate. */
+  focusBook(id: string): void {
+    const target = this.layout?.books.get(id)
+    if (!target) return
+    if (target.place === 'shelf' && target.shelfId) this.goToShelf(target.shelfId)
+    else if (target.place === 'table') this.lookAtTable()
+    else {
+      const pos = new THREE.Vector3(0.4, EYE, CRATE.z + 1.6)
+      this.leaveLoop()
+      this.goal = { pos, yaw: Math.atan2(-(CRATE.x - pos.x), -(CRATE.z - pos.z)), pitch: -0.55 }
+    }
+  }
+
+  /** Walks over to an earned piece of decoration and looks at it. */
+  lookAtDecor(index: number): void {
+    const group = this.room.decor[index]
+    if (!group) return
+    const at = group.getWorldPosition(new THREE.Vector3())
+    const y = index === 1 ? 2.8 : index === 2 ? 1.5 : 0.9
+    const pos = this.clampPosition(new THREE.Vector3(at.x * 0.3, EYE, Math.min(at.z + 2.4, ENTRANCE_DEPTH - 0.6)))
+    this.leaveLoop()
+    this.goal = { pos, yaw: Math.atan2(-(at.x - pos.x), -(at.z - pos.z)), pitch: Math.atan2(y - EYE, Math.hypot(at.x - pos.x, at.z - pos.z)) }
+  }
+
+  /** Walks up to the inviting empty shelf. */
+  goToInvite(): void {
+    const slot = this.layout?.invite
+    if (!slot) return
+    // On a tall phone screen the guide's card covers the lower half: step back and look down a little,
+    // so the empty shelf shows above the card.
+    const tall = this.camera.aspect < 1
+    const side = slot.wall === 'left' ? 1 : -1
+    const turn = tall ? 0 : 0.3
+    this.leaveLoop()
+    this.goal = {
+      pos: this.clampPosition(new THREE.Vector3(side * (tall ? 0.75 : 0.35), EYE, slot.z + (tall ? 0 : 0.55))),
+      yaw: side * (Math.PI / 2 - turn),
+      pitch: tall ? -0.32 : -0.1,
+    }
   }
 
   setWeather(weather: Weather): void {
@@ -305,6 +398,10 @@ export class LibraryScene {
     this.shelves?.dispose()
     for (const b of this.books.values()) this.disposeBook(b)
     for (const p of this.plaques.values()) this.disposePlaque(p)
+    if (this.invite) this.disposeGroup(this.invite.group)
+    if (this.suggestion) this.disposeGroup(this.suggestion.mesh)
+    this.invite = null
+    this.suggestion = null
     this.disposeScene()
     this.renderer.dispose()
     // Browsers keep only a few WebGL contexts; without this each visit to the room would hold on to one.
@@ -355,6 +452,68 @@ export class LibraryScene {
     this.plaques.set(slot.id, { mesh, key })
   }
 
+  private syncInvite(): void {
+    const slot = this.layout?.invite
+    const key = slot ? `${this.inviteLabel}|${this.invitePlaque}|${slot.wall}|${slot.start}` : ''
+    if (this.invite?.key !== key) {
+      if (this.invite) this.disposeGroup(this.invite.group)
+      this.invite = null
+      if (slot) {
+        const group = new THREE.Group()
+        const ghosts: THREE.MeshBasicMaterial[] = []
+        const row = USER_ROWS[0]
+        const base = BOARD_Y[row] + BOARD_THICKNESS / 2
+        const at = (lx: number, y: number, lz: number, object: THREE.Object3D) => {
+          const w = shelfToWorld(slot, lx, lz)
+          object.position.set(w.x, y, w.z)
+          object.rotation.y = slot.rotY
+          group.add(object)
+        }
+        // Glowing outlines of books still to come.
+        for (let i = 0; i < 5; i += 1) {
+          const height = 0.27 + (i % 3) * 0.03
+          const material = new THREE.MeshBasicMaterial({ color: '#ffe3a3', transparent: true, opacity: 0.45, depthWrite: false })
+          ghosts.push(material)
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.045, height, 0.2), material)
+          mesh.userData = { invite: true, keep: true, label: this.inviteLabel }
+          at(-UNIT_WIDTH / 2 + 0.08 + i * 0.055, base + height / 2, 0, mesh)
+        }
+        // The card says what the empty shelf is for.
+        const card = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.375), new THREE.MeshBasicMaterial({ map: inviteCardTexture(this.inviteLabel), transparent: true }))
+        card.userData = { invite: true, keep: true, label: this.inviteLabel }
+        at(0.14, base + 0.195, SHELF_DEPTH / 2 - 0.05, card)
+        const plaque = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.094, 0.008), new THREE.MeshStandardMaterial({ map: plaqueTexture(this.invitePlaque), metalness: 0.6, roughness: 0.35 }))
+        plaque.userData = { invite: true, label: this.inviteLabel }
+        at(0, BOARD_Y[USER_ROWS[USER_ROWS.length - 1] + 1] + 0.065, SHELF_DEPTH / 2 + 0.006, plaque)
+        applyTheme(group, this.theme)
+        this.scene.add(group)
+        this.invite = { group, key, ghosts }
+      }
+    }
+
+    // The suggestion leans against the side of the empty shelf, cover towards the corridor.
+    const data = this.suggestionData
+    const suggestionKey = slot && data ? `${key}|${data.id}` : ''
+    if (this.suggestion?.key === suggestionKey) return
+    if (this.suggestion) this.disposeGroup(this.suggestion.mesh)
+    this.suggestion = null
+    if (!slot || !data) return
+    const cover = new THREE.MeshStandardMaterial({ color: data.color, roughness: 0.75 })
+    const spine = new THREE.MeshStandardMaterial({ map: spineTexture(data.title, data.color, null, 'none'), roughness: 0.7 })
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.3, 0.21), [cover, cover, MAT.pages, MAT.pages, spine, cover])
+    mesh.castShadow = true
+    mesh.userData = { suggestion: true, label: data.label, std: mesh.material }
+    const base = BOARD_Y[USER_ROWS[0]] + BOARD_THICKNESS / 2
+    const w = shelfToWorld(slot, UNIT_WIDTH / 2 - 0.13, SHELF_DEPTH / 2 - 0.12)
+    mesh.position.set(w.x, base + 0.148, w.z)
+    mesh.rotation.set(0, slot.rotY, 0, 'YXZ')
+    // Tilted: it leans to one side, so it looks put there for the visitor rather than shelved.
+    mesh.rotateZ(slot.wall === 'left' ? -0.32 : 0.32)
+    applyMaterials(mesh, this.theme)
+    this.scene.add(mesh)
+    this.suggestion = { mesh, key: suggestionKey }
+  }
+
   private bookMaterials(item: SceneBook): THREE.MeshStandardMaterial[] {
     const cover = new THREE.MeshStandardMaterial({ color: item.color, roughness: 0.75 })
     const spine = new THREE.MeshStandardMaterial({ map: spineTexture(item.book.title, item.color, item.languageCode, item.book.status), roughness: 0.7 })
@@ -374,9 +533,13 @@ export class LibraryScene {
       const pos = new THREE.Vector3(target.x, target.y, target.z)
       const rot = new THREE.Euler(0, target.rotY, target.lying ? Math.PI / 2 : 0, 'YXZ')
       entity = { mesh, key, from: pos.clone(), to: pos.clone(), fromRot: rot.clone(), toRot: rot.clone(), t: 1, delay: 0, lift: 0, fromQuat: new THREE.Quaternion().setFromEuler(rot) }
-      if (this.initialised && !reducedMotion) {
-        entity.from.set(target.x, target.y + 0.8, target.z)
+      if ((this.initialised || item.arriving) && !reducedMotion) {
+        // New books fly in from the visitor, so it is clear where they went.
+        this.camera.updateMatrixWorld()
+        entity.from.copy(new THREE.Vector3(0.15, -0.25, -0.7).applyMatrix4(this.camera.matrixWorld))
         entity.t = 0
+        // Books found while away wait a moment, until the room is on screen.
+        entity.delay = this.initialised ? 0.15 : 0.9
       }
       mesh.position.copy(entity.t < 1 ? entity.from : pos)
       mesh.rotation.copy(rot)
@@ -474,6 +637,8 @@ export class LibraryScene {
       this.callbacks.onOpenBook(data.bookId)
     }
     else if (data.shelfId) this.callbacks.onEditShelf(data.shelfId)
+    else if (data.invite) this.callbacks.onInvite()
+    else if (data.suggestion) this.callbacks.onSuggestion()
     else if (data.door) this.openDoor()
     else if (hit.object === this.room.floor) this.goal = { pos: this.clampPosition(new THREE.Vector3(hit.point.x, EYE, hit.point.z)) }
   }
@@ -544,6 +709,8 @@ export class LibraryScene {
     const targets: THREE.Object3D[] = [this.room.floor]
     for (const b of this.books.values()) targets.push(b.mesh)
     for (const p of this.plaques.values()) targets.push(p.mesh)
+    if (this.invite) targets.push(...this.invite.group.children)
+    if (this.suggestion) targets.push(this.suggestion.mesh)
     this.room.door.traverse((o) => { if (o.userData.door) targets.push(o) })
     const hits = this.raycaster.intersectObjects(targets, false)
     return hits[0] ?? null
@@ -552,7 +719,7 @@ export class LibraryScene {
   private hover(e: PointerEvent): void {
     const hit = this.pick(e)
     const data = hit?.object.userData
-    const object = hit && (data?.bookId || data?.shelfId || data?.door) ? hit.object : null
+    const object = hit && (data?.bookId || data?.shelfId || data?.door || data?.invite || data?.suggestion) ? hit.object : null
     const label = data?.door ? this.doorLabel : (object?.userData.label as string | undefined)
     this.setHover(object, e.clientX, e.clientY, object ? label || null : null)
   }
@@ -722,6 +889,23 @@ export class LibraryScene {
     const tail = this.room.cat.getObjectByName('tail')
     if (tail) tail.rotation.y = tail.userData.baseRot + Math.sin(time * 0.7) * 0.04
 
+    // The placeholder books glow softly, like a light left on for someone.
+    if (this.invite) {
+      const glowing = reducedMotion ? 0.35 : 0.28 + Math.sin(time * 2.2) * 0.12
+      for (const m of this.invite.ghosts) m.opacity = glowing
+    }
+    // Earned decoration grows into place; the clock ticks, the fairy lights twinkle.
+    for (const group of this.room.decor) {
+      if (group.visible && group.scale.x < 1) group.scale.setScalar(Math.min(1, group.scale.x + dt * 1.2 * (1.2 - group.scale.x)))
+    }
+    if (this.room.decor[2].visible && !reducedMotion) this.room.pendulum.rotation.z = Math.sin(time * Math.PI) * 0.12
+    if (this.room.decor[1].visible && !reducedMotion) {
+      for (const bulb of this.room.decor[1].children) {
+        const phase = bulb.userData.twinkle as number | undefined
+        if (phase !== undefined) bulb.scale.setScalar(0.85 + Math.sin(time * 2.3 + phase) * 0.25)
+      }
+    }
+
     // Fire: flames lick quickly and unevenly; the light in the room flickers with them.
     const fire = this.room.fire
     // Overlapping waves at unrelated frequencies never line up, so the fire never looks like it repeats.
@@ -797,6 +981,21 @@ export class LibraryScene {
     this.scene.remove(entity.mesh)
     entity.mesh.geometry.dispose()
     this.disposeBookMaterials(entity.mesh)
+  }
+
+  /** Removes an object and frees what only it uses; the shared page material stays. */
+  private disposeGroup(root: THREE.Object3D): void {
+    this.scene.remove(root)
+    root.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return
+      o.geometry.dispose()
+      for (const m of new Set([o.userData.std ?? o.material].flat() as THREE.Material[])) {
+        if (m === MAT.pages) continue
+        forgetToon(m)
+        for (const value of Object.values(m)) if (value instanceof THREE.Texture) value.dispose()
+        m.dispose()
+      }
+    })
   }
 
   private disposePlaque(plaque: PlaqueEntity): void {

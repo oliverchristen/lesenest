@@ -34,22 +34,28 @@ interface Props {
   onAdded: (message: string) => void
   /** The AI fallback for reading covers; only with an account. */
   readCoverWithAi?: (jpegBase64: string) => Promise<CoverResult>
-  /** A search to run when the page opens, as in the welcome tour's demo. */
+  /** A search to run when the page opens: a scanned ISBN or a read cover from the library. */
   initialQuery?: string | null
+  /** Puts the cursor into the search field when the page opens. */
+  focusSearch?: boolean
   /** The «For you» row on the start page. */
   suggestions?: SuggestionsState
   /** Opens the offer of AI suggestions; only while it is unanswered. */
   onOfferAi?: () => void
 }
 
-export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQuery, suggestions, onOfferAi }: Props) {
+export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQuery, focusSearch, suggestions, onOfferAi }: Props) {
   const { t, i18n } = useTranslation()
   const [text, setText] = useState(initialQuery ?? '')
   const [field, setField] = useState<SearchField>('all')
   const [freeOnly, setFreeOnly] = useState(false)
   const [language, setLanguage] = useState<LanguageFilter>('ger')
-  // The demo's example search starts as soon as the page opens (the page is remounted for each demo).
-  const [demoParams] = useState<SearchParams | null>(() => initialQuery ? { text: initialQuery, field: 'all', freeOnly: false, language: 'ger' } : null)
+  // A search asked for from elsewhere starts as soon as the page opens (the page is remounted for each).
+  const [demoParams] = useState<SearchParams | null>(() => {
+    if (!initialQuery) return null
+    const isbn = toIsbn13(initialQuery)
+    return isbn ? { text: isbn, field: 'isbn', freeOnly: false, language: 'any' } : { text: initialQuery, field: 'all', freeOnly: false, language: 'ger' }
+  })
   const [state, setState] = useState<State>({ kind: demoParams ? 'loading' : 'idle' })
   const [lastParams, setLastParams] = useState<SearchParams | null>(demoParams)
   const abortRef = useRef<AbortController | null>(null)
@@ -60,6 +66,10 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
     saveYouthFilter(on)
     setYouthFilter(on)
   }
+  const inputRef = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (focusSearch) inputRef.current?.focus()
+  }, [focusSearch])
   const typingTimer = useRef<number | undefined>(undefined)
   const stopTypingTimer = () => window.clearTimeout(typingTimer.current)
   useEffect(() => stopTypingTimer, [])
@@ -170,6 +180,7 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
         }}
       >
         <input
+          ref={inputRef}
           type="search"
           enterKeyHint="search"
           value={text}

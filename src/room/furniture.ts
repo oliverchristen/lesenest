@@ -108,6 +108,10 @@ export interface RoomParts {
   /** Lights that move along with the camera from lamp to lamp further down the corridor. */
   lampLights: THREE.PointLight[]
   weatherBox: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number }
+  /** Rewards for a growing library, hidden until earned: globe, fairy lights, grandfather clock. */
+  decor: THREE.Group[]
+  /** The clock's pendulum, swung by the scene. */
+  pendulum: THREE.Object3D
 }
 
 /** Everything that never changes: floor, ceiling, entrance, lights and furniture. */
@@ -351,6 +355,12 @@ export function buildRoom(): RoomParts {
     return point
   })
 
+  const decor = buildDecor()
+  for (const g of decor.groups) {
+    g.visible = false
+    group.add(g)
+  }
+
   return {
     group,
     floor,
@@ -365,6 +375,8 @@ export function buildRoom(): RoomParts {
     cabinWindows: outdoor.cabinWindows,
     cat,
     steam,
+    decor: decor.groups,
+    pendulum: decor.pendulum,
     weatherBox: { minX: EHALF + 0.45, maxX: EHALF + 1.3, minY: WINDOW.bottom - 0.2, maxY: WINDOW.top + 0.4, minZ: wz0 - 0.6, maxZ: wz1 + 0.6 },
   }
 }
@@ -820,4 +832,134 @@ export function buildShelves(layout: Layout): ShelfStructure {
       for (const mesh of [boards, sides, backs, books]) mesh.dispose()
     },
   }
+}
+
+// ---------- rewards ----------
+
+function globeTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 128
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = '#3f7fa8'
+  ctx.fillRect(0, 0, 256, 128)
+  const rnd = random(77)
+  ctx.fillStyle = '#d9c27a'
+  // Made-up continents: clusters of soft blobs.
+  for (const [cx, cy] of [[50, 45], [70, 85], [135, 40], [150, 75], [205, 55], [215, 95]]) {
+    for (let i = 0; i < 9; i += 1) {
+      ctx.beginPath()
+      ctx.ellipse(cx + (rnd() - 0.5) * 34, cy + (rnd() - 0.5) * 22, 8 + rnd() * 12, 6 + rnd() * 9, rnd() * 3, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
+  ctx.strokeStyle = 'rgb(255 255 255 / .25)'
+  ctx.lineWidth = 1
+  for (let y = 16; y < 128; y += 16) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke() }
+  for (let x = 0; x < 256; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 128); ctx.stroke() }
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
+}
+
+function clockFaceTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 256
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = '#f6ead2'
+  ctx.beginPath()
+  ctx.arc(128, 128, 124, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#3a2a1c'
+  ctx.font = 'bold 30px Georgia, serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  const numerals = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI']
+  numerals.forEach((n, i) => {
+    const a = (i / 12) * Math.PI * 2
+    ctx.fillText(n, 128 + Math.sin(a) * 94, 128 - Math.cos(a) * 94)
+  })
+  // Hands at ten past ten, the friendly face of every clock in a shop window.
+  ctx.strokeStyle = '#2b1d14'
+  ctx.lineCap = 'round'
+  ctx.lineWidth = 7
+  ctx.beginPath(); ctx.moveTo(128, 128); ctx.lineTo(128 + Math.sin(-1.05) * 55, 128 - Math.cos(-1.05) * 55); ctx.stroke()
+  ctx.lineWidth = 5
+  ctx.beginPath(); ctx.moveTo(128, 128); ctx.lineTo(128 + Math.sin(1.05) * 80, 128 - Math.cos(1.05) * 80); ctx.stroke()
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
+}
+
+/**
+ * Pieces that arrive as the library grows. They only use their own glowing materials, never new lights:
+ * a different light count would recompile every material in the room.
+ */
+function buildDecor(): { groups: THREE.Group[]; pendulum: THREE.Object3D } {
+  // A globe on a turned wooden stand, between the crate and the window.
+  const globe = new THREE.Group()
+  globe.add(cylinder(0.2, 0.24, 0.05, MAT.beam, 0, 0.025, 0, 28))
+  globe.add(cylinder(0.025, 0.035, 0.7, MAT.beam, 0, 0.4, 0, 12))
+  const tilt = new THREE.Group()
+  tilt.position.y = 0.98
+  tilt.rotation.z = 0.41
+  const ball = sphere(0.22, new THREE.MeshStandardMaterial({ map: globeTexture(), roughness: 0.45 }))
+  ball.name = 'globe'
+  tilt.add(ball)
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.245, 0.012, 8, 48), MAT.brass)
+  ring.castShadow = true
+  tilt.add(ring)
+  globe.add(tilt)
+  globe.position.set(EHALF - 0.5, 0, 1.75)
+
+  // Fairy lights strung across the opening of the corridor.
+  const lights = new THREE.Group()
+  const points: THREE.Vector3[] = []
+  for (let i = 0; i <= 20; i += 1) {
+    const t = i / 20
+    points.push(new THREE.Vector3(-HALF - 0.2 + t * (CORRIDOR_WIDTH + 0.4), CEILING - 0.12 - Math.sin(Math.PI * t) * 0.38, 0.06))
+  }
+  const curve = new THREE.CatmullRomCurve3(points)
+  const wire = new THREE.Mesh(new THREE.TubeGeometry(curve, 60, 0.004, 4), new THREE.MeshBasicMaterial({ color: '#2b2420' }))
+  wire.userData.keep = true
+  lights.add(wire)
+  const colors = ['#ffd27a', '#ff9a6b', '#fff1c4', '#ffb3c7']
+  const bulbGeometry = new THREE.SphereGeometry(0.022, 10, 8)
+  for (let i = 1; i < 24; i += 1) {
+    const bulb = new THREE.Mesh(bulbGeometry, new THREE.MeshBasicMaterial({ color: colors[i % colors.length] }))
+    bulb.userData = { keep: true, twinkle: i * 1.7 }
+    bulb.position.copy(curve.getPoint(i / 24)).add(new THREE.Vector3(0, -0.03, 0))
+    lights.add(bulb)
+  }
+  lights.name = 'fairy-lights'
+
+  // A grandfather clock against the right wall, near the door.
+  const clock = new THREE.Group()
+  const wood = MAT.beam
+  clock.add(box(0.56, 0.32, 0.34, wood, 0, 0.16, 0))
+  clock.add(box(0.46, 1.25, 0.28, wood, 0, 0.94, 0))
+  clock.add(box(0.56, 0.62, 0.34, wood, 0, 1.87, 0))
+  clock.add(rounded(0.6, 0.12, 0.38, 0.03, wood, 0, 2.23, 0))
+  const face = new THREE.Mesh(new THREE.CircleGeometry(0.2, 40), new THREE.MeshStandardMaterial({ map: clockFaceTexture(), roughness: 0.6 }))
+  face.position.set(0, 1.88, 0.172)
+  clock.add(face)
+  const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.014, 8, 40), MAT.brass)
+  bezel.position.copy(face.position)
+  clock.add(bezel)
+  // A glass door in the case shows the pendulum.
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 1.0), new THREE.MeshStandardMaterial({ color: '#1c1410', roughness: 0.2, metalness: 0.1 }))
+  glass.position.set(0, 0.98, 0.141)
+  clock.add(glass)
+  const pendulum = new THREE.Group()
+  pendulum.position.set(0, 1.45, 0.16)
+  pendulum.add(cylinder(0.006, 0.006, 0.72, MAT.brass, 0, -0.36, 0, 6))
+  const bob = cylinder(0.075, 0.075, 0.015, MAT.brass, 0, -0.74, 0, 24)
+  bob.rotation.x = Math.PI / 2
+  pendulum.add(bob)
+  clock.add(pendulum)
+  clock.position.set(EHALF - 0.2, 0, 5.4)
+  clock.rotation.y = -Math.PI / 2
+
+  return { groups: [globe, lights, clock], pendulum }
 }
