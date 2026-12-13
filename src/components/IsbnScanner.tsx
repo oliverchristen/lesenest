@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { createIsbnDetector } from '../scanner/detector'
 import { toIsbn13 } from '../scanner/isbn'
 import { frameOf, imageOf, jpegBase64, readCover, regionUnder } from '../cover/recognize'
+import { SteadyWatcher } from '../cover/steady'
 import { CoverError, type CoverResult } from '../backend/types'
 
 interface Props {
@@ -229,6 +230,38 @@ export function IsbnScanner({ onFound, onCover, hasResults, readCoverWithAi, onC
     }
     setAiAlways(false)
   }
+
+  const shootRef = useRef(shoot)
+  useEffect(() => {
+    shootRef.current = shoot
+  })
+
+  // Cover mode takes the photo by itself once a book was held into the frame and is held still.
+  const watching = mode === 'cover' && status === 'scanning' && !still && cover === 'idle'
+  useEffect(() => {
+    if (!watching) return
+    const watcher = new SteadyWatcher()
+    const sample = document.createElement('canvas')
+    sample.width = 24
+    sample.height = 36
+    const ctx = sample.getContext('2d', { willReadFrequently: true })
+    const timer = window.setInterval(() => {
+      const v = video.current
+      const frame = coverFrame.current
+      if (!ctx || !v || !frame || v.readyState < 2) return
+      const region = regionUnder(v, frame.getBoundingClientRect(), 0)
+      if (!region) return
+      ctx.drawImage(v, region.x, region.y, region.width, region.height, 0, 0, sample.width, sample.height)
+      const { data } = ctx.getImageData(0, 0, sample.width, sample.height)
+      const grey = new Float32Array(data.length / 4)
+      for (let i = 0; i < grey.length; i++) grey[i] = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2]
+      if (watcher.push(grey)) {
+        window.clearInterval(timer)
+        shootRef.current()
+      }
+    }, 250)
+    return () => window.clearInterval(timer)
+  }, [watching])
 
   const busy = cover === 'reading' || cover === 'ai'
   const title = mode === 'barcode' ? t('scanner.title') : t('scanner.coverTitle')
