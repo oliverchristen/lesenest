@@ -434,6 +434,8 @@ export interface Fire {
   /** Flame sprites with their resting size, position and phase in userData. */
   flames: THREE.Sprite[]
   embers: THREE.MeshBasicMaterial
+  /** The candle on the mantel: a small flame with its resting size in userData, and a soft glow around it. */
+  candle: { flame: THREE.Sprite; glow: THREE.Sprite }
 }
 
 /** Resting brightness of the fire's light; it flickers gently around this. */
@@ -483,6 +485,20 @@ function buildFireplace(): { group: THREE.Group; fire: Fire } {
   const beamTop = top + 0.06 + 0.28
   group.add(tiled(box(width + 0.14, 0.28, 0.3, oldWood, 0, top + 0.06 + 0.14, depth + 0.04), 1.2))
   group.add(cylinder(0.03, 0.03, 0.14, new THREE.MeshStandardMaterial({ color: '#f3ead6', roughness: 0.7 }), 0.5, beamTop + 0.07, depth + 0.04))
+  // A dark wick and a small flame, so it reads as a lit candle and not as a white block.
+  const wickTop = beamTop + 0.14 + 0.018
+  group.add(cylinder(0.0025, 0.0025, 0.018, new THREE.MeshStandardMaterial({ color: '#2a2018', roughness: 0.9 }), 0.5, wickTop - 0.009, depth + 0.04, 6))
+  const candleGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: softGlow(), color: '#ffb35c', transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }))
+  candleGlow.scale.set(0.12, 0.12, 1)
+  candleGlow.position.set(0.5, wickTop + 0.02, depth + 0.04)
+  group.add(candleGlow)
+  const flameMap = flameTexture()
+  const candleFlame = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameMap, color: '#ffffff', transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }))
+  candleFlame.center.set(0.5, 0)
+  candleFlame.scale.set(0.028, 0.06, 1)
+  candleFlame.position.set(0.5, wickTop - 0.006, depth + 0.04)
+  candleFlame.userData = { x: 0.5, w: 0.028, h: 0.06 }
+  group.add(candleFlame)
 
   // Logs on the firebox floor, embers underneath, flames on top.
   const floorY = opening.y + 0.02
@@ -506,7 +522,6 @@ function buildFireplace(): { group: THREE.Group; fire: Fire } {
   haze.position.set(0, floorY + 0.2, 0.1 + inner / 2 + 0.05)
   group.add(haze)
   // Soft flame tongues as sprites that always face the viewer, layered from the back to the front.
-  const flameMap = flameTexture()
   const flames: THREE.Sprite[] = []
   const tongues = [
     { x: -0.17, z: -0.05, w: 0.26, h: 0.3 },
@@ -535,7 +550,7 @@ function buildFireplace(): { group: THREE.Group; fire: Fire } {
   // Face into the room from the left wall.
   group.rotation.y = Math.PI / 2
   group.position.set(-EHALF, 0, FIREPLACE.z)
-  return { group, fire: { light, flames, embers } }
+  return { group, fire: { light, flames, embers, candle: { flame: candleFlame, glow: candleGlow } } }
 }
 
 /** The recess in the left wall, black inside, stacked full of split logs with their cut ends showing. */
