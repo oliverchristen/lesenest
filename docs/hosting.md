@@ -111,7 +111,15 @@ signed-in users can, after a confirmation, have the photo read by Claude through
 2. GitHub → repository secret `ANTHROPIC_API_KEY` with that key. CI copies it into the function's secrets in
    Supabase on every deployment, so it is kept in one place with the other secrets.
 3. The table for the daily limit comes with the migrations (step 2 of the Supabase setup).
-4. Supabase → **Account → Access Tokens**: create a token. GitHub → repository secret `SUPABASE_ACCESS_TOKEN` with it.
+4. Supabase → **Account → Access Tokens**: create a token scoped to the `lesenest` project with these permissions
+   (a token cannot be changed later, only replaced):
+   - Project settings: read and write
+   - Auth config: read and write (sign-in emails)
+   - Edge Functions: read and write
+   - Edge function secrets: read and write
+   - Connection pooling: read only (database migrations)
+
+   GitHub → repository secret `SUPABASE_ACCESS_TOKEN` with it.
    The next push to `main` deploys the function (job *Update database and Supabase functions* in the workflow *Check and deploy*).
 
 Until then the AI button reports that the service is not available; on-device reading keeps working.
