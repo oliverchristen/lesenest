@@ -854,6 +854,8 @@ export class LibraryScene {
     const hit = picked
     if (!hit) return
     const data = hit.object.userData
+    // Whatever opens now (a sheet, a dialog) must not be closed again by the click the browser sends after the tap.
+    this.swallowNextClick()
     if (data.bookId && this.upsideDown) this.rightBooks()
     else if (data.bookId) {
       this.presentBook(data.bookId)
@@ -870,6 +872,25 @@ export class LibraryScene {
     }
     else if (data.badges) this.callbacks.onBadges()
     else if (hit.object === this.room.floor) this.goal = { pos: this.clampPosition(new THREE.Vector3(hit.point.x, EYE, hit.point.z)) }
+  }
+
+  /**
+   * On touch screens the browser fires a click after pointerup, aimed at whatever lies under the finger by then.
+   * A tap that just opened a sheet would land that click on the sheet's backdrop and close it again at once.
+   */
+  private swallowNextClick(): void {
+    const swallow = (e: MouseEvent) => {
+      e.stopPropagation()
+      e.preventDefault()
+      done()
+    }
+    const done = () => {
+      clearTimeout(timer)
+      window.removeEventListener('click', swallow, true)
+    }
+    // A click that comes later than this is a new tap, not the tail of this one.
+    const timer = setTimeout(done, 400)
+    window.addEventListener('click', swallow, true)
   }
 
   private onPointerLeave = () => this.setHover(null, 0, 0)
