@@ -19,7 +19,7 @@ The UI speaks German (default), English, French, Italian and Romansh.
   you own. Tap a book and it slides out of the shelf and opens; "read now" sends it flying onto the table by the
   armchair.
 - **Reading status**: read, currently reading, want to read. Wish-list and current books lie on the table.
-- **Room themes**: comic (default) and classic; weather: snow, sunny, rain, clear night.
+- **Room style**: comic (more styles may follow); weather: snow, sunny, rain, clear night.
 - **Accounts** (optional): sign in with an emailed link, the library syncs across devices.
   Hosting: Cloudflare Pages and Supabase in Zurich, see [docs/hosting.md](docs/hosting.md).
 - **New volumes of your series**: with an account, a daily check reports new or announced volumes of series you

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { searchBooks } from '../api/search'
 import type { CoverResult } from '../backend/types'
@@ -284,7 +284,7 @@ function Board({ books, visible, onOpen, arriving }: { books: LibraryBook[]; vis
           key={book.id}
           type="button"
           className={`spine ${visible(book) ? '' : 'faded'} ${arriving.has(book.id) ? 'arriving' : ''}`}
-          style={{ background: colorFor(book.id), height: `${150 + (book.title.length % 5) * 8}px` }}
+          style={{ '--cloth': colorFor(book.id), height: `${150 + (book.title.length % 5) * 8}px`, width: `${42 + (book.title.length % 3) * 5}px` } as CSSProperties}
           onClick={() => onOpen(book)}
           title={`${book.title} – ${book.authors.join(', ')}${book.language ? ` (${languageName(book.language, i18n.language)})` : ''}`}
         >

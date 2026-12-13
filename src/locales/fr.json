@@ -146,8 +146,7 @@
     "credit": "Données météo : Open-Meteo.com"
   },
   "themes": {
-    "comic": "BD",
-    "classic": "Classique"
+    "comic": "BD"
   },
   "scanner": {
     "open": "Scanner le code-barres",

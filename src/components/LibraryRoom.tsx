@@ -353,12 +353,12 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
               {WEATHERS.map((w) => <option key={w} value={w}>{t('room.weather')}: {t(`weather.${w}`)}</option>)}
             </select>
           </label>
-          <label className="room-shelf-select">
+          {Object.keys(ROOM_THEMES).length > 1 && <label className="room-shelf-select">
             <span className="sr-only">{t('room.theme')}</span>
             <select value={theme} onChange={(e) => changeTheme(e.target.value as RoomThemeId)}>
               {(Object.keys(ROOM_THEMES) as RoomThemeId[]).map((id) => <option key={id} value={id}>{t('room.theme')}: {t(`themes.${id}`)}</option>)}
             </select>
-          </label>
+          </label>}
           <button type="button" onClick={() => { setMenuOpen(false); if (document.fullscreenElement) void document.exitFullscreen(); onAddShelf() }}>+ {t('library.addShelf')}</button>
         </div>
       )}

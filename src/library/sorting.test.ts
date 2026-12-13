@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { libraryBook, shelf } from '../test/factories'
-import { matchCategory, matchShelf, pruneShelves, resortBooks } from './sorting'
+import { matchCategory, matchShelf, pruneShelves, resortBooks, tidyShelves } from './sorting'
 
 describe('matchCategory', () => {
   it('prefers a specific genre over the broad novel category', () => {
@@ -44,5 +44,27 @@ describe('resortBooks', () => {
     const [a, b] = resortBooks([pinned, loose], shelves)
     expect(a.shelfId).toBe('shelf-novel')
     expect(b.shelfId).toBe('shelf-crime')
+  })
+})
+
+describe('tidyShelves', () => {
+  it('folds a second automatic shelf of the same genre into the first, with its books', () => {
+    const shelves = [shelf('history', { id: 'h1', auto: true }), shelf('comic', { id: 'c', auto: true }), shelf('history', { id: 'h2', auto: true })]
+    const books = [libraryBook({ id: 'a', shelfId: 'h1' }), libraryBook({ id: 'b', shelfId: 'c' }), libraryBook({ id: 'd', shelfId: 'h2', pinned: true })]
+    const tidy = tidyShelves({ shelves, books })
+    expect(tidy.shelves.map((s) => s.id)).toEqual(['h1', 'c'])
+    expect(tidy.books.find((b) => b.id === 'd')?.shelfId).toBe('h1')
+  })
+
+  it('drops an automatic shelf left empty', () => {
+    const shelves = [shelf('history', { id: 'h1', auto: true }), shelf('comic', { id: 'c', auto: true })]
+    const tidy = tidyShelves({ shelves, books: [libraryBook({ shelfId: 'c' })] })
+    expect(tidy.shelves.map((s) => s.id)).toEqual(['c'])
+  })
+
+  it('leaves shelves the reader made by hand alone', () => {
+    const shelves = [shelf('history', { id: 'h1', auto: true }), shelf('history', { id: 'h2' }), shelf('custom', { id: 'x', customLabel: 'Ferien' })]
+    const state = { shelves, books: [libraryBook({ shelfId: 'h1' })] }
+    expect(tidyShelves(state)).toBe(state)
   })
 })
