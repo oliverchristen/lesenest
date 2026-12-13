@@ -484,7 +484,8 @@ html:has(.room-immersive) { overflow: hidden; }
 .scanner-shutter { position: absolute; right: 10px; bottom: 50%; transform: translateY(50%); width: 56px; height: 56px; min-height: 0; padding: 0; border-radius: 50%; background: #fff; border: 4px solid rgb(255 255 255 / .55); background-clip: padding-box; box-shadow: 0 0 0 3px var(--plum, #5b2a4e), 0 4px 14px rgb(0 0 0 / .35); cursor: pointer; }
 .scanner-shutter:active { transform: translateY(50%) scale(.92); }
 .scanner-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #1d1620; }
-.scanner-status { position: relative; color: #fff; padding: 16px; text-align: center; }
+.scanner-status { position: relative; color: #fff; padding: 16px; text-align: center; display: grid; justify-items: center; gap: 10px; }
+.scanner-status p { margin: 0; }
 .scanner-error { color: #b3261e; margin: 8px 0 0; font-weight: 700; }
 
 /* Account */
