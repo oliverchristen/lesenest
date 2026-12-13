@@ -49,6 +49,7 @@ export function toToon(material: THREE.Material): THREE.Material {
       fog: material.fog,
       gradientMap: toonGradient(),
     })
+    toon.userData.outlineParameters = material.userData.outlineParameters
     toonCache.set(material, toon)
   }
   return toon

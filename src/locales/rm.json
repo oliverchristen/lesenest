@@ -1,6 +1,7 @@
 {
   "app": {
     "title": "Lesenest",
+    "subtitle": "Tia biblioteca cuschaivla",
     "uiLanguage": "Lingua da l'app",
     "tagline": "Chattar cudeschs, als rimnar e leger cumadaivlamain.",
     "share": "Parter l'app",
@@ -113,6 +114,7 @@
     "wantToRead": "Vuless leger"
   },
   "room": {
+    "skipEntry": "Sursiglir",
     "view": "Stanza 3D",
     "list": "Glista",
     "viewLabel": "Vista",
@@ -376,65 +378,94 @@
     },
     "new": "Nova insigna: {{name}}",
     "newSecret": "Insigna secreta chattada: {{name}}",
-    "showWall": "Mussar a la paraid",
     "showAll": "Tut las insignas",
     "seriesHero": {
       "name": "Eroi da las seria",
       "done": "Ina seria en la curunera a partir dal tom 1, senza manchanza.",
       "todo_one": "Anc in tom, lura è ina seria cumpletta a partir dal tom 1.",
-      "todo_other": "Anc {{count}} toms, lura è ina seria cumpletta a partir dal tom 1."
+      "todo_other": "Anc {{count}} toms, lura è ina seria cumpletta a partir dal tom 1.",
+      "reward": "sustegns da cudeschs d’ottun cun ina rotscha cudeschs sin la chamin"
     },
     "bookworm": {
       "name": "Verm da cudeschs",
       "done": "10 cudeschs legids.",
       "todo_one": "Marcar anc in cudesch sco «Legì».",
-      "todo_other": "Marcar anc {{count}} cudeschs sco «Legì»."
+      "todo_other": "Marcar anc {{count}} cudeschs sco «Legì».",
+      "reward": "in verm da cudeschs cun egliers sin il banc da fanestra"
     },
     "globetrotter": {
       "name": "Viagiatur dal mund",
       "done": "Cudeschs en 3 linguas en la curunera.",
       "todo_one": "Anc in cudesch en in’autra lingua.",
-      "todo_other": "Cudeschs en anc {{count}} autras linguas."
+      "todo_other": "Cudeschs en anc {{count}} autras linguas.",
+      "reward": "ina veglia charta dal mund a la paraid"
     },
     "allRounder": {
       "name": "Lectur universal",
       "done": "Cudeschs en 5 curuneras differentas.",
       "todo_one": "Emplenir anc ina curunera cun in auter gener.",
-      "todo_other": "Emplenir anc {{count}} curuneras cun auters geners."
+      "todo_other": "Emplenir anc {{count}} curuneras cun auters geners.",
+      "reward": "ina bussola sin la chamin"
     },
     "explorer": {
       "name": "Scuvrider",
       "done": "5 cudeschs prendids da «Per tai».",
       "todo_one": "Metter anc in cudesch da «Per tai» en la curunera.",
-      "todo_other": "Metter anc {{count}} cudeschs da «Per tai» en la curunera."
+      "todo_other": "Metter anc {{count}} cudeschs da «Per tai» en la curunera.",
+      "reward": "in telescop sper la fanestra"
     },
     "nightOwl": {
       "name": "Tschuetta",
-      "done": "In cudesch agiuntà suenter mesanotg."
+      "done": "In cudesch agiuntà suenter mesanotg.",
+      "reward": "ina tschuetta da lain sin il banc da fanestra"
     },
     "brick": {
       "name": "Quader",
-      "done": "In cudesch cun dapli che 1000 paginas en la curunera."
+      "done": "In cudesch cun dapli che 1000 paginas en la curunera.",
+      "reward": "in cudeschun sco retegnider da l’isch"
     },
     "tongueTwister": {
       "name": "Rumpa-lieunga",
-      "done": "In titel cun in pled da dapli che 25 bustabs."
+      "done": "In titel cun in pled da dapli che 25 bustabs.",
+      "reward": "in bavrent magic che buglia sin la chamin"
     },
     "repeatOffender": {
       "name": "Recidiv",
-      "done": "Scannà in cudesch ch’è gia en la curunera."
+      "done": "Scannà in cudesch ch’è gia en la curunera.",
+      "reward": "in spievel sur la nischa da laina"
     },
     "timeTraveller": {
       "name": "Viagiatur en il temp",
-      "done": "In cudesch cumparì avant 1900."
+      "done": "In cudesch cumparì avant 1900.",
+      "reward": "in’ura da sablun sin la chamin"
     },
     "eternalBeginner": {
       "name": "Perpetn principiant",
-      "done": "5 cudeschs cumenzads a medem temp."
+      "done": "5 cudeschs cumenzads a medem temp.",
+      "reward": "ina chanaster plaina cudeschs cumenzads sper la sutga"
     },
     "catLover": {
       "name": "Ami dals giats",
-      "done": "Charezzà il giat 20 giadas. El ronca."
+      "done": "Charezzà il giat 20 giadas. El ronca.",
+      "reward": "in letg da giat cun in glomer da launa"
+    },
+    "earnedReward": "Survegnì: {{reward}}",
+    "openReward": "Premia: {{reward}}",
+    "secretReward": "Premia: ina surpraisa en la stanza",
+    "show": "Mussar",
+    "showReward": "Mussa",
+    "milestonesTitle": "Tappas en la stanza",
+    "milestoneName": "{{count}} cudeschs",
+    "milestoneTodo_one": "Anc in cudesch.",
+    "milestoneTodo_other": "Anc {{count}} cudeschs.",
+    "decorReward": {
+      "globe": "in globus sper la fanestra",
+      "lights": "ina chadaina da glischs sur il corridor",
+      "clock": "in’ura da pendel sper l’isch",
+      "armchair": "ina segunda sutga da leger cun lampa",
+      "ladder": "ina stgala da biblioteca en il corridor",
+      "chandelier": "in candelaber en l’entrada",
+      "gallery": "ina stgala a lumaga a la galleria"
     }
   },
   "eggs": {

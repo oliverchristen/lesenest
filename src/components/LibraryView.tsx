@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { searchBooks } from '../api/search'
 import type { CoverResult } from '../backend/types'
@@ -16,6 +16,7 @@ import { backendConfigured } from '../backend'
 import { IsbnScanner } from './IsbnScanner'
 import { AddBookSheet, LibraryGuide } from './LibraryGuide'
 import { LibraryRoom, type RoomWalk } from './LibraryRoom'
+import { finishEntry } from '../onboarding/entryGate'
 import { BadgeCard, BadgesDialog } from './Badges'
 import { boardBadges } from '../achievements/board'
 import { celebrate, recordTriedTwice, useAchievements } from '../achievements/store'
@@ -48,6 +49,10 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
   const [mode, setMode] = useState<'room' | 'list'>(() => (startsFlat(deviceHints(), storedQuality()) ? 'list' : 'room'))
   const [roomUnavailable, setRoomUnavailable] = useState(false)
   const inRoom = mode === 'room' && !roomUnavailable
+  // Flat shelves have no way in to wait for.
+  useEffect(() => {
+    if (!inRoom) finishEntry()
+  }, [inRoom])
 
   // ---------- guide ----------
   const count = library.books.length
@@ -125,7 +130,7 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
       inRoom={inRoom}
       onShow={() => {
         celebrate(pending)
-        if (inRoom) setWalkTo({ to: 'badges' })
+        if (inRoom) setWalkTo({ to: 'reward', id: pending })
         else setBadgesOpen(true)
       }}
       onDismiss={() => celebrate(pending)}
@@ -207,6 +212,7 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
             walkTo={walkTo}
             badges={board}
             onBadges={() => setBadgesOpen(true)}
+            earnedBadges={achievements.state.earned}
           />
           {editing && (
             <div className="overlay" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) setEditing(null) }}>
@@ -288,7 +294,18 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
           onClose={() => setSheetOpen(false)}
         />
       )}
-      {badgesOpen && <BadgesDialog books={library.books} feats={achievements.state.feats} earned={achievements.earned} onClose={() => setBadgesOpen(false)} />}
+      {badgesOpen && (
+        <BadgesDialog
+          books={library.books}
+          feats={achievements.state.feats}
+          earned={achievements.earned}
+          onShow={inRoom ? (what) => {
+            setBadgesOpen(false)
+            setWalkTo('badge' in what ? { to: 'reward', id: what.badge } : { to: 'decor', index: what.decor })
+          } : undefined}
+          onClose={() => setBadgesOpen(false)}
+        />
+      )}
       {scanning && (
         <IsbnScanner
           onClose={() => setScanning(false)}

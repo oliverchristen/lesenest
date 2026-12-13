@@ -12,6 +12,7 @@ import { Welcome } from './components/Welcome'
 import { UI_LANGUAGES } from './i18n'
 import { useLibrary } from './library/useLibrary'
 import { markIntroSeen, shouldShowIntro } from './onboarding/firstRun'
+import { useEntryPending } from './onboarding/entryGate'
 import { appUrl, canShareApp, shareApp } from './ui/share'
 import { routeFromHash, type Route, type View } from './navigation/routes'
 import type { Book } from './types'
@@ -74,6 +75,8 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null)
   // The welcome tour opens by itself on the first visit, and from the footer at any time.
   const [introOpen, setIntroOpen] = useState(() => route !== 'privacy' && shouldShowIntro())
+  // It waits until the visitor has come into the library at the start.
+  const entering = useEntryPending()
   // A search the library asked for: a query to run (a scanned ISBN, a read cover) or just the cursor in the field.
   const [searchRequest, setSearchRequest] = useState<{ query: string | null } | null>(null)
 
@@ -124,13 +127,13 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    document.title = t('app.title')
+    document.title = `${t('app.title')} · ${t('app.subtitle')}`
   }, [t, i18n.language])
 
   // Share the app itself: the phone's share sheet, or a copied link on computers.
   const share = async () => {
     const url = appUrl(window.location)
-    const result = await shareApp({ title: t('app.title'), text: t('app.shareText'), url })
+    const result = await shareApp({ title: `${t('app.title')} · ${t('app.subtitle')}`, text: t('app.shareText'), url })
     if (result === 'copied') setToast(t('app.linkCopied'))
     else if (result === 'failed') setToast(t('app.shareFailed', { url }))
   }
@@ -144,18 +147,21 @@ export default function App() {
   return (
     <div className="app">
       <header className="top">
-        <h1>
-          <a
-            href="#library"
-            className="home-link"
-            onClick={(e) => {
-              e.preventDefault()
-              goHome()
-            }}
-          >
-            {t('app.title')}
-          </a>
-        </h1>
+        <div className="brand">
+          <h1>
+            <a
+              href="#library"
+              className="home-link"
+              onClick={(e) => {
+                e.preventDefault()
+                goHome()
+              }}
+            >
+              {t('app.title')}
+            </a>
+          </h1>
+          <p className="subtitle">{t('app.subtitle')}</p>
+        </div>
         <div className="top-actions">
         <label className="ui-language" title={t('app.uiLanguage')}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
@@ -229,7 +235,7 @@ export default function App() {
           onClose={() => setAiConsentOpen(false)}
         />
       )}
-      {introOpen && <Welcome onClose={closeIntro} />}
+      {introOpen && !entering && <Welcome onClose={closeIntro} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   )

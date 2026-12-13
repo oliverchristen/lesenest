@@ -1,6 +1,7 @@
 {
   "app": {
     "title": "Lesenest",
+    "subtitle": "Deine gemütliche Bibliothek",
     "uiLanguage": "Sprache der App",
     "tagline": "Bücher finden, sammeln und gemütlich lesen.",
     "share": "App teilen",
@@ -113,6 +114,7 @@
     "wantToRead": "Möchte ich lesen"
   },
   "room": {
+    "skipEntry": "Überspringen",
     "view": "3D-Raum",
     "list": "Liste",
     "viewLabel": "Ansicht",
@@ -375,65 +377,94 @@
     },
     "new": "Neues Abzeichen: {{name}}",
     "newSecret": "Geheimes Abzeichen gefunden: {{name}}",
-    "showWall": "An der Wand zeigen",
     "showAll": "Alle Abzeichen",
     "seriesHero": {
       "name": "Serienheld",
       "done": "Eine Serie ab Band 1 lückenlos im Regal.",
       "todo_one": "Noch ein Band, dann steht eine Serie ab Band 1 lückenlos im Regal.",
-      "todo_other": "Noch {{count}} Bände, dann steht eine Serie ab Band 1 lückenlos im Regal."
+      "todo_other": "Noch {{count}} Bände, dann steht eine Serie ab Band 1 lückenlos im Regal.",
+      "reward": "Buchstützen aus Messing mit einer Bücherreihe auf dem Kaminsims"
     },
     "bookworm": {
       "name": "Bücherwurm",
       "done": "10 Bücher gelesen.",
       "todo_one": "Noch ein Buch als «Gelesen» markieren.",
-      "todo_other": "Noch {{count}} Bücher als «Gelesen» markieren."
+      "todo_other": "Noch {{count}} Bücher als «Gelesen» markieren.",
+      "reward": "ein Bücherwurm mit Brille auf dem Fensterbrett"
     },
     "globetrotter": {
       "name": "Weltenbummler",
       "done": "Bücher in 3 Sprachen im Regal.",
       "todo_one": "Noch ein Buch in einer weiteren Sprache.",
-      "todo_other": "Noch Bücher in {{count}} weiteren Sprachen."
+      "todo_other": "Noch Bücher in {{count}} weiteren Sprachen.",
+      "reward": "eine alte Weltkarte an der Wand"
     },
     "allRounder": {
       "name": "Vielleser",
       "done": "Bücher in 5 verschiedenen Regalen.",
       "todo_one": "Noch ein Regal mit einem anderen Genre füllen.",
-      "todo_other": "Noch {{count}} Regale mit anderen Genres füllen."
+      "todo_other": "Noch {{count}} Regale mit anderen Genres füllen.",
+      "reward": "ein Kompass auf dem Kaminsims"
     },
     "explorer": {
       "name": "Entdecker",
       "done": "5 Bücher aus «Für dich» übernommen.",
       "todo_one": "Noch ein Buch aus «Für dich» ins Regal stellen.",
-      "todo_other": "Noch {{count}} Bücher aus «Für dich» ins Regal stellen."
+      "todo_other": "Noch {{count}} Bücher aus «Für dich» ins Regal stellen.",
+      "reward": "ein Fernrohr am Fenster"
     },
     "nightOwl": {
       "name": "Nachteule",
-      "done": "Ein Buch nach Mitternacht ins Regal gestellt."
+      "done": "Ein Buch nach Mitternacht ins Regal gestellt.",
+      "reward": "eine Holzeule auf dem Fensterbrett"
     },
     "brick": {
       "name": "Ziegelstein",
-      "done": "Ein Buch mit über 1000 Seiten im Regal."
+      "done": "Ein Buch mit über 1000 Seiten im Regal.",
+      "reward": "ein dicker Wälzer als Türstopper"
     },
     "tongueTwister": {
       "name": "Zungenbrecher",
-      "done": "Ein Titel mit einem Wort aus über 25 Buchstaben. Grüsse vom Wunschpunsch!"
+      "done": "Ein Titel mit einem Wort aus über 25 Buchstaben. Grüsse vom Wunschpunsch!",
+      "reward": "ein blubbernder Zaubertrank auf dem Kaminsims"
     },
     "repeatOffender": {
       "name": "Wiederholungstäter",
-      "done": "Ein Buch gescannt, das schon im Regal steht."
+      "done": "Ein Buch gescannt, das schon im Regal steht.",
+      "reward": "ein Spiegel über der Holznische"
     },
     "timeTraveller": {
       "name": "Zeitreisender",
-      "done": "Ein Buch, das vor 1900 erschienen ist."
+      "done": "Ein Buch, das vor 1900 erschienen ist.",
+      "reward": "eine Sanduhr auf dem Kaminsims"
     },
     "eternalBeginner": {
       "name": "Ewiger Anfänger",
-      "done": "5 Bücher gleichzeitig angefangen."
+      "done": "5 Bücher gleichzeitig angefangen.",
+      "reward": "ein Korb voller angefangener Bücher beim Sessel"
     },
     "catLover": {
       "name": "Katzenfreund",
-      "done": "Die Katze 20-mal gestreichelt. Sie schnurrt."
+      "done": "Die Katze 20-mal gestreichelt. Sie schnurrt.",
+      "reward": "ein Katzenkörbchen mit Wollknäuel"
+    },
+    "earnedReward": "Erhalten: {{reward}}",
+    "openReward": "Belohnung: {{reward}}",
+    "secretReward": "Belohnung: eine Überraschung im Raum",
+    "show": "Zeigen",
+    "showReward": "Zeig mal",
+    "milestonesTitle": "Meilensteine im Raum",
+    "milestoneName": "{{count}} Bücher",
+    "milestoneTodo_one": "Noch ein Buch.",
+    "milestoneTodo_other": "Noch {{count}} Bücher.",
+    "decorReward": {
+      "globe": "ein Globus beim Fenster",
+      "lights": "eine Lichterkette über dem Gang",
+      "clock": "eine Standuhr bei der Tür",
+      "armchair": "ein zweiter Lesesessel mit Leselampe",
+      "ladder": "eine Bibliotheksleiter im Gang",
+      "chandelier": "ein Kronleuchter im Eingang",
+      "gallery": "eine Wendeltreppe zur Galerie"
     }
   },
   "eggs": {

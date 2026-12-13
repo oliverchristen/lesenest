@@ -1,6 +1,7 @@
 {
   "app": {
     "title": "Lesenest",
+    "subtitle": "La tua biblioteca accogliente",
     "uiLanguage": "Lingua dell'app",
     "tagline": "Trova libri, collezionali e leggi in tutta comodità.",
     "share": "Condividi l'app",
@@ -113,6 +114,7 @@
     "wantToRead": "Da leggere"
   },
   "room": {
+    "skipEntry": "Salta",
     "view": "Stanza 3D",
     "list": "Elenco",
     "viewLabel": "Vista",
@@ -376,65 +378,94 @@
     },
     "new": "Nuovo distintivo: {{name}}",
     "newSecret": "Distintivo segreto trovato: {{name}}",
-    "showWall": "Mostra sulla parete",
     "showAll": "Tutti i distintivi",
     "seriesHero": {
       "name": "Eroe delle serie",
       "done": "Una serie sullo scaffale dal volume 1, senza buchi.",
       "todo_one": "Ancora un volume e una serie è completa dal volume 1.",
-      "todo_other": "Ancora {{count}} volumi e una serie è completa dal volume 1."
+      "todo_other": "Ancora {{count}} volumi e una serie è completa dal volume 1.",
+      "reward": "fermalibri d’ottone con una fila di libri sulla mensola del camino"
     },
     "bookworm": {
       "name": "Topo di biblioteca",
       "done": "10 libri letti.",
       "todo_one": "Segna ancora un libro come «Letto».",
-      "todo_other": "Segna ancora {{count}} libri come «Letto»."
+      "todo_other": "Segna ancora {{count}} libri come «Letto».",
+      "reward": "un tarlo con gli occhiali sul davanzale"
     },
     "globetrotter": {
       "name": "Giramondo",
       "done": "Libri in 3 lingue sullo scaffale.",
       "todo_one": "Ancora un libro in un’altra lingua.",
-      "todo_other": "Libri in altre {{count}} lingue."
+      "todo_other": "Libri in altre {{count}} lingue.",
+      "reward": "una vecchia carta del mondo alla parete"
     },
     "allRounder": {
       "name": "Lettore onnivoro",
       "done": "Libri su 5 scaffali diversi.",
       "todo_one": "Riempi ancora uno scaffale con un altro genere.",
-      "todo_other": "Riempi ancora {{count}} scaffali con altri generi."
+      "todo_other": "Riempi ancora {{count}} scaffali con altri generi.",
+      "reward": "una bussola sulla mensola del camino"
     },
     "explorer": {
       "name": "Esploratore",
       "done": "5 libri presi da «Per te».",
       "todo_one": "Metti ancora un libro di «Per te» sullo scaffale.",
-      "todo_other": "Metti ancora {{count}} libri di «Per te» sullo scaffale."
+      "todo_other": "Metti ancora {{count}} libri di «Per te» sullo scaffale.",
+      "reward": "un cannocchiale alla finestra"
     },
     "nightOwl": {
       "name": "Nottambulo",
-      "done": "Un libro aggiunto dopo mezzanotte."
+      "done": "Un libro aggiunto dopo mezzanotte.",
+      "reward": "una civetta di legno sul davanzale"
     },
     "brick": {
       "name": "Mattone",
-      "done": "Un libro di oltre 1000 pagine sullo scaffale."
+      "done": "Un libro di oltre 1000 pagine sullo scaffale.",
+      "reward": "un librone come fermaporta"
     },
     "tongueTwister": {
       "name": "Scioglilingua",
-      "done": "Un titolo con una parola di oltre 25 lettere."
+      "done": "Un titolo con una parola di oltre 25 lettere.",
+      "reward": "una pozione magica che gorgoglia sulla mensola del camino"
     },
     "repeatOffender": {
       "name": "Recidivo",
-      "done": "Scansionato un libro già sullo scaffale."
+      "done": "Scansionato un libro già sullo scaffale.",
+      "reward": "uno specchio sopra la nicchia della legna"
     },
     "timeTraveller": {
       "name": "Viaggiatore nel tempo",
-      "done": "Un libro uscito prima del 1900."
+      "done": "Un libro uscito prima del 1900.",
+      "reward": "una clessidra sulla mensola del camino"
     },
     "eternalBeginner": {
       "name": "Eterno principiante",
-      "done": "5 libri iniziati contemporaneamente."
+      "done": "5 libri iniziati contemporaneamente.",
+      "reward": "un cesto di libri iniziati vicino alla poltrona"
     },
     "catLover": {
       "name": "Amico dei gatti",
-      "done": "Accarezzato il gatto 20 volte. Fa le fusa."
+      "done": "Accarezzato il gatto 20 volte. Fa le fusa.",
+      "reward": "una cuccia per gatti con un gomitolo"
+    },
+    "earnedReward": "Ricevuto: {{reward}}",
+    "openReward": "Premio: {{reward}}",
+    "secretReward": "Premio: una sorpresa nella stanza",
+    "show": "Mostra",
+    "showReward": "Fammi vedere",
+    "milestonesTitle": "Traguardi nella stanza",
+    "milestoneName": "{{count}} libri",
+    "milestoneTodo_one": "Ancora un libro.",
+    "milestoneTodo_other": "Ancora {{count}} libri.",
+    "decorReward": {
+      "globe": "un mappamondo vicino alla finestra",
+      "lights": "una catena di luci sopra il corridoio",
+      "clock": "una pendola vicino alla porta",
+      "armchair": "una seconda poltrona da lettura con lampada",
+      "ladder": "una scala da biblioteca nel corridoio",
+      "chandelier": "un lampadario all’ingresso",
+      "gallery": "una scala a chiocciola verso la galleria"
     }
   },
   "eggs": {

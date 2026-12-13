@@ -46,6 +46,8 @@ button, input, select { font: inherit; color: inherit; }
 .home-link { color: inherit; text-decoration: none; border-radius: 8px; }
 .home-link:focus-visible { outline: 3px solid var(--mustard); outline-offset: 4px; }
 .top h1::after { content: " ✦"; color: var(--mustard); font-size: .6em; vertical-align: super; }
+.brand { min-width: 0; }
+.subtitle { margin: 2px 0 0; font-family: Fredoka, Nunito, system-ui, sans-serif; font-size: clamp(14px, 2vw, 17px); font-weight: 500; color: var(--muted); line-height: 1.2; }
 
 select { color: var(--ink); border: var(--line); border-radius: 12px; background: var(--paper); padding: 8px 10px; min-height: 44px; }
 .ui-language {
@@ -390,6 +392,14 @@ html:has(.room-immersive) { overflow: hidden; }
   .room-immersive .room-menu { max-height: calc(100% - 130px); }
 }
 .room-controls > * { pointer-events: auto; }
+/* The way in at the start: a skip button bottom right, and a plain fade where the flight is left out. */
+.room-skip {
+  position: absolute; right: 16px; bottom: 16px; z-index: 3; min-height: 44px; padding: 8px 18px;
+  background: rgb(255 250 240 / .92); box-shadow: var(--shadow);
+}
+.room-immersive .room-skip { right: max(16px, env(safe-area-inset-right)); bottom: calc(96px + env(safe-area-inset-bottom)); }
+.room-fade canvas { animation: room-fade-in .7s ease-out both; }
+@keyframes room-fade-in { from { opacity: 0; } to { opacity: 1; } }
 .room-controls button { min-height: 40px; padding: 6px 14px; background: rgb(255 250 240 / .92); }
 .room-shelf-select select { min-height: 40px; border-radius: 14px; box-shadow: var(--shadow); font-weight: 700; background: rgb(255 250 240 / .92); }
 .room-weather-note {
@@ -789,3 +799,6 @@ html:has(.room-immersive .room-menu, .open-book-overlay, .room-guide) .series-ne
 @keyframes fondue-pool { from { transform: translateY(-100%); } to { transform: none; } }
 @keyframes fondue-drip { from { height: 0; } to { height: var(--drip); } }
 @keyframes fondue-fade { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+.badge-text > .badge-reward { color: var(--plum); font-weight: 600; }
+.badge-reward .link { font-weight: 700; }
+.guide-celebrate .badge-reward { color: var(--plum); font-weight: 600; margin-top: -4px; }

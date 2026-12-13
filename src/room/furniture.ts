@@ -6,11 +6,12 @@ import {
   decorUnit, loopStartUnits, shelfToWorld, unitsPerWall, wallX, type Layout, type Wall,
 } from './layout'
 import { buildOutdoor } from './outdoor'
+import { DOORWAY } from './entry'
 import { chaletBoards, flameTexture, genericSpine, granite, softGlow, oakParquet, random, stackedStone, woodGrain, type Surface } from './textures'
 
 const HALF = CORRIDOR_WIDTH / 2
 /** The entrance door: hinge on the right (seen from the room), knob on the left. */
-const DOOR = { width: 1.0, height: 2.15, hingeX: 0.9 }
+const DOOR = { width: DOORWAY.width, height: DOORWAY.height, hingeX: DOORWAY.x + DOORWAY.width / 2 }
 /** Lamps near the entrance with their own shadow-casting spot lights. */
 export const SPOT_LAMPS = 4
 /** Moving point lights for the lamps further down. */
@@ -121,6 +122,8 @@ export interface RoomParts {
   catHit: THREE.Mesh
   /** The board of badges on the back wall; carries userData.badges. */
   badgeBoard: BadgeBoard
+  /** A small thing in the room for each badge, by badge id, hidden until earned. */
+  badgeRewards: Map<string, THREE.Group>
 }
 
 /** The board of badges: drawn on a canvas, redrawn when a badge is earned. */
@@ -186,7 +189,14 @@ export function buildRoom(): RoomParts {
   const wz1 = WINDOW.z + WINDOW.width / 2
   wallWithOpening(-EHALF - wallT / 2, NICHE)
   wallWithOpening(EHALF + wallT / 2, WINDOW)
-  wall(ENTRANCE_WIDTH + 0.7, CEILING, 0.2, 0, CEILING / 2, ENTRANCE_DEPTH + 0.1)
+  // Back wall with the doorway: the door leads out onto the porch.
+  const backWidth = ENTRANCE_WIDTH + 0.7
+  const doorLeft = DOOR.hingeX - DOOR.width
+  const leftWidth = doorLeft + backWidth / 2
+  const rightWidth = backWidth / 2 - DOOR.hingeX
+  wall(leftWidth, CEILING, 0.2, -backWidth / 2 + leftWidth / 2, CEILING / 2, ENTRANCE_DEPTH + 0.1)
+  wall(rightWidth, CEILING, 0.2, backWidth / 2 - rightWidth / 2, CEILING / 2, ENTRANCE_DEPTH + 0.1)
+  wall(DOOR.width, CEILING - DOOR.height, 0.2, DOOR.hingeX - DOOR.width / 2, (CEILING + DOOR.height) / 2, ENTRANCE_DEPTH + 0.1)
   // Front wall where the corridor begins.
   const front = EHALF - HALF
   for (const side of [-1, 1]) wall(front, CEILING, 0.24, side * (HALF + front / 2), CEILING / 2, 0.12)
@@ -202,6 +212,8 @@ export function buildRoom(): RoomParts {
   door.add(panel, knob)
   group.add(door)
   const daylight = new THREE.Mesh(new THREE.PlaneGeometry(DOOR.width - 0.02, DOOR.height - 0.01), new THREE.MeshBasicMaterial({ color: '#fff4dc', fog: false, toneMapped: false }))
+  // A single face: from outside, on the way in, it must not show up as an outline either.
+  ;(daylight.material as THREE.Material).userData.outlineParameters = { visible: false }
   daylight.rotation.y = Math.PI
   daylight.position.set(DOOR.hingeX - DOOR.width / 2, DOOR.height / 2, ENTRANCE_DEPTH - 0.001)
   group.add(daylight)
@@ -246,6 +258,11 @@ export function buildRoom(): RoomParts {
 
   const badgeBoard = buildBadgeBoard()
   group.add(badgeBoard.mesh.parent!)
+  const badgeRewards = buildBadgeRewards()
+  for (const reward of badgeRewards.values()) {
+    reward.visible = false
+    group.add(reward)
+  }
 
   // Reading nook: rug, armchair, side table with cup, floor lamp.
   const rugMaps = rugTexture()
@@ -406,6 +423,7 @@ export function buildRoom(): RoomParts {
     crystals: decor.crystals,
     catHit,
     badgeBoard,
+    badgeRewards,
     weatherBox: { minX: EHALF + 0.45, maxX: EHALF + 1.3, minY: WINDOW.bottom - 0.2, maxY: WINDOW.top + 0.4, minZ: wz0 - 0.6, maxZ: wz1 + 0.6 },
   }
 }
@@ -1195,6 +1213,238 @@ function buildGallery(): THREE.Group {
 }
 
 // ---------- badges ----------
+
+/** World position on the fireplace mantel, from a spot along it (-0.8 … 0.8, + towards the corridor). */
+function onMantel(along: number): THREE.Vector3 {
+  return new THREE.Vector3(-EHALF + 0.6, MANTEL_TOP, FIREPLACE.z - along)
+}
+const MANTEL_TOP = 1.46
+const SILL_TOP = WINDOW.bottom + 0.05
+
+/** A small thing in the room for every badge. Each group's origin is where it stands, so it can grow into place. */
+function buildBadgeRewards(): Map<string, THREE.Group> {
+  const rewards = new Map<string, THREE.Group>()
+  const put = (id: string, g: THREE.Group, at: THREE.Vector3, rotY = 0) => {
+    g.position.copy(at)
+    g.rotation.y = rotY
+    g.traverse((o) => { if (o instanceof THREE.Mesh) o.castShadow = true })
+    rewards.set(id, g)
+  }
+  const mat = (color: string, roughness = 0.6, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness })
+
+  // Serienheld: brass bookends holding a row of volumes in matching spines, on the mantel.
+  const series = new THREE.Group()
+  for (const z of [-0.2, 0.2]) {
+    series.add(box(0.12, 0.02, 0.04, MAT.brass, 0, 0.01, z))
+    series.add(box(0.12, 0.18, 0.02, MAT.brass, 0, 0.09, z + Math.sign(z) * -0.01))
+  }
+  for (let i = 0; i < 7; i += 1) {
+    const vol = box(0.11, 0.16 + (i % 2) * 0.01, 0.045, mat('#1f4f6e', 0.7), 0, 0.08, -0.16 + i * 0.053)
+    series.add(vol)
+    series.add(box(0.112, 0.012, 0.047, MAT.brass, 0, 0.12, -0.16 + i * 0.053))
+  }
+  put('seriesHero', series, onMantel(-0.5))
+
+  // Weltenbummler: an old world map in a wooden frame, on the wall between window and clock.
+  const map = new THREE.Group()
+  map.add(box(0.03, 0.56, 0.84, MAT.beam, 0, 0, 0))
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.48), new THREE.MeshStandardMaterial({ map: mapTexture(), roughness: 0.9 }))
+  sheet.position.x = -0.017
+  sheet.rotation.y = -Math.PI / 2
+  map.add(sheet)
+  put('globetrotter', map, new THREE.Vector3(EHALF - 0.02, 1.75, 4.55))
+
+  // Vielleser: a brass compass, open, on the mantel.
+  const compass = new THREE.Group()
+  compass.add(cylinder(0.07, 0.07, 0.025, MAT.brass, 0, 0.0125, 0, 28))
+  compass.add(cylinder(0.06, 0.06, 0.004, mat('#f3ead6', 0.8), 0, 0.026, 0, 28))
+  const needle = new THREE.Mesh(new THREE.ConeGeometry(0.008, 0.1, 4), mat('#b3322a', 0.5))
+  needle.rotation.set(Math.PI / 2, 0, 0.6)
+  needle.position.y = 0.03
+  compass.add(needle)
+  const lid = cylinder(0.07, 0.07, 0.012, MAT.brass, 0, 0.07, -0.06, 28)
+  lid.rotation.x = -1.2
+  compass.add(lid)
+  put('allRounder', compass, onMantel(-0.12))
+
+  // Entdecker: a brass telescope on a wooden tripod, looking out of the window.
+  const scope = new THREE.Group()
+  for (let i = 0; i < 3; i += 1) {
+    const a = (i / 3) * Math.PI * 2
+    const leg = cylinder(0.014, 0.014, 1.2, MAT.beam, Math.sin(a) * 0.17, 0.58, Math.cos(a) * 0.17, 8)
+    leg.rotation.set(Math.cos(a) * 0.28, 0, -Math.sin(a) * 0.28)
+    scope.add(leg)
+  }
+  const tube = new THREE.Group()
+  tube.position.y = 1.18
+  tube.rotation.z = -Math.PI / 2 + 0.25
+  tube.add(cylinder(0.035, 0.05, 0.75, MAT.brass, 0, 0, 0, 20))
+  tube.add(cylinder(0.055, 0.055, 0.05, MAT.iron, 0, 0.37, 0, 20))
+  tube.add(cylinder(0.02, 0.02, 0.12, MAT.iron, 0, -0.42, 0, 12))
+  scope.add(tube)
+  put('explorer', scope, new THREE.Vector3(EHALF - 0.85, 0, 2.45), -0.35)
+
+  // Bücherwurm: a little green worm with glasses, peeking out of an open book on the window sill.
+  const worm = new THREE.Group()
+  const cover = mat('#8a3b2e', 0.7)
+  for (const s of [-1, 1]) {
+    const half = box(0.12, 0.012, 0.17, cover, s * 0.062, 0.006, 0)
+    half.rotation.z = s * -0.08
+    worm.add(half)
+    const pages = box(0.11, 0.014, 0.16, MAT.pages, s * 0.06, 0.018, 0)
+    pages.rotation.z = s * -0.08
+    worm.add(pages)
+  }
+  const green = mat('#6fb24a', 0.5)
+  for (let i = 0; i < 4; i += 1) worm.add(sphere(0.02 - i * 0.002, green, 0.02, 0.03 + i * 0.025, -0.01 + i * 0.012))
+  const wormHead = sphere(0.026, green, 0.02, 0.135, 0.04)
+  worm.add(wormHead)
+  for (const s of [-1, 1]) {
+    worm.add(sphere(0.008, mat('#ffffff', 0.3), 0.02 + s * 0.012, 0.14, 0.062))
+    const lens = new THREE.Mesh(new THREE.TorusGeometry(0.011, 0.002, 6, 16), MAT.iron)
+    lens.position.set(0.02 + s * 0.012, 0.14, 0.066)
+    worm.add(lens)
+  }
+  put('bookworm', worm, new THREE.Vector3(EHALF + 0.12, SILL_TOP, WINDOW.z + 0.45), -Math.PI / 2)
+
+  // Nachteule: a carved wooden owl on the other end of the window sill.
+  const owl = new THREE.Group()
+  const owlWood = mat('#8a5a3b', 0.7)
+  const owlBody = sphere(0.07, owlWood, 0, 0.08, 0)
+  owlBody.scale.set(1, 1.3, 0.9)
+  owl.add(owlBody)
+  owl.add(sphere(0.055, owlWood, 0, 0.18, 0))
+  for (const s of [-1, 1]) {
+    owl.add(sphere(0.022, mat('#f3dfb0', 0.4), s * 0.024, 0.19, 0.04))
+    owl.add(sphere(0.011, mat('#1c1410', 0.3), s * 0.024, 0.19, 0.058))
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.04, 6), owlWood)
+    ear.position.set(s * 0.035, 0.24, 0)
+    owl.add(ear)
+  }
+  put('nightOwl', owl, new THREE.Vector3(EHALF + 0.12, SILL_TOP, WINDOW.z - 0.52), -Math.PI / 2)
+
+  // Ziegelstein: a huge tome as doorstop, by the door.
+  const tome = new THREE.Group()
+  tome.add(box(0.3, 0.16, 0.42, mat('#4a2a5a', 0.75), 0, 0.08, 0))
+  tome.add(box(0.28, 0.14, 0.4, MAT.pages, 0.012, 0.08, 0))
+  tome.add(box(0.302, 0.02, 0.43, MAT.brass, 0, 0.13, 0))
+  put('brick', tome, new THREE.Vector3(-0.35, 0, ENTRANCE_DEPTH - 0.3), 0.3)
+
+  // Zungenbrecher: a bubbling magic potion on the mantel.
+  const potion = new THREE.Group()
+  const glass = new THREE.MeshStandardMaterial({ color: '#7fd0a0', emissive: '#2f9a5a', emissiveIntensity: 0.7, roughness: 0.15, transparent: true, opacity: 0.85 })
+  potion.add(sphere(0.06, glass, 0, 0.06, 0))
+  potion.add(cylinder(0.018, 0.022, 0.07, glass, 0, 0.14, 0, 12))
+  potion.add(cylinder(0.02, 0.016, 0.03, mat('#8a5a3b', 0.9), 0, 0.19, 0, 12))
+  for (let i = 0; i < 3; i += 1) {
+    const bubble = new THREE.Mesh(new THREE.SphereGeometry(0.008, 8, 6), new THREE.MeshBasicMaterial({ color: '#c8ffd8' }))
+    bubble.position.set(0, 0.22 + i * 0.04, 0)
+    bubble.userData = { keep: true, bubble: i }
+    potion.add(bubble)
+  }
+  put('tongueTwister', potion, onMantel(0.36))
+
+  // Wiederholungstäter: a mirror above the log niche, for a second look at everything.
+  const mirror = new THREE.Group()
+  const frame = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.03, 10, 40), MAT.brass)
+  frame.rotation.y = Math.PI / 2
+  frame.scale.set(1, 1.3, 1)
+  mirror.add(frame)
+  const glassPane = new THREE.Mesh(new THREE.CircleGeometry(0.3, 40), new THREE.MeshStandardMaterial({ color: '#cfdce6', metalness: 1, roughness: 0.05 }))
+  glassPane.rotation.y = Math.PI / 2
+  glassPane.scale.set(1, 1.3, 1)
+  glassPane.position.x = 0.005
+  mirror.add(glassPane)
+  put('repeatOffender', mirror, new THREE.Vector3(-EHALF + 0.03, 1.78, 4.85))
+
+  // Zeitreisender: an hourglass on the mantel, by the candle.
+  const hourglass = new THREE.Group()
+  for (const y of [0, 0.2]) hourglass.add(cylinder(0.05, 0.05, 0.015, MAT.beam, 0, y + 0.0075, 0, 16))
+  for (let i = 0; i < 3; i += 1) {
+    const a = (i / 3) * Math.PI * 2
+    hourglass.add(cylinder(0.005, 0.005, 0.2, MAT.beam, Math.sin(a) * 0.042, 0.1, Math.cos(a) * 0.042, 6))
+  }
+  const sandGlass = new THREE.MeshStandardMaterial({ color: '#e8f0f4', roughness: 0.1, transparent: true, opacity: 0.45 })
+  for (const s of [-1, 1]) {
+    const bulb = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.085, 16), sandGlass)
+    bulb.position.y = 0.1 + s * 0.045
+    bulb.rotation.x = s > 0 ? Math.PI : 0
+    hourglass.add(bulb)
+  }
+  const sand = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.04, 16), mat('#d9b46a', 0.9))
+  sand.position.y = 0.035
+  hourglass.add(sand)
+  // Scaled inside a holder: the scene sets the holder's scale while it grows into place.
+  hourglass.scale.setScalar(1.4)
+  const hourglassHolder = new THREE.Group()
+  hourglassHolder.add(hourglass)
+  put('timeTraveller', hourglassHolder, onMantel(0.15))
+
+  // Ewiger Anfänger: a basket of half-read books, bookmarks sticking out, beside the red armchair.
+  const basket = new THREE.Group()
+  const wicker = mat('#b48a55', 0.95)
+  basket.add(cylinder(0.24, 0.2, 0.26, wicker, 0, 0.13, 0, 20, true))
+  basket.add(cylinder(0.2, 0.2, 0.02, wicker, 0, 0.01, 0, 20))
+  const spines = ['#c9844a', '#5b7fa6', '#7a4a6e', '#4f8a5c', '#d9643a']
+  spines.forEach((color, i) => {
+    const a = (i / spines.length) * Math.PI * 2
+    const b = box(0.16, 0.24, 0.04, mat(color, 0.8), Math.sin(a) * 0.08, 0.2, Math.cos(a) * 0.08)
+    b.rotation.set(0.15 * Math.cos(a), a, 0.15 * Math.sin(a))
+    basket.add(b)
+    const mark = box(0.02, 0.07, 0.003, mat(['#e3b04b', '#b3322a', '#1f6f78'][i % 3], 0.6), Math.sin(a) * 0.08 + 0.03, 0.34, Math.cos(a) * 0.08)
+    mark.rotation.y = a
+    basket.add(mark)
+  })
+  put('eternalBeginner', basket, new THREE.Vector3(-2.5, 0, 2.6))
+
+  // Katzenfreund: a cat bed with a ball of wool below the window.
+  const bed = new THREE.Group()
+  const cushionMat = mat('#c75d6a', 0.95)
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.07, 12, 32), cushionMat)
+  rim.rotation.x = Math.PI / 2
+  rim.position.y = 0.07
+  bed.add(rim)
+  bed.add(cylinder(0.22, 0.22, 0.05, mat('#e7c3b8', 1), 0, 0.03, 0, 28))
+  const wool = sphere(0.06, mat('#5b7fa6', 1), 0.1, 0.06, 0.38)
+  bed.add(wool)
+  const thread = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0.1, 0.01, 0.32), new THREE.Vector3(0.25, 0.005, 0.45), new THREE.Vector3(0.1, 0.005, 0.6)]), 16, 0.004, 4), mat('#5b7fa6', 1))
+  bed.add(thread)
+  put('catLover', bed, new THREE.Vector3(EHALF - 0.4, 0, WINDOW.z))
+
+  return rewards
+}
+
+/** An old world map: parchment, made-up continents, a compass rose. */
+function mapTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = 320
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = '#e9d6a8'
+  ctx.fillRect(0, 0, 512, 320)
+  ctx.fillStyle = 'rgb(140 170 170 / .45)'
+  ctx.fillRect(12, 12, 488, 296)
+  const rnd = random(123)
+  ctx.fillStyle = '#c9a86a'
+  for (const [cx, cy] of [[110, 110], [140, 210], [260, 100], [280, 190], [400, 120], [420, 230]]) {
+    for (let i = 0; i < 10; i += 1) {
+      ctx.beginPath()
+      ctx.ellipse(cx + (rnd() - 0.5) * 70, cy + (rnd() - 0.5) * 50, 14 + rnd() * 22, 10 + rnd() * 16, rnd() * 3, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
+  ctx.strokeStyle = 'rgb(90 60 30 / .35)'
+  for (let x = 12; x < 500; x += 61) { ctx.beginPath(); ctx.moveTo(x, 12); ctx.lineTo(x, 308); ctx.stroke() }
+  for (let y = 12; y < 308; y += 59) { ctx.beginPath(); ctx.moveTo(12, y); ctx.lineTo(500, y); ctx.stroke() }
+  ctx.strokeStyle = '#7a4a2a'
+  ctx.lineWidth = 6
+  ctx.strokeRect(6, 6, 500, 308)
+  ctx.fillStyle = '#7a4a2a'
+  ctx.beginPath(); ctx.moveTo(460, 250); ctx.lineTo(468, 280); ctx.lineTo(460, 272); ctx.lineTo(452, 280); ctx.closePath(); ctx.fill()
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
+}
 
 function buildBadgeBoard(): BadgeBoard {
   const holder = new THREE.Group()

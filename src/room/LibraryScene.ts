@@ -4,6 +4,8 @@ import type { LibraryBook, Shelf } from '../types'
 import { BADGE_BOARD, LAMP_INTENSITY, MAT, SPOT_LAMPS, buildRoom, buildShelves, drawBadgeBoard, type BoardBadge, type RoomParts, type ShelfStructure } from './furniture'
 import { BOARD_THICKNESS, BOARD_Y, CORRIDOR_WIDTH, CRATE, LOOP_PERIOD, LOOP_UNITS, lampWindow, lampZ, loopShift, loopStartUnits, ENTRANCE_DEPTH, ENTRANCE_WIDTH, SHELF_DEPTH, START, TABLE, TABLE_SPOTS, USER_ROWS, bookSize, computeLayout, shelfToWorld, UNIT_WIDTH, type BookTarget, type Layout, type ShelfSlot } from './layout'
 import { daySky, nightSky } from './outdoor'
+import { ENTRY_DURATION, chooseEntry, entryPose, type EntryKind, type EntryStart } from './entry'
+import { buildExterior, type Exterior } from './exterior'
 import { flakeTexture, inviteCardTexture, plaqueTexture, spineTexture } from './textures'
 import { ROOM_THEMES, applyMaterials, applyTheme, forgetToon, type RoomTheme, type RoomThemeId } from './themes'
 import { FrameWatch, QUALITY, initialQuality, storeQuality, storedQuality, type Quality } from './quality'
@@ -49,6 +51,8 @@ export interface SceneCallbacks {
   onBadges: () => void
   /** On 1 April the books stood on their heads, and a tap put them right again. */
   onRighted?: () => void
+  /** The way in at the start is over: the visitor stands inside and can look around. */
+  onEntered?: () => void
 }
 
 interface BookEntity {
@@ -128,8 +132,14 @@ export class LibraryScene {
   private suggestionData: SceneSuggestion | null = null
   /** Pieces of decoration earned so far; each grows into the room when it arrives. */
   private decorLevel: number | null = null
+  /** False until the rewards were first shown: those earned before the visit are simply there. */
+  private rewardsShown = false
   /** Seconds since the cat was last petted, or null. */
   private petted: number | null = null
+  /** The way in at the start while it plays, with the seconds played. */
+  private entry: { kind: EntryKind; t: number } | null = null
+  /** The chalet from outside, only while the visitor flies in. */
+  private exterior: Exterior | null = null
   private presented: { id: string; t: number; from: THREE.Vector3; fromQuat: THREE.Quaternion; arrived: boolean } | null = null
   // ---------- easter eggs ----------
   private catNap: CatNap
@@ -199,6 +209,56 @@ export class LibraryScene {
   }
 
   // ---------- public API ----------
+
+  /**
+   * Starts the way into the library: the full flight to the chalet the first time in a browser session,
+   * only the door afterwards. Reduced motion and weak devices get 'fade': the room is simply there, and
+   * the caller fades it in.
+   */
+  enter(seenThisSession: boolean): EntryStart {
+    const kind = chooseEntry({ reducedMotion, quality: this.quality, seenThisSession })
+    if (kind === 'fade') return kind
+    this.exterior = buildExterior(this.room.door)
+    this.exterior.setWeather(this.weather)
+    this.scene.add(this.exterior.group)
+    applyTheme(this.exterior.group, this.theme)
+    this.entry = { kind, t: 0 }
+    this.applyEntryPose()
+    return kind
+  }
+
+  /** Ends the way in at once, standing inside. */
+  skipEntry(): void {
+    if (!this.entry) return
+    this.entry.t = ENTRY_DURATION[this.entry.kind]
+    this.applyEntryPose()
+    this.finishEntry()
+  }
+
+  private applyEntryPose(): void {
+    if (!this.entry) return
+    const pose = entryPose(this.entry.kind, this.entry.t)
+    this.camera.position.set(pose.x, pose.y, pose.z)
+    this.yaw = pose.yaw
+    this.pitch = pose.pitch
+    this.room.door.rotation.y = pose.door
+  }
+
+  private finishEntry(): void {
+    this.entry = null
+    this.room.door.rotation.y = 0
+    if (this.exterior) {
+      this.scene.remove(this.exterior.group)
+      this.exterior.dispose()
+      this.exterior = null
+    }
+    this.callbacks.onEntered?.()
+  }
+
+  /** Seconds left of the way in. */
+  private entryLeft(): number {
+    return this.entry ? Math.max(0, ENTRY_DURATION[this.entry.kind] - this.entry.t) : 0
+  }
 
   setTheme(id: RoomThemeId): void {
     this.theme = ROOM_THEMES[id] ?? ROOM_THEMES.comic
@@ -310,6 +370,38 @@ export class LibraryScene {
     this.room.catHit.userData.label = labels.cat
   }
 
+  /** Shows the room's reward for each earned badge; one earned while the room is open grows into place. */
+  setBadgeRewards(earned: string[]): void {
+    for (const [id, group] of this.room.badgeRewards) {
+      const has = earned.includes(id)
+      if (has && !group.visible) {
+        group.visible = true
+        group.scale.setScalar(this.rewardsShown && !reducedMotion ? 0.01 : 1)
+      } else if (!has) {
+        group.visible = false
+      }
+    }
+    this.rewardsShown = true
+  }
+
+  /** Walks up to the reward of a badge and looks at it. */
+  lookAtReward(id: string): void {
+    const group = this.room.badgeRewards.get(id)
+    if (!group) return
+    const scale = group.scale.x
+    group.scale.setScalar(1)
+    const at = new THREE.Box3().setFromObject(group).getCenter(new THREE.Vector3())
+    group.scale.setScalar(scale)
+    // Things by a side wall are seen from across the room, things by the door from in front of it.
+    const side = Math.abs(at.x) > 1.5
+    const back = at.z > ENTRANCE_DEPTH - 1.5
+    const pos = this.clampPosition(side
+      ? new THREE.Vector3(at.x - Math.sign(at.x) * 1.8, EYE, at.z)
+      : new THREE.Vector3(at.x * 0.35, EYE, back ? at.z - 1.8 : Math.min(at.z + 1.4, ENTRANCE_DEPTH - 0.6)))
+    this.leaveLoop()
+    this.goal = { pos, yaw: Math.atan2(-(at.x - pos.x), -(at.z - pos.z)), pitch: Math.atan2(at.y - EYE, Math.hypot(at.x - pos.x, at.z - pos.z)) }
+  }
+
   /** Turns round to the board of badges on the back wall. */
   lookAtBadges(): void {
     const { x, y, z } = BADGE_BOARD
@@ -357,6 +449,7 @@ export class LibraryScene {
     material.needsUpdate = true
     this.room.moon.visible = weather === 'snow' || weather === 'clear'
     this.room.sun.visible = weather === 'sunny'
+    this.exterior?.setWeather(weather)
     this.particles.visible = weather === 'snow' || weather === 'rain'
     this.frost.mesh.visible = weather === 'snow'
     const pm = this.particles.material as THREE.PointsMaterial
@@ -447,6 +540,8 @@ export class LibraryScene {
     this.timer.dispose()
     this.resizeObserver.disconnect()
     this.unbindInput()
+    this.exterior?.dispose()
+    this.exterior = null
     this.shelves?.dispose()
     for (const b of this.books.values()) this.disposeBook(b)
     for (const p of this.plaques.values()) this.disposePlaque(p)
@@ -614,12 +709,20 @@ export class LibraryScene {
       const rot = new THREE.Euler(0, target.rotY, target.lying ? Math.PI / 2 : 0, 'YXZ')
       entity = { mesh, key, from: pos.clone(), to: pos.clone(), fromRot: rot.clone(), toRot: rot.clone(), t: 1, delay: 0, lift: 0, fromQuat: new THREE.Quaternion().setFromEuler(rot) }
       if ((this.initialised || item.arriving) && !reducedMotion) {
-        // New books fly in from the visitor, so it is clear where they went.
-        this.camera.updateMatrixWorld()
-        entity.from.copy(new THREE.Vector3(0.15, -0.25, -0.7).applyMatrix4(this.camera.matrixWorld))
+        // New books fly in from the visitor, so it is clear where they went. While the visitor is still
+        // on the way in, they wait for them inside.
+        const viewer = this.camera
+        if (this.entry) {
+          const end = entryPose(this.entry.kind, ENTRY_DURATION[this.entry.kind])
+          viewer.position.set(end.x, end.y, end.z)
+          viewer.rotation.set(end.pitch, end.yaw, 0)
+        }
+        viewer.updateMatrixWorld()
+        entity.from.copy(new THREE.Vector3(0.15, -0.25, -0.7).applyMatrix4(viewer.matrixWorld))
+        if (this.entry) this.applyEntryPose()
         entity.t = 0
         // Books found while away wait a moment, until the room is on screen.
-        entity.delay = this.initialised ? 0.15 : 0.9
+        entity.delay = this.entry ? this.entryLeft() + 0.3 : this.initialised ? 0.15 : 0.9
       }
       mesh.position.copy(entity.t < 1 ? entity.from : pos)
       mesh.rotation.copy(rot)
@@ -658,6 +761,11 @@ export class LibraryScene {
   // ---------- input ----------
 
   private onPointerDown = (e: PointerEvent) => {
+    // A tap during the way in skips it.
+    if (this.entry) {
+      this.skipEntry()
+      return
+    }
     this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
     this.renderer.domElement.setPointerCapture(e.pointerId)
     this.catNap.poke()
@@ -689,6 +797,7 @@ export class LibraryScene {
   }
 
   private onPointerMove = (e: PointerEvent) => {
+    if (this.entry) return
     if (this.touches.has(e.pointerId)) this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
     if (this.drawing === e.pointerId) {
       const hit = this.raycast(e, [this.frost.mesh])
@@ -778,6 +887,10 @@ export class LibraryScene {
   private onWheel = (e: WheelEvent) => {
     e.preventDefault()
     this.catNap.poke()
+    if (this.entry) {
+      this.skipEntry()
+      return
+    }
     this.walk(-e.deltaY * 0.004)
   }
 
@@ -790,6 +903,10 @@ export class LibraryScene {
 
   private onKeyDown = (e: KeyboardEvent) => {
     this.catNap.poke()
+    if (this.entry) {
+      this.skipEntry()
+      return
+    }
     if (['w', 'a', 's', 'd', 'q', 'e', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(e.key.toLowerCase())) {
       e.preventDefault()
       this.keys.add(e.key.toLowerCase())
@@ -1011,14 +1128,22 @@ export class LibraryScene {
     const elapsed = this.timer.getDelta()
     if (this.quality < 2 && this.frameWatch.add(elapsed)) this.stepDown()
     const dt = Math.min(elapsed, 0.05)
+    // The way in keeps to the clock even on slow devices, so it never drags on.
+    if (this.entry) this.entry.t += Math.min(elapsed, 0.25) - dt
     this.step(dt, this.timer.getElapsed())
     if (this.theme.outline) this.outline.render(this.scene, this.camera)
     else this.renderer.render(this.scene, this.camera)
   }
 
   private step(dt: number, time: number): void {
+    if (this.entry) {
+      this.entry.t += dt
+      this.applyEntryPose()
+      this.exterior?.update(dt, time)
+      if (this.entry.t >= ENTRY_DURATION[this.entry.kind]) this.finishEntry()
+    }
     const k = this.keys
-    if (k.size) {
+    if (k.size && !this.entry) {
       const turn = (k.has('arrowleft') || k.has('q') ? 1 : 0) - (k.has('arrowright') || k.has('e') ? 1 : 0)
       this.yaw += turn * dt * 1.8
       const forward = (k.has('w') || k.has('arrowup') ? 1 : 0) - (k.has('s') || k.has('arrowdown') ? 1 : 0)
@@ -1028,7 +1153,7 @@ export class LibraryScene {
       this.clampPosition(this.camera.position)
     }
 
-    if (this.goal) {
+    if (this.goal && !this.entry) {
       const f = reducedMotion ? 1 : 1 - Math.exp(-dt * 3.5)
       this.camera.position.lerp(this.goal.pos, f)
       if (this.goal.yaw !== undefined) this.yaw = angleLerp(this.yaw, this.goal.yaw, f)
@@ -1114,6 +1239,20 @@ export class LibraryScene {
       if (group.visible && group.scale.x < 1) group.scale.setScalar(Math.min(1, group.scale.x + dt * 1.2 * (1.2 - group.scale.x)))
     }
     if (this.room.decor[2].visible && !reducedMotion) this.room.pendulum.rotation.z = Math.sin(time * Math.PI) * 0.12
+    for (const group of this.room.badgeRewards.values()) {
+      if (group.visible && group.scale.x < 1) group.scale.setScalar(Math.min(1, group.scale.x + dt * 1.2 * (1.2 - group.scale.x)))
+    }
+    const potion = this.room.badgeRewards.get('tongueTwister')
+    if (potion?.visible && !reducedMotion) {
+      for (const bubble of potion.children) {
+        const i = bubble.userData.bubble as number | undefined
+        if (i === undefined) continue
+        const t = (time * 0.6 + i / 3) % 1
+        bubble.position.y = 0.21 + t * 0.14
+        bubble.position.x = Math.sin(time * 3 + i) * 0.01
+        bubble.scale.setScalar(1 - t * 0.7)
+      }
+    }
     if (this.room.decor[5].visible && !reducedMotion) {
       for (const flame of this.room.crystals) flame.scale.set(1, 1.8 + Math.sin(time * 7 + (flame.userData.twinkle as number)) * 0.25, 1)
     }
