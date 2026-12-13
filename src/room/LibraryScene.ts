@@ -146,7 +146,7 @@ export class LibraryScene {
   private frame = 0
   /** Set once the room gave up on this device; it no longer draws. */
   private gaveUp = false
-  /** The visitor came back after the room gave up: it stays, at the lowest level, without asking again. */
+  /** The visitor came back after the room gave up in this visit: it stays, at the lowest level, without giving up again. */
   private stayAnyway: boolean
   private disposed = false
   private initialised = false
@@ -183,7 +183,7 @@ export class LibraryScene {
   private righting: number | null = null
   private rightingDelay = new WeakMap<BookEntity, number>()
 
-  /** stayAnyway: the visitor asked for the room after it gave up on this device before. */
+  /** stayAnyway: the visitor asked for the room again after it gave up earlier in this visit. */
   constructor(container: HTMLElement, callbacks: SceneCallbacks, themeId: RoomThemeId, stayAnyway = false) {
     this.container = container
     this.callbacks = callbacks
@@ -1385,6 +1385,13 @@ export class LibraryScene {
       flame.position.x = d.x + Math.sin(time * 3.7 + d.phase) * 0.015
       flame.material.opacity = 0.75 + lick * 0.15
     }
+    // The candle on the mantel burns calmer than the fire: a small, slow flicker with a gentle sway.
+    const candle = fire.candle.flame
+    const c = candle.userData as { x: number; w: number; h: number }
+    const flicker = wave(time * 0.8, 5.1)
+    candle.scale.set(c.w * (1 - flicker * 0.06), c.h * (1 + flicker * 0.12), 1)
+    candle.position.x = c.x + Math.sin(time * 1.9) * 0.0015
+    fire.candle.glow.material.opacity = 0.4 + flicker * 0.08
 
     this.room.steam.forEach((puff, i) => {
       const phase = (time * 0.35 + i / this.room.steam.length) % 1

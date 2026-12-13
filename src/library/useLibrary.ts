@@ -184,7 +184,8 @@ export function useLibrary(remote: Remote | null = null) {
     })
   }, [])
 
-  return { ...state, syncStatus, retrySync, has, addBook, removeBook, setStatus, moveBook, changeShelfCategory, addShelf, removeShelf }
+  // Which library this is (guest or an account), for what is remembered about it.
+  return { ...state, key: loadedKey, syncStatus, retrySync, has, addBook, removeBook, setStatus, moveBook, changeShelfCategory, addShelf, removeShelf }
 }
 
 export type Library = ReturnType<typeof useLibrary>

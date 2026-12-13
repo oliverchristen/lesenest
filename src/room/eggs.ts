@@ -189,8 +189,14 @@ function zTexture(): THREE.CanvasTexture {
   return texture
 }
 
+interface CatPose {
+  position: THREE.Vector3
+  rotation: THREE.Euler
+  scale: THREE.Vector3
+}
+
 /**
- * Left alone for two minutes, the cat closes its eyes, lowers its head and snores little «z z z».
+ * Left alone for two minutes, the cat lies down curled up, closes its eyes and snores little «z z z».
  * Tapping it then wakes it with a big yawn.
  */
 export class CatNap {
@@ -198,6 +204,8 @@ export class CatNap {
   private eyes: THREE.Object3D[]
   private mouth: THREE.Mesh
   private zs: THREE.Sprite[] = []
+  /** Parts that move between sitting and lying curled up. */
+  private parts: THREE.Object3D[] = []
   private idle = 0
   /** 0 awake … 1 fast asleep. */
   private sleep = 0
@@ -209,6 +217,9 @@ export class CatNap {
     this.head = cat.getObjectByName('head') ?? null
     // The eyes are the groups in the head; everything else there is a plain mesh.
     this.eyes = this.head ? this.head.children.filter((o) => o.type === 'Group') : []
+    cat.traverse((o) => {
+      if (o.userData.curl) this.parts.push(o)
+    })
     this.mouth = new THREE.Mesh(new THREE.SphereGeometry(0.016, 16, 12), new THREE.MeshStandardMaterial({ color: '#7a2a3a', roughness: 0.7 }))
     this.mouth.position.set(0.062, -0.034, 0)
     this.mouth.scale.set(0.5, 0.01, 1)
@@ -266,8 +277,32 @@ export class CatNap {
         this.mouth.visible = false
       }
     }
+    // Lie down curled up, and sit up again on waking. Ease in and out so it settles softly.
+    const lying = this.sleep * this.sleep * (3 - 2 * this.sleep)
+    let headRot: THREE.Euler | null = null
+    for (const part of this.parts) {
+      const sit = part.userData.sit as CatPose
+      const curl = part.userData.curl as CatPose
+      part.position.lerpVectors(sit.position, curl.position, lying)
+      const sx = THREE.MathUtils.lerp(sit.scale.x, curl.scale.x, lying)
+      const sy = THREE.MathUtils.lerp(sit.scale.y, curl.scale.y, lying)
+      const sz = THREE.MathUtils.lerp(sit.scale.z, curl.scale.z, lying)
+      // The body's height also breathes, so the scene scales it from baseY.
+      if (part.userData.baseY !== undefined) part.userData.baseY = sy
+      else part.scale.y = sy
+      part.scale.x = sx
+      part.scale.z = sz
+      const rotation = new THREE.Euler(
+        THREE.MathUtils.lerp(sit.rotation.x, curl.rotation.x, lying),
+        THREE.MathUtils.lerp(sit.rotation.y, curl.rotation.y, lying),
+        THREE.MathUtils.lerp(sit.rotation.z, curl.rotation.z, lying),
+      )
+      if (part === this.head) headRot = rotation
+      // The tail's sway and the head's nod are set elsewhere.
+      else if (part.name !== 'tail') part.rotation.copy(rotation)
+    }
     if (this.head && this.busy) {
-      const base = this.head.userData.baseRot as THREE.Euler
+      const base = headRot ?? (this.head.userData.baseRot as THREE.Euler)
       // Breathing deeply while asleep.
       const breath = this.asleep && !reducedMotion ? Math.sin(time * 1.1) * 0.03 * this.sleep : 0
       this.head.rotation.set(base.x + roll, base.y, base.z + nod + breath)
@@ -279,7 +314,8 @@ export class CatNap {
       z.visible = show
       if (!show) return
       const phase = ((reducedMotion ? 0.3 : time * 0.33) + i / 3) % 1
-      z.position.set(0.06 + phase * 0.05, 0.36 + phase * 0.22, Math.sin(phase * 5 + i) * 0.03)
+      // They rise from the head, which lies low on the paws.
+      z.position.set(0.14 + phase * 0.05, 0.16 + phase * 0.22, 0.04 + Math.sin(phase * 5 + i) * 0.03)
       z.scale.setScalar(0.035 + phase * 0.05)
       ;(z.material as THREE.SpriteMaterial).opacity = Math.sin(Math.PI * phase) * (this.sleep - 0.6) / 0.4
     })

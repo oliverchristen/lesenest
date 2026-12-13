@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FrameWatch, initialQuality, startsFlat } from './quality'
+import { FrameWatch, initialQuality } from './quality'
 
 describe('initialQuality', () => {
   it('starts high on a desktop that reports nothing', () => {
@@ -51,18 +51,5 @@ describe('FrameWatch', () => {
     const watch = new FrameWatch()
     feed(watch, 1 / 60, 120)
     expect(feed(watch, 60, 5)).toBe(false)
-  })
-})
-
-describe('startsFlat', () => {
-  it('starts weak phones on the flat shelves', () => {
-    expect(startsFlat({ cores: 2, touch: true }, null)).toBe(true)
-    expect(startsFlat({ cores: 8, touch: true }, 2)).toBe(true)
-    expect(startsFlat({ cores: 8, memory: 8, touch: true }, null)).toBe(false)
-    expect(startsFlat({ cores: 2, touch: false }, 2)).toBe(false)
-  })
-  it('starts any device on the flat shelves once the room was too slow even at its lowest level', () => {
-    expect(startsFlat({ cores: 16, touch: false }, 3)).toBe(true)
-    expect(startsFlat({ cores: 8, memory: 8, touch: true }, 3)).toBe(true)
   })
 })

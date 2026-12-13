@@ -434,6 +434,8 @@ export interface Fire {
   /** Flame sprites with their resting size, position and phase in userData. */
   flames: THREE.Sprite[]
   embers: THREE.MeshBasicMaterial
+  /** The candle on the mantel: a small flame with its resting size in userData, and a soft glow around it. */
+  candle: { flame: THREE.Sprite; glow: THREE.Sprite }
 }
 
 /** Resting brightness of the fire's light; it flickers gently around this. */
@@ -483,6 +485,20 @@ function buildFireplace(): { group: THREE.Group; fire: Fire } {
   const beamTop = top + 0.06 + 0.28
   group.add(tiled(box(width + 0.14, 0.28, 0.3, oldWood, 0, top + 0.06 + 0.14, depth + 0.04), 1.2))
   group.add(cylinder(0.03, 0.03, 0.14, new THREE.MeshStandardMaterial({ color: '#f3ead6', roughness: 0.7 }), 0.5, beamTop + 0.07, depth + 0.04))
+  // A dark wick and a small flame, so it reads as a lit candle and not as a white block.
+  const wickTop = beamTop + 0.14 + 0.018
+  group.add(cylinder(0.0025, 0.0025, 0.018, new THREE.MeshStandardMaterial({ color: '#2a2018', roughness: 0.9 }), 0.5, wickTop - 0.009, depth + 0.04, 6))
+  const candleGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: softGlow(), color: '#ffb35c', transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }))
+  candleGlow.scale.set(0.12, 0.12, 1)
+  candleGlow.position.set(0.5, wickTop + 0.02, depth + 0.04)
+  group.add(candleGlow)
+  const flameMap = flameTexture()
+  const candleFlame = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameMap, color: '#ffffff', transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }))
+  candleFlame.center.set(0.5, 0)
+  candleFlame.scale.set(0.028, 0.06, 1)
+  candleFlame.position.set(0.5, wickTop - 0.006, depth + 0.04)
+  candleFlame.userData = { x: 0.5, w: 0.028, h: 0.06 }
+  group.add(candleFlame)
 
   // Logs on the firebox floor, embers underneath, flames on top.
   const floorY = opening.y + 0.02
@@ -506,7 +522,6 @@ function buildFireplace(): { group: THREE.Group; fire: Fire } {
   haze.position.set(0, floorY + 0.2, 0.1 + inner / 2 + 0.05)
   group.add(haze)
   // Soft flame tongues as sprites that always face the viewer, layered from the back to the front.
-  const flameMap = flameTexture()
   const flames: THREE.Sprite[] = []
   const tongues = [
     { x: -0.17, z: -0.05, w: 0.26, h: 0.3 },
@@ -535,7 +550,7 @@ function buildFireplace(): { group: THREE.Group; fire: Fire } {
   // Face into the room from the left wall.
   group.rotation.y = Math.PI / 2
   group.position.set(-EHALF, 0, FIREPLACE.z)
-  return { group, fire: { light, flames, embers } }
+  return { group, fire: { light, flames, embers, candle: { flame: candleFlame, glow: candleGlow } } }
 }
 
 /** The recess in the left wall, black inside, stacked full of split logs with their cut ends showing. */
@@ -677,7 +692,23 @@ function furTexture(): { map: THREE.CanvasTexture; bump: THREE.CanvasTexture } {
   return { map, bump: bumpTex }
 }
 
-/** A cute black cat sitting upright on the sill, big round eyes, tail curled round its paws. Local +x is where it looks. */
+/**
+ * Gives a part of the cat a second pose for when it sleeps curled up (see CatNap).
+ * Missing rotation or scale keep the sitting values.
+ */
+function curlPose(part: THREE.Object3D, position: [number, number, number], rotation?: [number, number, number], scale?: [number, number, number]) {
+  part.userData.sit = { position: part.position.clone(), rotation: part.rotation.clone(), scale: part.scale.clone() }
+  part.userData.curl = {
+    position: new THREE.Vector3(...position),
+    rotation: rotation ? new THREE.Euler(...rotation) : part.rotation.clone(),
+    scale: scale ? new THREE.Vector3(...scale) : part.scale.clone(),
+  }
+}
+
+/**
+ * A cute black cat sitting upright on the sill, big round eyes, tail curled round its paws. Local +x is where it looks.
+ * Its parts also carry a curled-up lying pose for its nap.
+ */
 function buildCat(): THREE.Group {
   const cat = new THREE.Group()
   const furTex = furTexture()
@@ -704,14 +735,19 @@ function buildCat(): THREE.Group {
   const ball = (r: number) => new THREE.SphereGeometry(r, 40, 28)
 
   // Round haunches and a soft pear-shaped chest.
-  part(ball(0.1), fur, -0.03, 0.075, 0, 1.05, 0.78, 1.15)
+  // Curled up, both become one low round loaf.
+  const haunches = part(ball(0.1), fur, -0.03, 0.075, 0, 1.05, 0.78, 1.15)
+  curlPose(haunches, [-0.03, 0.06, 0], undefined, [1.15, 0.62, 1.3])
   const body = part(ball(0.072), fur, 0.015, 0.15, 0, 0.95, 1.35, 0.95)
   body.name = 'body'
   body.userData.baseY = 1.35
-  // Front legs and little round paws.
+  curlPose(body, [0.03, 0.055, -0.03], undefined, [1.3, 0.75, 1.3])
+  // Front legs and little round paws; curled up they are tucked forward under the chin.
   for (const z of [-0.03, 0.03]) {
-    part(new THREE.CapsuleGeometry(0.017, 0.1, 6, 12), fur, 0.055, 0.075, z)
-    part(ball(0.022), fur, 0.068, 0.014, z, 1.3, 0.6, 1)
+    const leg = part(new THREE.CapsuleGeometry(0.017, 0.1, 6, 12), fur, 0.055, 0.075, z)
+    curlPose(leg, [0.08, 0.02, z * 0.8 + 0.03], [0, 0, -Math.PI / 2], [0.9, 0.6, 0.9])
+    const paw = part(ball(0.022), fur, 0.068, 0.014, z, 1.3, 0.6, 1)
+    curlPose(paw, [0.12, 0.016, z * 0.8 + 0.03])
   }
 
   // Big round head, slightly tilted for charm.
@@ -720,6 +756,8 @@ function buildCat(): THREE.Group {
   head.rotation.set(0.12, 0, 0.05)
   head.name = 'head'
   head.userData.baseRot = head.rotation.clone()
+  // Curled up, the head rests low on the paws, turned a little towards the room.
+  curlPose(head, [0.1, 0.075, 0.07], [0.1, -0.75, 0.05])
   cat.add(head)
   part(ball(0.075), fur, 0, 0, 0, 0.92, 0.88, 1.05, head)
   for (const s of [-1, 1]) {
@@ -760,6 +798,8 @@ function buildCat(): THREE.Group {
   ])
   part(new THREE.TubeGeometry(curve, 40, 0.019, 12, false), fur, 0, 0, 0, 1, 1, 1, tail)
   part(ball(0.019), fur, 0.11, 0.02, -0.02, 1, 1, 1, tail)
+  // Curled up, the tail wraps round the whole loaf to the nose.
+  curlPose(tail, [0.025, 0, 0.005], undefined, [1.25, 1, 1.35])
   cat.add(tail)
   return cat
 }

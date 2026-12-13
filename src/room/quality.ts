@@ -99,16 +99,6 @@ export class FrameWatch {
   }
 }
 
-/**
- * Whether the library starts as flat shelves instead of the 3D room: on phones that would only run
- * the room at a low level anyway, so the start is quick, and on any device where the room was too
- * slow even at its lowest level. The room stays one tap away.
- */
-export function startsFlat(hints: DeviceHints, stored: Quality | null): boolean {
-  if (stored === LOWEST) return true
-  return hints.touch && (stored === 2 || initialQuality(hints) === 2)
-}
-
 /** Hints from the running browser. */
 export function deviceHints(): DeviceHints {
   return {

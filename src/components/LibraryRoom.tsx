@@ -8,7 +8,6 @@ import { colorFor } from '../library/colors'
 import { languageCode } from '../library/languages'
 import { shelfLabel } from '../library/labels'
 import type { LibraryScene, Weather } from '../room/LibraryScene'
-import { LOWEST, storedQuality } from '../room/quality'
 import { DEFAULT_ROOM_THEME, ROOM_THEMES, type RoomThemeId } from '../room/themes'
 import { LocationDenied, fetchLiveWeather } from '../weather/live'
 import { SMALL_TOUCH_SCREEN, TOUCH_SCREEN, useMediaQuery } from '../ui/useMediaQuery'
@@ -57,6 +56,8 @@ interface Props {
   onUnavailable: () => void
   /** The device could not keep up with the room, even at its lowest level, or lost its graphics. */
   onTooSlow: (reason: 'slow' | 'lost') => void
+  /** The visitor came back to the room after it handed over to the list in this visit: it stays. */
+  stayAnyway: boolean
   /** The visitor walked out through the door. */
   onLeave: () => void
   /** Filters and the view switch: on phones the room fills the screen, so they move into its menu. */
@@ -90,7 +91,7 @@ export type RoomWalk = { to: 'invite' } | { to: 'decor'; index: number } | { to:
 /** Rooms on screen; one at a time in practice. */
 let mountedRooms = 0
 
-export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavailable, onTooSlow, onLeave, extras, arrivals, inviteLabel, onInvite, suggestion, onAdded, decorLevel, overlay, walkTo, badges, onBadges, earnedBadges }: Props) {
+export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavailable, onTooSlow, stayAnyway, onLeave, extras, arrivals, inviteLabel, onInvite, suggestion, onAdded, decorLevel, overlay, walkTo, badges, onBadges, earnedBadges }: Props) {
   const { t } = useTranslation()
   // On phones the room fills the whole screen, so wiping never has to scroll the page past it.
   const immersive = useMediaQuery(SMALL_TOUCH_SCREEN)
@@ -174,7 +175,7 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
             finishEntry()
             callbacks.current.onTooSlow(reason)
           },
-        }, initialTheme.current, storedQuality() === LOWEST)
+        }, initialTheme.current, stayAnyway)
         scene.current = instance
         setReady(true)
         if (entryPending()) {
