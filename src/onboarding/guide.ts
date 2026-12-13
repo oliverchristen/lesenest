@@ -10,8 +10,8 @@ import { PERSONAL_FROM } from '../suggestions/taste'
 export const TASTE_GOAL = PERSONAL_FROM
 
 /** Library sizes that bring a new piece of decoration into the room, in this order. */
-export const MILESTONES = [5, 10, 25] as const
-export const DECOR = ['globe', 'lights', 'clock'] as const
+export const MILESTONES = [5, 10, 25, 50, 100, 250, 500] as const
+export const DECOR = ['globe', 'lights', 'clock', 'armchair', 'ladder', 'chandelier', 'gallery'] as const
 export type Decor = (typeof DECOR)[number]
 
 /** How many pieces of decoration a library of this size has earned. */

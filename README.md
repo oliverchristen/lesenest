@@ -19,6 +19,10 @@ The UI speaks German (default), English, French, Italian and Romansh.
   you own. Tap a book and it slides out of the shelf and opens; "read now" sends it flying onto the table by the
   armchair.
 - **Reading status**: read, currently reading, want to read. Wish-list and current books lie on the table.
+- **Milestones and badges**: the room fills up as the library grows (a globe at 5 books, then fairy lights, a
+  grandfather clock, a second reading chair, a library ladder, a chandelier and at 500 a spiral staircase up to the
+  gallery). A board of badges on the back wall rewards reading, sorting and discovering, plus seven hidden silly
+  ones shown as «?» until found. Badges are kept in the browser.
 - **Room themes**: comic (default) and classic; weather: snow, sunny, rain, clear night.
 - **Accounts** (optional): sign in with an emailed link, the library syncs across devices.
   Hosting: Cloudflare Pages and Supabase in Zurich, see [docs/hosting.md](docs/hosting.md).

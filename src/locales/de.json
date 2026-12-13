@@ -296,7 +296,11 @@
       "globe": "Zur Feier steht jetzt ein Globus im Raum.",
       "lights": "Über dem Gang hängt jetzt eine Lichterkette.",
       "clock": "Neben der Tür tickt jetzt eine Standuhr.",
-      "show": "Zeig mal"
+      "show": "Zeig mal",
+      "armchair": "In der Ecke bei der Tür steht jetzt ein zweiter Lesesessel mit Leselampe.",
+      "ladder": "An den Regalen im Gang lehnt jetzt eine Bibliotheksleiter.",
+      "chandelier": "Über dem Eingang hängt jetzt ein Kronleuchter.",
+      "gallery": "Eine Wendeltreppe führt jetzt hinauf zur Galerie."
     },
     "reading": {
       "title": "Was liest du gerade?",
@@ -341,6 +345,89 @@
       "pushUnsupported": "Dieser Browser kann keine Push-Mitteilungen empfangen.",
       "pushDenied": "Mitteilungen sind für Lesenest blockiert. Du kannst sie in den Einstellungen des Browsers erlauben.",
       "failed": "Das hat nicht geklappt. Versuch es bitte nochmals."
+    }
+  },
+  "badges": {
+    "title": "Abzeichen",
+    "chip": "Abzeichen {{count}}/{{total}}",
+    "boardLabel": "Abzeichen ansehen",
+    "catLabel": "Katze streicheln",
+    "secretName": "Verstecktes Abzeichen",
+    "secretHint": "Wird nicht verraten. Vielleicht findest du es zufällig.",
+    "hiddenTitle": "Versteckte Abzeichen: {{found}} von {{total}} gefunden",
+    "nextDecor_one": "Noch ein Buch bis {{at}}: dann kommt {{decor}} in den Raum.",
+    "nextDecor_other": "Noch {{count}} Bücher bis {{at}}: dann kommt {{decor}} in den Raum.",
+    "allDecor": "Dein Raum ist komplett eingerichtet. Respekt!",
+    "decor": {
+      "globe": "ein Globus",
+      "lights": "eine Lichterkette",
+      "clock": "eine Standuhr",
+      "armchair": "ein Lesesessel mit Leselampe",
+      "ladder": "eine Bibliotheksleiter",
+      "chandelier": "ein Kronleuchter",
+      "gallery": "eine Galerie"
+    },
+    "new": "Neues Abzeichen: {{name}}",
+    "newSecret": "Geheimes Abzeichen gefunden: {{name}}",
+    "showWall": "An der Wand zeigen",
+    "showAll": "Alle Abzeichen",
+    "seriesHero": {
+      "name": "Serienheld",
+      "done": "Eine Serie ab Band 1 lückenlos im Regal.",
+      "todo_one": "Noch ein Band, dann steht eine Serie ab Band 1 lückenlos im Regal.",
+      "todo_other": "Noch {{count}} Bände, dann steht eine Serie ab Band 1 lückenlos im Regal."
+    },
+    "bookworm": {
+      "name": "Bücherwurm",
+      "done": "10 Bücher gelesen.",
+      "todo_one": "Noch ein Buch als «Gelesen» markieren.",
+      "todo_other": "Noch {{count}} Bücher als «Gelesen» markieren."
+    },
+    "globetrotter": {
+      "name": "Weltenbummler",
+      "done": "Bücher in 3 Sprachen im Regal.",
+      "todo_one": "Noch ein Buch in einer weiteren Sprache.",
+      "todo_other": "Noch Bücher in {{count}} weiteren Sprachen."
+    },
+    "allRounder": {
+      "name": "Vielleser",
+      "done": "Bücher in 5 verschiedenen Regalen.",
+      "todo_one": "Noch ein Regal mit einem anderen Genre füllen.",
+      "todo_other": "Noch {{count}} Regale mit anderen Genres füllen."
+    },
+    "explorer": {
+      "name": "Entdecker",
+      "done": "5 Bücher aus «Für dich» übernommen.",
+      "todo_one": "Noch ein Buch aus «Für dich» ins Regal stellen.",
+      "todo_other": "Noch {{count}} Bücher aus «Für dich» ins Regal stellen."
+    },
+    "nightOwl": {
+      "name": "Nachteule",
+      "done": "Ein Buch nach Mitternacht ins Regal gestellt."
+    },
+    "brick": {
+      "name": "Ziegelstein",
+      "done": "Ein Buch mit über 1000 Seiten im Regal."
+    },
+    "tongueTwister": {
+      "name": "Zungenbrecher",
+      "done": "Ein Titel mit einem Wort aus über 25 Buchstaben. Grüsse vom Wunschpunsch!"
+    },
+    "repeatOffender": {
+      "name": "Wiederholungstäter",
+      "done": "Ein Buch gescannt, das schon im Regal steht."
+    },
+    "timeTraveller": {
+      "name": "Zeitreisender",
+      "done": "Ein Buch, das vor 1900 erschienen ist."
+    },
+    "eternalBeginner": {
+      "name": "Ewiger Anfänger",
+      "done": "5 Bücher gleichzeitig angefangen."
+    },
+    "catLover": {
+      "name": "Katzenfreund",
+      "done": "Die Katze 20-mal gestreichelt. Sie schnurrt."
     }
   }
 }
