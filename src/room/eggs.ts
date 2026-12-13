@@ -248,6 +248,11 @@ export class CatNap {
     return true
   }
 
+  /** Lying down, getting up or yawning: the cat moves more than its breath. */
+  get moving(): boolean {
+    return this.yawn !== null || (this.sleep !== 0 && this.sleep !== 1)
+  }
+
   /** Whether the head is being moved by the nap or the yawn this frame (petting then waits). */
   get busy(): boolean {
     return this.sleep > 0.001 || this.yawn !== null
