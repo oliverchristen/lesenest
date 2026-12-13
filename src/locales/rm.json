@@ -114,6 +114,7 @@
     "wantToRead": "Vuless leger"
   },
   "room": {
+    "skipEntry": "Sursiglir",
     "view": "Stanza 3D",
     "list": "Glista",
     "viewLabel": "Vista",

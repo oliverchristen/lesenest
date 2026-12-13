@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { searchBooks } from '../api/search'
 import type { CoverResult } from '../backend/types'
@@ -16,6 +16,7 @@ import { backendConfigured } from '../backend'
 import { IsbnScanner } from './IsbnScanner'
 import { AddBookSheet, LibraryGuide } from './LibraryGuide'
 import { LibraryRoom, type RoomWalk } from './LibraryRoom'
+import { finishEntry } from '../onboarding/entryGate'
 import { BadgeCard, BadgesDialog } from './Badges'
 import { boardBadges } from '../achievements/board'
 import { celebrate, recordTriedTwice, useAchievements } from '../achievements/store'
@@ -48,6 +49,10 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
   const [mode, setMode] = useState<'room' | 'list'>(() => (startsFlat(deviceHints(), storedQuality()) ? 'list' : 'room'))
   const [roomUnavailable, setRoomUnavailable] = useState(false)
   const inRoom = mode === 'room' && !roomUnavailable
+  // Flat shelves have no way in to wait for.
+  useEffect(() => {
+    if (!inRoom) finishEntry()
+  }, [inRoom])
 
   // ---------- guide ----------
   const count = library.books.length

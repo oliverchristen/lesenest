@@ -392,6 +392,14 @@ html:has(.room-immersive) { overflow: hidden; }
   .room-immersive .room-menu { max-height: calc(100% - 130px); }
 }
 .room-controls > * { pointer-events: auto; }
+/* The way in at the start: a skip button bottom right, and a plain fade where the flight is left out. */
+.room-skip {
+  position: absolute; right: 16px; bottom: 16px; z-index: 3; min-height: 44px; padding: 8px 18px;
+  background: rgb(255 250 240 / .92); box-shadow: var(--shadow);
+}
+.room-immersive .room-skip { right: max(16px, env(safe-area-inset-right)); bottom: calc(96px + env(safe-area-inset-bottom)); }
+.room-fade canvas { animation: room-fade-in .7s ease-out both; }
+@keyframes room-fade-in { from { opacity: 0; } to { opacity: 1; } }
 .room-controls button { min-height: 40px; padding: 6px 14px; background: rgb(255 250 240 / .92); }
 .room-shelf-select select { min-height: 40px; border-radius: 14px; box-shadow: var(--shadow); font-weight: 700; background: rgb(255 250 240 / .92); }
 .room-weather-note {

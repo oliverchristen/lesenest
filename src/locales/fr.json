@@ -114,6 +114,7 @@
     "wantToRead": "À lire"
   },
   "room": {
+    "skipEntry": "Passer",
     "view": "Salle 3D",
     "list": "Liste",
     "viewLabel": "Affichage",

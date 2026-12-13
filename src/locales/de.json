@@ -114,6 +114,7 @@
     "wantToRead": "Möchte ich lesen"
   },
   "room": {
+    "skipEntry": "Überspringen",
     "view": "3D-Raum",
     "list": "Liste",
     "viewLabel": "Ansicht",
