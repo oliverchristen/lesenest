@@ -18,6 +18,9 @@ import { LibraryRoom, type RoomWalk } from './LibraryRoom'
 import { finishEntry, useEntryPending } from '../onboarding/entryGate'
 import { declineInstall, loadInstallMemory, offerInstall, promptInstall, saveInstallMemory, useInstallWay, type InstallMemory } from '../pwa/install'
 import { InstallCard } from './InstallCard'
+import { BookDetail } from './BookDetail'
+import { FlyingBook } from './FlyingBook'
+import { useMediaQuery } from '../ui/useMediaQuery'
 import { BadgeCard, BadgesDialog } from './Badges'
 import { boardBadges } from '../achievements/board'
 import { celebrate, recordTriedTwice, useAchievements } from '../achievements/store'
@@ -197,6 +200,35 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
     />
   )
 
+  // ---------- opening a book on the flat shelves ----------
+  // Like in the 3D room, the book leaves its gap on the shelf, comes to the reader and opens as a book.
+  // Plain CSS transforms instead of WebGL, so the shelves stay the light way for weak devices.
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const [taking, setTaking] = useState<{ book: LibraryBook; from: DOMRect } | null>(null)
+  const [openedId, setOpenedId] = useState<string | null>(null)
+  const [returning, setReturning] = useState<string | null>(null)
+  const opened = openedId ? library.books.find((b) => b.id === openedId) : undefined
+  const takeOut = (book: LibraryBook, spine: HTMLElement) => {
+    if (taking || openedId) return
+    setReturning(null)
+    if (reducedMotion) setOpenedId(book.id)
+    else setTaking({ book, from: spine.getBoundingClientRect() })
+  }
+  const putBack = () => {
+    if (!openedId) return
+    if (!reducedMotion) setReturning(openedId)
+    setOpenedId(null)
+  }
+  const readOpened = (id: string, url: string) => {
+    library.setStatus(id, 'reading')
+    // With 'noopener' window.open always returns null, so the opener is cut by hand instead.
+    const tab = window.open(url, '_blank')
+    if (tab) tab.opener = null
+    putBack()
+  }
+  const out = new Set([taking?.book.id, openedId].filter((id): id is string => Boolean(id)))
+  const shelfProps = { onOpen: takeOut, arriving: arrivals.ids, out, returning, onReturned: () => setReturning(null) }
+
   const visible = (b: LibraryBook) => filter === 'all' || b.status === filter
   const unsorted = library.books.filter((b) => b.shelfId === null)
 
@@ -294,7 +326,7 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
                 {shelfLabel(shelf, t)}
               </button>
             )}
-            <Board books={library.books.filter((b) => b.shelfId === shelf.id)} visible={visible} onOpen={onOpen} arriving={arrivals.ids} />
+            <Board books={library.books.filter((b) => b.shelfId === shelf.id)} visible={visible} {...shelfProps} />
           </div>
         ))}
 
@@ -322,8 +354,31 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
       <div className="unsorted-box">
         <h3>{t('library.unsorted')}</h3>
         <p className="muted">{t('library.unsortedHint')}</p>
-        <Board books={unsorted} visible={visible} onOpen={onOpen} arriving={arrivals.ids} />
+        <Board books={unsorted} visible={visible} {...shelfProps} />
       </div>
+
+      {taking && (
+        <FlyingBook
+          book={taking.book}
+          from={taking.from}
+          onArrived={() => {
+            setOpenedId(taking.book.id)
+            setTaking(null)
+          }}
+        />
+      )}
+      {opened && (
+        <div className="list-book-layer">
+          <BookDetail
+            variant="book"
+            book={opened}
+            library={library}
+            onClose={putBack}
+            onAdded={onAdded}
+            onRead={(url) => readOpened(opened.id, url)}
+          />
+        </div>
+      )}
 
       </>
       )}
@@ -365,7 +420,19 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
   )
 }
 
-function Board({ books, visible, onOpen, arriving }: { books: LibraryBook[]; visible: (b: LibraryBook) => boolean; onOpen: (b: LibraryBook) => void; arriving: Set<string> }) {
+interface BoardProps {
+  books: LibraryBook[]
+  visible: (b: LibraryBook) => boolean
+  onOpen: (b: LibraryBook, spine: HTMLElement) => void
+  arriving: Set<string>
+  /** Books taken off the shelf right now: their place stays empty. */
+  out: Set<string>
+  /** The book that slides back into its place after it was closed. */
+  returning: string | null
+  onReturned: () => void
+}
+
+function Board({ books, visible, onOpen, arriving, out, returning, onReturned }: BoardProps) {
   const { t, i18n } = useTranslation()
   return (
     <div className="board">
@@ -374,9 +441,10 @@ function Board({ books, visible, onOpen, arriving }: { books: LibraryBook[]; vis
         <button
           key={book.id}
           type="button"
-          className={`spine ${visible(book) ? '' : 'faded'} ${arriving.has(book.id) ? 'arriving' : ''}`}
+          className={`spine ${visible(book) ? '' : 'faded'} ${arriving.has(book.id) ? 'arriving' : ''} ${out.has(book.id) ? 'taken' : ''} ${returning === book.id ? 'returning' : ''}`}
           style={{ '--cloth': colorFor(book.id), height: `${150 + (book.title.length % 5) * 8}px`, width: `${42 + (book.title.length % 3) * 5}px` } as CSSProperties}
-          onClick={() => onOpen(book)}
+          onClick={(e) => onOpen(book, e.currentTarget)}
+          onAnimationEnd={returning === book.id ? onReturned : undefined}
           title={`${book.title} – ${book.authors.join(', ')}${book.language ? ` (${languageName(book.language, i18n.language)})` : ''}`}
         >
           <span className="spine-title">{book.title}</span>
