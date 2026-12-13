@@ -447,33 +447,84 @@ export function softGlow(): THREE.CanvasTexture {
 
 /** Hand-written card in the empty shelf: a big plus and the invitation, wrapped onto up to three lines. */
 export function inviteCardTexture(label: string): THREE.CanvasTexture {
-  const [c, ctx] = canvas(256, 320)
-  ctx.fillStyle = '#fff6df'
+  // A printed place card, like the ones bookshops stand on a shelf: cream paper, a fine gold frame.
+  const [c, ctx] = canvas(416, 544)
+  const paper = ctx.createLinearGradient(0, 0, 0, 544)
+  paper.addColorStop(0, '#fcf5e4')
+  paper.addColorStop(1, '#f1e4c6')
+  ctx.fillStyle = paper
+  ctx.fillRect(0, 0, 416, 544)
+  ctx.strokeStyle = '#b48a3c'
+  ctx.lineWidth = 5
+  ctx.strokeRect(22, 22, 372, 500)
+  ctx.lineWidth = 2
+  ctx.strokeRect(34, 34, 348, 476)
+  // A small open book as the emblem.
+  ctx.save()
+  ctx.translate(208, 132)
+  ctx.strokeStyle = '#a4503a'
+  ctx.fillStyle = '#a4503a'
+  ctx.lineWidth = 5
+  ctx.lineJoin = 'round'
+  for (const side of [-1, 1]) {
+    ctx.beginPath()
+    ctx.moveTo(0, -18)
+    ctx.quadraticCurveTo(side * 26, -34, side * 54, -26)
+    ctx.lineTo(side * 54, 26)
+    ctx.quadraticCurveTo(side * 26, 18, 0, 34)
+    ctx.closePath()
+    ctx.stroke()
+  }
   ctx.beginPath()
-  ctx.roundRect(4, 4, 248, 312, 22)
-  ctx.fill()
-  ctx.setLineDash([14, 10])
-  ctx.lineWidth = 6
-  ctx.strokeStyle = '#d9643a'
+  ctx.moveTo(0, -18)
+  ctx.lineTo(0, 34)
   ctx.stroke()
-  ctx.setLineDash([])
-  ctx.fillStyle = '#d9643a'
-  ctx.beginPath()
-  ctx.arc(128, 92, 52, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.fillStyle = '#fff'
-  ctx.fillRect(104, 86, 48, 12)
-  ctx.fillRect(122, 68, 12, 48)
+  ctx.restore()
+  // Words, then a little flourish below.
   ctx.fillStyle = '#3a2a3f'
-  ctx.font = `700 30px ${SERIF}`
+  ctx.font = `600 54px ${SERIF}`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   const lines: string[] = []
   for (const word of label.split(/\s+/)) {
     const last = lines[lines.length - 1]
-    if (last !== undefined && ctx.measureText(`${last} ${word}`).width <= 220) lines[lines.length - 1] = `${last} ${word}`
+    if (last !== undefined && ctx.measureText(`${last} ${word}`).width <= 320) lines[lines.length - 1] = `${last} ${word}`
     else lines.push(word)
   }
-  lines.slice(0, 3).forEach((line, i) => ctx.fillText(fitText(ctx, line, 228), 128, 190 + i * 38))
+  const shown = lines.slice(0, 3)
+  const top = 300 - (shown.length - 1) * 32
+  shown.forEach((line, i) => ctx.fillText(fitText(ctx, line, 340), 208, top + i * 64))
+  const below = top + (shown.length - 1) * 64 + 66
+  ctx.strokeStyle = '#b48a3c'
+  ctx.lineWidth = 2
+  for (const side of [-1, 1]) {
+    ctx.beginPath()
+    ctx.moveTo(208 + side * 16, below)
+    ctx.lineTo(208 + side * 70, below)
+    ctx.stroke()
+  }
+  ctx.fillStyle = '#b48a3c'
+  ctx.beginPath()
+  ctx.moveTo(208, below - 7)
+  ctx.lineTo(215, below)
+  ctx.lineTo(208, below + 7)
+  ctx.lineTo(201, below)
+  ctx.closePath()
+  ctx.fill()
+  return toTexture(c)
+}
+
+/** The spine of a book still to come: a soft line of light round an almost clear middle. */
+export function ghostSpineTexture(): THREE.CanvasTexture {
+  const [c, ctx] = canvas(64, 384)
+  ctx.fillStyle = 'rgba(255, 228, 170, 0.1)'
+  ctx.beginPath()
+  ctx.roundRect(8, 8, 48, 368, 8)
+  ctx.fill()
+  ctx.shadowColor = 'rgba(255, 214, 140, 0.9)'
+  ctx.shadowBlur = 10
+  ctx.strokeStyle = 'rgba(255, 236, 196, 1)'
+  ctx.lineWidth = 4
+  ctx.stroke()
   return toTexture(c)
 }

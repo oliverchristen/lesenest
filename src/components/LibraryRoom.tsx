@@ -68,9 +68,10 @@ interface Props {
   inviteLabel: string
   /** The empty shelf was tapped. */
   onInvite: () => void
-  /** A suggestion to lean into the empty shelf, opened when tapped. */
+  /** A suggestion to lean into the empty shelf; tapped, it opens like the shelved books. */
   suggestion: Book | null
-  onSuggestion: () => void
+  /** A book was added from the opened suggestion. */
+  onAdded: (message: string) => void
   /** Pieces of decoration earned. */
   decorLevel: number
   /** The guide's card, shown over the bottom of the room. */
@@ -90,7 +91,7 @@ export type RoomWalk = { to: 'invite' } | { to: 'decor'; index: number } | { to:
 /** Rooms on screen; one at a time in practice. */
 let mountedRooms = 0
 
-export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavailable, onTooSlow, stayAnyway, onLeave, extras, arrivals, inviteLabel, onInvite, suggestion, onSuggestion, decorLevel, overlay, walkTo, badges, onBadges, earnedBadges }: Props) {
+export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavailable, onTooSlow, stayAnyway, onLeave, extras, arrivals, inviteLabel, onInvite, suggestion, onAdded, decorLevel, overlay, walkTo, badges, onBadges, earnedBadges }: Props) {
   const { t } = useTranslation()
   // On phones the room fills the whole screen, so wiping never has to scroll the page past it.
   const immersive = useMediaQuery(SMALL_TOUCH_SCREEN)
@@ -114,14 +115,15 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
   const [weatherNote, setWeatherNote] = useState<'consent' | 'loading' | 'denied' | 'failed' | null>(null)
   const weather = weatherMode === 'live' && liveWeather ? liveWeather : manualWeather
   const [theme, setTheme] = useState<RoomThemeId>(loadTheme)
-  const [held, setHeld] = useState<{ id: string; open: boolean } | null>(null)
+  /** The book taken out; a suggestion keeps its own book, since it is not in the library (yet). */
+  const [held, setHeld] = useState<{ id: string; open: boolean; book?: Book } | null>(null)
   const [readLink, setReadLink] = useState<string | null>(null)
   const initialTheme = useRef(theme)
   // The day the room was opened, for birthdays and 1 April.
   const [today] = useState(() => new Date())
-  const callbacks = useRef({ onEditShelf, onLeave, onInvite, onSuggestion, onBadges, onTooSlow, books: library.books })
+  const callbacks = useRef({ onEditShelf, onLeave, onInvite, onBadges, onTooSlow, books: library.books, suggestion })
   useEffect(() => {
-    callbacks.current = { onEditShelf, onLeave, onInvite, onSuggestion, onBadges, onTooSlow, books: library.books }
+    callbacks.current = { onEditShelf, onLeave, onInvite, onBadges, onTooSlow, books: library.books, suggestion }
   })
 
   useEffect(() => {
@@ -136,9 +138,12 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
         const { LibraryScene } = await import('../room/LibraryScene')
         if (disposed || !mount.current) return
         instance = new LibraryScene(mount.current, {
-          onOpenBook: (id) => setHeld({ id, open: false }),
+          onOpenBook: (id) => {
+            const offered = callbacks.current.suggestion
+            setHeld({ id, open: false, book: offered?.id === id ? offered : undefined })
+          },
           onBookPresented: (id) => {
-            setHeld((h) => (h?.id === id ? { id, open: true } : h))
+            setHeld((h) => (h?.id === id ? { ...h, open: true } : h))
             // Hide the 3D book once the opened pages cover it.
             setTimeout(() => scene.current?.setPresentedHidden(true), 250)
           },
@@ -154,10 +159,6 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
           onInvite: () => {
             if (document.fullscreenElement) void document.exitFullscreen()
             callbacks.current.onInvite()
-          },
-          onSuggestion: () => {
-            if (document.fullscreenElement) void document.exitFullscreen()
-            callbacks.current.onSuggestion()
           },
           onPetCat: petCat,
           onRighted: () => rememberAprilFoolsRighted(new Date()),
@@ -375,7 +376,7 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
     }, 1700)
   }
 
-  const heldBook = held?.open ? library.books.find((b) => b.id === held.id) : undefined
+  const heldBook = held?.open ? library.books.find((b) => b.id === held.id) ?? held.book : undefined
 
   const chooseWeather = (value: string) => {
     // Like every other choice in the menu, this closes it, so its note never shows behind the menu.
@@ -461,7 +462,7 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
           book={heldBook}
           library={library}
           onClose={closeBook}
-          onAdded={() => {}}
+          onAdded={onAdded}
           onRead={(url) => readBook(heldBook.id, url)}
         />
       )}
