@@ -24,11 +24,13 @@ Without server settings the app still runs on its own and keeps the library in t
    Without them, run the files by hand in the **SQL Editor**, in order. Every migration must stay safe to run on a
    database that already has it (`if not exists`, `create or replace`, `drop policy if exists`), because files run by
    hand are run once more by CI.
-3. **Authentication → Sign In / Providers → Email**: keep it enabled (sign-in works with an emailed link, no password).
+3. **Authentication → Sign In / Providers → Email**: keep it enabled (sign-in works with an emailed link or a 6-digit
+   code, no password; the code is what signs in the iOS home-screen app).
 4. **Authentication → URL Configuration**:
    - Site URL: the Pages address, e.g. `https://lesenest.pages.dev`
    - Redirect URLs: `https://lesenest.pages.dev/**`, `https://*.lesenest.pages.dev/**`, `http://localhost:5173/**`
-5. **Authentication → Emails**: paste the templates from `supabase/templates/` (see the README there).
+5. **Authentication → Emails**: the CI job `functions` uploads the templates from `supabase/templates/`; without it,
+   paste them by hand (see the README there).
 6. **Project Settings → API Keys**: note the project URL and the **publishable** key.
    Never use the secret key in the app.
 7. Email delivery: Supabase's built-in mail server only sends to members of your Supabase organisation and

@@ -228,6 +228,31 @@ jobs:
           fi
           rm -f "$RUNNER_TEMP/functions.env"
       - if: steps.settings.outputs.ready == 'true'
+        name: Update the sign-in emails
+        # Sends the templates in supabase/templates/ (subjects and bodies) to Supabase Auth, together with a
+        # 6-digit code length, so the code in the email matches the app. The token needs the permission
+        # auth_config_write; without it the step only warns, and the templates can be pasted by hand.
+        run: |
+          set -euo pipefail
+          t=supabase/templates
+          body=$(jq -n \
+            --rawfile cs "$t/confirm-signup.subject.txt" --rawfile cb "$t/confirm-signup.html" \
+            --rawfile ms "$t/magic-link.subject.txt" --rawfile mb "$t/magic-link.html" \
+            '{
+              mailer_subjects_confirmation: ($cs | rtrimstr("\n")),
+              mailer_templates_confirmation_content: $cb,
+              mailer_subjects_magic_link: ($ms | rtrimstr("\n")),
+              mailer_templates_magic_link_content: $mb,
+              mailer_otp_length: 6
+            }')
+          if ! curl -sS --fail-with-body -X PATCH -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
+            "https://api.supabase.com/v1/projects/${{ steps.settings.outputs.ref }}/config/auth" -d "$body" -o "$RUNNER_TEMP/auth.json"; then
+            # Only the error is shown: a successful response is the whole auth configuration.
+            cat "$RUNNER_TEMP/auth.json" || true
+            echo "::warning::The sign-in emails were not updated (see the response above). Paste them by hand as described in supabase/templates/README.md."
+          fi
+          rm -f "$RUNNER_TEMP/auth.json"
+      - if: steps.settings.outputs.ready == 'true'
         name: Deploy Edge Functions
         # check-series is called by the daily workflow with its own token, not with a user's session.
         run: |
@@ -250,6 +275,7 @@ jobs:
               else
                 echo "- Database: skipped, SUPABASE_DB_PASSWORD is not set"
               fi
+              echo "- Sign-in emails: updated from supabase/templates/ unless a warning above says otherwise"
               echo "- Functions deployed: read-cover (AI cover reading), suggest-books (AI suggestions), check-series (new series volumes)"
             else
               echo "### ❌ Supabase update failed"

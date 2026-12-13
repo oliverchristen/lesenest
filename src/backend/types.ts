@@ -78,8 +78,13 @@ export interface Backend {
   currentAccount(): Promise<Account | null>
   /** Calls back on every sign-in and sign-out; returns a function that stops listening. */
   onAccountChange(listener: (account: Account | null) => void): () => void
-  /** Sends a one-time sign-in link in the given UI language; a new address creates the account. */
+  /** Sends a one-time sign-in link and code in the given UI language; a new address creates the account. */
   sendSignInLink(email: string, language: string): Promise<void>
+  /**
+   * Signs in with the code from the email. For the iOS home-screen app, where the link opens Safari
+   * (with its own storage) instead of the app.
+   */
+  verifySignInCode(email: string, code: string): Promise<void>
   /** Remembers the UI language for the account, so its emails use it. */
   setLanguage(language: string): Promise<void>
   signOut(): Promise<void>

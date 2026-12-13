@@ -135,6 +135,11 @@ export function createSupabaseBackend(url: string, key: string): Backend {
       const { error } = await client.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect, data: { locale: language } } })
       if (error) throw new Error(error.message)
     },
+    async verifySignInCode(email, code) {
+      // 'email' covers both emails: the first sign-in (confirm sign up) and every later one (magic link).
+      const { error } = await client.auth.verifyOtp({ email, token: code, type: 'email' })
+      if (error) throw new Error(error.message)
+    },
     async setLanguage(language) {
       const { data } = await client.auth.getSession()
       if (!data.session || data.session.user.user_metadata?.locale === language) return
