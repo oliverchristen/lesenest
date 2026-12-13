@@ -229,9 +229,11 @@ jobs:
           rm -f "$RUNNER_TEMP/functions.env"
       - if: steps.settings.outputs.ready == 'true'
         name: Update the sign-in emails
+        id: emails
         # Sends the templates in supabase/templates/ (subjects and bodies) to Supabase Auth, together with a
         # 6-digit code length, so the code in the email matches the app. The token needs the permission
-        # auth_config_write; without it the step only warns, and the templates can be pasted by hand.
+        # auth_config_write (the API also accepts
+        # project_admin_write); without it the step only warns, and the templates can be pasted by hand.
         run: |
           set -euo pipefail
           t=supabase/templates
@@ -250,6 +252,9 @@ jobs:
             # Only the error is shown: a successful response is the whole auth configuration.
             cat "$RUNNER_TEMP/auth.json" || true
             echo "::warning::The sign-in emails were not updated (see the response above). Paste them by hand as described in supabase/templates/README.md."
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "updated=true" >> "$GITHUB_OUTPUT"
           fi
           rm -f "$RUNNER_TEMP/auth.json"
       - if: steps.settings.outputs.ready == 'true'
@@ -275,7 +280,11 @@ jobs:
               else
                 echo "- Database: skipped, SUPABASE_DB_PASSWORD is not set"
               fi
-              echo "- Sign-in emails: updated from supabase/templates/ unless a warning above says otherwise"
+              if [ "${{ steps.emails.outputs.updated }}" = "true" ]; then
+                echo "- Sign-in emails: updated from supabase/templates/"
+              else
+                echo "- Sign-in emails: not updated, the access token lacks auth_config_write (see supabase/templates/README.md)"
+              fi
               echo "- Functions deployed: read-cover (AI cover reading), suggest-books (AI suggestions), check-series (new series volumes)"
             else
               echo "### ❌ Supabase update failed"
