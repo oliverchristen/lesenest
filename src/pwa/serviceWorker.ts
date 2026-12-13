@@ -2,6 +2,7 @@
  * The service worker (dist/sw.js), written at build time with the list of the build's own files.
  * It keeps the app itself on the device, so it starts offline and fast once installed. Searches,
  * covers, the weather and the account always go to the network; covers use the browser's own cache.
+ * It also shows push messages about new volumes of a series and opens the library when one is tapped.
  */
 
 /** Files that are not stored ahead: the cover recognition's engine and language data are large and loaded only when used. */
@@ -61,6 +62,35 @@ self.addEventListener('fetch', (event) => {
 
   // The app's files carry a hash in their name, so a stored copy is always right.
   event.respondWith(caches.match(request, { cacheName: CACHE, ignoreVary: true }).then((cached) => cached || fetch(request)))
+})
+
+// Push messages about new volumes of a series (sent by the Edge Function check-series).
+self.addEventListener('push', (event) => {
+  let data = {}
+  try {
+    data = event.data ? event.data.json() : {}
+  } catch {
+    data = { body: event.data ? event.data.text() : '' }
+  }
+  event.waitUntil(self.registration.showNotification(data.title || 'Lesenest', {
+    body: data.body || '',
+    icon: './icons/icon-192.png',
+    tag: data.tag || 'lesenest',
+    data: { url: data.url || './' },
+  }))
+})
+
+// Tapping the message opens the library, in an open Lesenest window if there is one.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const url = new URL((event.notification.data && event.notification.data.url) || './', self.registration.scope).href
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((w) => w.url.startsWith(self.registration.scope))
+      if (open) return open.focus().then((w) => (w && w.navigate ? w.navigate(url) : w)).catch(() => self.clients.openWindow(url))
+      return self.clients.openWindow(url)
+    }),
+  )
 })
 `
 }

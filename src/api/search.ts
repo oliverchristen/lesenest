@@ -57,6 +57,7 @@ function mergeInto(target: Book, other: Book): Book {
     freeToRead: target.freeToRead || other.freeToRead,
     readLink: target.freeToRead ? target.readLink : other.readLink ?? target.readLink,
     archiveId: target.freeToRead ? target.archiveId : other.archiveId ?? target.archiveId,
+    ...(target.series ?? other.series ? { series: target.series ?? other.series } : {}),
   }
 }
 

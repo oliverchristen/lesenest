@@ -1,0 +1,30 @@
+name: Series check
+
+# Once a week, asks the Edge Function check-series to look for new volumes of the series readers collect
+# (see docs/hosting.md). Skipped until SUPABASE_URL and SERIES_CHECK_TOKEN are set.
+
+on:
+  schedule:
+    # Mondays 05:17 UTC (morning in Switzerland); an odd minute avoids the busy full hour on GitHub.
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
+      SERIES_CHECK_TOKEN: ${{ secrets.SERIES_CHECK_TOKEN }}
+    steps:
+      - name: Run the check
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SERIES_CHECK_TOKEN" ]; then
+            echo "::notice::SUPABASE_URL or SERIES_CHECK_TOKEN is not set, skipping the series check."
+            exit 0
+          fi
+          # Prints only counts (readers, series, new volumes, push messages), nothing about a reader.
+          curl -sS --fail-with-body --max-time 170 -X POST -H "x-check-token: $SERIES_CHECK_TOKEN" "$SUPABASE_URL/functions/v1/check-series"
+          echo

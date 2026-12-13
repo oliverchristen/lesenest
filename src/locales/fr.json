@@ -314,5 +314,23 @@
       "suggestionsHint": "Idées de « Pour toi »",
       "classicsHint": "Classiques appréciés, gratuits"
     }
+  },
+  "series": {
+    "title": "Nouveautés dans tes séries",
+    "new": "Nouveau",
+    "volume": "Tome {{volume}}",
+    "announced": "parution {{year}}",
+    "dismiss": "Masquer «{{title}}»",
+    "tabDot": "Nouveaux tomes dans tes séries : {{count}}",
+    "settings": {
+      "title": "Nouveaux tomes de tes séries",
+      "what": "Une fois par semaine, Lesenest vérifie si une série dont tu possèdes au moins deux livres a un nouveau tome paru ou annoncé.",
+      "inApp": "Avis dans l'app",
+      "push": "Notification push sur cet appareil",
+      "pushInstall": "Sur iPhone et iPad, les notifications push ne fonctionnent que si Lesenest est sur l'écran d'accueil (Partager → «Sur l'écran d'accueil»).",
+      "pushUnsupported": "Ce navigateur ne peut pas recevoir de notifications push.",
+      "pushDenied": "Les notifications sont bloquées pour Lesenest. Tu peux les autoriser dans les réglages du navigateur.",
+      "failed": "Cela n'a pas fonctionné. Réessaie, s'il te plaît."
+    }
   }
 }

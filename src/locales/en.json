@@ -314,5 +314,23 @@
       "suggestionsHint": "Ideas from “For you”",
       "classicsHint": "Popular classics, free"
     }
+  },
+  "series": {
+    "title": "New in your series",
+    "new": "New",
+    "volume": "Book {{volume}}",
+    "announced": "out in {{year}}",
+    "dismiss": "Hide «{{title}}»",
+    "tabDot": "New books in your series: {{count}}",
+    "settings": {
+      "title": "New books in your series",
+      "what": "Once a week Lesenest checks whether a series you own at least two books of has a new book out or announced.",
+      "inApp": "Hint in the app",
+      "push": "Push message on this device",
+      "pushInstall": "On iPhone and iPad, push messages only work when Lesenest is on the home screen (Share → «Add to Home Screen»).",
+      "pushUnsupported": "This browser cannot receive push messages.",
+      "pushDenied": "Notifications are blocked for Lesenest. You can allow them in your browser settings.",
+      "failed": "That didn't work. Please try again."
+    }
   }
 }

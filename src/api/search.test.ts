@@ -17,7 +17,7 @@ function marcRecord(id: string, fields: Record<string, string>, types = 'Text'):
 
 const dnbXml = `<?xml version="1.0"?><searchRetrieveResponse><records>
   <record><recordData>${marcRecord('1', { '245$a': 'Tschick', '100$a': 'Herrndorf, Wolfgang', '020$a': '978-3-499-01321-8', '041$a': 'ger', '264$c': '2023' })}</recordData></record>
-  <record><recordData>${marcRecord('2', { '245$a': 'Tschick', '100$a': 'Herrndorf, Wolfgang', '041$a': 'ger', '264$c': '2010' })}</recordData></record>
+  <record><recordData>${marcRecord('2', { '245$a': 'Tschick', '100$a': 'Herrndorf, Wolfgang', '041$a': 'ger', '264$c': '2010', '830$a': 'Tschick-Reihe' })}</recordData></record>
   <record><recordData>${marcRecord('3', { '245$a': 'Tschick - Hörspiel', '100$a': 'Herrndorf, Wolfgang', '041$a': 'ger' }, 'gesprochenes Wort')}</recordData></record>
   <record><recordData>${marcRecord('4', { '245$a': 'Textanalyse und Interpretation zu Wolfgang Herrndorf, Tschick', '100$a': 'Möbius, Thomas', '041$a': 'ger' })}</recordData></record>
   <record><recordData>${marcRecord('5', { '245$a': 'Killer-Tschick', '100$a': 'Loibelsberger, Gerhard', '041$a': 'ger' })}</recordData></record>
@@ -51,6 +51,8 @@ describe('searchBooks', () => {
     expect(books.filter((b) => b.title === 'Tschick')).toHaveLength(1)
     // The Open Library record keeps its cover id.
     expect(books[0]).toMatchObject({ title: 'Tschick', coverId: 42 })
+    // The series another edition records travels along, for the check for new volumes.
+    expect(books[0].series).toEqual({ name: 'Tschick-Reihe', volume: undefined })
   })
 
   it('keeps different books apart that share a main title', async () => {

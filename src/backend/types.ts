@@ -1,4 +1,5 @@
 import type { RemoteLibrary } from '../storage/types'
+import type { Book } from '../types'
 
 /** What the AI read on a cover photo. */
 export type CoverResult = { found: false } | { found: true; title: string; author: string }
@@ -40,6 +41,24 @@ export interface Account {
   id: string
   email?: string
   aiSuggestions?: AiSuggestionChoice
+  /** When the reader switched off the in-app hint about new volumes of their series; missing while on (the default). */
+  seriesHintsOffAt?: string
+}
+
+/** A new volume of a series the reader collects, found by the weekly check on the server. */
+export interface SeriesNews {
+  id: string
+  seriesName: string
+  book: Book
+  foundAt: string
+  seen: boolean
+}
+
+/** A browser's push subscription, as PushSubscription.toJSON() gives it. */
+export interface PushDevice {
+  endpoint: string
+  p256dh: string
+  auth: string
 }
 
 /**
@@ -67,4 +86,13 @@ export interface Backend {
   setAiSuggestions(choice: 'on' | 'off' | 'declined'): Promise<void>
   /** Suggests books matching the given library with an AI service. Signed-in users who switched it on only. */
   suggestBooks(books: { title: string; author: string }[], language: string): Promise<AiSuggestion[]>
+  /** New volumes of the reader's series that are not dismissed, newest first. */
+  seriesNews(): Promise<SeriesNews[]>
+  /** Marks new volumes as seen (the dot on the tab goes) or dismissed (they are not shown again). */
+  markSeriesNews(ids: string[], as: 'seen' | 'dismissed'): Promise<void>
+  /** Switches the in-app hint about new volumes on (the default) or off. */
+  setSeriesHints(on: boolean): Promise<void>
+  /** Remembers this device for push messages about new volumes, or forgets it. */
+  addPushDevice(device: PushDevice): Promise<void>
+  removePushDevice(endpoint: string): Promise<void>
 }

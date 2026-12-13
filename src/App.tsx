@@ -7,6 +7,7 @@ import { BookDetail } from './components/BookDetail'
 import { PrivacyPolicy } from './components/PrivacyPolicy'
 import { LibraryView } from './components/LibraryView'
 import { SearchView } from './components/SearchView'
+import { SeriesNewsPanel } from './components/SeriesNewsPanel'
 import { Welcome } from './components/Welcome'
 import { UI_LANGUAGES } from './i18n'
 import { useLibrary } from './library/useLibrary'
@@ -16,6 +17,7 @@ import { routeFromHash, type Route, type View } from './navigation/routes'
 import type { Book } from './types'
 import { PERSONAL_FROM } from './suggestions/taste'
 import { clearAiSuggestions, useSuggestions } from './suggestions/useSuggestions'
+import { useSeriesNews } from './series/useSeriesNews'
 
 function currentRoute(): Route {
   const { route, canonical } = routeFromHash(window.location.hash)
@@ -36,6 +38,8 @@ export default function App() {
     [backend, account, aiOn],
   )
   const suggestions = useSuggestions(library.books, i18n.language, aiSource)
+  // New volumes of series the reader collects, found weekly on the server; shown above the library.
+  const seriesNews = useSeriesNews(backend, account, library.books)
   const [aiConsentOpen, setAiConsentOpen] = useState(false)
   // Hides the offer at once; the account confirms the answer a moment later.
   const [aiAnswered, setAiAnswered] = useState(false)
@@ -173,16 +177,21 @@ export default function App() {
           ? <PrivacyPolicy onClose={() => navigate(lastView)} />
           : view === 'discover'
             ? <SearchView key={searchVisits} initialQuery={searchRequest?.query} focusSearch={searchRequest !== null && !searchRequest.query} library={library} onOpen={setOpenBook} onAdded={setToast} readCoverWithAi={backend && account ? (image) => backend.readCover(image) : undefined} suggestions={suggestions} onOfferAi={offerAi ? () => setAiConsentOpen(true) : undefined} />
-            : <LibraryView
-                library={library}
-                onOpen={setOpenBook}
-                onLeave={() => navigate('discover')}
-                suggestions={suggestions}
-                onAdded={setToast}
-                onSearch={openSearch}
-                onShowForYou={showForYou}
-                readCoverWithAi={backend && account ? (image) => backend.readCover(image) : undefined}
-              />}
+            : (
+              <>
+                <SeriesNewsPanel news={seriesNews} onOpen={setOpenBook} />
+                <LibraryView
+                  library={library}
+                  onOpen={setOpenBook}
+                  onLeave={() => navigate('discover')}
+                  suggestions={suggestions}
+                  onAdded={setToast}
+                  onSearch={openSearch}
+                  onShowForYou={showForYou}
+                  readCoverWithAi={backend && account ? (image) => backend.readCover(image) : undefined}
+                />
+              </>
+            )}
       </main>
 
       <footer className="site-footer">
@@ -196,6 +205,7 @@ export default function App() {
           <button key={v} type="button" className={view === v ? 'active' : ''} aria-current={route === v} onClick={() => { if (v === 'discover') setSearchRequest(null); navigate(v) }}>
             {t(`nav.${v}`)}
             {v === 'library' && library.books.length > 0 && <span className="count">{library.books.length}</span>}
+            {v === 'library' && seriesNews.unseen > 0 && <span className="tab-dot" role="img" aria-label={t('series.tabDot', { count: seriesNews.unseen })} />}
           </button>
         ))}
       </nav>

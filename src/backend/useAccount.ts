@@ -5,7 +5,8 @@ import { loadBackend, type Account, type Backend } from './index'
 export function sameAccount(prev: Account | null, next: Account | null): Account | null {
   const same = prev?.id === next?.id && prev?.email === next?.email &&
     prev?.aiSuggestions?.consentedAt === next?.aiSuggestions?.consentedAt &&
-    prev?.aiSuggestions?.declinedAt === next?.aiSuggestions?.declinedAt
+    prev?.aiSuggestions?.declinedAt === next?.aiSuggestions?.declinedAt &&
+    prev?.seriesHintsOffAt === next?.seriesHintsOffAt
   return same ? prev : next
 }
 

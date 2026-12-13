@@ -22,6 +22,8 @@ The UI speaks German (default), English, French, Italian and Romansh.
 - **Room themes**: comic (default) and classic; weather: snow, sunny, rain, clear night.
 - **Accounts** (optional): sign in with an emailed link, the library syncs across devices.
   Hosting: Cloudflare Pages and Supabase in Zurich, see [docs/hosting.md](docs/hosting.md).
+- **New volumes of your series**: with an account, a weekly check reports new or announced volumes of series you
+  own two or more books of, in the app (on by default) and, if switched on, as a push message.
 - **Welcome tour**: on the first visit a short tour with animated demos explains search, scanner, shelves and
   the 3D room, and can start an example search. The footer link "Introduction" opens it again.
 - **Buy links** to Galaxus and Orell Füssli.
@@ -47,6 +49,7 @@ The library is stored in the browser's `localStorage` for now. Accounts and clou
 | `src/api/` | Catalogue clients (`openLibrary`, `dnb`, `gutenberg`) and the merging search (`search.ts`) |
 | `src/scanner/` | ISBN validation and conversion, barcode detector selection |
 | `src/backend/` | Server interface (`types.ts`) and its Supabase implementation, sign-in hook |
+| `src/series/` | New volumes of a series: loading them, push subscription (series logic in `supabase/functions/_shared/`) |
 | `src/storage/` | Library storage: browser copy, diff and merge for syncing with the server |
 | `supabase/migrations/` | Database tables and access rules |
 | `src/library/` | Library state (`useLibrary`), categories, shelf matching, languages |

@@ -314,5 +314,23 @@
       "suggestionsHint": "Ideas da «Per tai»",
       "classicsHint": "Classichers populars, gratuits"
     }
+  },
+  "series": {
+    "title": "Nov en tias serias",
+    "new": "Nov",
+    "volume": "Tom {{volume}}",
+    "announced": "cumpara {{year}}",
+    "dismiss": "Zuppentar «{{title}}»",
+    "tabDot": "Novs toms en tias serias: {{count}}",
+    "settings": {
+      "title": "Novs toms da tias serias",
+      "what": "Ina giada l'emna controllescha Lesenest, sch'ina seria, da la quala ti has almain dus cudeschs, ha in nov tom cumparì u annunzià.",
+      "inApp": "Avis en l'app",
+      "push": "Communicaziun push sin quest apparat",
+      "pushInstall": "Sin iPhone ed iPad funcziunan communicaziuns push mo, sche Lesenest è sin il visur da partenza (Parter → «Al visur da partenza»).",
+      "pushUnsupported": "Quest navigatur na po betg retschaiver communicaziuns push.",
+      "pushDenied": "Las communicaziuns èn bloccadas per Lesenest. Ti las pos permetter en las configuraziuns dal navigatur.",
+      "failed": "Quai n'ha betg funcziunà. Emprova anc ina giada, per plaschair."
+    }
   }
 }
