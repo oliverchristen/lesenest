@@ -1,4 +1,4 @@
-// Supabase Edge Function: looks once a week for new volumes of the series readers collect.
+// Supabase Edge Function: looks every morning for new volumes of the series readers collect.
 // Called by the scheduled GitHub workflow «Series check» with the shared token SERIES_CHECK_TOKEN, never by the app.
 //
 // For every account that has not switched the in-app hint off, or that switched push messages on:

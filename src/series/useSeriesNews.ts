@@ -15,7 +15,7 @@ export function notOwned(news: SeriesNews[], books: Book[]): SeriesNews[] {
 }
 
 /**
- * New volumes of the reader's series, found by the weekly check on the server. Empty without an account
+ * New volumes of the reader's series, found by the daily check on the server. Empty without an account
  * or with the in-app hint switched off.
  */
 export function useSeriesNews(backend: Backend | null, account: Account | null, books: Book[]) {

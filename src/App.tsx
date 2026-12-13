@@ -38,7 +38,7 @@ export default function App() {
     [backend, account, aiOn],
   )
   const suggestions = useSuggestions(library.books, i18n.language, aiSource)
-  // New volumes of series the reader collects, found weekly on the server; shown above the library.
+  // New volumes of series the reader collects, found daily on the server; shown above the library.
   const seriesNews = useSeriesNews(backend, account, library.books)
   const [aiConsentOpen, setAiConsentOpen] = useState(false)
   // Hides the offer at once; the account confirms the answer a moment later.

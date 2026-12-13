@@ -323,7 +323,7 @@
     "tabDot": "Neue Bände in deinen Serien: {{count}}",
     "settings": {
       "title": "Neue Bände deiner Serien",
-      "what": "Einmal pro Woche schaut Lesenest nach, ob bei Serien, von denen du mindestens zwei Bücher hast, ein neuer Band erschienen oder angekündigt ist.",
+      "what": "Jeden Morgen schaut Lesenest nach, ob bei Serien, von denen du mindestens zwei Bücher hast, ein neuer Band erschienen oder angekündigt ist.",
       "inApp": "Hinweis in der App",
       "push": "Push-Mitteilung auf diesem Gerät",
       "pushInstall": "Push-Mitteilungen gibt es auf dem iPhone und iPad nur, wenn Lesenest auf dem Home-Bildschirm ist (Teilen → «Zum Home-Bildschirm»).",

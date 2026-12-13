@@ -1,12 +1,13 @@
 name: Series check
 
-# Once a week, asks the Edge Function check-series to look for new volumes of the series readers collect
+# Every morning, asks the Edge Function check-series to look for new volumes of the series readers collect
 # (see docs/hosting.md). Skipped until SUPABASE_URL and SERIES_CHECK_TOKEN are set.
 
 on:
   schedule:
-    # Mondays 05:17 UTC (morning in Switzerland); an odd minute avoids the busy full hour on GitHub.
-    - cron: '17 5 * * 1'
+    # 07:17 Zurich time every day, in summer and winter alike; an odd minute avoids the busy full hour on GitHub.
+    - cron: '17 7 * * *'
+      timezone: 'Europe/Zurich'
   workflow_dispatch:
 
 permissions:

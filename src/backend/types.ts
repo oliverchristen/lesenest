@@ -45,7 +45,7 @@ export interface Account {
   seriesHintsOffAt?: string
 }
 
-/** A new volume of a series the reader collects, found by the weekly check on the server. */
+/** A new volume of a series the reader collects, found by the daily check on the server. */
 export interface SeriesNews {
   id: string
   seriesName: string

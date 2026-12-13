@@ -61,7 +61,7 @@ never suggested and are hidden from search results unless the reader shows them 
 (`src/series/series.test.ts`): it reads series from DNB records (MARC 830/490/800, leaving out publisher series
 such as «Piper 4511»), from statements like «Kluftinger-Krimi ; 5» and from titles, groups a library into the
 series it holds two or more books of, and picks the new volumes from catalogue records. Search results carry
-the series in `Book.series`. The weekly function `check-series` stores what it finds in `series_news`;
+the series in `Book.series`. The daily function `check-series` stores what it finds in `series_news`;
 `src/series/useSeriesNews.ts` loads it, and `SeriesNewsPanel` shows it above the library. Push messages are
 shown by the service worker (`src/pwa/serviceWorker.ts`); `src/series/push.ts` subscribes the device.
 
