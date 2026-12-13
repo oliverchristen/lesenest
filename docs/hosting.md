@@ -24,16 +24,45 @@ Without server settings the app still runs on its own and keeps the library in t
    Without them, run the files by hand in the **SQL Editor**, in order. Every migration must stay safe to run on a
    database that already has it (`if not exists`, `create or replace`, `drop policy if exists`), because files run by
    hand are run once more by CI.
-3. **Authentication → Sign In / Providers → Email**: keep it enabled (sign-in works with an emailed link, no password).
+3. **Authentication → Sign In / Providers → Email**: keep it enabled (sign-in works with an emailed link or a 6-digit
+   code, no password; the code is what signs in the iOS home-screen app).
 4. **Authentication → URL Configuration**:
    - Site URL: the Pages address, e.g. `https://lesenest.pages.dev`
    - Redirect URLs: `https://lesenest.pages.dev/**`, `https://*.lesenest.pages.dev/**`, `http://localhost:5173/**`
-5. **Authentication → Emails**: paste the templates from `supabase/templates/` (see the README there).
+5. **Authentication → Emails**: the CI job `functions` uploads the templates from `supabase/templates/`; without it,
+   paste them by hand (see the README there).
 6. **Project Settings → API Keys**: note the project URL and the **publishable** key.
    Never use the secret key in the app.
 7. Email delivery: Supabase's built-in mail server only sends to members of your Supabase organisation and
-   only a few mails per hour. That is enough for testing. Before inviting others, add your own SMTP server
-   under **Authentication → Emails → SMTP Settings** (e.g. Resend, Postmark or your mail provider).
+   only a few mails per hour. Free projects created on or after 3 June 2026 also cannot change the email
+   templates while they use it, so their emails lack the sign-in code and the iOS home-screen app cannot sign in
+   ([changelog](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier)).
+   Older projects keep editable templates. Either way, add your own SMTP server before inviting others; see
+   [Own mail server (SMTP)](#own-mail-server-smtp) below.
+
+### Own mail server (SMTP)
+
+Works on the free plan and makes the email templates editable again. In Supabase:
+**Authentication → Emails → SMTP Settings → Enable custom SMTP**, fill in the fields below and save. Afterwards
+**Authentication → Rate Limits** allows 30 emails an hour by default; raise it if needed.
+
+**Gmail (simplest, no own domain)**: about 500 emails a day, sender is your Gmail address.
+
+1. In the Google account, switch on 2-step verification, then create an app password under
+   [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
+2. Supabase fields: host `smtp.gmail.com`, port `587`, username and sender email your Gmail address,
+   password the 16-character app password, sender name `Lesenest`.
+
+**Brevo (better delivery, needs an own domain)**: 300 emails a day on the free plan.
+
+1. Create an account at [brevo.com](https://www.brevo.com), then under **Senders, Domains & Dedicated IPs** add
+   your domain and enter the SPF and DKIM records it shows at your domain provider.
+2. **Settings → SMTP & API → SMTP**: generate an SMTP key.
+3. Supabase fields: host `smtp-relay.brevo.com`, port `587`, username your Brevo login email, password the SMTP
+   key, sender email an address on the verified domain (e.g. `no-reply@your-domain.ch`), sender name `Lesenest`.
+
+Then run the workflow *Check and deploy* once by hand (Actions → Run workflow on `main`) so the CI job uploads
+the templates, or paste them as described in `supabase/templates/README.md`.
 
 ### 2. Cloudflare
 
@@ -82,7 +111,16 @@ signed-in users can, after a confirmation, have the photo read by Claude through
 2. GitHub → repository secret `ANTHROPIC_API_KEY` with that key. CI copies it into the function's secrets in
    Supabase on every deployment, so it is kept in one place with the other secrets.
 3. The table for the daily limit comes with the migrations (step 2 of the Supabase setup).
-4. Supabase → **Account → Access Tokens**: create a token. GitHub → repository secret `SUPABASE_ACCESS_TOKEN` with it.
+4. Supabase → **Account → Access Tokens**: create a token scoped to the `lesenest` project with these permissions
+   (a token cannot be changed later, only replaced):
+   - Project settings: read and write
+   - Auth config: read and write (sign-in emails)
+   - Edge Functions: read and write
+   - Edge function secrets: read and write
+   - Connection pooling: read only (database migrations)
+   - API keys and API key secrets: read only (used by the Supabase CLI)
+
+   GitHub → repository secret `SUPABASE_ACCESS_TOKEN` with it.
    The next push to `main` deploys the function (job *Update database and Supabase functions* in the workflow *Check and deploy*).
 
 Until then the AI button reports that the service is not available; on-device reading keeps working.

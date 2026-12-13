@@ -233,6 +233,33 @@ jobs:
         run: |
           npx --yes supabase@2 functions deploy read-cover suggest-books --project-ref "${{ steps.settings.outputs.ref }}" --use-api
           npx --yes supabase@2 functions deploy check-series --no-verify-jwt --project-ref "${{ steps.settings.outputs.ref }}" --use-api
+      - if: steps.settings.outputs.ready == 'true'
+        name: Update the sign-in emails
+        # Sends the templates in supabase/templates/ (subjects and bodies) to Supabase Auth, together with a
+        # 6-digit code length, so the code in the email matches the app. The token needs the permissions Auth config
+        # and Project settings (read and write, see docs/hosting.md); without them the step fails. It runs after the
+        # functions, so a failure here does not hold them back.
+        run: |
+          set -euo pipefail
+          t=supabase/templates
+          body=$(jq -n \
+            --rawfile cs "$t/confirm-signup.subject.txt" --rawfile cb "$t/confirm-signup.html" \
+            --rawfile ms "$t/magic-link.subject.txt" --rawfile mb "$t/magic-link.html" \
+            '{
+              mailer_subjects_confirmation: ($cs | rtrimstr("\n")),
+              mailer_templates_confirmation_content: $cb,
+              mailer_subjects_magic_link: ($ms | rtrimstr("\n")),
+              mailer_templates_magic_link_content: $mb,
+              mailer_otp_length: 6
+            }')
+          if ! curl -sS --fail-with-body -X PATCH -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
+            "https://api.supabase.com/v1/projects/${{ steps.settings.outputs.ref }}/config/auth" -d "$body" -o "$RUNNER_TEMP/auth.json"; then
+            # Only the error is shown: a successful response is the whole auth configuration.
+            cat "$RUNNER_TEMP/auth.json" || true
+            echo "::error::The sign-in emails were not updated (see the response above). Check the token permissions in docs/hosting.md."
+            exit 1
+          fi
+          rm -f "$RUNNER_TEMP/auth.json"
       - name: Summary
         if: always()
         run: |
@@ -250,6 +277,7 @@ jobs:
               else
                 echo "- Database: skipped, SUPABASE_DB_PASSWORD is not set"
               fi
+              echo "- Sign-in emails: updated from supabase/templates/"
               echo "- Functions deployed: read-cover (AI cover reading), suggest-books (AI suggestions), check-series (new series volumes)"
             else
               echo "### ❌ Supabase update failed"

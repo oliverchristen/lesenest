@@ -5,6 +5,7 @@ import type { SyncStatus } from '../library/useLibrary'
 import { accountKey, clearLocal } from '../storage/localStore'
 import { forgetPushDevice } from '../series/push'
 import { SeriesAlertSettings } from './SeriesAlertSettings'
+import { clearPendingSignIn, loadPendingSignIn, normalizeSignInCode, savePendingSignIn } from '../account/pendingSignIn'
 
 interface Props {
   backend: Backend
@@ -18,14 +19,19 @@ interface Props {
 }
 
 type Step = 'form' | 'sending' | 'sent' | 'failed'
+type CodeCheck = 'idle' | 'checking' | 'failed'
 type Deletion = 'idle' | 'confirm' | 'deleting' | 'failed'
 
-/** Sign-in with an emailed link, and the sync state once signed in. */
+/** Sign-in with an emailed link or code, and the sync state once signed in. */
 export function AccountMenu({ backend, account, syncStatus, onRetry, aiSuggestionsOn, onAiSuggestionsOn, onAiSuggestionsOff }: Props) {
   const { t, i18n } = useTranslation()
   const [open, setOpen] = useState(false)
-  const [email, setEmail] = useState('')
-  const [step, setStep] = useState<Step>('form')
+  // A sign-in email sent before the app was closed or reloaded: offer the code field again.
+  const [pending] = useState(loadPendingSignIn)
+  const [email, setEmail] = useState(pending?.email ?? '')
+  const [step, setStep] = useState<Step>(pending ? 'sent' : 'form')
+  const [code, setCode] = useState('')
+  const [codeCheck, setCodeCheck] = useState<CodeCheck>('idle')
   const [deletion, setDeletion] = useState<Deletion>('idle')
   const [aiSwitch, setAiSwitch] = useState<'idle' | 'saving' | 'failed'>('idle')
   const panel = useRef<HTMLDivElement>(null)
@@ -48,10 +54,39 @@ export function AccountMenu({ backend, account, syncStatus, onRetry, aiSuggestio
     setStep('sending')
     try {
       await backend.sendSignInLink(email.trim(), i18n.language)
+      savePendingSignIn(email.trim())
+      setCode('')
+      setCodeCheck('idle')
       setStep('sent')
     } catch {
       setStep('failed')
     }
+  }
+
+  const verify = async () => {
+    const digits = normalizeSignInCode(code)
+    if (!digits) {
+      setCodeCheck('failed')
+      return
+    }
+    setCodeCheck('checking')
+    try {
+      await backend.verifySignInCode(email.trim(), digits)
+      // The account change listener switches the panel to the signed-in view.
+      clearPendingSignIn()
+      setCode('')
+      setCodeCheck('idle')
+      setStep('form')
+    } catch {
+      setCodeCheck('failed')
+    }
+  }
+
+  const startOver = () => {
+    clearPendingSignIn()
+    setCode('')
+    setCodeCheck('idle')
+    setStep('form')
   }
 
   const deleteAccount = async () => {
@@ -120,7 +155,26 @@ export function AccountMenu({ backend, account, syncStatus, onRetry, aiSuggestio
               )}
             </>
           ) : step === 'sent' ? (
-            <p role="status">{t('account.linkSent', { email: email.trim() })}</p>
+            <form onSubmit={(e) => { e.preventDefault(); void verify() }}>
+              <h2>{t('account.signIn')}</h2>
+              <p role="status">{t('account.linkSent', { email: email.trim() })}</p>
+              <label>
+                <span>{t('account.code')}</span>
+                <input
+                  className="account-code"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={12}
+                  required
+                  value={code}
+                  onChange={(e) => { setCode(e.target.value); if (codeCheck === 'failed') setCodeCheck('idle') }}
+                />
+              </label>
+              {codeCheck === 'failed' && <p className="scanner-error" role="alert">{t('account.codeFailed')}</p>}
+              <button type="submit" className="primary" disabled={codeCheck === 'checking'}>{t('account.verifyCode')}</button>
+              <button type="button" className="link-button" onClick={startOver}>{t('account.otherEmail')}</button>
+            </form>
           ) : (
             <form onSubmit={(e) => { e.preventDefault(); void send() }}>
               <h2>{t('account.signIn')}</h2>
