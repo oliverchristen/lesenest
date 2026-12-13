@@ -656,5 +656,6 @@ html:has(.room-immersive .room-menu, .open-book-overlay, .room-guide) .series-ne
   border: 0; background: rgb(42 28 46 / .6); color: #fff; font-size: 20px; line-height: 1; box-shadow: none;
 }
 .for-you-dismiss:hover { background: rgb(42 28 46 / .85); }
-.for-you-undo { margin: 4px 0 0; font-size: 15px; }
-.for-you-undo .link { padding: 0 2px; min-height: 0; font-size: inherit; }
+/* A toast over the page, so the row below does not jump when it comes and goes. */
+.for-you-undo { display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 32px); font-weight: 400; font-size: 15px; }
+.for-you-undo .link { padding: 0 2px; min-height: 0; font-size: inherit; font-weight: 700; color: #fff; white-space: nowrap; }
