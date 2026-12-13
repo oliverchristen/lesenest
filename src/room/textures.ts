@@ -297,8 +297,22 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number):
 const STATUS_COLORS: Record<string, string> = { read: '#4f8a5c', reading: '#3aa6b0', wantToRead: '#e3b04b' }
 
 /** Cloth-bound spine with gold title, language tag and a status bookmark. */
-export function spineTexture(title: string, color: string, languageCode: string | null, status: string): THREE.CanvasTexture {
-  const [c, ctx] = canvas(80, 420)
+/** Colour of a book's page edges. */
+export const PAGES_COLOR = '#efe4cc'
+
+/**
+ * Where things are on a book's texture (u from 0 to 1): the spine on the left, then a strip of the
+ * cover colour and a strip of page colour. The whole book is one material, drawn in one go.
+ */
+export const BOOK_UV = { spineEnd: 80 / 128, cover: 104 / 128 - 12 / 128, pages: 1 - 12 / 128 }
+
+/** A book's texture: its spine with title, language and reading ribbon, its cover colour and its pages. */
+export function bookTexture(title: string, color: string, languageCode: string | null, status: string): THREE.CanvasTexture {
+  const [c, ctx] = canvas(128, 420)
+  ctx.fillStyle = color
+  ctx.fillRect(80, 0, 24, 420)
+  ctx.fillStyle = PAGES_COLOR
+  ctx.fillRect(104, 0, 24, 420)
   ctx.fillStyle = color
   ctx.fillRect(0, 0, 80, 420)
   // Cloth texture and rounded-spine shading.

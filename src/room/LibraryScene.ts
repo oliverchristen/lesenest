@@ -6,7 +6,7 @@ import { BOARD_THICKNESS, BOARD_Y, CORRIDOR_WIDTH, CRATE, LOOP_PERIOD, LOOP_UNIT
 import { daySky, nightSky } from './outdoor'
 import { ENTRY_DURATION, chooseEntry, entryPose, type EntryKind, type EntryStart } from './entry'
 import { buildExterior, type Exterior } from './exterior'
-import { flakeTexture, ghostSpineTexture, inviteCardTexture, plaqueTexture, spineTexture } from './textures'
+import { flakeTexture, ghostSpineTexture, inviteCardTexture, plaqueTexture, bookTexture } from './textures'
 import { ROOM_THEMES, type RoomTheme, type RoomThemeId } from './themes'
 import { applyMaterials, applyTheme, forgetToon } from './toon'
 import { ShadowCache } from './shadowCache'
@@ -723,9 +723,7 @@ export class LibraryScene {
     if (this.suggestion) this.disposeGroup(this.suggestion.entity.mesh)
     this.suggestion = null
     if (!slot || !data) return
-    const cover = new THREE.MeshStandardMaterial({ color: data.color, roughness: 0.75 })
-    const spine = new THREE.MeshStandardMaterial({ map: spineTexture(data.title, data.color, null, 'none'), roughness: 0.7 })
-    const mesh = new THREE.Mesh(bookGeometry(SUGGESTION.thickness, SUGGESTION.height, SUGGESTION.depth), [cover, MAT.pages, spine])
+    const mesh = new THREE.Mesh(bookGeometry(SUGGESTION.thickness, SUGGESTION.height, SUGGESTION.depth), [new THREE.MeshStandardMaterial({ map: bookTexture(data.title, data.color, null, 'none'), roughness: 0.75 })])
     mesh.castShadow = true
     mesh.userData = { suggestionId: data.id, label: data.label, std: mesh.material }
     const base = BOARD_Y[USER_ROWS[0]] + BOARD_THICKNESS / 2
@@ -773,9 +771,7 @@ export class LibraryScene {
   }
 
   private bookMaterials(item: SceneBook): THREE.MeshStandardMaterial[] {
-    const cover = new THREE.MeshStandardMaterial({ color: item.color, roughness: 0.75 })
-    const spine = new THREE.MeshStandardMaterial({ map: spineTexture(item.book.title, item.color, item.languageCode, item.book.status), roughness: 0.7 })
-    return [cover, MAT.pages, spine]
+    return [new THREE.MeshStandardMaterial({ map: bookTexture(item.book.title, item.color, item.languageCode, item.book.status), roughness: 0.75 })]
   }
 
   private syncBook(item: SceneBook, target: BookTarget): void {

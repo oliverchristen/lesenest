@@ -7,7 +7,7 @@ import {
 } from './layout'
 import { buildOutdoor } from './outdoor'
 import { DOORWAY } from './entry'
-import { chaletBoards, flameTexture, genericSpine, granite, softGlow, oakParquet, random, stackedStone, woodGrain, type Surface } from './textures'
+import { PAGES_COLOR, chaletBoards, flameTexture, genericSpine, granite, softGlow, oakParquet, random, stackedStone, woodGrain, type Surface } from './textures'
 
 const HALF = CORRIDOR_WIDTH / 2
 /** The entrance door: hinge on the right (seen from the room), knob on the left. */
@@ -32,7 +32,7 @@ export const MAT = {
   timber: new THREE.MeshStandardMaterial({ map: woodGrain([150, 112, 76], true, 61), roughness: 0.85 }),
   brass: new THREE.MeshStandardMaterial({ color: '#c49a4a', metalness: 0.85, roughness: 0.35 }),
   iron: new THREE.MeshStandardMaterial({ color: '#2a2420', metalness: 0.6, roughness: 0.5 }),
-  pages: new THREE.MeshStandardMaterial({ color: '#efe4cc', roughness: 0.9 }),
+  pages: new THREE.MeshStandardMaterial({ color: PAGES_COLOR, roughness: 0.9 }),
 }
 
 function box(w: number, h: number, d: number, material: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh {
