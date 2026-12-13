@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 
-export type RoomThemeId = 'comic' | 'classic'
+/** Only the comic style for now; «classic» looked too much like it. More styles may follow. */
+export type RoomThemeId = 'comic'
 
 export interface RoomTheme {
   id: RoomThemeId
@@ -16,7 +17,6 @@ export interface RoomTheme {
 
 export const ROOM_THEMES: Record<RoomThemeId, RoomTheme> = {
   comic: { id: 'comic', toon: true, outline: true, exposure: 1.15, fogColor: '#241812', fogDensity: 0.06, ambient: 0.55 },
-  classic: { id: 'classic', toon: false, outline: false, exposure: 1.05, fogColor: '#160f0a', fogDensity: 0.07, ambient: 0.3 },
 }
 
 export const DEFAULT_ROOM_THEME: RoomThemeId = 'comic'

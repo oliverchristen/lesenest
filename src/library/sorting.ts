@@ -37,3 +37,40 @@ export function resortBooks(books: LibraryBook[], shelves: Shelf[]): LibraryBook
     return shelfId === book.shelfId ? book : { ...book, shelfId, pinned: false }
   })
 }
+
+/** What a shelf stands for: its category, or its own label for a custom shelf. */
+function shelfKind(shelf: Shelf): string {
+  return shelf.category === 'custom' ? `custom:${(shelf.customLabel ?? '').trim().toLowerCase()}` : shelf.category
+}
+
+/**
+ * Folds a second shelf of the same kind into the first one. Two devices, or a guest library merged into
+ * an account, can each have created an automatic shelf for the same genre; only the first ever gets new
+ * books, so the other stands there empty. Its books move over; shelves the reader made by hand stay as they are.
+ */
+export function mergeDuplicateShelves(shelves: Shelf[], books: LibraryBook[]): { shelves: Shelf[]; books: LibraryBook[] } {
+  const first = new Map<string, Shelf>()
+  const moved = new Map<string, string>()
+  const kept: Shelf[] = []
+  for (const shelf of shelves) {
+    const keeper = first.get(shelfKind(shelf))
+    if (keeper && shelf.auto) moved.set(shelf.id, keeper.id)
+    else {
+      if (!keeper) first.set(shelfKind(shelf), shelf)
+      kept.push(shelf)
+    }
+  }
+  if (moved.size === 0) return { shelves, books }
+  return {
+    shelves: kept,
+    books: books.map((b) => (b.shelfId && moved.has(b.shelfId) ? { ...b, shelfId: moved.get(b.shelfId)! } : b)),
+  }
+}
+
+/** Cleans up a library that came together from several places: duplicate automatic shelves, and automatic shelves left empty. */
+export function tidyShelves<T extends { shelves: Shelf[]; books: LibraryBook[] }>(state: T): T {
+  const merged = mergeDuplicateShelves(state.shelves, state.books)
+  const shelves = pruneShelves(merged.shelves, merged.books)
+  if (shelves.length === state.shelves.length && merged.books === state.books) return state
+  return { ...state, shelves, books: merged.books }
+}

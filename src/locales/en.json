@@ -146,8 +146,7 @@
     "credit": "Weather data: Open-Meteo.com"
   },
   "themes": {
-    "comic": "Comic",
-    "classic": "Classic"
+    "comic": "Comic"
   },
   "scanner": {
     "open": "Scan barcode",

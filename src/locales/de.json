@@ -146,8 +146,7 @@
     "credit": "Wetterdaten: Open-Meteo.com"
   },
   "themes": {
-    "comic": "Comic",
-    "classic": "Klassisch"
+    "comic": "Comic"
   },
   "scanner": {
     "open": "Strichcode scannen",

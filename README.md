@@ -23,7 +23,7 @@ The UI speaks German (default), English, French, Italian and Romansh.
   grandfather clock, a second reading chair, a library ladder, a chandelier and at 500 a spiral staircase up to the
   gallery). A board of badges on the back wall rewards reading, sorting and discovering, plus seven hidden silly
   ones shown as «?» until found. Badges are kept in the browser.
-- **Room themes**: comic (default) and classic; weather: snow, sunny, rain, clear night.
+- **Room style**: comic (more styles may follow); weather: snow, sunny, rain, clear night.
 - **Accounts** (optional): sign in with an emailed link, the library syncs across devices.
   Hosting: Cloudflare Pages and Supabase in Zurich, see [docs/hosting.md](docs/hosting.md).
 - **New volumes of your series**: with an account, a daily check reports new or announced volumes of series you

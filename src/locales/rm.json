@@ -146,8 +146,7 @@
     "credit": "Datas d’aura: Open-Meteo.com"
   },
   "themes": {
-    "comic": "Comic",
-    "classic": "Classic"
+    "comic": "Comic"
   },
   "scanner": {
     "open": "Scannar il code da barras",

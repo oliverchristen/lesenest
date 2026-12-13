@@ -3,7 +3,7 @@ import type { Book, ReadingStatus, Shelf } from '../types'
 import { applyChanges, diffLibrary, hasChanges, mergeLibraries } from '../storage/diff'
 import { accountKey, clearLocal, GUEST_KEY, loadLocal, loadStored, saveLocal, syncedKey } from '../storage/localStore'
 import type { LibraryState, RemoteLibrary } from '../storage/types'
-import { matchCategory, matchShelf, pruneShelves, resortBooks } from './sorting'
+import { matchCategory, matchShelf, pruneShelves, resortBooks, tidyShelves } from './sorting'
 
 /** A signed-in account's server library. */
 export interface Remote {
@@ -21,7 +21,7 @@ export type SyncStatus = 'local' | 'loading' | 'synced' | 'saving' | 'error'
  */
 export function useLibrary(remote: Remote | null = null) {
   const storageKey = remote ? accountKey(remote.accountId) : GUEST_KEY
-  const [state, setState] = useState<LibraryState>(() => loadLocal(storageKey))
+  const [state, setState] = useState<LibraryState>(() => tidyShelves(loadLocal(storageKey)))
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(remote ? 'loading' : 'local')
   const [retry, setRetry] = useState(0)
   // What the server holds as far as we know, including writes on their way; null while nothing is loaded.
@@ -37,7 +37,7 @@ export function useLibrary(remote: Remote | null = null) {
   // Switching between guest and account shows that library's local copy at once.
   if (loadedKey !== storageKey) {
     setLoadedKey(storageKey)
-    setState(loadLocal(storageKey))
+    setState(tidyShelves(loadLocal(storageKey)))
     setSyncStatus(remote ? 'loading' : 'local')
   }
 
@@ -63,7 +63,7 @@ export function useLibrary(remote: Remote | null = null) {
         // A guest library from before signing in moves into the account once.
         const guest = loadLocal(GUEST_KEY)
         clearLocal(GUEST_KEY)
-        setState((local) => applyChanges(mergeLibraries(server, guest), diffLibrary(base, local)))
+        setState((local) => tidyShelves(applyChanges(mergeLibraries(server, guest), diffLibrary(base, local))))
         setSyncStatus('synced')
       },
       () => !cancelled && setSyncStatus('error'),
@@ -126,10 +126,16 @@ export function useLibrary(remote: Remote | null = null) {
         shelfId = created.id
       }
     }
-    setState((s) => s.books.some((b) => b.id === book.id) ? s : {
-      ...s,
-      shelves: created && !s.shelves.some((sh) => sh.id === created.id) ? [...s.shelves, created] : s.shelves,
-      books: [...s.books, { ...book, shelfId, status: 'none', pinned: false, addedAt: new Date().toISOString() }],
+    setState((s) => {
+      if (s.books.some((b) => b.id === book.id)) return s
+      // Books added in quick succession: a shelf made for the one before is used, not made a second time.
+      const existing = created && matchShelf(book.subjects, s.shelves)
+      const target = existing || shelfId
+      return {
+        ...s,
+        shelves: created && !existing && !s.shelves.some((sh) => sh.id === created.id) ? [...s.shelves, created] : s.shelves,
+        books: [...s.books, { ...book, shelfId: target, status: 'none', pinned: false, addedAt: new Date().toISOString() }],
+      }
     })
     return shelves.find((sh) => sh.id === shelfId) ?? null
   }, [state.shelves])
