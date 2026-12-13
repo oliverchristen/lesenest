@@ -376,65 +376,94 @@
     },
     "new": "New badge: {{name}}",
     "newSecret": "Secret badge found: {{name}}",
-    "showWall": "Show on the wall",
     "showAll": "All badges",
     "seriesHero": {
       "name": "Series Hero",
       "done": "A series on the shelf from volume 1, without a gap.",
       "todo_one": "One more volume and a series stands on the shelf from volume 1, without a gap.",
-      "todo_other": "{{count}} more volumes and a series stands on the shelf from volume 1, without a gap."
+      "todo_other": "{{count}} more volumes and a series stands on the shelf from volume 1, without a gap.",
+      "reward": "brass bookends with a row of books on the mantelpiece"
     },
     "bookworm": {
       "name": "Bookworm",
       "done": "10 books read.",
       "todo_one": "Mark one more book as “Read”.",
-      "todo_other": "Mark {{count}} more books as “Read”."
+      "todo_other": "Mark {{count}} more books as “Read”.",
+      "reward": "a bookworm with glasses on the window sill"
     },
     "globetrotter": {
       "name": "Globetrotter",
       "done": "Books in 3 languages on the shelf.",
       "todo_one": "One more book in another language.",
-      "todo_other": "Books in {{count}} more languages."
+      "todo_other": "Books in {{count}} more languages.",
+      "reward": "an old world map on the wall"
     },
     "allRounder": {
       "name": "All-Rounder",
       "done": "Books on 5 different shelves.",
       "todo_one": "Fill one more shelf with another genre.",
-      "todo_other": "Fill {{count}} more shelves with other genres."
+      "todo_other": "Fill {{count}} more shelves with other genres.",
+      "reward": "a compass on the mantelpiece"
     },
     "explorer": {
       "name": "Explorer",
       "done": "5 books taken from “For you”.",
       "todo_one": "Put one more book from “For you” on the shelf.",
-      "todo_other": "Put {{count}} more books from “For you” on the shelf."
+      "todo_other": "Put {{count}} more books from “For you” on the shelf.",
+      "reward": "a telescope by the window"
     },
     "nightOwl": {
       "name": "Night Owl",
-      "done": "Put a book on the shelf after midnight."
+      "done": "Put a book on the shelf after midnight.",
+      "reward": "a wooden owl on the window sill"
     },
     "brick": {
       "name": "Doorstopper",
-      "done": "A book with more than 1000 pages on the shelf."
+      "done": "A book with more than 1000 pages on the shelf.",
+      "reward": "a fat tome as a doorstop"
     },
     "tongueTwister": {
       "name": "Tongue Twister",
-      "done": "A title with a word of more than 25 letters."
+      "done": "A title with a word of more than 25 letters.",
+      "reward": "a bubbling magic potion on the mantelpiece"
     },
     "repeatOffender": {
       "name": "Déjà Vu",
-      "done": "Scanned a book that was already on the shelf."
+      "done": "Scanned a book that was already on the shelf.",
+      "reward": "a mirror above the log niche"
     },
     "timeTraveller": {
       "name": "Time Traveller",
-      "done": "A book published before 1900."
+      "done": "A book published before 1900.",
+      "reward": "an hourglass on the mantelpiece"
     },
     "eternalBeginner": {
       "name": "Eternal Beginner",
-      "done": "5 books started at the same time."
+      "done": "5 books started at the same time.",
+      "reward": "a basket of half-read books by the armchair"
     },
     "catLover": {
       "name": "Cat Lover",
-      "done": "Petted the cat 20 times. It purrs."
+      "done": "Petted the cat 20 times. It purrs.",
+      "reward": "a cat bed with a ball of wool"
+    },
+    "earnedReward": "You got: {{reward}}",
+    "openReward": "Reward: {{reward}}",
+    "secretReward": "Reward: a surprise in the room",
+    "show": "Show",
+    "showReward": "Show me",
+    "milestonesTitle": "Milestones in the room",
+    "milestoneName": "{{count}} books",
+    "milestoneTodo_one": "One more book.",
+    "milestoneTodo_other": "{{count}} more books.",
+    "decorReward": {
+      "globe": "a globe by the window",
+      "lights": "fairy lights over the corridor",
+      "clock": "a grandfather clock by the door",
+      "armchair": "a second reading chair with a lamp",
+      "ladder": "a library ladder in the corridor",
+      "chandelier": "a chandelier in the entrance",
+      "gallery": "a spiral staircase to the gallery"
     }
   }
 }

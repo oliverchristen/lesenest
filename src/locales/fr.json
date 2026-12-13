@@ -376,65 +376,94 @@
     },
     "new": "Nouveau badge : {{name}}",
     "newSecret": "Badge secret trouvé : {{name}}",
-    "showWall": "Montrer au mur",
     "showAll": "Tous les badges",
     "seriesHero": {
       "name": "Héros des séries",
       "done": "Une série sur l’étagère dès le tome 1, sans trou.",
       "todo_one": "Encore un tome, et une série sera complète dès le tome 1.",
-      "todo_other": "Encore {{count}} tomes, et une série sera complète dès le tome 1."
+      "todo_other": "Encore {{count}} tomes, et une série sera complète dès le tome 1.",
+      "reward": "des serre-livres en laiton avec une rangée de livres sur la cheminée"
     },
     "bookworm": {
       "name": "Rat de bibliothèque",
       "done": "10 livres lus.",
       "todo_one": "Marque encore un livre comme « Lu ».",
-      "todo_other": "Marque encore {{count}} livres comme « Lu »."
+      "todo_other": "Marque encore {{count}} livres comme « Lu ».",
+      "reward": "un ver de bibliothèque à lunettes sur le rebord de la fenêtre"
     },
     "globetrotter": {
       "name": "Globe-trotter",
       "done": "Des livres en 3 langues sur l’étagère.",
       "todo_one": "Encore un livre dans une autre langue.",
-      "todo_other": "Des livres dans {{count}} autres langues."
+      "todo_other": "Des livres dans {{count}} autres langues.",
+      "reward": "une vieille carte du monde au mur"
     },
     "allRounder": {
       "name": "Touche-à-tout",
       "done": "Des livres sur 5 étagères différentes.",
       "todo_one": "Remplis encore une étagère d’un autre genre.",
-      "todo_other": "Remplis encore {{count}} étagères d’autres genres."
+      "todo_other": "Remplis encore {{count}} étagères d’autres genres.",
+      "reward": "une boussole sur la cheminée"
     },
     "explorer": {
       "name": "Explorateur",
       "done": "5 livres repris de « Pour toi ».",
       "todo_one": "Mets encore un livre de « Pour toi » sur l’étagère.",
-      "todo_other": "Mets encore {{count}} livres de « Pour toi » sur l’étagère."
+      "todo_other": "Mets encore {{count}} livres de « Pour toi » sur l’étagère.",
+      "reward": "une longue-vue près de la fenêtre"
     },
     "nightOwl": {
       "name": "Oiseau de nuit",
-      "done": "Un livre ajouté après minuit."
+      "done": "Un livre ajouté après minuit.",
+      "reward": "une chouette en bois sur le rebord de la fenêtre"
     },
     "brick": {
       "name": "Pavé",
-      "done": "Un livre de plus de 1000 pages sur l’étagère."
+      "done": "Un livre de plus de 1000 pages sur l’étagère.",
+      "reward": "un gros pavé comme butoir de porte"
     },
     "tongueTwister": {
       "name": "Casse-langue",
-      "done": "Un titre avec un mot de plus de 25 lettres."
+      "done": "Un titre avec un mot de plus de 25 lettres.",
+      "reward": "une potion magique qui bouillonne sur la cheminée"
     },
     "repeatOffender": {
       "name": "Récidiviste",
-      "done": "Scanné un livre déjà sur l’étagère."
+      "done": "Scanné un livre déjà sur l’étagère.",
+      "reward": "un miroir au-dessus de la niche à bûches"
     },
     "timeTraveller": {
       "name": "Voyageur temporel",
-      "done": "Un livre paru avant 1900."
+      "done": "Un livre paru avant 1900.",
+      "reward": "un sablier sur la cheminée"
     },
     "eternalBeginner": {
       "name": "Éternel débutant",
-      "done": "5 livres commencés en même temps."
+      "done": "5 livres commencés en même temps.",
+      "reward": "un panier de livres commencés près du fauteuil"
     },
     "catLover": {
       "name": "Ami des chats",
-      "done": "Caressé le chat 20 fois. Il ronronne."
+      "done": "Caressé le chat 20 fois. Il ronronne.",
+      "reward": "un panier pour chat avec une pelote de laine"
+    },
+    "earnedReward": "Obtenu : {{reward}}",
+    "openReward": "Récompense : {{reward}}",
+    "secretReward": "Récompense : une surprise dans la pièce",
+    "show": "Voir",
+    "showReward": "Montre-moi",
+    "milestonesTitle": "Étapes dans la pièce",
+    "milestoneName": "{{count}} livres",
+    "milestoneTodo_one": "Encore un livre.",
+    "milestoneTodo_other": "Encore {{count}} livres.",
+    "decorReward": {
+      "globe": "un globe près de la fenêtre",
+      "lights": "une guirlande au-dessus du couloir",
+      "clock": "une horloge comtoise près de la porte",
+      "armchair": "un deuxième fauteuil de lecture avec liseuse",
+      "ladder": "une échelle de bibliothèque dans le couloir",
+      "chandelier": "un lustre dans l’entrée",
+      "gallery": "un escalier en colimaçon vers la galerie"
     }
   }
 }
