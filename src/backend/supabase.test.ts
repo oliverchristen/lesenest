@@ -11,6 +11,11 @@ describe('Supabase row mapping', () => {
     expect(fromBookRow(row)).toEqual(book)
   })
 
+  it('keeps the rating and reading date with the book', () => {
+    const book = libraryBook({ rating: 4, readAt: '2024-03-17' })
+    expect(fromBookRow(toBookRow(book))).toEqual(book)
+  })
+
   it('round-trips shelves with and without optional fields', () => {
     for (const s of [shelf('crime'), shelf('custom', { customLabel: 'Lieblinge', auto: true })]) {
       expect(fromShelfRow(toShelfRow(s))).toEqual(s)

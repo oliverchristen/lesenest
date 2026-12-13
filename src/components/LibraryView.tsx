@@ -14,6 +14,7 @@ import { languageCode, languageName } from '../library/languages'
 import { backendConfigured } from '../backend'
 import { IsbnScanner } from './IsbnScanner'
 import { AddBookSheet, LibraryGuide } from './LibraryGuide'
+import { GoodreadsImport } from './GoodreadsImport'
 import { LibraryRoom, type RoomWalk } from './LibraryRoom'
 import { finishEntry, useEntryPending } from '../onboarding/entryGate'
 import { declineInstall, loadInstallMemory, offerInstall, promptInstall, saveInstallMemory, useInstallWay, type InstallMemory } from '../pwa/install'
@@ -120,6 +121,7 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
 
   // ---------- adding books ----------
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [scanning, setScanning] = useState(false)
   const [lookingUp, setLookingUp] = useState(false)
 
@@ -390,9 +392,11 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
           onScan={scan}
           onSearch={() => search()}
           onAdd={add}
+          onImport={() => { setSheetOpen(false); setImportOpen(true) }}
           onClose={() => setSheetOpen(false)}
         />
       )}
+      {importOpen && <GoodreadsImport library={library} onClose={() => setImportOpen(false)} />}
       {badgesOpen && (
         <BadgesDialog
           books={library.books}

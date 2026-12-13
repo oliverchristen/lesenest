@@ -498,5 +498,37 @@
       "share": "Tippe auf «Teilen». Im neuen Safari findest du es unter «•••».",
       "add": "Wähle «Zum Home-Bildschirm» (falls nötig unter «Mehr»)."
     }
+  },
+  "rating": {
+    "label": "Meine Bewertung",
+    "stars_one": "{{count}} Stern",
+    "stars_other": "{{count}} Sterne",
+    "clear": "Bewertung entfernen",
+    "word1": "Nicht meins",
+    "word2": "Geht so",
+    "word3": "Gut",
+    "word4": "Sehr gut",
+    "word5": "Lieblingsbuch",
+    "readAt": "Gelesen am {{date}}"
+  },
+  "import": {
+    "open": "Von Goodreads übernehmen",
+    "title": "Deine Goodreads-Bücher mitnehmen",
+    "step1": "Öffne auf Goodreads «My Books → Import and export» und tippe auf «Export Library»:",
+    "step2": "Warte einen Moment und lade dann die Datei über den Link «Your export from …» herunter.",
+    "step3": "Wähle diese Datei hier aus. Regale, Bewertungen und Lesedaten kommen mit.",
+    "privacy": "Die Datei wird nur auf diesem Gerät gelesen. Für die Cover sucht Lesenest ISBN, Titel und Autor in den öffentlichen Katalogen, wie bei einer Suche.",
+    "choose": "Goodreads-Datei wählen",
+    "notGoodreads": "Das ist kein Goodreads-Export. Wähle bitte die .csv-Datei von Goodreads.",
+    "empty": "In der Datei sind keine Bücher.",
+    "working": "Bücher werden gesucht: {{done}} von {{total}}",
+    "workingHint": "Das dauert pro zehn Bücher ein paar Sekunden. Lass dieses Fenster offen.",
+    "added_one": "{{count}} Buch ist in deine Bibliothek eingezogen.",
+    "added_other": "{{count}} Bücher sind in deine Bibliothek eingezogen.",
+    "updated_one": "{{count}} Buch war schon da und hat Status oder Bewertung bekommen.",
+    "updated_other": "{{count}} Bücher waren schon da und haben Status oder Bewertung bekommen.",
+    "notFound_one": "{{count}} Buch war in keinem Katalog und wartet ohne Cover in der Kiste «Unsortiert».",
+    "notFound_other": "{{count}} Bücher waren in keinem Katalog und warten ohne Cover in der Kiste «Unsortiert».",
+    "finish": "Zur Bibliothek"
   }
 }

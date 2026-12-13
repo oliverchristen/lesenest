@@ -7,6 +7,7 @@ import { CoverError, SuggestionError, type Account, type AiSuggestion, type AiSu
 
 interface BookRow {
   id: string
+  /** The catalogue data, plus what the reader recorded that needs no column of its own (rating, reading date). */
   book: Book
   shelf_id: string | null
   status: ReadingStatus
