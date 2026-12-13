@@ -254,6 +254,8 @@
       "switchOn": "KI-Vorschläge einschalten …",
       "switchOff": "KI-Vorschläge ausschalten",
       "failed": "Das hat nicht geklappt. Versuch es bitte nochmals."
-    }
+    },
+    "aiLoading": "Die KI sucht Vorschläge für dich …",
+    "aiError": "Die KI-Vorschläge sind gerade nicht verfügbar. Hier siehst du Vorschläge aus dem Katalog."
   }
 }

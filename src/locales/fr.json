@@ -255,6 +255,8 @@
       "switchOn": "Activer les suggestions IA …",
       "switchOff": "Désactiver les suggestions IA",
       "failed": "Cela n’a pas fonctionné. Réessaie, s’il te plaît."
-    }
+    },
+    "aiLoading": "L’IA cherche des suggestions pour toi …",
+    "aiError": "Les suggestions IA ne sont pas disponibles pour le moment. Voici des suggestions du catalogue."
   }
 }

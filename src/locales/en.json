@@ -255,6 +255,8 @@
       "switchOn": "Switch on AI suggestions …",
       "switchOff": "Switch off AI suggestions",
       "failed": "That did not work. Please try again."
-    }
+    },
+    "aiLoading": "The AI is looking for suggestions for you …",
+    "aiError": "AI suggestions are not available right now. Here are suggestions from the catalogue."
   }
 }
