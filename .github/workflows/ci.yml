@@ -39,10 +39,26 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       PAGES_PROJECT: lesenest
     steps:
+      - name: Skip when main has moved on
+        id: newest
+        # Two merges in quick succession start two runs. Their deploy jobs queue in the concurrency group in the
+        # order their checks finish, so an older commit could deploy after a newer one. Only the run for the
+        # current head of main deploys; an older run steps aside because the newer run deploys its changes too.
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "::notice::main is now at ${head:0:7}; the run for that commit deploys instead of this one."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Check Cloudflare settings
         id: settings
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+          if [ "${{ steps.newest.outputs.skip }}" = "true" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          elif [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::notice::Cloudflare secrets are not set, skipping the deployment."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
@@ -90,10 +106,26 @@ jobs:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
     steps:
+      - name: Skip when main has moved on
+        id: newest
+        # Two merges in quick succession start two runs. Their deploy jobs queue in the concurrency group in the
+        # order their checks finish, so an older commit could deploy after a newer one. Only the run for the
+        # current head of main deploys; an older run steps aside because the newer run deploys its changes too.
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "::notice::main is now at ${head:0:7}; the run for that commit deploys instead of this one."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Check Supabase settings
         id: settings
         run: |
-          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$SUPABASE_URL" ]; then
+          if [ "${{ steps.newest.outputs.skip }}" = "true" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          elif [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$SUPABASE_URL" ]; then
             echo "::notice::SUPABASE_ACCESS_TOKEN or SUPABASE_URL is not set, skipping the Edge Function deployment."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
