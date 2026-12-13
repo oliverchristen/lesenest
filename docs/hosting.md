@@ -109,7 +109,7 @@ the library, with a dot on the Library tab. The hint is on unless switched off i
 are off until switched on per device.
 
 - **Daily check:** the workflow *Series check* (`.github/workflows/series-check.yml`) calls the Edge Function
-  `supabase/functions/check-series` every day at 06:17 UTC (07:17 in Zurich in winter, 08:17 in summer). A volume is reported once: `series_news` holds one row per reader and volume, and only newly inserted rows lead to a hint or a push message. It finds each book's series (DNB record by ISBN or
+  `supabase/functions/check-series` every day at 07:17 Zurich time, summer and winter (the schedule's `timezone`). A volume is reported once: `series_news` holds one row per reader and volume, and only newly inserted rows lead to a hint or a push message. It finds each book's series (DNB record by ISBN or
   another edition, Open Library, else the title), asks the DNB for volumes of each series from the last year or
   announced, and stores new ones in `series_news` (`supabase/migrations/20261213110000_series_news.sql`).
   Series lookups are cached in `series_lookups` for 90 days, so later runs ask the catalogues much less.
