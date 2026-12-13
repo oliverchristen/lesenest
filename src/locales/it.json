@@ -125,6 +125,8 @@
     "hint": "Trascina per guardarti intorno · Tocca il pavimento per andarci · Rotella o W A S D per camminare · Tocca un libro o un cartello",
     "hintTouch": "Scorri per guardarti intorno · Tocca il pavimento per andarci · Allarga o avvicina due dita per camminare · Tocca un libro o un cartello",
     "unavailable": "Il tuo browser non può mostrare la stanza 3D, ecco l'elenco.",
+    "tooSlow": "La stanza 3D era troppo lenta su questo dispositivo, ecco l'elenco. Tocca «Stanza 3D» per tornarci quando vuoi.",
+    "tooSlowLost": "Questo dispositivo non aveva abbastanza memoria per la stanza 3D, ecco l'elenco. Tocca «Stanza 3D» per riprovare.",
     "theme": "Stile",
     "fullscreen": "Schermo intero",
     "exitFullscreen": "Esci da schermo intero",

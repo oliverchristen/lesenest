@@ -8,6 +8,7 @@ import { colorFor } from '../library/colors'
 import { languageCode } from '../library/languages'
 import { shelfLabel } from '../library/labels'
 import type { LibraryScene, Weather } from '../room/LibraryScene'
+import { LOWEST, storedQuality } from '../room/quality'
 import { DEFAULT_ROOM_THEME, ROOM_THEMES, type RoomThemeId } from '../room/themes'
 import { LocationDenied, fetchLiveWeather } from '../weather/live'
 import { SMALL_TOUCH_SCREEN, TOUCH_SCREEN, useMediaQuery } from '../ui/useMediaQuery'
@@ -54,6 +55,8 @@ interface Props {
   onEditShelf: (id: string) => void
   onAddShelf: () => void
   onUnavailable: () => void
+  /** The device could not keep up with the room, even at its lowest level, or lost its graphics. */
+  onTooSlow: (reason: 'slow' | 'lost') => void
   /** The visitor walked out through the door. */
   onLeave: () => void
   /** Filters and the view switch: on phones the room fills the screen, so they move into its menu. */
@@ -86,7 +89,7 @@ export type RoomWalk = { to: 'invite' } | { to: 'decor'; index: number } | { to:
 /** Rooms on screen; one at a time in practice. */
 let mountedRooms = 0
 
-export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavailable, onLeave, extras, arrivals, inviteLabel, onInvite, suggestion, onSuggestion, decorLevel, overlay, walkTo, badges, onBadges, earnedBadges }: Props) {
+export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavailable, onTooSlow, onLeave, extras, arrivals, inviteLabel, onInvite, suggestion, onSuggestion, decorLevel, overlay, walkTo, badges, onBadges, earnedBadges }: Props) {
   const { t } = useTranslation()
   // On phones the room fills the whole screen, so wiping never has to scroll the page past it.
   const immersive = useMediaQuery(SMALL_TOUCH_SCREEN)
@@ -115,9 +118,9 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
   const initialTheme = useRef(theme)
   // The day the room was opened, for birthdays and 1 April.
   const [today] = useState(() => new Date())
-  const callbacks = useRef({ onEditShelf, onLeave, onInvite, onSuggestion, onBadges, books: library.books })
+  const callbacks = useRef({ onEditShelf, onLeave, onInvite, onSuggestion, onBadges, onTooSlow, books: library.books })
   useEffect(() => {
-    callbacks.current = { onEditShelf, onLeave, onInvite, onSuggestion, onBadges, books: library.books }
+    callbacks.current = { onEditShelf, onLeave, onInvite, onSuggestion, onBadges, onTooSlow, books: library.books }
   })
 
   useEffect(() => {
@@ -165,7 +168,12 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
             setEntered(true)
             finishEntry()
           },
-        }, initialTheme.current)
+          onTooSlow: (reason) => {
+            if (document.fullscreenElement) void document.exitFullscreen()
+            finishEntry()
+            callbacks.current.onTooSlow(reason)
+          },
+        }, initialTheme.current, storedQuality() === LOWEST)
         scene.current = instance
         setReady(true)
         if (entryPending()) {

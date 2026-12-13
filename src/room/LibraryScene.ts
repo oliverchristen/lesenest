@@ -8,8 +8,9 @@ import { ENTRY_DURATION, chooseEntry, entryPose, type EntryKind, type EntryStart
 import { buildExterior, type Exterior } from './exterior'
 import { flakeTexture, inviteCardTexture, plaqueTexture, spineTexture } from './textures'
 import { ROOM_THEMES, applyMaterials, applyTheme, forgetToon, type RoomTheme, type RoomThemeId } from './themes'
-import { FrameWatch, QUALITY, initialQuality, storeQuality, storedQuality, type Quality } from './quality'
+import { FrameWatch, LOWEST, QUALITY, initialQuality, storeQuality, storedQuality, type Quality } from './quality'
 import { CatNap, FrostedPane, partyHat } from './eggs'
+import { bookGeometry } from './bookGeometry'
 import { countTaps, dominoDuration, dominoLean } from '../eggs/eggs'
 
 export type Weather = 'snow' | 'sunny' | 'rain' | 'clear'
@@ -53,6 +54,11 @@ export interface SceneCallbacks {
   onRighted?: () => void
   /** The way in at the start is over: the visitor stands inside and can look around. */
   onEntered?: () => void
+  /**
+   * The device cannot show the room: 'slow' when it stutters even at the lowest level, 'lost' when the
+   * browser took the graphics away (usually for lack of memory). The room stops drawing either way.
+   */
+  onTooSlow?: (reason: 'slow' | 'lost') => void
 }
 
 interface BookEntity {
@@ -122,6 +128,11 @@ export class LibraryScene {
   private quality: Quality
   private frameWatch = new FrameWatch()
   private frame = 0
+  /** Set once the room gave up on this device; it no longer draws. */
+  private gaveUp = false
+  /** The visitor came back after the room gave up: it stays, at the lowest level, without asking again. */
+  private stayAnyway: boolean
+  private disposed = false
   private initialised = false
   private resizeObserver: ResizeObserver
   /** The inviting empty shelf: a card, glowing placeholder books and a plaque. */
@@ -155,9 +166,11 @@ export class LibraryScene {
   private righting: number | null = null
   private rightingDelay = new WeakMap<BookEntity, number>()
 
-  constructor(container: HTMLElement, callbacks: SceneCallbacks, themeId: RoomThemeId) {
+  /** stayAnyway: the visitor asked for the room after it gave up on this device before. */
+  constructor(container: HTMLElement, callbacks: SceneCallbacks, themeId: RoomThemeId, stayAnyway = false) {
     this.container = container
     this.callbacks = callbacks
+    this.stayAnyway = stayAnyway
     this.quality = storedQuality() ?? initialQuality({
       cores: navigator.hardwareConcurrency || undefined,
       memory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
@@ -171,6 +184,7 @@ export class LibraryScene {
     this.outline = new OutlineEffect(this.renderer, { defaultThickness: 0.0028, defaultColor: [0.12, 0.08, 0.06] })
     container.appendChild(this.renderer.domElement)
     this.renderer.domElement.tabIndex = 0
+    this.renderer.domElement.addEventListener('webglcontextlost', this.onContextLost)
 
     this.hemi = new THREE.HemisphereLight('#ffe7c4', '#3a2618', 0.3)
     this.scene.add(this.hemi)
@@ -199,6 +213,7 @@ export class LibraryScene {
     this.setTheme(themeId)
 
     this.applyShadowQuality()
+    this.applyLightQuality()
     this.resizeObserver = new ResizeObserver(() => this.resize())
     this.resizeObserver.observe(container)
     this.resize()
@@ -267,6 +282,11 @@ export class LibraryScene {
     this.scene.background = new THREE.Color(this.theme.fogColor)
     this.applyDaylight()
     applyTheme(this.scene, this.theme)
+  }
+
+  /** Whether the room was too much for this device and stopped drawing. */
+  get hasGivenUp(): boolean {
+    return this.gaveUp
   }
 
   update(books: SceneBook[], shelves: Shelf[], labels: Map<string, string>): void {
@@ -465,8 +485,9 @@ export class LibraryScene {
     light.color.set(day ? '#ffe7b8' : '#a9bdf0')
     light.intensity = day ? 4.2 : 1.4
     this.hemi.color.set(day ? '#e8f1ff' : '#ffe7c4')
-    this.hemi.intensity = this.theme.ambient * (day ? 2.2 : 1)
-    this.room.cabinGlow.visible = !day
+    // Without the small lamp lights, more ambient light keeps the shelves readable.
+    this.hemi.intensity = this.theme.ambient * (day ? 2.2 : 1) * (QUALITY[this.quality].lampLights ? 1 : 1.8)
+    this.room.cabinGlow.visible = !day && QUALITY[this.quality].lampLights
     this.room.cabinWindows.color.set(day ? '#3b3f48' : '#ffb85c')
   }
 
@@ -536,6 +557,8 @@ export class LibraryScene {
   }
 
   dispose(): void {
+    this.disposed = true
+    this.renderer.domElement.removeEventListener('webglcontextlost', this.onContextLost)
     cancelAnimationFrame(this.frame)
     this.timer.dispose()
     this.resizeObserver.disconnect()
@@ -647,7 +670,7 @@ export class LibraryScene {
     if (!slot || !data) return
     const cover = new THREE.MeshStandardMaterial({ color: data.color, roughness: 0.75 })
     const spine = new THREE.MeshStandardMaterial({ map: spineTexture(data.title, data.color, null, 'none'), roughness: 0.7 })
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.3, 0.21), [cover, cover, MAT.pages, MAT.pages, spine, cover])
+    const mesh = new THREE.Mesh(bookGeometry(0.035, 0.3, 0.21), [cover, MAT.pages, spine])
     mesh.castShadow = true
     mesh.userData = { suggestion: true, label: data.label, std: mesh.material }
     const base = BOARD_Y[USER_ROWS[0]] + BOARD_THICKNESS / 2
@@ -692,7 +715,7 @@ export class LibraryScene {
   private bookMaterials(item: SceneBook): THREE.MeshStandardMaterial[] {
     const cover = new THREE.MeshStandardMaterial({ color: item.color, roughness: 0.75 })
     const spine = new THREE.MeshStandardMaterial({ map: spineTexture(item.book.title, item.color, item.languageCode, item.book.status), roughness: 0.7 })
-    return [cover, cover, MAT.pages, MAT.pages, spine, cover]
+    return [cover, MAT.pages, spine]
   }
 
   private syncBook(item: SceneBook, target: BookTarget): void {
@@ -701,7 +724,7 @@ export class LibraryScene {
     let entity = this.books.get(book.id)
     if (!entity) {
       const size = bookSize(book)
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(size.thickness, size.height, size.depth), this.bookMaterials(item))
+      const mesh = new THREE.Mesh(bookGeometry(size.thickness, size.height, size.depth), this.bookMaterials(item))
       mesh.castShadow = true
       mesh.receiveShadow = true
       mesh.userData = { bookId: book.id, label: `${book.title}${book.authors[0] ? ` – ${book.authors[0]}` : ''}`, std: mesh.material }
@@ -1123,14 +1146,51 @@ export class LibraryScene {
     })
   }
 
-  /** The room stutters: one level less, remembered for the next visit. */
+  /**
+   * Turns the small lamp lights off or on. Every light makes every lit pixel more expensive, so this
+   * matters most on older tablets. Changing the number of lights compiles the shaders once more.
+   */
+  private applyLightQuality(): void {
+    const on = QUALITY[this.quality].lampLights
+    const fire = this.room.fire.light
+    this.scene.traverse((o) => {
+      if (o instanceof THREE.PointLight && o !== fire) o.visible = on
+    })
+    this.applyDaylight()
+  }
+
+  /** The room stutters: one level less, remembered for the next visit. At the lowest level it gives up. */
   private stepDown(): void {
-    if (this.quality === 2) return
+    if (this.quality === LOWEST) {
+      this.giveUp('slow')
+      return
+    }
     this.quality = (this.quality + 1) as Quality
     storeQuality(this.quality)
     this.applyRendererQuality()
     this.applyShadowQuality()
+    this.applyLightQuality()
     this.resize()
+  }
+
+  /** Stops drawing and tells the library, which shows the flat shelves instead. */
+  private giveUp(reason: 'slow' | 'lost'): void {
+    if (this.gaveUp || this.disposed) return
+    this.gaveUp = true
+    cancelAnimationFrame(this.frame)
+    this.quality = LOWEST
+    storeQuality(LOWEST)
+    this.callbacks.onTooSlow?.(reason)
+  }
+
+  /**
+   * Safari drops the WebGL context when a tab needs too much memory; the canvas then freezes or turns
+   * black. Rebuilding every texture and shader on such a device would likely run into the same wall.
+   */
+  private onContextLost = (event: Event) => {
+    if (this.disposed) return
+    event.preventDefault()
+    this.giveUp('lost')
   }
 
   private resize(): void {
@@ -1147,12 +1207,13 @@ export class LibraryScene {
     this.frame = requestAnimationFrame(this.loop)
     this.timer.update(timestamp)
     const elapsed = this.timer.getDelta()
-    if (this.quality < 2 && this.frameWatch.add(elapsed)) this.stepDown()
+    if ((this.quality < LOWEST || !this.stayAnyway) && this.frameWatch.add(elapsed)) this.stepDown()
+    if (this.gaveUp) return
     const dt = Math.min(elapsed, 0.05)
     // The way in keeps to the clock even on slow devices, so it never drags on.
     if (this.entry) this.entry.t += Math.min(elapsed, 0.25) - dt
     this.step(dt, this.timer.getElapsed())
-    if (this.theme.outline) this.outline.render(this.scene, this.camera)
+    if (this.theme.outline && QUALITY[this.quality].outline) this.outline.render(this.scene, this.camera)
     else this.renderer.render(this.scene, this.camera)
   }
 

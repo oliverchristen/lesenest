@@ -52,6 +52,8 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
   // Weak phones start on the flat shelves, so the library opens without waiting for the 3D room.
   const [mode, setMode] = useState<'room' | 'list'>(() => (startsFlat(deviceHints(), storedQuality()) ? 'list' : 'room'))
   const [roomUnavailable, setRoomUnavailable] = useState(false)
+  /** Why the room handed over to the flat shelves during this visit, if it did. */
+  const [tooSlow, setTooSlow] = useState<'slow' | 'lost' | null>(null)
   const inRoom = mode === 'room' && !roomUnavailable
   // Flat shelves have no way in to wait for.
   useEffect(() => {
@@ -224,6 +226,9 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
       {head}
 
       {roomUnavailable && <p className="preview-note">{t('room.unavailable')}</p>}
+      {tooSlow && !inRoom && !roomUnavailable && (
+        <p className="preview-note" role="status">{t(tooSlow === 'lost' ? 'room.tooSlowLost' : 'room.tooSlow')}</p>
+      )}
       {!inRoom && guide}
 
       {inRoom ? (
@@ -234,6 +239,10 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
             onEditShelf={setEditing}
             onAddShelf={() => setEditing('new')}
             onUnavailable={() => setRoomUnavailable(true)}
+            onTooSlow={(reason) => {
+              setTooSlow(reason)
+              setMode('list')
+            }}
             onLeave={onLeave}
             extras={head}
             arrivals={arrivals}
