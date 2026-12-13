@@ -34,8 +34,35 @@ Without server settings the app still runs on its own and keeps the library in t
 6. **Project Settings → API Keys**: note the project URL and the **publishable** key.
    Never use the secret key in the app.
 7. Email delivery: Supabase's built-in mail server only sends to members of your Supabase organisation and
-   only a few mails per hour. That is enough for testing. Before inviting others, add your own SMTP server
-   under **Authentication → Emails → SMTP Settings** (e.g. Resend, Postmark or your mail provider).
+   only a few mails per hour. Free projects created on or after 3 June 2026 also cannot change the email
+   templates while they use it, so their emails lack the sign-in code and the iOS home-screen app cannot sign in
+   ([changelog](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier)).
+   Older projects keep editable templates. Either way, add your own SMTP server before inviting others; see
+   [Own mail server (SMTP)](#own-mail-server-smtp) below.
+
+### Own mail server (SMTP)
+
+Works on the free plan and makes the email templates editable again. In Supabase:
+**Authentication → Emails → SMTP Settings → Enable custom SMTP**, fill in the fields below and save. Afterwards
+**Authentication → Rate Limits** allows 30 emails an hour by default; raise it if needed.
+
+**Gmail (simplest, no own domain)**: about 500 emails a day, sender is your Gmail address.
+
+1. In the Google account, switch on 2-step verification, then create an app password under
+   [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
+2. Supabase fields: host `smtp.gmail.com`, port `587`, username and sender email your Gmail address,
+   password the 16-character app password, sender name `Lesenest`.
+
+**Brevo (better delivery, needs an own domain)**: 300 emails a day on the free plan.
+
+1. Create an account at [brevo.com](https://www.brevo.com), then under **Senders, Domains & Dedicated IPs** add
+   your domain and enter the SPF and DKIM records it shows at your domain provider.
+2. **Settings → SMTP & API → SMTP**: generate an SMTP key.
+3. Supabase fields: host `smtp-relay.brevo.com`, port `587`, username your Brevo login email, password the SMTP
+   key, sender email an address on the verified domain (e.g. `no-reply@your-domain.ch`), sender name `Lesenest`.
+
+Then run the workflow *Check and deploy* once by hand (Actions → Run workflow on `main`) so the CI job uploads
+the templates, or paste them as described in `supabase/templates/README.md`.
 
 ### 2. Cloudflare
 
