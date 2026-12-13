@@ -163,7 +163,8 @@ export function useLibrary(remote: Remote | null = null) {
       // A shelf the user configured is no longer automatic.
       const shelves = s.shelves.map((sh) => (sh.id === shelfId ? { ...sh, category, customLabel, auto: false } : sh))
       const books = resortBooks(s.books, shelves)
-      return { ...s, shelves: pruneShelves(shelves, books), books }
+      // Changed to a genre that already has a shelf: the two become one.
+      return tidyShelves({ ...s, shelves: pruneShelves(shelves, books), books })
     })
   }, [])
 
@@ -171,7 +172,8 @@ export function useLibrary(remote: Remote | null = null) {
     setState((s) => {
       const shelves = [...s.shelves, { id: `shelf-${Date.now()}`, category, customLabel }]
       const books = resortBooks(s.books, shelves)
-      return { ...s, shelves: pruneShelves(shelves, books), books }
+      // A genre that already has a shelf gets no second one.
+      return tidyShelves({ ...s, shelves: pruneShelves(shelves, books), books })
     })
   }, [])
 
