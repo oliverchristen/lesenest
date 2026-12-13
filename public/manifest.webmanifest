@@ -1,7 +1,7 @@
 {
-  "name": "Lesenest",
+  "name": "Lesenest · Deine gemütliche Bibliothek",
   "short_name": "Lesenest",
-  "description": "Bücher finden, sammeln und gemütlich lesen.",
+  "description": "Deine gemütliche Bibliothek: Bücher finden, sammeln und gemütlich lesen.",
   "lang": "de",
   "id": "./",
   "start_url": "./#discover",

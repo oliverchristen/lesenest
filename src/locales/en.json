@@ -1,6 +1,7 @@
 {
   "app": {
     "title": "Lesenest",
+    "subtitle": "Your cozy library",
     "uiLanguage": "App language",
     "tagline": "Find books, collect them and read in comfort.",
     "share": "Share app",

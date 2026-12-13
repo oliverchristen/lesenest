@@ -1,6 +1,7 @@
 {
   "app": {
     "title": "Lesenest",
+    "subtitle": "Deine gemütliche Bibliothek",
     "uiLanguage": "Sprache der App",
     "tagline": "Bücher finden, sammeln und gemütlich lesen.",
     "share": "App teilen",
