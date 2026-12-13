@@ -167,10 +167,10 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
               {header}
               {primary}
               {controls}
-              {shopsBlock}
             </div>
             <div className="page page-right">
               {descriptionBlock}
+              {shopsBlock}
               {remove}
             </div>
           </div>
