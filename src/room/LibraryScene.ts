@@ -6,8 +6,11 @@ import { BOARD_THICKNESS, BOARD_Y, CORRIDOR_WIDTH, CRATE, LOOP_PERIOD, LOOP_UNIT
 import { daySky, nightSky } from './outdoor'
 import { ENTRY_DURATION, chooseEntry, entryPose, type EntryKind, type EntryStart } from './entry'
 import { buildExterior, type Exterior } from './exterior'
-import { flakeTexture, ghostSpineTexture, inviteCardTexture, plaqueTexture, spineTexture } from './textures'
-import { ROOM_THEMES, applyMaterials, applyTheme, forgetToon, type RoomTheme, type RoomThemeId } from './themes'
+import { flakeTexture, ghostSpineTexture, inviteCardTexture, plaqueTexture, bookTexture } from './textures'
+import { ROOM_THEMES, type RoomTheme, type RoomThemeId } from './themes'
+import { applyMaterials, applyTheme, forgetToon } from './toon'
+import { ShadowCache } from './shadowCache'
+import { mergeStatic } from './mergeStatic'
 import { FrameWatch, LOWEST, QUALITY, initialQuality, storeQuality, storedQuality, type Quality } from './quality'
 import { CatNap, FrostedPane, partyHat } from './eggs'
 import { bookGeometry } from './bookGeometry'
@@ -76,6 +79,10 @@ interface BookEntity {
 interface PlaqueEntity { mesh: THREE.Mesh; key: string }
 
 const EYE = 1.6
+/** Seconds without input after which the room counts as quiet. */
+const IDLE_AFTER = 2
+/** Shortest time between two frames in a quiet room: 30 frames a second, a little early to catch the display's beat. */
+const IDLE_FRAME = 1 / 30 - 0.004
 /** Thickness of the side panels between shelf units (see furniture.ts). */
 const SIDE_PANEL = 0.035
 /** Where the place card stands in the empty unit, from its middle. */
@@ -143,6 +150,11 @@ export class LibraryScene {
   private timer = new THREE.Timer()
   private quality: Quality
   private frameWatch = new FrameWatch()
+  private shadowCache = new ShadowCache()
+  /** Seconds since the last drawn frame, while frames are skipped. */
+  private pending = 0
+  /** Time (timer seconds) of the last input or other activity; a quiet room draws fewer frames. */
+  private lastActive = 0
   private frame = 0
   /** Set once the room gave up on this device; it no longer draws. */
   private gaveUp = false
@@ -209,6 +221,16 @@ export class LibraryScene {
     this.room = buildRoom()
     this.scene.add(this.room.group)
     this.catNap = new CatNap(this.room.cat)
+    // Parts that never stop moving cast no shadow, so the shadow maps can stay as they are (see
+    // ShadowCache). They are small or behind glass; their shadows were hardly visible anyway.
+    const restless = [
+      this.room.pendulum,
+      ...this.room.crystals,
+      ...this.room.decor[1].children.filter((o) => o.userData.twinkle !== undefined),
+      ...(this.room.badgeRewards.get('tongueTwister')?.children.filter((o) => o.userData.bubble !== undefined) ?? []),
+    ]
+    for (const part of restless) part.traverse((o) => { o.castShadow = false })
+    this.mergeRoom()
     this.scene.add(this.frost.mesh)
 
     const b = this.room.weatherBox
@@ -701,9 +723,7 @@ export class LibraryScene {
     if (this.suggestion) this.disposeGroup(this.suggestion.entity.mesh)
     this.suggestion = null
     if (!slot || !data) return
-    const cover = new THREE.MeshStandardMaterial({ color: data.color, roughness: 0.75 })
-    const spine = new THREE.MeshStandardMaterial({ map: spineTexture(data.title, data.color, null, 'none'), roughness: 0.7 })
-    const mesh = new THREE.Mesh(bookGeometry(SUGGESTION.thickness, SUGGESTION.height, SUGGESTION.depth), [cover, MAT.pages, spine])
+    const mesh = new THREE.Mesh(bookGeometry(SUGGESTION.thickness, SUGGESTION.height, SUGGESTION.depth), [new THREE.MeshStandardMaterial({ map: bookTexture(data.title, data.color, null, 'none'), roughness: 0.75 })])
     mesh.castShadow = true
     mesh.userData = { suggestionId: data.id, label: data.label, std: mesh.material }
     const base = BOARD_Y[USER_ROWS[0]] + BOARD_THICKNESS / 2
@@ -751,9 +771,7 @@ export class LibraryScene {
   }
 
   private bookMaterials(item: SceneBook): THREE.MeshStandardMaterial[] {
-    const cover = new THREE.MeshStandardMaterial({ color: item.color, roughness: 0.75 })
-    const spine = new THREE.MeshStandardMaterial({ map: spineTexture(item.book.title, item.color, item.languageCode, item.book.status), roughness: 0.7 })
-    return [cover, MAT.pages, spine]
+    return [new THREE.MeshStandardMaterial({ map: bookTexture(item.book.title, item.color, item.languageCode, item.book.status), roughness: 0.75 })]
   }
 
   private syncBook(item: SceneBook, target: BookTarget): void {
@@ -1006,12 +1024,16 @@ export class LibraryScene {
   private bindInput(): void {
     const el = this.renderer.domElement
     el.style.touchAction = 'none'
+    el.addEventListener('pointerdown', this.wake, { passive: true })
     el.addEventListener('pointerdown', this.onPointerDown)
+    el.addEventListener('pointermove', this.wake, { passive: true })
     el.addEventListener('pointermove', this.onPointerMove)
     el.addEventListener('pointerup', this.onPointerUp)
     el.addEventListener('pointerleave', this.onPointerLeave)
     el.addEventListener('pointercancel', this.onPointerCancel)
+    el.addEventListener('wheel', this.wake, { passive: true })
     el.addEventListener('wheel', this.onWheel, { passive: false })
+    el.addEventListener('keydown', this.wake, { passive: true })
     el.addEventListener('keydown', this.onKeyDown)
     el.addEventListener('keyup', this.onKeyUp)
     el.addEventListener('blur', this.onBlur)
@@ -1019,12 +1041,16 @@ export class LibraryScene {
 
   private unbindInput(): void {
     const el = this.renderer.domElement
+    el.removeEventListener('pointerdown', this.wake)
     el.removeEventListener('pointerdown', this.onPointerDown)
+    el.removeEventListener('pointermove', this.wake)
     el.removeEventListener('pointermove', this.onPointerMove)
     el.removeEventListener('pointerup', this.onPointerUp)
     el.removeEventListener('pointerleave', this.onPointerLeave)
     el.removeEventListener('pointercancel', this.onPointerCancel)
+    el.removeEventListener('wheel', this.wake)
     el.removeEventListener('wheel', this.onWheel)
+    el.removeEventListener('keydown', this.wake)
     el.removeEventListener('keydown', this.onKeyDown)
     el.removeEventListener('keyup', this.onKeyUp)
     el.removeEventListener('blur', this.onBlur)
@@ -1170,6 +1196,9 @@ export class LibraryScene {
     this.renderer.shadowMap.enabled = settings.shadows
     // three.js dropped PCFSoftShadowMap; PCFShadowMap filters the edges softly on its own.
     this.renderer.shadowMap.type = THREE.PCFShadowMap
+    // The shadows are drawn again only when something moved; see ShadowCache.
+    this.renderer.shadowMap.autoUpdate = false
+    this.shadowCache.invalidate()
   }
 
   /** Shadow map sizes; materials are rebuilt because shadows on or off changes their shaders. */
@@ -1182,6 +1211,7 @@ export class LibraryScene {
         shadow.map?.dispose()
         shadow.map = null
       }
+      this.shadowCache.invalidate()
       if (o instanceof THREE.Mesh) {
         for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.needsUpdate = true
       }
@@ -1251,12 +1281,55 @@ export class LibraryScene {
     const elapsed = this.timer.getDelta()
     if ((this.quality < LOWEST || !this.stayAnyway) && this.frameWatch.add(elapsed)) this.stepDown()
     if (this.gaveUp) return
-    const dt = Math.min(elapsed, 0.05)
+    // A quiet room (only the fire, the cat and the snow moving) draws at most 30 frames a second.
+    this.pending += elapsed
+    if (this.isQuiet() && this.pending < IDLE_FRAME) return
+    const passed = this.pending
+    this.pending = 0
+    const dt = Math.min(passed, 0.05)
     // The way in keeps to the clock even on slow devices, so it never drags on.
-    if (this.entry) this.entry.t += Math.min(elapsed, 0.25) - dt
+    if (this.entry) this.entry.t += Math.min(passed, 0.25) - dt
     this.step(dt, this.timer.getElapsed())
+    if (this.renderer.shadowMap.enabled) {
+      this.scene.updateMatrixWorld()
+      if (this.shadowCache.check(this.scene)) this.renderer.shadowMap.needsUpdate = true
+    }
     if (this.theme.outline && QUALITY[this.quality].outline) this.outline.render(this.scene, this.camera)
     else this.renderer.render(this.scene, this.camera)
+  }
+
+  /**
+   * Joins the room's fixed parts into one mesh per material (see mergeStatic). Everything the scene
+   * moves, shows, hides or lets the visitor tap stays a separate object. The rewards are joined each
+   * on their own, since they appear and grow as a whole.
+   */
+  private mergeRoom(): void {
+    const room = this.room
+    const rewards = [...room.decor, ...room.badgeRewards.values()]
+    const live = new Set<THREE.Object3D>([
+      room.door, room.cat, room.catHit, room.floor, room.sky, room.moon, room.sun, room.badgeBoard.mesh,
+      ...room.steam, room.fire.candle.flame, room.fire.candle.glow, room.pendulum, ...room.crystals,
+      ...rewards,
+    ])
+    // Materials the scene changes later must not stand in for other parts.
+    const changing = new Set<THREE.Material>([room.cabinWindows, room.fire.embers])
+    mergeStatic(room.group, live, changing)
+    for (const reward of rewards) mergeStatic(reward, new Set([room.pendulum, ...room.crystals]), changing)
+  }
+
+  /** Marks the room as in use, so it draws every frame again. */
+  private wake = () => {
+    this.lastActive = this.timer.getElapsed()
+  }
+
+  /** Nobody is doing anything: no input for a while, nothing flying, walking or opening. */
+  private isQuiet(): boolean {
+    if (this.timer.getElapsed() - this.lastActive < IDLE_AFTER) return false
+    if (this.entry || this.goal || this.presented || this.leaving !== null || this.domino || this.righting !== null || this.petted !== null) return false
+    if (this.keys.size || this.drag || this.touches.size || this.catNap.moving) return false
+    for (const b of this.books.values()) if (b.t < 1 || b.lift > 0.01) return false
+    if (this.suggestion && this.suggestion.entity.t < 1) return false
+    return true
   }
 
   private step(dt: number, time: number): void {
