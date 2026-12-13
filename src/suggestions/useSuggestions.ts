@@ -20,7 +20,7 @@ export interface SuggestionsState {
 
 export interface AiSource {
   accountId: string
-  suggest: (books: { title: string; author: string }[], language: string) => Promise<AiSuggestion[]>
+  suggest: (books: { title: string; author: string }[], language: string, exclude?: { title: string; author: string }[]) => Promise<AiSuggestion[]>
 }
 
 const CATALOGUE_KEY = 'lesenest/suggestions'
@@ -87,7 +87,17 @@ export function clearAiSuggestions(accountId: string) {
  * The «For you» row: catalogue suggestions for everyone, worked out again when books come or go or a day passed;
  * AI suggestions with reasons on top for readers who switched them on, asked for at most once a day.
  */
-export function useSuggestions(books: LibraryBook[], uiLanguage: string, ai: AiSource | null): SuggestionsState {
+/** Books the reader dismissed: never shown, and named to the AI so it does not suggest them. */
+export interface Excluded {
+  keys: Set<string>
+  list: { title: string; author: string }[]
+}
+
+const NO_EXCLUSIONS: Excluded = { keys: new Set(), list: [] }
+/** Dismissed books named to the AI, newest first; enough to steer it without a long prompt. */
+const AI_EXCLUDE = 100
+
+export function useSuggestions(books: LibraryBook[], uiLanguage: string, ai: AiSource | null, excluded: Excluded = NO_EXCLUSIONS): SuggestionsState {
   const fingerprint = libraryFingerprint(books)
   const day = today()
   const catalogueKey = `${fingerprint}|${uiLanguage}|${day}`
@@ -135,7 +145,8 @@ export function useSuggestions(books: LibraryBook[], uiLanguage: string, ai: AiS
     const newest = [...snapshot].sort((a, b) => b.addedAt.localeCompare(a.addedAt)).slice(0, AI_BOOKS)
     const language = tasteProfile(snapshot, uiLanguage).language
     // The server refuses texts over 200 characters; long subtitles say nothing about taste anyway.
-    suggest(newest.map((b) => ({ title: b.title.slice(0, 200), author: (b.authors[0] ?? '').slice(0, 200) })), uiLanguage)
+    const exclude = excluded.list.slice(-AI_EXCLUDE).map((d) => ({ title: d.title.slice(0, 200), author: d.author.slice(0, 200) }))
+    suggest(newest.map((b) => ({ title: b.title.slice(0, 200), author: (b.authors[0] ?? '').slice(0, 200) })), uiLanguage, exclude)
       .then(async (suggestions) => {
         // Each suggestion is looked up in the catalogue for its cover; ones not found are left out.
         const found = await Promise.all(suggestions.map(async (s) => {
@@ -181,11 +192,14 @@ export function useSuggestions(books: LibraryBook[], uiLanguage: string, ai: AiS
     }
   }
 
-  const useAi = aiItems.length >= 4
+  // Dismissed books leave the row at once, whichever round found them.
+  const shown = <T extends { book: Book }>(items: T[]) => items.filter((i) => !excluded.keys.has(workKey(i.book)))
+  const aiShown = shown(aiItems)
+  const useAi = aiShown.length >= 4
   return {
     status: useAi ? 'ready' : catalogueStatus === 'error' && catalogueResult ? 'ready' : catalogueStatus,
     kind: useAi ? 'ai' : catalogueResult?.kind ?? (enoughBooks ? 'personal' : 'classics'),
-    items: useAi ? aiItems : (catalogueResult?.books ?? []).map((book) => ({ book })),
+    items: useAi ? aiShown : shown((catalogueResult?.books ?? []).map((book) => ({ book }))),
     ai: aiStatus,
   }
 }
