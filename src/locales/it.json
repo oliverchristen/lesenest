@@ -350,7 +350,7 @@
       "what": "Ogni mattina Lesenest controlla se una serie di cui hai almeno due libri ha un nuovo volume uscito o annunciato.",
       "inApp": "Avviso nell'app",
       "push": "Notifica push su questo dispositivo",
-      "pushInstall": "Su iPhone e iPad le notifiche push funzionano solo se Lesenest è nella schermata Home (Condividi → «Aggiungi alla schermata Home»).",
+      "pushInstall": "Su iPhone e iPad le notifiche push funzionano solo se Lesenest è nella schermata Home.",
       "pushUnsupported": "Questo browser non può ricevere notifiche push.",
       "pushDenied": "Le notifiche sono bloccate per Lesenest. Puoi consentirle nelle impostazioni del browser.",
       "failed": "Non ha funzionato. Riprova, per favore."
@@ -466,6 +466,17 @@
       "ladder": "una scala da biblioteca nel corridoio",
       "chandelier": "un lampadario all’ingresso",
       "gallery": "una scala a chiocciola verso la galleria"
+    }
+  },
+  "install": {
+    "title": "Mettere Lesenest nella schermata Home?",
+    "text": "Così si apre come un'app, a schermo intero e anche senza internet.",
+    "install": "Installa",
+    "done": "Fatto",
+    "how": "Mostrami come",
+    "ios": {
+      "share": "Tocca «Condividi». Nel nuovo Safari è sotto «•••».",
+      "add": "Scegli «Aggiungi alla schermata Home» (se serve sotto «Altro»)."
     }
   }
 }

@@ -1,5 +1,7 @@
 // First: the installed app's start page is settled before anything reads the address.
 import './navigation/launch'
+// Early, so the browser's install offer is kept for the card that asks at a good moment.
+import './pwa/install'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 // Fonts ship with the app, so no request goes to a font CDN.

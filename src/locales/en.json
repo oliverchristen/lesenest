@@ -350,7 +350,7 @@
       "what": "Every morning Lesenest checks whether a series you own at least two books of has a new book out or announced.",
       "inApp": "Hint in the app",
       "push": "Push message on this device",
-      "pushInstall": "On iPhone and iPad, push messages only work when Lesenest is on the home screen (Share → «Add to Home Screen»).",
+      "pushInstall": "On iPhone and iPad, push messages only work when Lesenest is on the home screen.",
       "pushUnsupported": "This browser cannot receive push messages.",
       "pushDenied": "Notifications are blocked for Lesenest. You can allow them in your browser settings.",
       "failed": "That didn't work. Please try again."
@@ -466,6 +466,17 @@
       "ladder": "a library ladder in the corridor",
       "chandelier": "a chandelier in the entrance",
       "gallery": "a spiral staircase to the gallery"
+    }
+  },
+  "install": {
+    "title": "Put Lesenest on your home screen?",
+    "text": "Then it opens like an app, full screen and even without internet.",
+    "install": "Install",
+    "done": "Done",
+    "how": "Show me how",
+    "ios": {
+      "share": "Tap «Share». In the new Safari it is under «•••».",
+      "add": "Choose «Add to Home Screen» (under «More» if needed)."
     }
   }
 }

@@ -350,7 +350,7 @@
       "what": "Mintga damaun controllescha Lesenest, sch'ina seria, da la quala ti has almain dus cudeschs, ha in nov tom cumparì u annunzià.",
       "inApp": "Avis en l'app",
       "push": "Communicaziun push sin quest apparat",
-      "pushInstall": "Sin iPhone ed iPad funcziunan communicaziuns push mo, sche Lesenest è sin il visur da partenza (Parter → «Al visur da partenza»).",
+      "pushInstall": "Sin iPhone ed iPad funcziunan communicaziuns push mo, sche Lesenest è sin il visur da partenza.",
       "pushUnsupported": "Quest navigatur na po betg retschaiver communicaziuns push.",
       "pushDenied": "Las communicaziuns èn bloccadas per Lesenest. Ti las pos permetter en las configuraziuns dal navigatur.",
       "failed": "Quai n'ha betg funcziunà. Emprova anc ina giada, per plaschair."
@@ -466,6 +466,17 @@
       "ladder": "ina stgala da biblioteca en il corridor",
       "chandelier": "in candelaber en l’entrada",
       "gallery": "ina stgala a lumaga a la galleria"
+    }
+  },
+  "install": {
+    "title": "Metter Lesenest sin il visur da partenza?",
+    "text": "Lura s'avra el sco ina app, sin l'entir visur ed era senza internet.",
+    "install": "Installar",
+    "done": "Fatg",
+    "how": "Ma mussa co",
+    "ios": {
+      "share": "Tutga «Parter». En il nov Safari è quai sut «•••».",
+      "add": "Tscherna «Al visur da partenza» (sche necessari sut «Dapli»)."
     }
   }
 }
