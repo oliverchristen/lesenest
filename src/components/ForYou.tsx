@@ -76,12 +76,12 @@ export function ForYou({ suggestions, library, onOpen, onAdd, onOfferAi, onDismi
           ))}
       </div>
       {dismissed && (
-        <p className="for-you-undo" role="status">
+        <div className="toast for-you-undo" role="status">
           {t('forYou.dismissed', { title: dismissed.title })}{' '}
           {onUndoDismiss && (
             <button type="button" className="link" onClick={() => { onUndoDismiss(dismissed.key); setDismissed(null) }}>{t('forYou.undo')}</button>
           )}
-        </p>
+        </div>
       )}
       {suggestions.status === 'loading' && <p className="sr-only" role="status">{t('forYou.loading')}</p>}
     </section>
