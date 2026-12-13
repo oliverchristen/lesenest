@@ -444,3 +444,36 @@ export function softGlow(): THREE.CanvasTexture {
   ctx.fillRect(0, 0, 64, 64)
   return toTexture(c)
 }
+
+/** Hand-written card in the empty shelf: a big plus and the invitation, wrapped onto up to three lines. */
+export function inviteCardTexture(label: string): THREE.CanvasTexture {
+  const [c, ctx] = canvas(256, 320)
+  ctx.fillStyle = '#fff6df'
+  ctx.beginPath()
+  ctx.roundRect(4, 4, 248, 312, 22)
+  ctx.fill()
+  ctx.setLineDash([14, 10])
+  ctx.lineWidth = 6
+  ctx.strokeStyle = '#d9643a'
+  ctx.stroke()
+  ctx.setLineDash([])
+  ctx.fillStyle = '#d9643a'
+  ctx.beginPath()
+  ctx.arc(128, 92, 52, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#fff'
+  ctx.fillRect(104, 86, 48, 12)
+  ctx.fillRect(122, 68, 12, 48)
+  ctx.fillStyle = '#3a2a3f'
+  ctx.font = `700 30px ${SERIF}`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  const lines: string[] = []
+  for (const word of label.split(/\s+/)) {
+    const last = lines[lines.length - 1]
+    if (last !== undefined && ctx.measureText(`${last} ${word}`).width <= 220) lines[lines.length - 1] = `${last} ${word}`
+    else lines.push(word)
+  }
+  lines.slice(0, 3).forEach((line, i) => ctx.fillText(fitText(ctx, line, 228), 128, 190 + i * 38))
+  return toTexture(c)
+}

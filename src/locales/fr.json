@@ -76,7 +76,6 @@
     "wantToRead": "À lire"
   },
   "library": {
-    "empty": "Ta bibliothèque est encore vide. Cherche un livre et range-le sur une étagère.",
     "unsorted": "Non classé",
     "unsortedHint": "Livres qui ne vont sur aucune étagère",
     "addShelf": "Ajouter une étagère",
@@ -127,7 +126,7 @@
     "theme": "Style",
     "fullscreen": "Plein écran",
     "exitFullscreen": "Quitter le plein écran",
-    "door": "Ouvrir la porte : retour à Découvrir",
+    "door": "Ouvrir la porte : vers Découvrir",
     "menu": "Menu",
     "closeMenu": "Fermer le menu"
   },
@@ -214,29 +213,19 @@
     "skip": "Passer",
     "back": "Retour",
     "next": "Suivant",
-    "start": "C'est parti",
-    "demo": "Essayer un exemple",
-    "demoQuery": "Heidi",
+    "start": "Vers ma bibliothèque",
     "progress": "Étape {{step}} sur {{count}}",
     "welcome": {
       "title": "Bienvenue sur Lesenest",
-      "text": "Trouve des livres, rassemble-les dans ta propre bibliothèque et lis des livres libres directement dans le navigateur. Voici une courte visite."
-    },
-    "search": {
-      "title": "Chercher des livres",
-      "text": "Tape un titre, une autrice ou un genre. Lesenest cherche dans plusieurs catalogues à la fois. « Lecture gratuite » montre les livres que tu peux lire tout de suite."
-    },
-    "scan": {
-      "title": "Scanner un code-barres",
-      "text": "Tu as un livre en main ? Touche le bouton caméra à côté de la recherche et place le code-barres au dos dans le cadre."
-    },
-    "shelf": {
-      "title": "Ranger dans l'étagère",
-      "text": "Avec « Dans ma bibliothèque », le livre arrive sur la bonne étagère. Chaque genre reçoit automatiquement sa propre étagère."
+      "text": "Voici ta propre bibliothèque. Les étagères sont encore vides. Remplissons-les ensemble, livre après livre."
     },
     "room": {
-      "title": "Ta bibliothèque en 3D",
-      "text": "Sous « Bibliothèque », tu te promènes dans ta salle de lecture. Touche un livre pour l'ouvrir et lis-le tranquillement à la table. Essaie tout de suite avec un exemple."
+      "title": "Ta salle de lecture",
+      "text": "Promène-toi dans ta bibliothèque et touche un livre pour l'ouvrir. À chaque livre, la pièce devient plus douillette."
+    },
+    "add": {
+      "title": "Ajouter des livres",
+      "text": "Scanne le code-barres d'un livre, cherche son titre ou prends une suggestion. Chaque livre s'envole vers la bonne étagère."
     }
   },
   "forYou": {
@@ -267,6 +256,63 @@
       "failed": "Cela n’a pas fonctionné. Réessaie, s’il te plaît."
     },
     "aiLoading": "L’IA cherche des suggestions pour toi …",
-    "aiError": "Les suggestions IA ne sont pas disponibles pour le moment. Voici des suggestions du catalogue."
+    "aiError": "Les suggestions IA ne sont pas disponibles pour le moment. Voici des suggestions du catalogue.",
+    "lockedHint_one": "Des classiques appréciés, à lire gratuitement. Encore un livre et Lesenest apprend tes goûts.",
+    "lockedHint_other": "Des classiques appréciés, à lire gratuitement. Encore {{count}} livres et Lesenest apprend tes goûts."
+  },
+  "guide": {
+    "first": {
+      "title": "Quel livre est posé à côté de toi ?",
+      "text": "Scanne son code-barres et il est aussitôt sur ton étagère."
+    },
+    "scan": "Scanner un livre",
+    "search": "Chercher",
+    "suggestions": "Voir les suggestions",
+    "classics": "Aucun sous la main ? Commence par un classique :",
+    "addTitle": "Ranger « {{title}} » sur l'étagère",
+    "looking": "Recherche du livre …",
+    "progressLabel": "Progression",
+    "taste": "{{count}} sur {{goal}} : ensuite Lesenest apprend tes goûts",
+    "addBook": "Livre",
+    "later": "Plus tard",
+    "ok": "Super",
+    "unlocked": {
+      "title": "« Pour toi » est débloqué",
+      "text": "Lesenest connaît maintenant tes goûts et cherche des livres qui te correspondent.",
+      "show": "Voir les suggestions"
+    },
+    "milestone": {
+      "title": "{{count}} livres !",
+      "globe": "Pour fêter ça, un globe se trouve maintenant dans la pièce.",
+      "lights": "Une guirlande lumineuse est maintenant suspendue au-dessus du couloir.",
+      "clock": "Une horloge comtoise fait maintenant tic-tac près de la porte.",
+      "show": "Montre-moi"
+    },
+    "reading": {
+      "title": "Que lis-tu en ce moment ?",
+      "text": "Touche-le et il t'attendra sur la table près du fauteuil.",
+      "pick": "Je lis « {{title}} »",
+      "other": "Un autre livre",
+      "none": "Rien pour l'instant"
+    },
+    "suggestion": {
+      "title": "Une suggestion pour toi",
+      "inRoom": "« {{title}} » de {{author}} est posé de travers dans l'étagère vide.",
+      "text": "« {{title}} » de {{author}} pourrait te plaire.",
+      "open": "Voir"
+    },
+    "suggestionLabel": "Suggestion pour toi : {{title}}",
+    "invite": {
+      "first": "Ton premier livre ici",
+      "next": "De la place pour ton prochain livre",
+      "plaque": "+ Nouveau livre"
+    },
+    "sheet": {
+      "title": "Ajouter un livre",
+      "scanHint": "Code-barres au dos",
+      "searchHint": "Titre, autrice ou genre",
+      "suggestionsHint": "Idées de « Pour toi »",
+      "classicsHint": "Classiques appréciés, gratuits"
+    }
   }
 }

@@ -76,7 +76,6 @@
     "wantToRead": "Möchte ich lesen"
   },
   "library": {
-    "empty": "Deine Bibliothek ist noch leer. Such ein Buch und stell es ins Regal.",
     "unsorted": "Unsortiert",
     "unsortedHint": "Bücher, die in kein Regal passen",
     "addShelf": "Regal hinzufügen",
@@ -127,7 +126,7 @@
     "theme": "Stil",
     "fullscreen": "Vollbild",
     "exitFullscreen": "Vollbild beenden",
-    "door": "Tür öffnen: zurück zu Entdecken",
+    "door": "Tür öffnen: zu Entdecken",
     "menu": "Menü",
     "closeMenu": "Menü schliessen"
   },
@@ -213,29 +212,19 @@
     "skip": "Überspringen",
     "back": "Zurück",
     "next": "Weiter",
-    "start": "Los geht's",
-    "demo": "Beispiel ausprobieren",
-    "demoQuery": "Heidi",
+    "start": "Zur Bibliothek",
     "progress": "Schritt {{step}} von {{count}}",
     "welcome": {
       "title": "Willkommen im Lesenest",
-      "text": "Hier findest du Bücher, sammelst sie in deiner eigenen Bibliothek und liest freie Bücher gleich im Browser. Wir zeigen dir kurz, wie es geht."
-    },
-    "search": {
-      "title": "Bücher suchen",
-      "text": "Tipp einen Titel, eine Autorin oder ein Genre ein. Lesenest sucht in mehreren Katalogen gleichzeitig. «Gratis lesbar» zeigt Bücher, die du sofort lesen kannst."
-    },
-    "scan": {
-      "title": "Strichcode scannen",
-      "text": "Hast du ein Buch in der Hand? Tipp auf das Kamera-Symbol neben der Suche und halte den Strichcode auf der Rückseite in den Rahmen."
-    },
-    "shelf": {
-      "title": "Ins Regal stellen",
-      "text": "Mit «In meine Bibliothek» landet ein Buch im passenden Regal. Für jedes Genre entsteht automatisch ein eigenes Regal."
+      "text": "Das ist deine eigene Bibliothek. Noch sind die Regale leer. Wir füllen sie gemeinsam, Buch für Buch."
     },
     "room": {
-      "title": "Deine 3D-Bibliothek",
-      "text": "Unter «Bibliothek» spazierst du durch deinen Lesesaal. Tipp ein Buch an, um es aufzuschlagen, und lies es gemütlich am Tisch. Probier es gleich mit einem Beispiel aus."
+      "title": "Dein Lesesaal",
+      "text": "Spazier durch deine Bibliothek und tipp ein Buch an, um es aufzuschlagen. Mit jedem Buch wird der Raum gemütlicher."
+    },
+    "add": {
+      "title": "Bücher dazustellen",
+      "text": "Scanne den Strichcode eines Buchs, such nach dem Titel oder nimm einen Vorschlag. Jedes Buch fliegt ins passende Regal."
     }
   },
   "forYou": {
@@ -266,6 +255,63 @@
       "failed": "Das hat nicht geklappt. Versuch es bitte nochmals."
     },
     "aiLoading": "Die KI sucht Vorschläge für dich …",
-    "aiError": "Die KI-Vorschläge sind gerade nicht verfügbar. Hier siehst du Vorschläge aus dem Katalog."
+    "aiError": "Die KI-Vorschläge sind gerade nicht verfügbar. Hier siehst du Vorschläge aus dem Katalog.",
+    "lockedHint_one": "Beliebte Klassiker, gratis zu lesen. Noch ein Buch, dann lernt Lesenest deinen Geschmack.",
+    "lockedHint_other": "Beliebte Klassiker, gratis zu lesen. Noch {{count}} Bücher, dann lernt Lesenest deinen Geschmack."
+  },
+  "guide": {
+    "first": {
+      "title": "Welches Buch liegt gerade neben dir?",
+      "text": "Scanne seinen Strichcode, dann steht es gleich in deinem Regal."
+    },
+    "scan": "Buch scannen",
+    "search": "Suchen",
+    "suggestions": "Vorschläge ansehen",
+    "classics": "Keins zur Hand? Fang mit einem Klassiker an:",
+    "addTitle": "«{{title}}» ins Regal stellen",
+    "looking": "Das Buch wird gesucht …",
+    "progressLabel": "Fortschritt",
+    "taste": "{{count}} von {{goal}}: dann lernt Lesenest deinen Geschmack",
+    "addBook": "Buch",
+    "later": "Später",
+    "ok": "Schön",
+    "unlocked": {
+      "title": "«Für dich» ist freigeschaltet",
+      "text": "Lesenest kennt jetzt deinen Geschmack und sucht dir passende Bücher.",
+      "show": "Vorschläge ansehen"
+    },
+    "milestone": {
+      "title": "{{count}} Bücher!",
+      "globe": "Zur Feier steht jetzt ein Globus im Raum.",
+      "lights": "Über dem Gang hängt jetzt eine Lichterkette.",
+      "clock": "Neben der Tür tickt jetzt eine Standuhr.",
+      "show": "Zeig mal"
+    },
+    "reading": {
+      "title": "Was liest du gerade?",
+      "text": "Tipp es an, dann liegt es auf dem Tisch beim Sessel bereit.",
+      "pick": "«{{title}}» lese ich gerade",
+      "other": "Ein anderes Buch",
+      "none": "Gerade nichts"
+    },
+    "suggestion": {
+      "title": "Ein Vorschlag für dich",
+      "inRoom": "«{{title}}» von {{author}} liegt schräg im leeren Regal.",
+      "text": "«{{title}}» von {{author}} könnte dir gefallen.",
+      "open": "Ansehen"
+    },
+    "suggestionLabel": "Vorschlag für dich: {{title}}",
+    "invite": {
+      "first": "Dein erstes Buch hier",
+      "next": "Platz für dein nächstes Buch",
+      "plaque": "+ Neues Buch"
+    },
+    "sheet": {
+      "title": "Ein Buch dazustellen",
+      "scanHint": "Strichcode auf der Rückseite",
+      "searchHint": "Titel, Autorin oder Genre",
+      "suggestionsHint": "Ideen aus «Für dich»",
+      "classicsHint": "Beliebte Klassiker, gratis"
+    }
   }
 }

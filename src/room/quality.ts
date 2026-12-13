@@ -73,6 +73,23 @@ export class FrameWatch {
   }
 }
 
+/**
+ * Whether the library starts as flat shelves instead of the 3D room: on phones that would only run
+ * the room at its lowest level anyway, so the start is quick. The room stays one tap away.
+ */
+export function startsFlat(hints: DeviceHints, stored: Quality | null): boolean {
+  return hints.touch && (stored === 2 || initialQuality(hints) === 2)
+}
+
+/** Hints from the running browser. */
+export function deviceHints(): DeviceHints {
+  return {
+    cores: navigator.hardwareConcurrency || undefined,
+    memory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
+    touch: typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches,
+  }
+}
+
 const KEY = 'lesenest/room-quality'
 
 /** The level a previous visit ended on, so the room does not stutter again before stepping down. */

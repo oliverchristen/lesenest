@@ -32,6 +32,27 @@ describe('computeLayout', () => {
     }
   })
 
+  it('adds an empty inviting unit after the shelves only when asked', () => {
+    expect(computeLayout([], []).invite).toBeNull()
+    const empty = computeLayout([], [], true)
+    expect(empty.invite).toMatchObject({ wall: 'left', start: 0, units: 1 })
+    expect(empty.used.left).toBeCloseTo(UNIT_WIDTH)
+    const two = computeLayout([shelf('crime'), shelf('novel')], [], true)
+    expect(two.invite).toMatchObject({ wall: 'left', start: UNIT_WIDTH })
+  })
+
+  it('tells where each book is', () => {
+    const books = [
+      libraryBook({ id: 'a', shelfId: 'shelf-crime' }),
+      libraryBook({ id: 'b', shelfId: null }),
+      libraryBook({ id: 'c', status: 'reading', shelfId: 'shelf-crime' }),
+    ]
+    const layout = computeLayout([shelf('crime')], books)
+    expect(layout.books.get('a')).toMatchObject({ place: 'shelf', shelfId: 'shelf-crime' })
+    expect(layout.books.get('b')?.place).toBe('crate')
+    expect(layout.books.get('c')?.place).toBe('table')
+  })
+
   it('grows a shelf by a unit when its rows are full', () => {
     const many = Array.from({ length: 60 }, (_, i) => libraryBook({ id: `b${i}`, shelfId: 'shelf-crime', pages: 400 }))
     const [slot] = computeLayout([shelf('crime')], many).shelves
