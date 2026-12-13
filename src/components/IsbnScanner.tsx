@@ -22,8 +22,10 @@ type Status = 'starting' | 'scanning' | 'denied' | 'unavailable'
  */
 export function IsbnScanner({ onFound, onCover, readCoverWithAi, onClose }: Props) {
   const { t, i18n } = useTranslation()
-  const [cover, setCover] = useState<'idle' | 'reading' | 'nothing' | 'ai' | 'aiNothing' | 'aiLimit' | 'aiUnavailable'>('idle')
+  const [cover, setCover] = useState<'idle' | 'reading' | 'nothing' | 'unsure' | 'ai' | 'aiNothing' | 'aiLimit' | 'aiUnavailable'>('idle')
   const [coverText, setCoverText] = useState('')
+  /** What on-device recognition made of an unclear cover, offered as a search instead of run straight away. */
+  const [coverGuess, setCoverGuess] = useState('')
   /** The last cover photo, kept for the AI fallback. */
   const photo = useRef<HTMLCanvasElement | null>(null)
   const video = useRef<HTMLVideoElement>(null)
@@ -103,10 +105,13 @@ export function IsbnScanner({ onFound, onCover, readCoverWithAi, onClose }: Prop
       photo.current = await image()
       const reading = await readCover(photo.current, i18n.language)
       setCoverText(reading.text)
-      if (reading.query) onCover(reading.query)
-      else setCover('nothing')
+      setCoverGuess(reading.query)
+      // Only a clearly read title is searched right away: a guess from drawn lettering would search for nonsense.
+      if (reading.query && reading.sure) onCover(reading.query)
+      else setCover(reading.query ? 'unsure' : 'nothing')
     } catch {
       setCoverText('')
+      setCoverGuess('')
       setCover('nothing')
     }
   }
@@ -157,11 +162,14 @@ export function IsbnScanner({ onFound, onCover, readCoverWithAi, onClose }: Prop
           </label>
         </div>
         <p className={cover === 'idle' || cover === 'reading' || cover === 'ai' ? 'muted' : 'scanner-error'} role="status">
-          {t(`scanner.${{ idle: 'coverHint', reading: 'coverReading', nothing: 'coverNothing', ai: 'aiReading', aiNothing: 'aiNothing', aiLimit: 'aiLimit', aiUnavailable: 'aiUnavailable' }[cover]}`)}
+          {t(`scanner.${{ idle: 'coverHint', reading: 'coverReading', nothing: 'coverNothing', unsure: 'coverUnsure', ai: 'aiReading', aiNothing: 'aiNothing', aiLimit: 'aiLimit', aiUnavailable: 'aiUnavailable' }[cover]}`)}
         </p>
-        {cover === 'nothing' && (
+        {(cover === 'nothing' || cover === 'unsure') && (
           <>
             <p className="muted scanner-read">{coverText ? t('scanner.coverRead', { text: coverText }) : t('scanner.coverNoText')}</p>
+            {cover === 'unsure' && (
+              <button type="button" onClick={() => onCover(coverGuess)}>{t('scanner.coverSearchGuess', { query: coverGuess })}</button>
+            )}
             {readCoverWithAi ? (
               <div className="scanner-ai">
                 <p>{t('scanner.aiConsent')}</p>
