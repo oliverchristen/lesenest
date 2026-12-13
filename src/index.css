@@ -361,6 +361,15 @@ html:has(.room:not(.room-immersive, :fullscreen)) .app > main,
 html:has(.room:not(.room-immersive, :fullscreen)) .library { flex: 1 0 auto; display: flex; flex-direction: column; }
 html:has(.room:not(.room-immersive, :fullscreen)) .room { flex: 1 0 auto; display: flex; flex-direction: column; }
 html:has(.room:not(.room-immersive, :fullscreen)) .room-canvas { flex: 1 0 auto; height: 260px; }
+/* Under the room the hint, the storage note and the footer links sit close together, and the page keeps only the room
+   the floating tab bar needs (about 72 px), so tablets like the iPad give that height to the room instead. */
+html:has(.room:not(.room-immersive, :fullscreen)) .app { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+html:has(.room:not(.room-immersive, :fullscreen)) .room { margin-bottom: 0; }
+html:has(.room:not(.room-immersive, :fullscreen)) .room-hint { margin-top: 6px; font-size: 14px; }
+html:has(.room:not(.room-immersive, :fullscreen)) .storage-note { margin-top: 4px; font-size: 14px; }
+html:has(.room:not(.room-immersive, :fullscreen)) .site-footer { padding: 2px 0 0; font-size: 13px; }
+html:has(.room:not(.room-immersive, :fullscreen)) .site-footer a,
+html:has(.room:not(.room-immersive, :fullscreen)) .site-footer .footer-link { padding: 6px 2px; }
 .room-controls { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
 .room-menu-button svg { flex: none; }
 .room-menu {
