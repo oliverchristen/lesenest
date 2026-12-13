@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import type { Account, Backend } from '../backend'
 import type { SyncStatus } from '../library/useLibrary'
 import { accountKey, clearLocal } from '../storage/localStore'
+import { forgetPushDevice } from '../series/push'
+import { SeriesAlertSettings } from './SeriesAlertSettings'
 
 interface Props {
   backend: Backend
@@ -56,6 +58,7 @@ export function AccountMenu({ backend, account, syncStatus, onRetry, aiSuggestio
     if (!account) return
     setDeletion('deleting')
     try {
+      await forgetPushDevice(backend)
       await backend.deleteAccount()
       clearLocal(accountKey(account.id))
       setDeletion('idle')
@@ -100,7 +103,9 @@ export function AccountMenu({ backend, account, syncStatus, onRetry, aiSuggestio
                   ? <button type="button" disabled={aiSwitch === 'saving'} onClick={() => void switchAiOff()}>{t('forYou.settings.switchOff')}</button>
                   : <button type="button" onClick={() => { setOpen(false); onAiSuggestionsOn() }}>{t('forYou.settings.switchOn')}</button>}
               </div>
-              <button type="button" onClick={() => { void backend.signOut(); setOpen(false) }}>{t('account.signOut')}</button>
+              <SeriesAlertSettings backend={backend} account={account} />
+              {/* Push messages belong to the account: a signed-out device no longer gets them. */}
+              <button type="button" onClick={() => { void forgetPushDevice(backend).finally(() => backend.signOut()); setOpen(false) }}>{t('account.signOut')}</button>
               {deletion === 'idle' ? (
                 <button type="button" className="link-danger" onClick={() => setDeletion('confirm')}>{t('account.delete')}</button>
               ) : (

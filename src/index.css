@@ -542,6 +542,18 @@ button.danger { background: #b3261e; border-color: #8c1d17; color: #fff; }
 .ai-consent p { margin: 0 0 12px; }
 .ai-consent-adult { display: flex; align-items: flex-start; gap: 10px; font-weight: 700; margin: 16px 0 4px; cursor: pointer; }
 .ai-consent-adult input { width: 22px; height: 22px; flex: none; margin: 0; }
+.account-series { display: flex; flex-direction: column; gap: 6px; border-top: 2px dotted rgb(58 42 63 / .2); padding-top: 10px; }
+.account-series p { margin: 0; }
+.account-panel .account-switch { flex-direction: row; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
+.account-panel .account-switch input { flex: none; width: 22px; height: 22px; min-height: 0; padding: 0; accent-color: var(--plum); }
 .account-ai { display: flex; flex-direction: column; gap: 6px; border-top: 2px dotted rgb(58 42 63 / .2); padding-top: 10px; }
 .youth-filter-note { margin: 0 0 10px; font-size: 15px; }
 .youth-filter-note .link { padding: 0 2px; min-height: 0; font-size: inherit; }
+
+/* New volumes of the reader's series, above the library. */
+.series-news { margin: 0 0 14px; }
+.series-news h2 { margin: 0 0 8px; font-size: 20px; }
+.series-news-item { position: relative; flex: none; scroll-snap-align: start; }
+.series-new-badge { position: absolute; top: 6px; left: 6px; background: var(--pumpkin); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 700; }
+.series-dismiss { position: absolute; top: 2px; right: 2px; width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 999px; line-height: 1; font-size: 18px; }
+.tab-dot { display: inline-block; flex: none; width: 9px; height: 9px; margin-left: 6px; border-radius: 999px; background: var(--pumpkin); vertical-align: middle; }

@@ -26,3 +26,13 @@ describe('serviceWorkerSource', () => {
     expect(source).toContain('if (url.origin !== self.location.origin) return')
   })
 })
+
+describe('push messages', () => {
+  it('shows them and opens the library when tapped', () => {
+    const source = serviceWorkerSource(['index.html'])
+    expect(source).toContain("addEventListener('push'")
+    expect(source).toContain("addEventListener('notificationclick'")
+    // The generated file must be valid JavaScript.
+    expect(() => new Function(source)).not.toThrow()
+  })
+})

@@ -1,7 +1,7 @@
 import { FunctionsHttpError, createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
 import type { Book, LibraryBook, ReadingStatus, Shelf } from '../types'
 import type { LibraryChanges, LibraryState, RemoteLibrary } from '../storage/types'
-import { CoverError, SuggestionError, type Account, type AiSuggestion, type AiSuggestionChoice, type Backend, type CoverResult } from './types'
+import { CoverError, SuggestionError, type Account, type AiSuggestion, type AiSuggestionChoice, type Backend, type CoverResult, type SeriesNews } from './types'
 
 // The only file that knows about Supabase. Table layout: supabase/migrations/.
 
@@ -67,7 +67,21 @@ const toAccount = (user: User | null | undefined): Account | null => {
   const account: Account = { id: user.id, email: user.email }
   const ai = toAiChoice(user.user_metadata?.ai_suggestions as AiSuggestionMetadata | undefined)
   if (ai) account.aiSuggestions = ai
+  const seriesOff = (user.user_metadata?.series_alerts as { in_app_off_at?: string | null } | undefined)?.in_app_off_at
+  if (seriesOff) account.seriesHintsOffAt = seriesOff
   return account
+}
+
+interface SeriesNewsRow {
+  id: string
+  series_name: string
+  book: Book
+  found_at: string
+  seen_at: string | null
+}
+
+export function fromSeriesNewsRow(row: SeriesNewsRow): SeriesNews {
+  return { id: row.id, seriesName: row.series_name, book: { ...row.book, id: row.id }, foundAt: row.found_at, seen: row.seen_at !== null }
 }
 
 function check<T>({ data, error }: { data: T; error: { message: string } | null }): T {
@@ -156,6 +170,30 @@ export function createSupabaseBackend(url: string, key: string): Backend {
         throw new SuggestionError(status === 401 ? 'signin' : status === 403 ? 'consent' : status === 429 ? 'limit' : 'unavailable')
       }
       return data?.suggestions ?? []
+    },
+    async seriesNews() {
+      const { data, error } = await client.from('series_news').select('id, series_name, book, found_at, seen_at')
+        .is('dismissed_at', null).order('found_at', { ascending: false }).limit(50)
+      if (error) throw new Error(error.message)
+      return (data as SeriesNewsRow[]).map(fromSeriesNewsRow)
+    },
+    async markSeriesNews(ids, as) {
+      if (!ids.length) return
+      const at = new Date().toISOString()
+      const { error } = await client.from('series_news').update(as === 'seen' ? { seen_at: at } : { dismissed_at: at, seen_at: at }).in('id', ids)
+      if (error) throw new Error(error.message)
+    },
+    async setSeriesHints(on) {
+      const { error } = await client.auth.updateUser({ data: { series_alerts: { in_app_off_at: on ? null : new Date().toISOString() } } })
+      if (error) throw new Error(error.message)
+    },
+    async addPushDevice(device) {
+      const { error } = await client.from('push_subscriptions').upsert(device)
+      if (error) throw new Error(error.message)
+    },
+    async removePushDevice(endpoint) {
+      const { error } = await client.from('push_subscriptions').delete().eq('endpoint', endpoint)
+      if (error) throw new Error(error.message)
     },
   }
 }

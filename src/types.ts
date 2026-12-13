@@ -23,6 +23,8 @@ export interface Book {
   readLink?: string
   /** Catalogue the book was found in; missing means Open Library. */
   source?: 'openlibrary' | 'dnb' | 'gutenberg'
+  /** Series the book belongs to, as recorded by the catalogue. */
+  series?: { name: string; volume?: number }
 }
 
 export interface LibraryBook extends Book {

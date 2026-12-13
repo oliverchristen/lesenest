@@ -84,6 +84,8 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_PUBLISHABLE_KEY }}
+          # Push messages about new volumes of a series; without it the app offers no push (see docs/hosting.md).
+          VITE_VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
       - if: steps.settings.outputs.ready == 'true'
         name: Deploy to Cloudflare Pages
         run: |
@@ -93,7 +95,8 @@ jobs:
           npx --yes wrangler@4 pages deploy dist --project-name="$PAGES_PROJECT" --branch=main --commit-hash="$GITHUB_SHA"
 
   functions:
-    # Applies the database migrations and deploys the Supabase Edge Functions (AI cover reading and suggestions).
+    # Applies the database migrations and deploys the Supabase Edge Functions (AI cover reading and suggestions,
+    # weekly check for new volumes of a series).
     # Skipped until SUPABASE_ACCESS_TOKEN is set; migrations also need SUPABASE_DB_PASSWORD (see docs/hosting.md).
     needs: check
     # A manual run (Actions → CI → Run workflow) also runs it from another branch, to try a change before merging.
@@ -105,6 +108,9 @@ jobs:
       SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SERIES_CHECK_TOKEN: ${{ secrets.SERIES_CHECK_TOKEN }}
+      VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
+      VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
     steps:
       - name: Skip when main has moved on
         id: newest
@@ -163,15 +169,23 @@ jobs:
           echo "::add-mask::$password"
           # Port 5432 is the session mode of the pooler, which migrations need (6543 is transaction mode).
           npx --yes supabase@2 db push --yes --db-url "postgresql://$user:$password@$host:5432/$name"
-      - if: steps.settings.outputs.ready == 'true' && env.ANTHROPIC_API_KEY != ''
-        name: Copy the Anthropic API key into the function secrets
-        # Kept in GitHub with the other secrets; the function reads it from Supabase at run time.
-        # Passed through a temporary env file so the key never appears on a command line.
+      - if: steps.settings.outputs.ready == 'true'
+        name: Copy the function secrets
+        # Kept in GitHub with the other secrets; the functions read them from Supabase at run time.
+        # Passed through a temporary env file so no secret appears on a command line. Unset ones are left out.
         run: |
           umask 077
-          printf 'ANTHROPIC_API_KEY=%s\n' "$ANTHROPIC_API_KEY" > "$RUNNER_TEMP/functions.env"
-          npx --yes supabase@2 secrets set --env-file "$RUNNER_TEMP/functions.env" --project-ref "${{ steps.settings.outputs.ref }}"
+          : > "$RUNNER_TEMP/functions.env"
+          for name in ANTHROPIC_API_KEY SERIES_CHECK_TOKEN VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY; do
+            if [ -n "${!name}" ]; then printf '%s=%s\n' "$name" "${!name}" >> "$RUNNER_TEMP/functions.env"; fi
+          done
+          if [ -s "$RUNNER_TEMP/functions.env" ]; then
+            npx --yes supabase@2 secrets set --env-file "$RUNNER_TEMP/functions.env" --project-ref "${{ steps.settings.outputs.ref }}"
+          fi
           rm -f "$RUNNER_TEMP/functions.env"
       - if: steps.settings.outputs.ready == 'true'
         name: Deploy Edge Functions
-        run: npx --yes supabase@2 functions deploy read-cover suggest-books --project-ref "${{ steps.settings.outputs.ref }}" --use-api
+        # check-series is called by the weekly workflow with its own token, not with a user's session.
+        run: |
+          npx --yes supabase@2 functions deploy read-cover suggest-books --project-ref "${{ steps.settings.outputs.ref }}" --use-api
+          npx --yes supabase@2 functions deploy check-series --no-verify-jwt --project-ref "${{ steps.settings.outputs.ref }}" --use-api

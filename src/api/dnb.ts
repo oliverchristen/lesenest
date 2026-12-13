@@ -1,5 +1,6 @@
 import type { Book } from '../types'
 import type { SearchParams } from './openLibrary'
+import { isReadingSeries, parseVolume, type Series } from '../../supabase/functions/_shared/series'
 
 const BASE = 'https://services.dnb.de/sru/dnb'
 
@@ -27,6 +28,7 @@ interface Edition {
   year?: number
   pages?: number
   subjects: string[]
+  series?: Series
 }
 
 function clean(text: string): string {
@@ -48,6 +50,19 @@ function fields(record: Element, tag: string, code: string): string[] {
     }
   }
   return out
+}
+
+/** The reading series a record names (MARC 830, 490 or 800), leaving out publisher series. */
+function seriesOf(record: Element): Series | undefined {
+  const statements: Series[] = []
+  for (const field of Array.from(record.getElementsByTagNameNS('*', 'datafield'))) {
+    const tag = field.getAttribute('tag')
+    if (tag !== '830' && tag !== '490' && tag !== '800') continue
+    const sub = (code: string) => Array.from(field.getElementsByTagNameNS('*', 'subfield')).find((s) => s.getAttribute('code') === code)?.textContent ?? undefined
+    const name = sub(tag === '800' ? 't' : 'a')
+    if (name) statements.push({ name: clean(name), volume: parseVolume(sub('v')) })
+  }
+  return statements.find(isReadingSeries)
 }
 
 function controlNumber(record: Element): string | undefined {
@@ -78,6 +93,7 @@ function toEdition(record: Element): Edition | null {
     year: year ? Number(year) : undefined,
     pages: pages ? Number(pages) : undefined,
     subjects: [...genres, ...fields(record, '650', 'a')].map(clean),
+    series: seriesOf(record),
   }
 }
 
@@ -130,6 +146,7 @@ export async function searchDnb(params: SearchParams, signal?: AbortSignal): Pro
   return [...groups.values()].map((editions) => {
     // Show the newest edition that has an ISBN, so cover and shop links work.
     const best = [...editions].sort((a, b) => Number(Boolean(b.isbn)) - Number(Boolean(a.isbn)) || (b.year ?? 0) - (a.year ?? 0))[0]
+    const series = best.series ?? editions.find((e) => e.series)?.series
     const languages = [...new Set(editions.map((e) => e.language).filter((l): l is string => Boolean(l)))]
     return {
       editions: editions.length,
@@ -146,6 +163,7 @@ export async function searchDnb(params: SearchParams, signal?: AbortSignal): Pro
         freeToRead: false,
         coverImage: best.isbn ? `https://covers.openlibrary.org/b/isbn/${best.isbn}-M.jpg` : undefined,
         source: 'dnb',
+        ...(series ? { series } : {}),
       },
     }
   })

@@ -55,6 +55,16 @@ row per day and library in localStorage. With AI suggestions switched on, the Ed
 returns titles with reasons, which are looked up in Open Library for covers. Books with adult subjects are
 never suggested and are hidden from search results unless the reader shows them (`src/search/youthFilter.ts`).
 
+## New volumes of a series
+
+`supabase/functions/_shared/series.ts` is pure, shared by the app and the Edge Function, and unit-tested
+(`src/series/series.test.ts`): it reads series from DNB records (MARC 830/490/800, leaving out publisher series
+such as «Piper 4511»), from statements like «Kluftinger-Krimi ; 5» and from titles, groups a library into the
+series it holds two or more books of, and picks the new volumes from catalogue records. Search results carry
+the series in `Book.series`. The weekly function `check-series` stores what it finds in `series_news`;
+`src/series/useSeriesNews.ts` loads it, and `SeriesNewsPanel` shows it above the library. Push messages are
+shown by the service worker (`src/pwa/serviceWorker.ts`); `src/series/push.ts` subscribes the device.
+
 ## Planned
 
 - Cover recognition as a server-side function, so the AI key stays off the client.
