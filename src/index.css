@@ -379,6 +379,8 @@ html:has(.room-immersive) { overflow: hidden; }
   .open-book { height: auto; max-height: calc(100% - 16px); display: flex; flex-direction: column; }
   .open-book-spread { grid-template-columns: 1fr; height: auto; min-height: 0; overflow: auto; overscroll-behavior: contain; border-radius: 8px; }
   .open-book .page { overflow: visible; padding: 22px 18px 20px; }
+  /* Grip: the book can be swiped down to close, like the sheets. */
+  .open-book .page-left::before { content: ''; position: absolute; top: 8px; left: 50%; translate: -50% 0; width: 44px; height: 5px; border-radius: 3px; background: rgb(58 42 63 / .25); }
   .open-book .page-left .detail-top { padding-right: 40px; }
   .open-book .detail-top .cover { width: 96px; }
   .open-book h2 { font-size: 24px; }

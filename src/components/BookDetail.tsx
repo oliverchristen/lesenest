@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { fetchDescription, readUrl, shopUrls, type Description } from '../api/openLibrary'
 import { shelfLabel } from '../library/labels'
@@ -6,6 +6,8 @@ import { bookLanguageLabel } from '../library/languages'
 import type { Library } from '../library/useLibrary'
 import type { Book, ReadingStatus } from '../types'
 import { Cover } from './Cover'
+import { useCloseOnBack, useSwipeDown } from '../ui/useDismiss'
+import { useMediaQuery } from '../ui/useMediaQuery'
 
 const STATUSES: ReadingStatus[] = ['read', 'reading', 'wantToRead']
 /** Longer descriptions start folded in the dialog, so the actions stay in view. */
@@ -37,6 +39,12 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
   const entry = library.books.find((b) => b.id === book.id)
   const shops = shopUrls(book)
   const read = readUrl(book)
+  const sheet = useRef<HTMLElement>(null)
+  const spread = useRef<HTMLDivElement>(null)
+  // Where the details come up as a sheet or a single page from the bottom (see index.css).
+  const narrow = useMediaQuery(variant === 'book' ? '(max-width: 760px)' : '(max-width: 600px)')
+  useCloseOnBack(onClose)
+  useSwipeDown(sheet, variant === 'book' ? spread : null, narrow, onClose)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -152,9 +160,9 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
   if (variant === 'book') {
     return (
       <div className="open-book-overlay" onClick={onClose}>
-        <article className="open-book" role="dialog" aria-modal="true" aria-label={book.title} onClick={(e) => e.stopPropagation()}>
+        <article ref={sheet} className="open-book" role="dialog" aria-modal="true" aria-label={book.title} onClick={(e) => e.stopPropagation()}>
           {close}
-          <div className="open-book-spread">
+          <div ref={spread} className="open-book-spread">
             <div className="page page-left">
               {header}
               {primary}
@@ -173,7 +181,7 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
 
   return (
     <div className="overlay" onClick={onClose}>
-      <article className={`detail ${entry ? 'detail-owned' : ''}`} role="dialog" aria-modal="true" aria-label={book.title} onClick={(e) => e.stopPropagation()}>
+      <article ref={sheet} className={`detail ${entry ? 'detail-owned' : ''}`} role="dialog" aria-modal="true" aria-label={book.title} onClick={(e) => e.stopPropagation()}>
         {close}
         {header}
         {controls}
