@@ -122,6 +122,8 @@ export class LibraryScene {
   private suggestionData: SceneSuggestion | null = null
   /** Pieces of decoration earned so far; each grows into the room when it arrives. */
   private decorLevel: number | null = null
+  /** False until the rewards were first shown: those earned before the visit are simply there. */
+  private rewardsShown = false
   /** Seconds since the cat was last petted, or null. */
   private petted: number | null = null
   private presented: { id: string; t: number; from: THREE.Vector3; fromQuat: THREE.Quaternion; arrived: boolean } | null = null
@@ -281,6 +283,38 @@ export class LibraryScene {
     drawBadgeBoard(this.room.badgeBoard, title, badges)
     this.room.badgeBoard.mesh.userData.label = labels.board
     this.room.catHit.userData.label = labels.cat
+  }
+
+  /** Shows the room's reward for each earned badge; one earned while the room is open grows into place. */
+  setBadgeRewards(earned: string[]): void {
+    for (const [id, group] of this.room.badgeRewards) {
+      const has = earned.includes(id)
+      if (has && !group.visible) {
+        group.visible = true
+        group.scale.setScalar(this.rewardsShown && !reducedMotion ? 0.01 : 1)
+      } else if (!has) {
+        group.visible = false
+      }
+    }
+    this.rewardsShown = true
+  }
+
+  /** Walks up to the reward of a badge and looks at it. */
+  lookAtReward(id: string): void {
+    const group = this.room.badgeRewards.get(id)
+    if (!group) return
+    const scale = group.scale.x
+    group.scale.setScalar(1)
+    const at = new THREE.Box3().setFromObject(group).getCenter(new THREE.Vector3())
+    group.scale.setScalar(scale)
+    // Things by a side wall are seen from across the room, things by the door from in front of it.
+    const side = Math.abs(at.x) > 1.5
+    const back = at.z > ENTRANCE_DEPTH - 1.5
+    const pos = this.clampPosition(side
+      ? new THREE.Vector3(at.x - Math.sign(at.x) * 1.8, EYE, at.z)
+      : new THREE.Vector3(at.x * 0.35, EYE, back ? at.z - 1.8 : Math.min(at.z + 1.4, ENTRANCE_DEPTH - 0.6)))
+    this.leaveLoop()
+    this.goal = { pos, yaw: Math.atan2(-(at.x - pos.x), -(at.z - pos.z)), pitch: Math.atan2(at.y - EYE, Math.hypot(at.x - pos.x, at.z - pos.z)) }
   }
 
   /** Turns round to the board of badges on the back wall. */
@@ -943,6 +977,20 @@ export class LibraryScene {
       if (group.visible && group.scale.x < 1) group.scale.setScalar(Math.min(1, group.scale.x + dt * 1.2 * (1.2 - group.scale.x)))
     }
     if (this.room.decor[2].visible && !reducedMotion) this.room.pendulum.rotation.z = Math.sin(time * Math.PI) * 0.12
+    for (const group of this.room.badgeRewards.values()) {
+      if (group.visible && group.scale.x < 1) group.scale.setScalar(Math.min(1, group.scale.x + dt * 1.2 * (1.2 - group.scale.x)))
+    }
+    const potion = this.room.badgeRewards.get('tongueTwister')
+    if (potion?.visible && !reducedMotion) {
+      for (const bubble of potion.children) {
+        const i = bubble.userData.bubble as number | undefined
+        if (i === undefined) continue
+        const t = (time * 0.6 + i / 3) % 1
+        bubble.position.y = 0.21 + t * 0.14
+        bubble.position.x = Math.sin(time * 3 + i) * 0.01
+        bubble.scale.setScalar(1 - t * 0.7)
+      }
+    }
     if (this.room.decor[5].visible && !reducedMotion) {
       for (const flame of this.room.crystals) flame.scale.set(1, 1.8 + Math.sin(time * 7 + (flame.userData.twinkle as number)) * 0.25, 1)
     }

@@ -749,3 +749,6 @@ html:has(.room-immersive .room-menu, .open-book-overlay, .room-guide) .series-ne
 /* A toast over the page, so the row below does not jump when it comes and goes. */
 .for-you-undo { display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 32px); font-weight: 400; font-size: 15px; }
 .for-you-undo .link { padding: 0 2px; min-height: 0; font-size: inherit; font-weight: 700; color: #fff; white-space: nowrap; }
+.badge-text > .badge-reward { color: var(--plum); font-weight: 600; }
+.badge-reward .link { font-weight: 700; }
+.guide-celebrate .badge-reward { color: var(--plum); font-weight: 600; margin-top: -4px; }
