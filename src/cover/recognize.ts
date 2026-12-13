@@ -32,8 +32,42 @@ export function jpegBase64(photo: HTMLCanvasElement): string {
   return draw(photo, photo.width * scale, photo.height * scale).toDataURL('image/jpeg', 0.85).split(',')[1] ?? ''
 }
 
-export function frameOf(video: HTMLVideoElement): HTMLCanvasElement {
-  return prepare(video, video.videoWidth, video.videoHeight)
+/** A part of the video picture, in the video's own pixels. */
+export interface Region {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** The current camera picture, cut to the region when one is given (the cover frame the reader aimed with). */
+export function frameOf(video: HTMLVideoElement, region?: Region): HTMLCanvasElement {
+  if (!region) return prepare(video, video.videoWidth, video.videoHeight)
+  const cut = document.createElement('canvas')
+  cut.width = Math.round(region.width)
+  cut.height = Math.round(region.height)
+  cut.getContext('2d')!.drawImage(video, region.x, region.y, region.width, region.height, 0, 0, cut.width, cut.height)
+  return prepare(cut, cut.width, cut.height)
+}
+
+/**
+ * Where an element drawn over the video lies in the video's own pixels. The video fills its box with
+ * object-fit: cover, so it is scaled up and its edges are cut off; a margin keeps a cover that sticks out a little.
+ */
+export function regionUnder(video: HTMLVideoElement, frame: DOMRect, margin = 0.08): Region | undefined {
+  const box = video.getBoundingClientRect()
+  const { videoWidth: vw, videoHeight: vh } = video
+  if (!vw || !vh || !box.width || !box.height) return undefined
+  const scale = Math.max(box.width / vw, box.height / vh)
+  const offsetX = (box.width - vw * scale) / 2
+  const offsetY = (box.height - vh * scale) / 2
+  const padX = frame.width * margin
+  const padY = frame.height * margin
+  const x0 = Math.max(0, (frame.left - box.left - padX - offsetX) / scale)
+  const y0 = Math.max(0, (frame.top - box.top - padY - offsetY) / scale)
+  const x1 = Math.min(vw, (frame.right - box.left + padX - offsetX) / scale)
+  const y1 = Math.min(vh, (frame.bottom - box.top + padY - offsetY) / scale)
+  return x1 > x0 && y1 > y0 ? { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } : undefined
 }
 
 export async function imageOf(file: Blob): Promise<HTMLCanvasElement> {
