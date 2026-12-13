@@ -125,6 +125,8 @@
     "hint": "Trair per guardar enturn · Tutgar il palantschieu per ir là · Rodella u W A S D per ir · Tutgar in cudesch u ina tavla",
     "hintTouch": "Stritgar per guardar enturn · Tutgar il palantschieu per ir là · Derasar u stringher cun dus dets per ir · Tutgar in cudesch u ina tavla",
     "unavailable": "Tes navigatur na po betg mussar la stanza 3D, perquai vesas ti la glista.",
+    "tooSlow": "La stanza 3D era memia plauna sin quest apparat, perquai vesas ti la glista. Cun «Stanza 3D» turnas ti cura che ti vuls.",
+    "tooSlowLost": "A quest apparat mancava la memoria per la stanza 3D, perquai vesas ti la glista. Cun «Stanza 3D» empruvas ti anc ina giada.",
     "theme": "Stil",
     "fullscreen": "Maletg entir",
     "exitFullscreen": "Finir il maletg entir",

@@ -125,6 +125,8 @@
     "hint": "Drag to look around · Tap the floor to walk there · Mouse wheel or W A S D to move · Tap a book or sign",
     "hintTouch": "Swipe to look around · Tap the floor to walk there · Pinch with two fingers to move · Tap a book or sign",
     "unavailable": "Your browser can't show the 3D room, so you see the list.",
+    "tooSlow": "The 3D room was too slow on this device, so you see the list. Tap «3D room» to go back anytime.",
+    "tooSlowLost": "This device ran out of memory for the 3D room, so you see the list. Tap «3D room» to try again.",
     "theme": "Style",
     "fullscreen": "Full screen",
     "exitFullscreen": "Exit full screen",

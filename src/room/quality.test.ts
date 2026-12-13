@@ -35,10 +35,22 @@ describe('FrameWatch', () => {
   it('also notices a room that draws only two frames a second', () => {
     expect(feed(new FrameWatch(), 0.5, 12)).toBe(true)
   })
-  it('ignores long gaps such as a hidden tab', () => {
+  it('notices a room that hangs for seconds at a time', () => {
+    const watch = new FrameWatch()
+    feed(watch, 1 / 60, 180)
+    expect(watch.add(2)).toBe(false)
+    expect(watch.add(3)).toBe(true)
+  })
+  it('lets a single hitch pass, such as shaders compiling', () => {
+    const watch = new FrameWatch()
+    feed(watch, 1 / 60, 180)
+    watch.add(1.5)
+    expect(feed(watch, 1 / 60, 600)).toBe(false)
+  })
+  it('ignores very long gaps such as a sleeping device', () => {
     const watch = new FrameWatch()
     feed(watch, 1 / 60, 120)
-    expect(feed(watch, 2, 200)).toBe(false)
+    expect(feed(watch, 60, 5)).toBe(false)
   })
 })
 
@@ -48,5 +60,9 @@ describe('startsFlat', () => {
     expect(startsFlat({ cores: 8, touch: true }, 2)).toBe(true)
     expect(startsFlat({ cores: 8, memory: 8, touch: true }, null)).toBe(false)
     expect(startsFlat({ cores: 2, touch: false }, 2)).toBe(false)
+  })
+  it('starts any device on the flat shelves once the room was too slow even at its lowest level', () => {
+    expect(startsFlat({ cores: 16, touch: false }, 3)).toBe(true)
+    expect(startsFlat({ cores: 8, memory: 8, touch: true }, 3)).toBe(true)
   })
 })
