@@ -61,6 +61,17 @@ interface AiCache {
   day: string
   uiLanguage: string
   items: { book: Book; reason: string }[]
+  /** The last round failed: no new round today after 'limit', none for an hour after 'error'. */
+  failed?: 'limit' | 'error'
+  failedAt?: number
+}
+
+const RETRY_AFTER_ERROR_MS = 60 * 60 * 1000
+
+/** Whether the kept AI round still stands, so no new (paid) round is asked for. */
+export function aiCacheFresh(cached: AiCache | null, day: string, uiLanguage: string, now = Date.now()): boolean {
+  if (!cached || cached.day !== day || cached.uiLanguage !== uiLanguage) return false
+  return cached.failed !== 'error' || now - (cached.failedAt ?? 0) < RETRY_AFTER_ERROR_MS
 }
 
 /** Forgets the AI suggestions kept on this device, for when the reader switches them off. */
@@ -114,11 +125,12 @@ export function useSuggestions(books: LibraryBook[], uiLanguage: string, ai: AiS
   const cachedAi = useMemo(() => {
     if (!aiKeyNow || !accountId) return { cached: null, fresh: false }
     const cached = read<AiCache>(aiKey(accountId))
-    return { cached, fresh: Boolean(cached && cached.day === day && cached.uiLanguage === uiLanguage) }
+    return { cached, fresh: aiCacheFresh(cached, day, uiLanguage) }
   }, [aiKeyNow, accountId, day, uiLanguage])
 
   useEffect(() => {
-    if (!aiKeyNow || !accountId || !suggest || cachedAi.fresh) return
+    // Once per key: a failed round is not repeated when the page re-renders or the library reloads.
+    if (!aiKeyNow || !accountId || !suggest || cachedAi.fresh || aiDone?.key === aiKeyNow) return
     const controller = new AbortController()
     const newest = [...snapshot].sort((a, b) => b.addedAt.localeCompare(a.addedAt)).slice(0, AI_BOOKS)
     const language = tasteProfile(snapshot, uiLanguage).language
@@ -142,8 +154,9 @@ export function useSuggestions(books: LibraryBook[], uiLanguage: string, ai: AiS
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return
-        const reason = (error as { reason?: string }).reason
-        setAiDone({ key: aiKeyNow, items: [], status: reason === 'limit' ? 'limit' : 'error' })
+        const failed = (error as { reason?: string }).reason === 'limit' ? 'limit' : 'error'
+        write(aiKey(accountId), { day, uiLanguage, items: cachedAi.cached?.items ?? [], failed, failedAt: Date.now() } satisfies AiCache)
+        setAiDone({ key: aiKeyNow, items: [], status: failed })
       })
     return () => controller.abort()
     // A new round only on a new day or language, not for every added book: each round costs money.
@@ -160,7 +173,7 @@ export function useSuggestions(books: LibraryBook[], uiLanguage: string, ai: AiS
       aiStatus = aiDone.status
       aiItems = aiDone.items.length ? aiDone.items : cachedAi.cached?.items ?? []
     } else if (cachedAi.fresh) {
-      aiStatus = 'ready'
+      aiStatus = cachedAi.cached?.failed ?? 'ready'
       aiItems = cachedAi.cached?.items ?? []
     } else {
       aiStatus = 'loading'

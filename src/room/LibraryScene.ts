@@ -90,7 +90,7 @@ export class LibraryScene {
   /** Distance between two fingers while walking with them, otherwise null. */
   private pinch: number | null = null
   private drag: { x: number; y: number; moved: boolean; id: number } | null = null
-  private clock = new THREE.Clock()
+  private timer = new THREE.Timer()
   private quality: Quality
   private frameWatch = new FrameWatch()
   private frame = 0
@@ -144,6 +144,8 @@ export class LibraryScene {
     this.resizeObserver.observe(container)
     this.resize()
     this.bindInput()
+    // A hidden tab pauses the timer, so the first frame back is not one long step.
+    this.timer.connect(document)
     this.loop()
   }
 
@@ -297,6 +299,7 @@ export class LibraryScene {
 
   dispose(): void {
     cancelAnimationFrame(this.frame)
+    this.timer.dispose()
     this.resizeObserver.disconnect()
     this.unbindInput()
     this.shelves?.dispose()
@@ -606,7 +609,8 @@ export class LibraryScene {
     const settings = QUALITY[this.quality]
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, settings.maxPixelRatio))
     this.renderer.shadowMap.enabled = settings.shadows
-    this.renderer.shadowMap.type = settings.softShadows ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap
+    // three.js dropped PCFSoftShadowMap; PCFShadowMap filters the edges softly on its own.
+    this.renderer.shadowMap.type = THREE.PCFShadowMap
   }
 
   /** Shadow map sizes; materials are rebuilt because shadows on or off changes their shaders. */
@@ -645,12 +649,13 @@ export class LibraryScene {
 
   // ---------- animation ----------
 
-  private loop = () => {
+  private loop = (timestamp?: number) => {
     this.frame = requestAnimationFrame(this.loop)
-    const elapsed = this.clock.getDelta()
+    this.timer.update(timestamp)
+    const elapsed = this.timer.getDelta()
     if (this.quality < 2 && this.frameWatch.add(elapsed)) this.stepDown()
     const dt = Math.min(elapsed, 0.05)
-    this.step(dt, this.clock.elapsedTime)
+    this.step(dt, this.timer.getElapsed())
     if (this.theme.outline) this.outline.render(this.scene, this.camera)
     else this.renderer.render(this.scene, this.camera)
   }

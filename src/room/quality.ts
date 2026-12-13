@@ -10,14 +10,12 @@ export interface QualitySettings {
   shadows: boolean
   /** Size of each shadow map, when there are shadows. */
   shadowMapSize: number
-  /** Soft shadows cost several samples per pixel. */
-  softShadows: boolean
 }
 
 export const QUALITY: Record<Quality, QualitySettings> = {
-  0: { maxPixelRatio: 1.75, shadows: true, shadowMapSize: 1024, softShadows: true },
-  1: { maxPixelRatio: 1.25, shadows: true, shadowMapSize: 512, softShadows: false },
-  2: { maxPixelRatio: 1, shadows: false, shadowMapSize: 512, softShadows: false },
+  0: { maxPixelRatio: 1.75, shadows: true, shadowMapSize: 1024 },
+  1: { maxPixelRatio: 1.25, shadows: true, shadowMapSize: 512 },
+  2: { maxPixelRatio: 1, shadows: false, shadowMapSize: 512 },
 }
 
 export interface DeviceHints {
