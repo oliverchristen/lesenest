@@ -8,6 +8,8 @@ import type { Book, ReadingStatus } from '../types'
 import { Cover } from './Cover'
 
 const STATUSES: ReadingStatus[] = ['read', 'reading', 'wantToRead']
+/** Longer descriptions start folded in the dialog, so the actions stay in view. */
+const FOLD_AFTER = 360
 
 interface Props {
   book: Book
@@ -20,10 +22,18 @@ interface Props {
   onRead?: (url: string) => void
 }
 
+const External = () => (
+  <svg className="external" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+  </svg>
+)
+
 export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog', onRead }: Props) {
   const { t, i18n } = useTranslation()
   const languageLabel = bookLanguageLabel(book.language, book.languages, i18n.language)
   const [description, setDescription] = useState<Description | null | undefined>(undefined)
+  const [expandedId, setExpandedId] = useState<string | null>(null)
+  const expanded = expandedId === book.id
   const entry = library.books.find((b) => b.id === book.id)
   const shops = shopUrls(book)
   const read = readUrl(book)
@@ -46,61 +56,80 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
     onAdded(shelf ? t('book.addedToShelf', { shelf: shelfLabel(shelf, t) }) : t('book.addedUnsorted'))
   }
 
+  const facts = [book.year, book.pages && t('book.pages', { count: book.pages })].filter(Boolean)
+
   const header = (
     <div className="detail-top">
       <Cover book={book} size="L" />
       <div className="detail-info">
         <h2>{book.title}</h2>
         <p className="authors">{book.authors.join(', ') || t('book.unknownAuthor')}</p>
-        <p className="muted">
-          {[book.year, book.pages && t('book.pages', { count: book.pages }), book.isbn && `ISBN ${book.isbn}`].filter(Boolean).join(' · ')}
-        </p>
+        {facts.length > 0 && <p className="facts">{facts.join(' · ')}</p>}
         <div className="badges">
           {languageLabel && <span className="lang-badge" title={t('book.language')}>{languageLabel}</span>}
-          {book.freeToRead && <span className="badge">{t('book.free')}</span>}
+          {book.freeToRead
+            ? <span className="badge">{t('book.free')}</span>
+            : <span className="badge badge-quiet">{t('book.notFree')}</span>}
+          {entry && <span className="badge badge-owned">✓ {t('book.inLibrary')}</span>}
         </div>
+        {book.isbn && <p className="isbn">ISBN {book.isbn}</p>}
       </div>
     </div>
   )
 
+  const readButton = read && (onRead
+    ? <button type="button" className="read-button" onClick={() => onRead(read)}>{t('book.read')}</button>
+    : <a className="button read-button" href={read} target="_blank" rel="noreferrer">{t('book.read')} <External /></a>)
+
+  const primary = (!entry || readButton) && (
+    <div className="detail-primary">
+      {!entry && <button type="button" className="primary" onClick={add}>{t('book.add')}</button>}
+      {readButton}
+    </div>
+  )
+
+  const foldable = variant === 'dialog' && !!description && description.text.length > FOLD_AFTER
   const descriptionBlock = (
     <div className="description">
-      {description === undefined && <p>{t('book.loadingDescription')}</p>}
-      {description === null && <p>{t('book.noDescription')}</p>}
-      {description && <p>{description.text}</p>}
+      {description === undefined && <p className="muted">{t('book.loadingDescription')}</p>}
+      {description === null && <p className="muted">{t('book.noDescription')}</p>}
+      {description && <p className={foldable && !expanded ? 'folded' : undefined}>{description.text}</p>}
+      {foldable && (
+        <button type="button" className="link more" aria-expanded={expanded} onClick={() => setExpandedId(expanded ? null : book.id)}>
+          {expanded ? t('book.showLess') : t('book.showMore')}
+        </button>
+      )}
       {description?.fromWork && <p className="muted small">{t('book.descriptionFromWork')}</p>}
     </div>
   )
 
-  const actions = (
-    <div className="actions">
-      {read && onRead ? (
-        <button type="button" className="primary" onClick={() => onRead(read)}>{t('book.read')}</button>
-      ) : read ? (
-        <a className="button primary" href={read} target="_blank" rel="noreferrer">{t('book.read')}</a>
-      ) : (
-        <span className="button disabled">{t('book.notFree')}</span>
-      )}
-      <a className="button" href={shops.galaxus} target="_blank" rel="noreferrer">{t('book.buy')} Galaxus</a>
-      <a className="button" href={shops.orellFuessli} target="_blank" rel="noreferrer">{t('book.buy')} Orell Füssli</a>
+  const shopsBlock = (
+    <div className="shops">
+      <p className="shops-label">{t('book.buy')}</p>
+      <div className="shop-links">
+        <a className="button" href={shops.galaxus} target="_blank" rel="noreferrer">Galaxus <External /></a>
+        <a className="button" href={shops.orellFuessli} target="_blank" rel="noreferrer">Orell Füssli <External /></a>
+      </div>
     </div>
   )
 
-  const controls = entry ? (
+  const controls = entry && (
     <div className="library-controls">
       <fieldset className="status-toggle">
         <legend>{t('status.label')}</legend>
-        {STATUSES.map((s) => (
-          <button
-            key={s}
-            type="button"
-            className={`chip status-${s} ${entry.status === s ? 'active' : ''}`}
-            aria-pressed={entry.status === s}
-            onClick={() => library.setStatus(book.id, entry.status === s ? 'none' : s)}
-          >
-            {t(`status.${s}`)}
-          </button>
-        ))}
+        <div className="segments">
+          {STATUSES.map((s) => (
+            <button
+              key={s}
+              type="button"
+              className={`chip status-${s} ${entry.status === s ? 'active' : ''}`}
+              aria-pressed={entry.status === s}
+              onClick={() => library.setStatus(book.id, entry.status === s ? 'none' : s)}
+            >
+              {t(`status.${s}`)}
+            </button>
+          ))}
+        </div>
       </fieldset>
       <label className="shelf-select">
         <span>{t('book.shelf')}</span>
@@ -109,26 +138,33 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
           <option value="">{t('library.unsorted')}</option>
         </select>
       </label>
-      <button type="button" className="link danger" onClick={() => { library.removeBook(book.id); onClose() }}>
-        {t('book.remove')}
-      </button>
     </div>
-  ) : (
-    <button type="button" className="primary wide" onClick={add}>{t('book.add')}</button>
   )
+
+  const remove = entry && (
+    <button type="button" className="link link-danger detail-remove" onClick={() => { library.removeBook(book.id); onClose() }}>
+      {t('book.remove')}
+    </button>
+  )
+
+  const close = <button type="button" className="close" onClick={onClose} aria-label={t('book.close')}>×</button>
 
   if (variant === 'book') {
     return (
       <div className="open-book-overlay" onClick={onClose}>
         <article className="open-book" role="dialog" aria-modal="true" aria-label={book.title} onClick={(e) => e.stopPropagation()}>
-          <div className="page page-left">
-            {header}
-            {actions}
-          </div>
-          <div className="page page-right">
-            <button type="button" className="close" onClick={onClose} aria-label={t('book.close')}>×</button>
-            {descriptionBlock}
-            {controls}
+          {close}
+          <div className="open-book-spread">
+            <div className="page page-left">
+              {header}
+              {primary}
+              {controls}
+              {shopsBlock}
+            </div>
+            <div className="page page-right">
+              {descriptionBlock}
+              {remove}
+            </div>
           </div>
         </article>
       </div>
@@ -137,12 +173,14 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
 
   return (
     <div className="overlay" onClick={onClose}>
-      <article className="detail" role="dialog" aria-modal="true" aria-label={book.title} onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="close" onClick={onClose} aria-label={t('book.close')}>×</button>
+      <article className={`detail ${entry ? 'detail-owned' : ''}`} role="dialog" aria-modal="true" aria-label={book.title} onClick={(e) => e.stopPropagation()}>
+        {close}
         {header}
-        {descriptionBlock}
-        {actions}
         {controls}
+        {descriptionBlock}
+        {shopsBlock}
+        {remove}
+        {primary}
       </article>
     </div>
   )

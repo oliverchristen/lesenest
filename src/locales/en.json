@@ -60,6 +60,8 @@
     "buy": "Buy at",
     "read": "Read now",
     "notFree": "Not free to read",
+    "showMore": "Read more",
+    "showLess": "Show less",
     "shelf": "Shelf",
     "remove": "Remove from library",
     "close": "Close",
