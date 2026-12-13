@@ -6,7 +6,7 @@ import { BOARD_THICKNESS, BOARD_Y, CORRIDOR_WIDTH, CRATE, LOOP_PERIOD, LOOP_UNIT
 import { daySky, nightSky } from './outdoor'
 import { ENTRY_DURATION, chooseEntry, entryPose, type EntryKind, type EntryStart } from './entry'
 import { buildExterior, type Exterior } from './exterior'
-import { flakeTexture, inviteCardTexture, plaqueTexture, spineTexture } from './textures'
+import { flakeTexture, ghostSpineTexture, inviteCardTexture, plaqueTexture, spineTexture } from './textures'
 import { ROOM_THEMES, applyMaterials, applyTheme, forgetToon, type RoomTheme, type RoomThemeId } from './themes'
 import { FrameWatch, LOWEST, QUALITY, initialQuality, storeQuality, storedQuality, type Quality } from './quality'
 import { CatNap, FrostedPane, partyHat } from './eggs'
@@ -44,8 +44,6 @@ export interface SceneCallbacks {
   onLeave: () => void
   /** The inviting empty shelf was tapped: the visitor wants to add a book. */
   onInvite: () => void
-  /** The suggested book leaning in the empty shelf was tapped. */
-  onSuggestion: () => void
   /** The cat on the window sill was petted. */
   onPetCat: () => void
   /** The board of badges was tapped. */
@@ -78,6 +76,24 @@ interface BookEntity {
 interface PlaqueEntity { mesh: THREE.Mesh; key: string }
 
 const EYE = 1.6
+/** Thickness of the side panels between shelf units (see furniture.ts). */
+const SIDE_PANEL = 0.035
+/** Where the place card stands in the empty unit, from its middle. */
+const CARD_X = 0.1
+/** The suggested book, and how far it leans from upright against the side panel. */
+const SUGGESTION = { thickness: 0.035, height: 0.3, depth: 0.21, lean: 0.2 }
+
+/**
+ * Centre of a book that stands on its lower outer edge and leans with its top against a wall at x = wall,
+ * tilted by `lean` radians. y is measured from the board.
+ */
+export function leaningPose(wall: number, thickness: number, height: number, lean: number): { x: number; y: number } {
+  const foot = wall - 0.002 - height * Math.sin(lean)
+  return {
+    x: foot - (thickness / 2) * Math.cos(lean) + (height / 2) * Math.sin(lean),
+    y: (thickness / 2) * Math.sin(lean) + (height / 2) * Math.cos(lean),
+  }
+}
 const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function ease(t: number): number {
@@ -139,7 +155,8 @@ export class LibraryScene {
   private invite: { group: THREE.Group; key: string; ghosts: THREE.MeshBasicMaterial[] } | null = null
   private inviteLabel = ''
   private invitePlaque = ''
-  private suggestion: { mesh: THREE.Mesh; key: string } | null = null
+  /** The suggested book, an entity like the shelved ones so it can be taken out and put back the same way. */
+  private suggestion: { entity: BookEntity; id: string; key: string } | null = null
   private suggestionData: SceneSuggestion | null = null
   /** Pieces of decoration earned so far; each grows into the room when it arrives. */
   private decorLevel: number | null = null
@@ -151,7 +168,7 @@ export class LibraryScene {
   private entry: { kind: EntryKind; t: number } | null = null
   /** The chalet from outside, only while the visitor flies in. */
   private exterior: Exterior | null = null
-  private presented: { id: string; t: number; from: THREE.Vector3; fromQuat: THREE.Quaternion; arrived: boolean } | null = null
+  private presented: { id: string; t: number; from: THREE.Vector3; fromQuat: THREE.Quaternion; arrived: boolean; hidden: boolean } | null = null
   // ---------- easter eggs ----------
   private catNap: CatNap
   private frost = new FrostedPane()
@@ -493,25 +510,32 @@ export class LibraryScene {
 
   /** Takes a book out of its shelf and brings it up in front of the camera. */
   presentBook(id: string): void {
-    const entity = this.books.get(id)
+    const entity = this.presentable(id)
     if (!entity) return
     if (this.presented && this.presented.id !== id) this.releaseBook()
     this.goal = null
     this.keys.clear()
     this.setHover(null, 0, 0)
-    this.presented = { id, t: reducedMotion ? 1 : 0, from: entity.mesh.position.clone(), fromQuat: entity.mesh.quaternion.clone(), arrived: false }
+    this.presented = { id, t: reducedMotion ? 1 : 0, from: entity.mesh.position.clone(), fromQuat: entity.mesh.quaternion.clone(), arrived: false, hidden: false }
+  }
+
+  /** A shelved book, or the suggested one in the empty shelf. */
+  private presentable(id: string): BookEntity | undefined {
+    return this.books.get(id) ?? (this.suggestion?.id === id ? this.suggestion.entity : undefined)
   }
 
   /** Hides the held book while the opened book is shown over the scene. */
   setPresentedHidden(hidden: boolean): void {
-    const entity = this.presented && this.books.get(this.presented.id)
+    if (!this.presented) return
+    this.presented.hidden = hidden
+    const entity = this.presentable(this.presented.id)
     if (entity) entity.mesh.visible = !hidden
   }
 
   /** Lets the held book fly back to wherever it now belongs. */
   releaseBook(): void {
     if (!this.presented) return
-    const entity = this.books.get(this.presented.id)
+    const entity = this.presentable(this.presented.id)
     this.presented = null
     if (!entity) return
     entity.mesh.visible = true
@@ -569,7 +593,7 @@ export class LibraryScene {
     for (const b of this.books.values()) this.disposeBook(b)
     for (const p of this.plaques.values()) this.disposePlaque(p)
     if (this.invite) this.disposeGroup(this.invite.group)
-    if (this.suggestion) this.disposeGroup(this.suggestion.mesh)
+    if (this.suggestion) this.disposeGroup(this.suggestion.entity.mesh)
     this.invite = null
     this.suggestion = null
     this.disposeScene()
@@ -639,19 +663,28 @@ export class LibraryScene {
           object.rotation.y = slot.rotY
           group.add(object)
         }
-        // Glowing outlines of books still to come.
+        // Glowing outlines of the spines of books still to come.
+        const spine = ghostSpineTexture()
         for (let i = 0; i < 5; i += 1) {
           const height = 0.27 + (i % 3) * 0.03
-          const material = new THREE.MeshBasicMaterial({ color: '#ffe3a3', transparent: true, opacity: 0.45, depthWrite: false })
+          const material = new THREE.MeshBasicMaterial({ map: spine, transparent: true, opacity: 0.6, depthWrite: false })
           ghosts.push(material)
-          const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.045, height, 0.2), material)
+          const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.04, height), material)
           mesh.userData = { invite: true, keep: true, label: this.inviteLabel }
-          at(-UNIT_WIDTH / 2 + 0.08 + i * 0.055, base + height / 2, 0, mesh)
+          at(-UNIT_WIDTH / 2 + 0.08 + i * 0.05, base + height / 2, SHELF_DEPTH / 2 - 0.07, mesh)
         }
-        // The card says what the empty shelf is for.
-        const card = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.375), new THREE.MeshBasicMaterial({ map: inviteCardTexture(this.inviteLabel), transparent: true }))
-        card.userData = { invite: true, keep: true, label: this.inviteLabel }
-        at(0.14, base + 0.195, SHELF_DEPTH / 2 - 0.05, card)
+        // A printed place card in a small wooden block says what the empty shelf is for.
+        const paper = new THREE.MeshStandardMaterial({ color: '#efe2c4', roughness: 0.9 })
+        const face = new THREE.MeshStandardMaterial({ map: inviteCardTexture(this.inviteLabel), roughness: 0.85, emissive: '#3b2f1d', emissiveIntensity: 0.35 })
+        const card = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.3, 0.004), [paper, paper, paper, paper, face, paper])
+        card.userData = { invite: true, label: this.inviteLabel }
+        at(CARD_X, base + 0.012 + 0.15, 0.03, card)
+        card.rotateX(-0.08)
+        const stand = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.026, 0.05), new THREE.MeshStandardMaterial({ color: '#6b3f22', roughness: 0.55 }))
+        stand.userData = { invite: true, label: this.inviteLabel }
+        at(CARD_X, base + 0.013, 0.03, stand)
+        card.castShadow = true
+        stand.castShadow = true
         const plaque = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.094, 0.008), new THREE.MeshStandardMaterial({ map: plaqueTexture(this.invitePlaque), metalness: 0.6, roughness: 0.35 }))
         plaque.userData = { invite: true, label: this.inviteLabel }
         at(0, BOARD_Y[USER_ROWS[USER_ROWS.length - 1] + 1] + 0.065, SHELF_DEPTH / 2 + 0.006, plaque)
@@ -661,27 +694,32 @@ export class LibraryScene {
       }
     }
 
-    // The suggestion leans against the side of the empty shelf, cover towards the corridor.
+    // The suggestion leans against the side panel of the empty shelf, its spine towards the corridor.
     const data = this.suggestionData
     const suggestionKey = slot && data ? `${key}|${data.id}` : ''
     if (this.suggestion?.key === suggestionKey) return
-    if (this.suggestion) this.disposeGroup(this.suggestion.mesh)
+    if (this.suggestion) this.disposeGroup(this.suggestion.entity.mesh)
     this.suggestion = null
     if (!slot || !data) return
     const cover = new THREE.MeshStandardMaterial({ color: data.color, roughness: 0.75 })
     const spine = new THREE.MeshStandardMaterial({ map: spineTexture(data.title, data.color, null, 'none'), roughness: 0.7 })
-    const mesh = new THREE.Mesh(bookGeometry(0.035, 0.3, 0.21), [cover, MAT.pages, spine])
+    const mesh = new THREE.Mesh(bookGeometry(SUGGESTION.thickness, SUGGESTION.height, SUGGESTION.depth), [cover, MAT.pages, spine])
     mesh.castShadow = true
-    mesh.userData = { suggestion: true, label: data.label, std: mesh.material }
+    mesh.userData = { suggestionId: data.id, label: data.label, std: mesh.material }
     const base = BOARD_Y[USER_ROWS[0]] + BOARD_THICKNESS / 2
-    const w = shelfToWorld(slot, UNIT_WIDTH / 2 - 0.13, SHELF_DEPTH / 2 - 0.12)
-    mesh.position.set(w.x, base + 0.148, w.z)
+    const pose = leaningPose(UNIT_WIDTH / 2 - SIDE_PANEL / 2, SUGGESTION.thickness, SUGGESTION.height, SUGGESTION.lean)
+    const w = shelfToWorld(slot, pose.x, SHELF_DEPTH / 2 - 0.12)
+    mesh.position.set(w.x, base + pose.y, w.z)
     mesh.rotation.set(0, slot.rotY, 0, 'YXZ')
-    // Tilted: it leans to one side, so it looks put there for the visitor rather than shelved.
-    mesh.rotateZ(slot.wall === 'left' ? -0.32 : 0.32)
+    // Top towards the side panel: local x of the book runs against the shelf's own x on the left wall.
+    mesh.rotateZ(slot.wall === 'left' ? SUGGESTION.lean : -SUGGESTION.lean)
     applyMaterials(mesh, this.theme)
     this.scene.add(mesh)
-    this.suggestion = { mesh, key: suggestionKey }
+    const entity: BookEntity = {
+      mesh, key: suggestionKey, from: mesh.position.clone(), to: mesh.position.clone(), fromRot: mesh.rotation.clone(),
+      toRot: mesh.rotation.clone(), t: 1, delay: 0, lift: 0, fromQuat: mesh.quaternion.clone(),
+    }
+    this.suggestion = { entity, id: data.id, key: suggestionKey }
   }
 
   /** On the day a book moved in, years ago, it wears a party hat (on top, also when lying down). */
@@ -886,7 +924,11 @@ export class LibraryScene {
     }
     else if (data.shelfId) this.callbacks.onEditShelf(data.shelfId)
     else if (data.invite) this.callbacks.onInvite()
-    else if (data.suggestion) this.callbacks.onSuggestion()
+    else if (data.suggestionId) {
+      // The suggestion opens like every other book: out of the shelf and up to the visitor.
+      this.presentBook(data.suggestionId)
+      this.callbacks.onOpenBook(data.suggestionId)
+    }
     else if (data.door) this.openDoor()
     else if (data.cat) {
       // A sleeping cat yawns instead of leaning into the hand.
@@ -1001,7 +1043,7 @@ export class LibraryScene {
     for (const b of this.books.values()) targets.push(b.mesh)
     for (const p of this.plaques.values()) targets.push(p.mesh)
     if (this.invite) targets.push(...this.invite.group.children)
-    if (this.suggestion) targets.push(this.suggestion.mesh)
+    if (this.suggestion) targets.push(this.suggestion.entity.mesh)
     this.room.door.traverse((o) => { if (o.userData.door) targets.push(o) })
     targets.push(this.room.catHit, this.room.badgeBoard.mesh)
     if (this.frost.mesh.visible) targets.push(this.frost.mesh)
@@ -1069,7 +1111,7 @@ export class LibraryScene {
   private hover(e: PointerEvent): void {
     const hit = this.pick(e)
     const data = hit?.object.userData
-    const object = hit && (data?.bookId || data?.shelfId || data?.door || data?.invite || data?.suggestion || data?.cat || data?.badges) ? hit.object : null
+    const object = hit && (data?.bookId || data?.shelfId || data?.door || data?.invite || data?.suggestionId || data?.cat || data?.badges) ? hit.object : null
     const label = data?.door ? this.doorLabel : (object?.userData.label as string | undefined)
     this.setHover(object, e.clientX, e.clientY, object ? label || null : null)
   }
@@ -1248,30 +1290,9 @@ export class LibraryScene {
 
     this.camera.updateMatrixWorld()
     const held = this.presented
-    for (const b of this.books.values()) {
-      if (held && b.mesh.userData.bookId === held.id) {
-        this.stepPresented(held, b, dt)
-        continue
-      }
-      b.lift = THREE.MathUtils.lerp(b.lift, this.hovered === b.mesh ? 1 : 0, 1 - Math.exp(-dt * 12))
-      if (b.t < 1) {
-        if (b.delay > 0) { b.delay -= dt; continue }
-        b.t = Math.min(1, b.t + dt / 1.3)
-        const e = ease(b.t)
-        const arc = Math.sin(Math.PI * e) * Math.min(1.2, 0.25 + b.from.distanceTo(b.to) * 0.2)
-        b.mesh.position.lerpVectors(b.from, b.to, e)
-        b.mesh.position.y += arc
-        const toQuat = new THREE.Quaternion().setFromEuler(b.toRot)
-        b.mesh.quaternion.slerpQuaternions(b.fromQuat, toQuat, e)
-        // A little spin on the way.
-        b.mesh.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.sin(Math.PI * e) * 0.5))
-      } else {
-        const out = 0.07 * b.lift
-        b.mesh.position.set(b.to.x + Math.sin(b.toRot.y) * out, b.to.y + (b.toRot.z ? out * 0.5 : 0), b.to.z + Math.cos(b.toRot.y) * out)
-        b.mesh.rotation.copy(b.toRot)
-        this.eggPose(b)
-      }
-    }
+    const heldEntity = held ? this.presentable(held.id) : undefined
+    for (const b of this.books.values()) this.stepBook(b, held, heldEntity, dt, true)
+    if (this.suggestion) this.stepBook(this.suggestion.entity, held, heldEntity, dt, false)
     if (this.domino) {
       this.domino.t += dt
       if (this.domino.t > this.domino.length) this.domino = null
@@ -1313,7 +1334,7 @@ export class LibraryScene {
 
     // The placeholder books glow softly, like a light left on for someone.
     if (this.invite) {
-      const glowing = reducedMotion ? 0.35 : 0.28 + Math.sin(time * 2.2) * 0.12
+      const glowing = reducedMotion ? 0.6 : 0.55 + Math.sin(time * 2.2) * 0.2
       for (const m of this.invite.ghosts) m.opacity = glowing
     }
     // Earned decoration grows into place; the clock ticks, the fairy lights twinkle.
@@ -1388,6 +1409,32 @@ export class LibraryScene {
     }
   }
 
+  /** One frame of a book: held up to the visitor, flying to its place, or standing there. */
+  private stepBook(b: BookEntity, held: LibraryScene['presented'], heldEntity: BookEntity | undefined, dt: number, shelved: boolean): void {
+    if (held && b === heldEntity) {
+      this.stepPresented(held, b, dt)
+      return
+    }
+    b.lift = THREE.MathUtils.lerp(b.lift, this.hovered === b.mesh ? 1 : 0, 1 - Math.exp(-dt * 12))
+    if (b.t < 1) {
+      if (b.delay > 0) { b.delay -= dt; return }
+      b.t = Math.min(1, b.t + dt / 1.3)
+      const e = ease(b.t)
+      const arc = Math.sin(Math.PI * e) * Math.min(1.2, 0.25 + b.from.distanceTo(b.to) * 0.2)
+      b.mesh.position.lerpVectors(b.from, b.to, e)
+      b.mesh.position.y += arc
+      const toQuat = new THREE.Quaternion().setFromEuler(b.toRot)
+      b.mesh.quaternion.slerpQuaternions(b.fromQuat, toQuat, e)
+      // A little spin on the way.
+      b.mesh.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.sin(Math.PI * e) * 0.5))
+    } else {
+      const out = 0.07 * b.lift
+      b.mesh.position.set(b.to.x + Math.sin(b.toRot.y) * out, b.to.y + (b.toRot.z ? out * 0.5 : 0), b.to.z + Math.cos(b.toRot.y) * out)
+      b.mesh.rotation.copy(b.toRot)
+      if (shelved) this.eggPose(b)
+    }
+  }
+
   /** Moves the held book to just in front of the camera, cover facing the viewer, spine on the left. */
   private stepPresented(held: NonNullable<LibraryScene['presented']>, b: BookEntity, dt: number): void {
     const target = new THREE.Vector3(0, -0.02, -0.42).applyMatrix4(this.camera.matrixWorld)
@@ -1399,6 +1446,8 @@ export class LibraryScene {
     const out = new THREE.Vector3(0, 0, 0.18).applyQuaternion(held.fromQuat).multiplyScalar(ease(pull))
     b.mesh.position.lerpVectors(held.from.clone().add(out), target, e)
     b.mesh.quaternion.slerpQuaternions(held.fromQuat, targetQuat, e)
+    // A book that turned into another entity while held (a suggestion just added) stays hidden too.
+    b.mesh.visible = !held.hidden
     if (held.t >= 1 && !held.arrived) {
       held.arrived = true
       this.callbacks.onBookPresented(held.id)

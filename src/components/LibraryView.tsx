@@ -249,7 +249,7 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
             inviteLabel={t(count ? 'guide.invite.next' : 'guide.invite.first')}
             onInvite={() => setSheetOpen(true)}
             suggestion={suggestion}
-            onSuggestion={() => suggestion && onOpen(suggestion)}
+            onAdded={onAdded}
             decorLevel={decorLevel(count)}
             overlay={guide || undefined}
             walkTo={walkTo}
