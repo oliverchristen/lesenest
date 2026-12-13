@@ -188,7 +188,14 @@
   "account": {
     "signIn": "Sign in",
     "signedInAs": "Signed in as {{email}}",
-    "intro": "With an account your library is the same on all your devices. We email you a sign-in link, no password needed.",
+    "benefitsTitle": "With an account",
+    "benefits": {
+      "sync": "Your library is the same on all your devices",
+      "aiCover": "An AI helps read difficult covers",
+      "aiSuggestions": "Personal AI suggestions in «For you», if you like",
+      "series": "Notes on new volumes in your series, also as push messages"
+    },
+    "noPassword": "We email you a sign-in link, no password needed.",
     "email": "Email",
     "sendLink": "Send link",
     "linkSent": "We sent a link to {{email}}. Open it on this device.",

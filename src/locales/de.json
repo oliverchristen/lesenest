@@ -188,7 +188,14 @@
   "account": {
     "signIn": "Anmelden",
     "signedInAs": "Angemeldet als {{email}}",
-    "intro": "Mit einem Konto ist deine Bibliothek auf allen Geräten dieselbe. Du bekommst einen Anmeldelink per E-Mail, ein Passwort brauchst du nicht.",
+    "benefitsTitle": "Mit einem Konto",
+    "benefits": {
+      "sync": "Deine Bibliothek ist auf allen Geräten dieselbe",
+      "aiCover": "Eine KI hilft beim Lesen schwieriger Umschläge",
+      "aiSuggestions": "Auf Wunsch persönliche KI-Vorschläge in «Für dich»",
+      "series": "Hinweise auf neue Bände deiner Serien, auch als Push-Nachricht"
+    },
+    "noPassword": "Du bekommst einen Anmeldelink per E-Mail, ein Passwort brauchst du nicht.",
     "email": "E-Mail",
     "sendLink": "Link senden",
     "linkSent": "Wir haben dir einen Link an {{email}} geschickt. Öffne ihn auf diesem Gerät.",
