@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createIsbnDetector } from '../scanner/detector'
 import { toIsbn13 } from '../scanner/isbn'
+import { CAMERA_TIMEOUT_MS, cameraErrorStatus, canRetry, type CameraStatus } from '../scanner/camera'
+import { isAppleMobile } from '../series/push'
 import { frameOf, imageOf, jpegBase64, readCover, regionUnder } from '../cover/recognize'
 import { SteadyWatcher } from '../cover/steady'
 import { CoverError, type CoverResult } from '../backend/types'
@@ -28,7 +30,6 @@ function aiConsented(): boolean {
   }
 }
 
-type Status = 'starting' | 'scanning' | 'denied' | 'unavailable'
 type Mode = 'barcode' | 'cover'
 
 /**
@@ -48,7 +49,9 @@ export function IsbnScanner({ onFound, onCover, hasResults, readCoverWithAi, onC
   /** The last cover photo, kept for the AI fallback. */
   const photo = useRef<HTMLCanvasElement | null>(null)
   const video = useRef<HTMLVideoElement>(null)
-  const [status, setStatus] = useState<Status>('starting')
+  const [status, setStatus] = useState<CameraStatus>('starting')
+  /** Bumped by «Try again» to ask for the camera once more. */
+  const [attempt, setAttempt] = useState(0)
   /** False when this browser cannot read barcodes; the camera still serves the cover mode. */
   const [barcodes, setBarcodes] = useState(true)
   const [mode, setMode] = useState<Mode>('barcode')
@@ -67,28 +70,50 @@ export function IsbnScanner({ onFound, onCover, hasResults, readCoverWithAi, onC
     let stream: MediaStream | null = null
     let timer = 0
     let stopped = false
+    // Safari can leave the camera request or the first picture pending without an error: say what may be wrong.
+    const watchdog = window.setTimeout(() => {
+      if (!stopped) setStatus((s) => (s === 'starting' ? 'stuck' : s))
+    }, CAMERA_TIMEOUT_MS)
+    // The barcode reader loads while the browser asks for the camera, not after.
+    const detecting = createIsbnDetector().catch(() => null)
     ;(async () => {
       if (!navigator.mediaDevices?.getUserMedia) {
+        clearTimeout(watchdog)
         setStatus('unavailable')
         return
       }
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 } }, audio: false })
       } catch (err) {
-        setStatus((err as Error).name === 'NotAllowedError' ? 'denied' : 'unavailable')
+        clearTimeout(watchdog)
+        if (!stopped) setStatus(cameraErrorStatus(err))
         return
       }
       // Closed while the browser asked for permission: the cleanup ran before there was a stream to stop.
       const stopStream = () => stream?.getTracks().forEach((track) => track.stop())
-      if (stopped || !video.current) {
+      const v = video.current
+      if (stopped || !v) {
         stopStream()
         return
       }
-      video.current.srcObject = stream
-      await video.current.play().catch(() => {})
-      const detector = await createIsbnDetector().catch(() => null)
+      const live = () => {
+        if (stopped) return
+        clearTimeout(watchdog)
+        setStatus('scanning')
+      }
+      // Safari mutes the camera while another tab or app uses it, and ends it when it takes it away for good.
+      const [track] = stream.getVideoTracks()
+      track?.addEventListener('mute', () => !stopped && setStatus('busy'))
+      track?.addEventListener('unmute', () => v.readyState >= 2 && live())
+      track?.addEventListener('ended', () => !stopped && setStatus('busy'))
+      v.addEventListener('loadeddata', live, { once: true })
+      v.srcObject = stream
+      // Not awaited: on iOS the promise can stay pending while the camera is muted.
+      void v.play().catch(() => {})
+      if (track?.muted) setStatus('busy')
+      else if (v.readyState >= 2) live()
+      const detector = await detecting
       if (stopped) return
-      setStatus('scanning')
       if (!detector) {
         setBarcodes(false)
         return
@@ -97,7 +122,7 @@ export function IsbnScanner({ onFound, onCover, hasResults, readCoverWithAi, onC
       let last = ''
       const scan = async () => {
         if (stopped || !video.current) return
-        if (modeRef.current !== 'barcode') {
+        if (modeRef.current !== 'barcode' || video.current.readyState < 2) {
           timer = window.setTimeout(scan, 400)
           return
         }
@@ -120,9 +145,17 @@ export function IsbnScanner({ onFound, onCover, hasResults, readCoverWithAi, onC
     return () => {
       stopped = true
       clearTimeout(timer)
+      clearTimeout(watchdog)
       stream?.getTracks().forEach((track) => track.stop())
     }
-  }, [])
+  }, [attempt])
+
+  /** Asks for the camera once more, after the reader allowed it or closed what held it. */
+  const retryCamera = () => {
+    setStatus('starting')
+    setBarcodes(true)
+    setAttempt((a) => a + 1)
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -279,11 +312,17 @@ export function IsbnScanner({ onFound, onCover, hasResults, readCoverWithAi, onC
           ))}
         </div>
         <div className={`scanner-view ${mode === 'cover' ? 'scanner-view-cover' : ''}`}>
-          <video ref={video} muted playsInline />
+          <video ref={video} muted playsInline autoPlay />
           {still && mode === 'cover' && <img className="scanner-still" src={still} alt={t('scanner.stillAlt')} />}
           {status === 'scanning' && mode === 'barcode' && barcodes && <div className="scanner-frame" aria-hidden="true"><span /></div>}
           {status === 'scanning' && mode === 'cover' && !still && <div ref={coverFrame} className="scanner-cover-frame" aria-hidden="true" />}
-          {status !== 'scanning' && !still && <p className="scanner-status">{t(`scanner.${status}`)}</p>}
+          {status !== 'scanning' && !still && (
+            <div className="scanner-status" role="status">
+              <p>{t(`scanner.${status}`)}</p>
+              {(status === 'denied' || status === 'stuck') && <p>{t(isAppleMobile() ? 'scanner.allowSafari' : 'scanner.allowBrowser')}</p>}
+              {canRetry(status) && <button type="button" onClick={retryCamera}>{t('scanner.retry')}</button>}
+            </div>
+          )}
           {status === 'scanning' && mode === 'barcode' && !barcodes && <p className="scanner-status">{t('scanner.noBarcodes')}</p>}
           {status === 'scanning' && mode === 'cover' && !still && (
             <button type="button" className="scanner-shutter" onClick={shoot} aria-label={t('scanner.shutter')} title={t('scanner.shutter')} />
