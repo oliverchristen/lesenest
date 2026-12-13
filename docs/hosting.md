@@ -18,7 +18,12 @@ Without server settings the app still runs on its own and keeps the library in t
 
 1. Create an account at [supabase.com](https://supabase.com) and a new project:
    name `lesenest`, region **Central Europe (Zurich)**. Keep the database password in your password manager.
-2. **SQL Editor** → run every file in `supabase/migrations/` in order (paste → **Run**). New migrations added later must be run the same way.
+2. Database tables: the CI job *functions* applies every file in `supabase/migrations/` with `supabase db push` on each
+   push to `main`, once the GitHub secrets `SUPABASE_ACCESS_TOKEN` (see the AI section below) and `SUPABASE_DB_PASSWORD`
+   (the database password from step 1; **Project Settings → Database → Reset database password** if it is lost) are set.
+   Without them, run the files by hand in the **SQL Editor**, in order. Every migration must stay safe to run on a
+   database that already has it (`if not exists`, `create or replace`, `drop policy if exists`), because files run by
+   hand are run once more by CI.
 3. **Authentication → Sign In / Providers → Email**: keep it enabled (sign-in works with an emailed link, no password).
 4. **Authentication → URL Configuration**:
    - Site URL: the Pages address, e.g. `https://lesenest.pages.dev`
@@ -76,11 +81,26 @@ signed-in users can, after a confirmation, have the photo read by Claude through
    A reading costs about a tenth of a Rappen.
 2. GitHub → repository secret `ANTHROPIC_API_KEY` with that key. CI copies it into the function's secrets in
    Supabase on every deployment, so it is kept in one place with the other secrets.
-3. Supabase → **SQL Editor**: run `supabase/migrations/20261212170000_cover_readings.sql`.
+3. The table for the daily limit comes with the migrations (step 2 of the Supabase setup).
 4. Supabase → **Account → Access Tokens**: create a token. GitHub → repository secret `SUPABASE_ACCESS_TOKEN` with it.
    The next push to `main` deploys the function (job *functions* in CI).
 
 Until then the AI button reports that the service is not available; on-device reading keeps working.
+
+## Book suggestions
+
+The «For you» row on the start page works without a server: the browser searches Open Library for the
+reader's favourite authors and subjects (`src/suggestions/`). Signed-in readers who switch on AI suggestions
+(dated consent and an 18+ confirmation in the user metadata `ai_suggestions`) also get suggestions with a
+reason from Claude through the Edge Function `supabase/functions/suggest-books`, at most once a day per device
+and 5 times a day per account (`supabase/migrations/20261213090000_ai_suggestions.sql`). Only titles and
+authors are sent; the function checks the consent itself.
+
+1. Supabase → **SQL Editor**: run `supabase/migrations/20261213090000_ai_suggestions.sql`.
+2. The function is deployed by CI with `read-cover`, using the same `ANTHROPIC_API_KEY`.
+
+A round costs about half a Rappen. Until the migration has run, the AI round fails quietly and the row shows
+the catalogue suggestions.
 
 ## Later
 

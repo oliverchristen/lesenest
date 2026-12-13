@@ -1,7 +1,7 @@
 import { FunctionsHttpError, createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
 import type { Book, LibraryBook, ReadingStatus, Shelf } from '../types'
 import type { LibraryChanges, LibraryState, RemoteLibrary } from '../storage/types'
-import { CoverError, type Account, type Backend, type CoverResult } from './types'
+import { CoverError, SuggestionError, type Account, type AiSuggestion, type AiSuggestionChoice, type Backend, type CoverResult } from './types'
 
 // The only file that knows about Supabase. Table layout: supabase/migrations/.
 
@@ -40,7 +40,35 @@ export function fromShelfRow(row: ShelfRow): Shelf {
   return shelf
 }
 
-const toAccount = (user: User | null | undefined): Account | null => (user ? { id: user.id, email: user.email } : null)
+/** The AI suggestion choice as kept in the user metadata (snake case, like `locale`). */
+interface AiSuggestionMetadata {
+  consented_at?: string | null
+  adult_confirmed?: boolean
+  declined_at?: string | null
+}
+
+export function toAiChoice(metadata: AiSuggestionMetadata | null | undefined): AiSuggestionChoice | undefined {
+  if (!metadata) return undefined
+  const choice: AiSuggestionChoice = {}
+  if (metadata.consented_at && metadata.adult_confirmed) choice.consentedAt = metadata.consented_at
+  if (metadata.declined_at) choice.declinedAt = metadata.declined_at
+  return choice.consentedAt || choice.declinedAt ? choice : undefined
+}
+
+export function aiChoiceMetadata(choice: 'on' | 'off' | 'declined', now = new Date()): AiSuggestionMetadata {
+  const at = now.toISOString()
+  if (choice === 'on') return { consented_at: at, adult_confirmed: true, declined_at: null }
+  // Switching off later also counts as an answer, so the offer does not come back.
+  return { consented_at: null, adult_confirmed: false, declined_at: at }
+}
+
+const toAccount = (user: User | null | undefined): Account | null => {
+  if (!user) return null
+  const account: Account = { id: user.id, email: user.email }
+  const ai = toAiChoice(user.user_metadata?.ai_suggestions as AiSuggestionMetadata | undefined)
+  if (ai) account.aiSuggestions = ai
+  return account
+}
 
 function check<T>({ data, error }: { data: T; error: { message: string } | null }): T {
   if (error) throw new Error(error.message)
@@ -116,6 +144,18 @@ export function createSupabaseBackend(url: string, key: string): Backend {
         throw new CoverError(status === 401 ? 'signin' : status === 429 ? 'limit' : 'unavailable')
       }
       return data ?? { found: false }
+    },
+    async setAiSuggestions(choice) {
+      const { error } = await client.auth.updateUser({ data: { ai_suggestions: aiChoiceMetadata(choice) } })
+      if (error) throw new Error(error.message)
+    },
+    async suggestBooks(books, language) {
+      const { data, error } = await client.functions.invoke<{ suggestions: AiSuggestion[] }>('suggest-books', { body: { books, language } })
+      if (error) {
+        const status = error instanceof FunctionsHttpError ? (error.context as Response).status : 0
+        throw new SuggestionError(status === 401 ? 'signin' : status === 403 ? 'consent' : status === 429 ? 'limit' : 'unavailable')
+      }
+      return data?.suggestions ?? []
     },
   }
 }

@@ -31,7 +31,14 @@
     "resultCount_other": "{{count}} livres",
     "reset": "Retour au début",
     "otherLanguages": "Aucun résultat en {{language}}, mais {{count}} dans d'autres langues.",
-    "showAllLanguages": "Chercher dans toutes les langues"
+    "showAllLanguages": "Chercher dans toutes les langues",
+    "youthFilter": {
+      "hidden_one": "Un livre pour adultes est masqué.",
+      "hidden_other": "{{count}} livres pour adultes sont masqués.",
+      "show": "Afficher quand même",
+      "off": "Le filtre de protection de la jeunesse est désactivé.",
+      "switchOn": "Le réactiver"
+    }
   },
   "languages": {
     "ger": "Allemand",
@@ -220,6 +227,34 @@
     "room": {
       "title": "Ta bibliothèque en 3D",
       "text": "Sous « Bibliothèque », tu te promènes dans ta salle de lecture. Touche un livre pour l'ouvrir et lis-le tranquillement à la table. Essaie tout de suite avec un exemple."
+    }
+  },
+  "forYou": {
+    "title": "Pour toi",
+    "loading": "Recherche de suggestions …",
+    "classicsHint": "Des classiques appréciés, à lire gratuitement. Ajoute des livres et les suggestions deviendront personnelles.",
+    "aiLimit": "Les suggestions IA sont épuisées pour aujourd’hui. Voici des suggestions du catalogue.",
+    "offer": {
+      "title": "Des suggestions plus personnelles avec l’IA ?",
+      "text": "Avec une courte explication de pourquoi un livre te correspond."
+    },
+    "consent": {
+      "title": "Suggestions avec l’IA",
+      "what": "Une fois par jour, une IA (Claude d’Anthropic) te propose des livres qui correspondent à ta bibliothèque et explique brièvement pourquoi.",
+      "data": "Pour cela, les titres et auteurs de tes livres sont envoyés à Anthropic (États-Unis), sans ton nom ni ton adresse e-mail. Anthropic ne les utilise pas pour l’entraînement. Nous ne les enregistrons pas.",
+      "more": "Plus d’informations dans la",
+      "adult": "J’ai au moins 18 ans.",
+      "accept": "Activer",
+      "decline": "Non merci",
+      "failed": "Cela n’a pas fonctionné. Réessaie, s’il te plaît."
+    },
+    "settings": {
+      "title": "Suggestions IA :",
+      "on": "activées",
+      "off": "désactivées",
+      "switchOn": "Activer les suggestions IA …",
+      "switchOff": "Désactiver les suggestions IA",
+      "failed": "Cela n’a pas fonctionné. Réessaie, s’il te plaît."
     }
   }
 }

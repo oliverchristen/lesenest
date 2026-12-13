@@ -46,6 +46,15 @@ and floor tiles all fit that period), and the camera steps back one period once 
 looks identical; walking back moves it forward again by the same periods, so the way back is as long as
 the way in. A fixed pool of lamp lights follows the camera so the light count never changes. `themes.ts` swaps materials between the comic (toon shading with outlines) and classic looks.
 
+## Suggestions
+
+`src/suggestions/taste.ts` is pure and unit-tested: it turns the library into a taste profile (favourite
+authors and telling subjects, weighted by reading status) and ranks candidates. `openLibrary.ts` fetches the
+candidates (or free classics in the reader's language below three books), and `useSuggestions` caches the
+row per day and library in localStorage. With AI suggestions switched on, the Edge Function `suggest-books`
+returns titles with reasons, which are looked up in Open Library for covers. Books with adult subjects are
+never suggested and are hidden from search results unless the reader shows them (`src/search/youthFilter.ts`).
+
 ## Planned
 
 - Cover recognition as a server-side function, so the AI key stays off the client.

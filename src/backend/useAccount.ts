@@ -3,7 +3,10 @@ import { loadBackend, type Account, type Backend } from './index'
 
 /** Keeps the same object for the same account, so a refreshed session does not reload the library. */
 export function sameAccount(prev: Account | null, next: Account | null): Account | null {
-  return prev?.id === next?.id && prev?.email === next?.email ? prev : next
+  const same = prev?.id === next?.id && prev?.email === next?.email &&
+    prev?.aiSuggestions?.consentedAt === next?.aiSuggestions?.consentedAt &&
+    prev?.aiSuggestions?.declinedAt === next?.aiSuggestions?.declinedAt
+  return same ? prev : next
 }
 
 /** The server connection (null when none is configured) and the signed-in account. */

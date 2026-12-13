@@ -4,9 +4,9 @@ import { searchGutenberg } from './gutenberg'
 import { searchOpenLibrary, type SearchParams } from './openLibrary'
 
 /** Guides about a book rank below the book itself. */
-const STUDY_GUIDE = /interpretation|textanalyse|analyse|didaktik|lektürehilfe|materialien|unterricht|erläuterungen|königs|lernhilfe|arbeitsheft|kopiervorlage|lösungen|klasse|abitur|prüfung|referat|hausarbeit|bildungsroman|["„“]/i
+export const STUDY_GUIDE = /interpretation|textanalyse|analyse|didaktik|lektürehilfe|materialien|unterricht|erläuterungen|königs|lernhilfe|arbeitsheft|kopiervorlage|lösungen|klasse|abitur|prüfung|referat|hausarbeit|bildungsroman|["„“]/i
 
-function normalize(text: string): string {
+export function normalize(text: string): string {
   return text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 }
 

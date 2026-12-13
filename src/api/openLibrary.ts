@@ -21,6 +21,8 @@ export interface SearchParams {
   freeOnly: boolean
   language: LanguageFilter
   limit?: number
+  /** Open Library's order; 'rating' puts well-liked books first (default: relevance). */
+  sort?: 'rating'
 }
 
 interface SearchDoc {
@@ -79,6 +81,7 @@ export async function searchOpenLibrary(params: SearchParams, signal?: AbortSign
     query.set('lang', EDITION_LANG[params.language])
   }
   if (params.freeOnly) query.set('has_fulltext', 'true')
+  if (params.sort) query.set('sort', params.sort)
 
   const response = await fetch(`${BASE}/search.json?${query}`, { signal })
   if (!response.ok) throw new Error(`Search failed: ${response.status}`)

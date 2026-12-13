@@ -9,18 +9,23 @@ interface Props {
   account: Account | null
   syncStatus: SyncStatus
   onRetry: () => void
+  aiSuggestionsOn: boolean
+  /** Opens the consent dialog; AI suggestions start only after it. */
+  onAiSuggestionsOn: () => void
+  onAiSuggestionsOff: () => Promise<void>
 }
 
 type Step = 'form' | 'sending' | 'sent' | 'failed'
 type Deletion = 'idle' | 'confirm' | 'deleting' | 'failed'
 
 /** Sign-in with an emailed link, and the sync state once signed in. */
-export function AccountMenu({ backend, account, syncStatus, onRetry }: Props) {
+export function AccountMenu({ backend, account, syncStatus, onRetry, aiSuggestionsOn, onAiSuggestionsOn, onAiSuggestionsOff }: Props) {
   const { t, i18n } = useTranslation()
   const [open, setOpen] = useState(false)
   const [email, setEmail] = useState('')
   const [step, setStep] = useState<Step>('form')
   const [deletion, setDeletion] = useState<Deletion>('idle')
+  const [aiSwitch, setAiSwitch] = useState<'idle' | 'saving' | 'failed'>('idle')
   const panel = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -60,6 +65,16 @@ export function AccountMenu({ backend, account, syncStatus, onRetry }: Props) {
     }
   }
 
+  const switchAiOff = async () => {
+    setAiSwitch('saving')
+    try {
+      await onAiSuggestionsOff()
+      setAiSwitch('idle')
+    } catch {
+      setAiSwitch('failed')
+    }
+  }
+
   const label = account ? t('account.signedInAs', { email: account.email ?? '' }) : t('account.signIn')
 
   return (
@@ -78,6 +93,13 @@ export function AccountMenu({ backend, account, syncStatus, onRetry }: Props) {
               <p className="account-email">{label}</p>
               <p className="muted" role="status">{t(`account.sync.${syncStatus}`)}</p>
               {syncStatus === 'error' && <button type="button" onClick={onRetry}>{t('account.retry')}</button>}
+              <div className="account-ai">
+                <p><strong>{t('forYou.settings.title')}</strong> {t(aiSuggestionsOn ? 'forYou.settings.on' : 'forYou.settings.off')}</p>
+                {aiSwitch === 'failed' && <p className="scanner-error" role="alert">{t('forYou.settings.failed')}</p>}
+                {aiSuggestionsOn
+                  ? <button type="button" disabled={aiSwitch === 'saving'} onClick={() => void switchAiOff()}>{t('forYou.settings.switchOff')}</button>
+                  : <button type="button" onClick={() => { setOpen(false); onAiSuggestionsOn() }}>{t('forYou.settings.switchOn')}</button>}
+              </div>
               <button type="button" onClick={() => { void backend.signOut(); setOpen(false) }}>{t('account.signOut')}</button>
               {deletion === 'idle' ? (
                 <button type="button" className="link-danger" onClick={() => setDeletion('confirm')}>{t('account.delete')}</button>

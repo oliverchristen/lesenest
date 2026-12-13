@@ -1,6 +1,6 @@
 # Decleraziun da protecziun da datas
 
-Stadi: ils 12 da december 2026
+Stadi: ils 13 da december 2026
 
 Lesenest è ina app web per tschertgar cudeschs e manar tia atgna biblioteca. Nus elavurain uschè paucas datas persunalas sco pussaivel: nagina reclama, nagin tracking, nagins instruments d’analisa e nagins cookies per intents da marketing.
 
@@ -39,7 +39,7 @@ Nus elavurain:
 
 **Protecziun d’access:** Mintga endataziun en la banca da datas è colliada cun tes conto. La banca da datas lubescha mo access annunziads cun tes conto.
 
-**Stizzar:** Ti pos stizzar tes conto da tut temp sez (menu dal conto → «Stizzar il conto»). Tia adressa dad e-mail, tes conto e tut las endataziuns da tia biblioteca vegnan lura stizzads immediatamain e definitivamain. Protocols tecnics svaneschan suenter la durada da memorisaziun (cifra 12). Ti pos er scriver a nus (guarda cifra 1).
+**Stizzar:** Ti pos stizzar tes conto da tut temp sez (menu dal conto → «Stizzar il conto»). Tia adressa dad e-mail, tes conto e tut las endataziuns da tia biblioteca vegnan lura stizzads immediatamain e definitivamain. Protocols tecnics svaneschan suenter la durada da memorisaziun (cifra 13). Ti pos er scriver a nus (guarda cifra 1).
 
 Ulteriuras infurmaziuns: [decleraziun da protecziun da datas da Supabase](https://supabase.com/privacy)
 
@@ -61,36 +61,46 @@ Er la renconuschientscha da la cuverta funcziuna cumplettamain sin tes apparat: 
 
 Sche la renconuschientscha sin l’apparat na chatta nagin titel, pos ti, annunzià e suenter ina dumonda, utilisar la renconuschientscha cun IA. Mo lura vegn la foto (reducida) tramessa via nossa funcziun Supabase a l’API dad Anthropic (Anthropic PBC, USA), che returna titel ed autur. Nus na memorisain betg la foto, mo il temp da la dumonda per applitgar in limit dal di (stizzà suenter dus dis). Anthropic na dovra betg datas da l’API per il trenament e stizza las endataziuns e sortidas entaifer 30 dis: [protecziun da datas tar Anthropic](https://privacy.claude.com).
 
-## 7. Posiziun (aura actuala)
+## 7. Propostas da cudeschs
+
+**Propostas dal catalog.** Sin la pagina da partenza mussa Lesenest sut «Per tai» cudeschs che correspundan a tia biblioteca. Per quai evaluescha l’app tia biblioteca en tes navigatur e trametta mo intgins nums d’auturs e temas sco tschertgas ordinaras directamain ad Open Library (Internet Archive, USA), sco tar ina tschertga (cifra 5). I na vegn transmess nagin conto, nagina identificaziun e naginas indicaziuns davart tia persuna. Sche ti has anc main che trais cudeschs, mussa la retscha classichers populars che ti pos leger gratuitamain. Las propostas vegnan memorisadas temporarmain en il localStorage da tes navigatur.
+
+**Propostas da la IA (facultativas).** Annunzià pos ti activar propostas pli persunalas cun ina curta motivaziun. Ellas restan deactivadas, fin che ti das tes consentiment expressiv en la fanestra d’infurmaziun e confermas che ti has almain 18 onns. Lura trametta l’app maximalmain ina giada al di ils titels e auturs da tia biblioteca (ils 150 cudeschs ils pli novs) via nossa funcziun Supabase a l’API dad Anthropic (Anthropic PBC, USA), che returnescha propostas cun motivaziun. Tes num, tia adressa dad e-mail e l’ID da tes conto na vegnan betg transmess ad Anthropic. Tes navigatur tschertga silsuenter ils titels proponids tar Open Library per mussar las cuvertas (cifra 5). Nus na memorisain ni tes titels ni las propostas sin noss server, mo il temp da la dumonda per applitgar in limit dal di (stizzà suenter dus dis) e tes consentiment cun data en tes conto. Las propostas dal di restan en il localStorage da tes navigatur. Anthropic n’utilisescha betg datas da l’API per il trenament e stizza las endataziuns e las respostas entaifer 30 dis, auter che en cas da violaziuns da sias directivas d’utilisaziun: [Protecziun da datas tar Anthropic](https://privacy.claude.com).
+
+Ina glista da lectura po permetter conclusiuns davart opiniuns persunalas, la religiun u la sanadad. Perquai la duvrain nus per propostas da la IA mo cun tes consentiment expressiv. Ti pos revocar quel da tut temp en il menu dal conto («Deactivar las propostas da la IA»). Suenter na vegnan nagins titels pli transmess, e las propostas sin quest apparat vegnan stizzadas.
+
+**Protecziun da la giuventetgna.** Lesenest na propona mai cudeschs, da quals las temas inditgeschan cuntegns erotics u sexualmain explicits. En ils resultats da tschertga èn els zuppads tenor standard; ti als pos mussar sin tes apparat. Las propostas da la IA èn mo per persunas da 18 onns e dapli.
+
+## 8. Posiziun (aura actuala)
 
 En la stanza 3D pos ti laschar mussar l’aura actuala al lieu nua che ti es. Pir cur che ti tschernas quai e das tes consentiment, dumonda tes navigatur la permissiun per tia posiziun. Lesenest runda las coordinatas sin var 10 km e trametta mo questas valurs rundadas directamain da tes navigatur al servetsch d’aura Open-Meteo (OpenMeteo GmbH, Svizra). Open-Meteo survegn er tia adressa IP; ses protocols dal server vegnan stizzads suenter 90 dis: [cundiziuns e protecziun da datas](https://open-meteo.com/en/terms). Nus na memorisain betg tia posiziun, ni sin tes apparat ni en tes conto. Memorisà vegn mo che ti has tschernì l’aura actuala. Ti pos da tut temp puspè tscherner in’aura fixa e retrair la permissiun en tes navigatur.
 
-## 8. Colliaziuns a butias e paginas da lectura
+## 9. Colliaziuns a butias e paginas da lectura
 
 L’app cuntegna colliaziuns a Galaxus, Orell Füssli, Project Gutenberg ed a l’Internet Archive. La pagina dal purschider s’avra pir cura che ti cliccas sin ina colliaziun, e lura vala sia decleraziun da protecziun da datas. Il titel dal cudesch u l’ISBN vegn transmess a la butia sco term da tschertga.
 
-## 9. Cookies e memoria locala
+## 10. Cookies e memoria locala
 
-Lesenest na metta nagins cookies per tracking u reclama. En il localStorage da tes navigatur vegnan memorisadas mo datas che l’app dovra per funcziunar (biblioteca, configuraziuns, annunzia). Perquai na dovri nagin banner da cookies.
+Lesenest na metta nagins cookies per tracking u reclama. En il localStorage da tes navigatur vegnan memorisadas mo datas che l’app dovra per funcziunar (biblioteca, configuraziuns, annunzia, propostas da cudeschs). Perquai na dovri nagin banner da cookies.
 
-## 10. Communicaziun a l’exteriur
+## 11. Communicaziun a l’exteriur
 
-Cloudflare, Supabase, Anthropic, Internet Archive e Project Gutenberg han lur sedia en ils USA. Las datas da tia biblioteca sa chattan a Turitg. Tar singuls servetschs na po in access dals USA u in’elavuraziun là dentant betg vegnir exclus. Nua ch’i fa basegn, sa basa la communicaziun sin il Swiss-U.S. u EU-U.S. Data Privacy Framework u sin las clausulas da contract standardisadas da la Cumissiun europeica, renconuschidas da l’IFPDT. Dumondas che ti fas sez (tschertga, colliaziuns) vegnan communitgadas per ademplir tia dumonda.
+Cloudflare, Supabase, Anthropic, Internet Archive e Project Gutenberg han lur sedia en ils USA. Las datas da tia biblioteca sa chattan a Turitg. Tar singuls servetschs na po in access dals USA u in’elavuraziun là dentant betg vegnir exclus. Nua ch’i fa basegn, sa basa la communicaziun sin il Swiss-U.S. u EU-U.S. Data Privacy Framework u sin las clausulas da contract standardisadas da la Cumissiun europeica, renconuschidas da l’IFPDT. Dumondas che ti fas sez (tschertga, colliaziuns) vegnan communitgadas per ademplir tia dumonda. Tar Anthropic sa basa la communicaziun sin las clausulas contractualas standard da la Cumissiun da l’UE cun las adattaziuns per la Svizra, previsas en la cunvegna d’elavuraziun da datas dad Anthropic.
 
-## 11. Basas giuridicas (DSGVO)
+## 12. Basas giuridicas (DSGVO)
 
-Per utilisaders da l’UE sa basa l’elavuraziun sin: il contract d’utilisaziun da l’app per conto e sincronisaziun (art. 6 al. 1 lit. b DSGVO) sco er noss interess legitim d’ina purschida segira e funcziunanta per hosting, protocols da segirezza e dumondas als catalogs (art. 6 al. 1 lit. f DSGVO). Per la camera, la posiziun e la renconuschientscha cun IA vala tes consentiment en il navigatur (art. 6 al. 1 lit. a DSGVO), che ti pos revocar da tut temp.
+Per utilisaders da l’UE sa basa l’elavuraziun sin: il contract d’utilisaziun da l’app per conto e sincronisaziun (art. 6 al. 1 lit. b DSGVO) sco er noss interess legitim d’ina purschida segira e funcziunanta per hosting, protocols da segirezza e dumondas als catalogs (art. 6 al. 1 lit. f DSGVO). Per la camera, la posiziun e la renconuschientscha cun IA vala tes consentiment en il navigatur (art. 6 al. 1 lit. a DSGVO), che ti pos revocar da tut temp. Per las propostas da la IA vala tes consentiment expressiv en la fanestra d’infurmaziun (art. 6 al. 1 lit. a ed art. 9 al. 2 lit. a DSGVO), che ti pos revocar da tut temp en il menu dal conto.
 
-## 12. Durada da memorisaziun
+## 13. Durada da memorisaziun
 
 Nus memorisain las datas dal conto e la biblioteca uschè ditg sco che tes conto exista. Protocols tecnics tar Cloudflare e Supabase vegnan stizzads automaticamain suenter curt temp, tenor las prescripziuns da quests purschiders. Datas en il localStorage restan sin tes apparat, fin che ti las stizzas.
 
-## 13. Tes dretgs
+## 14. Tes dretgs
 
 Ti has il dretg d’infurmaziun davart tias datas, da correctura, da stizzar e da survegnir tias datas en in format usità. Ti pos far opposiziun cunter l’elavuraziun e revocar in consentiment da tut temp. Scriva per quai a l’adressa en la cifra 1.
 
 Ti pos ultra da quai far recurs tar ina autoritad da surveglianza: en Svizra tar l’[Incumbensà federal per la protecziun da datas e la transparenza (IFPDT)](https://www.edoeb.admin.ch), en l’UE tar l’autoritad da tes pajais da domicil.
 
-## 14. Midadas
+## 15. Midadas
 
 Nus adattain questa decleraziun, sche l’app u la situaziun giuridica sa mida. I vala la versiun publitgada qua.

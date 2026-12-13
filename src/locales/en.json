@@ -31,7 +31,14 @@
     "resultCount_other": "{{count}} books",
     "reset": "Back to start",
     "otherLanguages": "No results in {{language}}, but {{count}} in other languages.",
-    "showAllLanguages": "Search all languages"
+    "showAllLanguages": "Search all languages",
+    "youthFilter": {
+      "hidden_one": "One book for adults is hidden.",
+      "hidden_other": "{{count}} books for adults are hidden.",
+      "show": "Show anyway",
+      "off": "The youth protection filter is off.",
+      "switchOn": "Switch it on again"
+    }
   },
   "languages": {
     "ger": "German",
@@ -220,6 +227,34 @@
     "room": {
       "title": "Your 3D library",
       "text": "Under \"Library\" you stroll through your reading room. Tap a book to open it and read it at the table. Try it now with an example."
+    }
+  },
+  "forYou": {
+    "title": "For you",
+    "loading": "Looking for suggestions …",
+    "classicsHint": "Popular classics, free to read. Add books and the suggestions become personal.",
+    "aiLimit": "The AI suggestions are used up for today. Here are suggestions from the catalogue.",
+    "offer": {
+      "title": "More personal suggestions with AI?",
+      "text": "With a short reason why a book suits you."
+    },
+    "consent": {
+      "title": "Suggestions with AI",
+      "what": "Once a day, an AI (Claude by Anthropic) suggests books that match your library and says briefly why.",
+      "data": "For this, the titles and authors of your books go to Anthropic (USA), without your name or e-mail address. Anthropic does not use them for training. We do not store them.",
+      "more": "More in the",
+      "adult": "I am at least 18 years old.",
+      "accept": "Switch on",
+      "decline": "No thanks",
+      "failed": "That did not work. Please try again."
+    },
+    "settings": {
+      "title": "AI suggestions:",
+      "on": "on",
+      "off": "off",
+      "switchOn": "Switch on AI suggestions …",
+      "switchOff": "Switch off AI suggestions",
+      "failed": "That did not work. Please try again."
     }
   }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { libraryBook, shelf } from '../test/factories'
-import { fromBookRow, fromShelfRow, toBookRow, toShelfRow } from './supabase'
+import { aiChoiceMetadata, fromBookRow, fromShelfRow, toAiChoice, toBookRow, toShelfRow } from './supabase'
 
 describe('Supabase row mapping', () => {
   it('round-trips a library book', () => {
@@ -15,5 +15,25 @@ describe('Supabase row mapping', () => {
     for (const s of [shelf('crime'), shelf('custom', { customLabel: 'Lieblinge', auto: true })]) {
       expect(fromShelfRow(toShelfRow(s))).toEqual(s)
     }
+  })
+})
+
+describe('AI suggestion consent', () => {
+  const now = new Date('2026-12-13T08:00:00.000Z')
+
+  it('records consent with date and the age confirmation', () => {
+    const metadata = aiChoiceMetadata('on', now)
+    expect(metadata).toEqual({ consented_at: '2026-12-13T08:00:00.000Z', adult_confirmed: true, declined_at: null })
+    expect(toAiChoice(metadata)).toEqual({ consentedAt: '2026-12-13T08:00:00.000Z' })
+  })
+
+  it('withdraws consent and remembers the answer', () => {
+    expect(toAiChoice(aiChoiceMetadata('off', now))).toEqual({ declinedAt: '2026-12-13T08:00:00.000Z' })
+    expect(toAiChoice(aiChoiceMetadata('declined', now))).toEqual({ declinedAt: '2026-12-13T08:00:00.000Z' })
+  })
+
+  it('does not count consent without the age confirmation', () => {
+    expect(toAiChoice({ consented_at: '2026-12-13T08:00:00.000Z' })).toBeUndefined()
+    expect(toAiChoice(undefined)).toBeUndefined()
   })
 })

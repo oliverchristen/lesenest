@@ -31,7 +31,14 @@
     "resultCount_other": "{{count}} Bücher",
     "reset": "Zurück zum Start",
     "otherLanguages": "Auf {{language}} gibt es keine Treffer, in anderen Sprachen aber {{count}}.",
-    "showAllLanguages": "In allen Sprachen suchen"
+    "showAllLanguages": "In allen Sprachen suchen",
+    "youthFilter": {
+      "hidden_one": "Ein Buch für Erwachsene ist ausgeblendet.",
+      "hidden_other": "{{count}} Bücher für Erwachsene sind ausgeblendet.",
+      "show": "Trotzdem anzeigen",
+      "off": "Der Jugendschutz-Filter ist aus.",
+      "switchOn": "Wieder einschalten"
+    }
   },
   "languages": {
     "ger": "Deutsch",
@@ -219,6 +226,34 @@
     "room": {
       "title": "Deine 3D-Bibliothek",
       "text": "Unter «Bibliothek» spazierst du durch deinen Lesesaal. Tipp ein Buch an, um es aufzuschlagen, und lies es gemütlich am Tisch. Probier es gleich mit einem Beispiel aus."
+    }
+  },
+  "forYou": {
+    "title": "Für dich",
+    "loading": "Vorschläge werden gesucht …",
+    "classicsHint": "Beliebte Klassiker, gratis zu lesen. Füge Bücher hinzu, dann werden die Vorschläge persönlich.",
+    "aiLimit": "Die KI-Vorschläge sind für heute ausgeschöpft. Hier siehst du Vorschläge aus dem Katalog.",
+    "offer": {
+      "title": "Persönlichere Vorschläge mit KI?",
+      "text": "Mit kurzer Begründung, warum ein Buch zu dir passt."
+    },
+    "consent": {
+      "title": "Vorschläge mit KI",
+      "what": "Eine KI (Claude von Anthropic) schlägt dir einmal am Tag Bücher vor, die zu deiner Bibliothek passen, und sagt kurz, warum.",
+      "data": "Dafür gehen die Titel und Autoren deiner Bücher an Anthropic (USA), ohne deinen Namen und deine E-Mail-Adresse. Anthropic verwendet sie nicht zum Training. Wir speichern sie nicht.",
+      "more": "Mehr dazu in der",
+      "adult": "Ich bin mindestens 18 Jahre alt.",
+      "accept": "Einschalten",
+      "decline": "Nein danke",
+      "failed": "Das hat nicht geklappt. Versuch es bitte nochmals."
+    },
+    "settings": {
+      "title": "KI-Vorschläge:",
+      "on": "eingeschaltet",
+      "off": "ausgeschaltet",
+      "switchOn": "KI-Vorschläge einschalten …",
+      "switchOff": "KI-Vorschläge ausschalten",
+      "failed": "Das hat nicht geklappt. Versuch es bitte nochmals."
     }
   }
 }

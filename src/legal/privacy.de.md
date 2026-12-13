@@ -1,6 +1,6 @@
 # Datenschutzerklärung
 
-Stand: 12. Dezember 2026
+Stand: 13. Dezember 2026
 
 Lesenest ist eine Web-App, mit der du Bücher suchst und deine eigene Bibliothek führst. Wir bearbeiten so wenige Personendaten wie möglich: Es gibt keine Werbung, kein Tracking, keine Analyse-Tools und keine Cookies zu Marketingzwecken.
 
@@ -39,7 +39,7 @@ Wir bearbeiten dabei:
 
 **Zugriffsschutz:** Jeder Eintrag in der Datenbank ist mit deinem Konto verknüpft. Die Datenbank lässt nur Zugriffe zu, die mit deinem Konto angemeldet sind.
 
-**Löschung:** Du kannst dein Konto jederzeit selbst löschen (Konto-Menü → «Konto löschen»). Dabei werden deine E-Mail-Adresse, dein Konto und alle Einträge deiner Bibliothek sofort und endgültig gelöscht. Technische Protokolle verschwinden nach Ablauf ihrer Speicherdauer (Ziffer 12). Du kannst uns auch schreiben (siehe Ziffer 1).
+**Löschung:** Du kannst dein Konto jederzeit selbst löschen (Konto-Menü → «Konto löschen»). Dabei werden deine E-Mail-Adresse, dein Konto und alle Einträge deiner Bibliothek sofort und endgültig gelöscht. Technische Protokolle verschwinden nach Ablauf ihrer Speicherdauer (Ziffer 13). Du kannst uns auch schreiben (siehe Ziffer 1).
 
 Weitere Informationen: [Datenschutzerklärung von Supabase](https://supabase.com/privacy)
 
@@ -61,36 +61,46 @@ Auch die Cover-Erkennung läuft vollständig auf deinem Gerät: Ein Foto der Vor
 
 Findet die Erkennung auf dem Gerät keinen Titel, kannst du angemeldet und nach einer Rückfrage die KI-Erkennung nutzen. Nur dann wird das Foto (verkleinert) über unsere Supabase-Funktion an die API von Anthropic (Anthropic PBC, USA) geschickt, die Titel und Autor zurückgibt. Wir speichern das Foto nicht, nur den Zeitpunkt der Anfrage, um ein Tageslimit durchzusetzen (gelöscht nach zwei Tagen). Anthropic verwendet API-Daten nicht zum Training und löscht Ein- und Ausgaben innerhalb von 30 Tagen: [Datenschutz bei Anthropic](https://privacy.claude.com).
 
-## 7. Standort (aktuelles Wetter)
+## 7. Buchvorschläge
+
+**Vorschläge aus dem Katalog.** Auf der Startseite zeigt Lesenest unter «Für dich» Bücher, die zu deiner Bibliothek passen. Dafür wertet die App deine Bibliothek in deinem Browser aus und schickt nur einige Autorennamen und Themen als gewöhnliche Suchanfragen direkt an Open Library (Internet Archive, USA), wie bei einer Suche (Ziffer 5). Dabei werden kein Konto, keine Kennung und keine Angaben zu deiner Person übermittelt. Hast du noch weniger als drei Bücher, zeigt die Reihe beliebte, frei lesbare Klassiker. Die Vorschläge werden im localStorage deines Browsers zwischengespeichert.
+
+**KI-Vorschläge (optional).** Angemeldet kannst du persönlichere Vorschläge mit einer kurzen Begründung einschalten. Sie bleiben aus, bis du im Hinweisfenster ausdrücklich zustimmst und bestätigst, dass du mindestens 18 Jahre alt bist. Dann schickt die App höchstens einmal am Tag die Titel und Autoren deiner Bibliothek (die 150 neusten Bücher) über unsere Supabase-Funktion an die API von Anthropic (Anthropic PBC, USA), die Vorschläge mit Begründung zurückgibt. Dein Name, deine E-Mail-Adresse und deine Konto-ID werden nicht an Anthropic übermittelt. Die vorgeschlagenen Titel sucht dein Browser danach bei Open Library, um die Umschläge anzuzeigen (Ziffer 5). Wir speichern weder deine Titel noch die Vorschläge auf unserem Server, nur den Zeitpunkt der Anfrage, um ein Tageslimit durchzusetzen (gelöscht nach zwei Tagen), und deine Zustimmung mit Datum in deinem Konto. Die Vorschläge des Tages liegen im localStorage deines Browsers. Anthropic verwendet API-Daten nicht zum Training und löscht Ein- und Ausgaben innerhalb von 30 Tagen, ausser bei Verstössen gegen seine Nutzungsrichtlinien: [Datenschutz bei Anthropic](https://privacy.claude.com).
+
+Eine Leseliste kann Rückschlüsse auf persönliche Ansichten, die Religion oder die Gesundheit zulassen. Darum nutzen wir sie für KI-Vorschläge nur mit deiner ausdrücklichen Einwilligung. Du kannst sie jederzeit im Konto-Menü widerrufen («KI-Vorschläge ausschalten»). Danach werden keine Titel mehr übermittelt, und die Vorschläge auf diesem Gerät werden gelöscht.
+
+**Jugendschutz.** Bücher, deren Themen auf erotische oder sexuell explizite Inhalte hinweisen, schlägt Lesenest nie vor. In den Suchergebnissen sind sie standardmässig ausgeblendet; du kannst sie auf deinem Gerät einblenden. Die KI-Vorschläge sind nur für Personen ab 18 Jahren.
+
+## 8. Standort (aktuelles Wetter)
 
 Im 3D-Raum kannst du das aktuelle Wetter an deinem Ort anzeigen lassen. Erst wenn du dies wählst und zustimmst, fragt dein Browser um Erlaubnis für deinen Standort. Lesenest rundet die Koordinaten auf etwa 10 km und schickt nur diese gerundeten Werte direkt aus deinem Browser an den Wetterdienst Open-Meteo (OpenMeteo GmbH, Schweiz). Dabei erhält Open-Meteo auch deine IP-Adresse; seine Server-Protokolle werden nach 90 Tagen gelöscht: [Nutzungsbedingungen und Datenschutz](https://open-meteo.com/en/terms). Wir speichern deinen Standort nicht, weder auf deinem Gerät noch in deinem Konto. Gespeichert wird nur, dass du das aktuelle Wetter gewählt hast. Du kannst jederzeit wieder ein festes Wetter wählen und die Erlaubnis in deinem Browser entziehen.
 
-## 8. Links zu Shops und Lesestellen
+## 9. Links zu Shops und Lesestellen
 
 Die App enthält Links zu Galaxus, Orell Füssli, Project Gutenberg und dem Internet Archive. Erst wenn du einen Link anklickst, wird die Seite des Anbieters geöffnet, und dessen Datenschutzerklärung gilt. Dem Shop wird dabei der Buchtitel bzw. die ISBN als Suchbegriff übergeben.
 
-## 9. Cookies und lokaler Speicher
+## 10. Cookies und lokaler Speicher
 
-Lesenest setzt keine Cookies zu Tracking- oder Werbezwecken. Im localStorage deines Browsers werden nur Daten abgelegt, die für die Funktion der App nötig sind (Bibliothek, Einstellungen, Anmeldung). Deshalb braucht es keinen Cookie-Banner.
+Lesenest setzt keine Cookies zu Tracking- oder Werbezwecken. Im localStorage deines Browsers werden nur Daten abgelegt, die für die Funktion der App nötig sind (Bibliothek, Einstellungen, Anmeldung, Buchvorschläge). Deshalb braucht es keinen Cookie-Banner.
 
-## 10. Bekanntgabe ins Ausland
+## 11. Bekanntgabe ins Ausland
 
-Cloudflare, Supabase, Anthropic, Internet Archive und Project Gutenberg haben ihren Sitz in den USA. Deine Bibliotheksdaten liegen in Zürich. Bei einzelnen Diensten kann aber ein Zugriff aus den USA oder eine Bearbeitung dort nicht ausgeschlossen werden. Soweit nötig stützt sich die Bekanntgabe auf das Swiss-U.S. bzw. EU-U.S. Data Privacy Framework oder auf die Standardvertragsklauseln der EU-Kommission, die vom EDÖB anerkannt sind. Bei Abfragen, die du selbst auslöst (Suche, Links), erfolgt die Bekanntgabe zur Erfüllung deiner Anfrage.
+Cloudflare, Supabase, Anthropic, Internet Archive und Project Gutenberg haben ihren Sitz in den USA. Deine Bibliotheksdaten liegen in Zürich. Bei einzelnen Diensten kann aber ein Zugriff aus den USA oder eine Bearbeitung dort nicht ausgeschlossen werden. Soweit nötig stützt sich die Bekanntgabe auf das Swiss-U.S. bzw. EU-U.S. Data Privacy Framework oder auf die Standardvertragsklauseln der EU-Kommission, die vom EDÖB anerkannt sind. Bei Abfragen, die du selbst auslöst (Suche, Links), erfolgt die Bekanntgabe zur Erfüllung deiner Anfrage. Bei Anthropic stützt sich die Bekanntgabe auf die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz, die Anthropic in seiner Datenbearbeitungsvereinbarung vorsieht.
 
-## 11. Rechtsgrundlagen (DSGVO)
+## 12. Rechtsgrundlagen (DSGVO)
 
-Für Nutzende aus der EU stützen wir die Bearbeitung auf folgende Grundlagen: den Vertrag über die Nutzung der App bei Konto und Synchronisation (Art. 6 Abs. 1 lit. b DSGVO) sowie unser berechtigtes Interesse an einem sicheren und funktionierenden Angebot bei Hosting, Sicherheitsprotokollen und Katalogabfragen (Art. 6 Abs. 1 lit. f DSGVO). Für die Kamera, den Standort und die KI-Erkennung gilt deine Einwilligung im Browser (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit widerrufen kannst.
+Für Nutzende aus der EU stützen wir die Bearbeitung auf folgende Grundlagen: den Vertrag über die Nutzung der App bei Konto und Synchronisation (Art. 6 Abs. 1 lit. b DSGVO) sowie unser berechtigtes Interesse an einem sicheren und funktionierenden Angebot bei Hosting, Sicherheitsprotokollen und Katalogabfragen (Art. 6 Abs. 1 lit. f DSGVO). Für die Kamera, den Standort und die KI-Erkennung gilt deine Einwilligung im Browser (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit widerrufen kannst. Für die KI-Vorschläge gilt deine ausdrückliche Einwilligung im Hinweisfenster (Art. 6 Abs. 1 lit. a und Art. 9 Abs. 2 lit. a DSGVO), die du im Konto-Menü jederzeit widerrufen kannst.
 
-## 12. Speicherdauer
+## 13. Speicherdauer
 
 Kontodaten und Bibliothek speichern wir, solange dein Konto besteht. Technische Protokolle bei Cloudflare und Supabase werden nach kurzer Zeit automatisch gelöscht, gemäss den Vorgaben dieser Anbieter. Daten im localStorage bleiben auf deinem Gerät, bis du sie löschst.
 
-## 13. Deine Rechte
+## 14. Deine Rechte
 
 Du hast das Recht auf Auskunft über deine Daten, auf Berichtigung, auf Löschung und auf Herausgabe deiner Daten in einem gängigen Format. Du kannst der Bearbeitung widersprechen und eine Einwilligung jederzeit widerrufen. Schreib uns dafür an die Adresse in Ziffer 1.
 
 Du kannst dich ausserdem bei einer Aufsichtsbehörde beschweren: in der Schweiz beim [Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB)](https://www.edoeb.admin.ch), in der EU bei der Aufsichtsbehörde deines Wohnsitzlandes.
 
-## 14. Änderungen
+## 15. Änderungen
 
 Wir passen diese Erklärung an, wenn sich die App oder die Rechtslage ändert. Es gilt die jeweils hier veröffentlichte Fassung.

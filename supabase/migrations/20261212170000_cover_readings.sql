@@ -1,16 +1,16 @@
 -- Limits how often a user can have a cover read by the AI fallback (it costs money per photo).
 -- Only the security definer function below touches the table; nothing else may read or write it.
 
-create table public.cover_readings (
+create table if not exists public.cover_readings (
   user_id uuid not null references auth.users (id) on delete cascade,
   read_at timestamptz not null default now()
 );
-create index cover_readings_user_time on public.cover_readings (user_id, read_at);
+create index if not exists cover_readings_user_time on public.cover_readings (user_id, read_at);
 alter table public.cover_readings enable row level security;
 revoke all on public.cover_readings from public, anon, authenticated;
 
 -- Records one reading for the caller and says whether it is within the daily limit.
-create function public.claim_cover_reading(daily_limit int default 30) returns boolean
+create or replace function public.claim_cover_reading(daily_limit int default 30) returns boolean
 language plpgsql
 security definer
 set search_path = ''
