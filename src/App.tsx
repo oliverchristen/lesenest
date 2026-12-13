@@ -6,8 +6,10 @@ import { BookDetail } from './components/BookDetail'
 import { PrivacyPolicy } from './components/PrivacyPolicy'
 import { LibraryView } from './components/LibraryView'
 import { SearchView } from './components/SearchView'
+import { Welcome } from './components/Welcome'
 import { UI_LANGUAGES } from './i18n'
 import { useLibrary } from './library/useLibrary'
+import { markIntroSeen, shouldShowIntro } from './onboarding/firstRun'
 import { appUrl, canShareApp, shareApp } from './ui/share'
 import { routeFromHash, type Route, type View } from './navigation/routes'
 import type { Book } from './types'
@@ -34,6 +36,10 @@ export default function App() {
   const view: View = route === 'privacy' ? lastView : route
   const [openBook, setOpenBook] = useState<Book | null>(null)
   const [toast, setToast] = useState<string | null>(null)
+  // The welcome tour opens by itself on the first visit, and from the footer at any time.
+  const [introOpen, setIntroOpen] = useState(() => route !== 'privacy' && shouldShowIntro())
+  // An example search the tour's demo starts on the discover page.
+  const [demoQuery, setDemoQuery] = useState<string | null>(null)
 
   // Every page has its own address, so links work and the browser's back button goes back a page.
   useEffect(() => {
@@ -56,6 +62,21 @@ export default function App() {
   const [homeVisits, setHomeVisits] = useState(0)
   const goHome = () => {
     setOpenBook(null)
+    setDemoQuery(null)
+    setHomeVisits((n) => n + 1)
+    navigate('discover')
+    window.scrollTo(0, 0)
+  }
+
+  const closeIntro = useCallback(() => {
+    markIntroSeen()
+    setIntroOpen(false)
+  }, [])
+
+  const startDemo = () => {
+    closeIntro()
+    setOpenBook(null)
+    setDemoQuery(t('intro.demoQuery'))
     setHomeVisits((n) => n + 1)
     navigate('discover')
     window.scrollTo(0, 0)
@@ -121,11 +142,12 @@ export default function App() {
         {route === 'privacy'
           ? <PrivacyPolicy onClose={() => navigate(lastView)} />
           : view === 'discover'
-            ? <SearchView key={homeVisits} library={library} onOpen={setOpenBook} onAdded={setToast} readCoverWithAi={backend && account ? (image) => backend.readCover(image) : undefined} />
+            ? <SearchView key={homeVisits} initialQuery={demoQuery} library={library} onOpen={setOpenBook} onAdded={setToast} readCoverWithAi={backend && account ? (image) => backend.readCover(image) : undefined} />
             : <LibraryView library={library} onOpen={setOpenBook} onLeave={() => navigate('discover')} />}
       </main>
 
       <footer className="site-footer">
+        <button type="button" className="link footer-link" onClick={() => setIntroOpen(true)}>{t('intro.open')}</button>
         <a href="#privacy">{t('legal.privacy')}</a>
         <a href="https://github.com/oliverchristen/lesenest" target="_blank" rel="noreferrer">{t('legal.sourceCode')}</a>
       </footer>
@@ -140,6 +162,7 @@ export default function App() {
       </nav>
 
       {openBook && <BookDetail book={openBook} library={library} onClose={() => setOpenBook(null)} onAdded={setToast} />}
+      {introOpen && <Welcome onClose={closeIntro} onDemo={startDemo} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   )

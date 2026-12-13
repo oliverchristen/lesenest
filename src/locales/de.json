@@ -192,5 +192,35 @@
     "privacy": "Datenschutz",
     "sourceCode": "Quellcode",
     "back": "Zurück"
+  },
+  "intro": {
+    "open": "Einführung",
+    "skip": "Überspringen",
+    "back": "Zurück",
+    "next": "Weiter",
+    "start": "Los geht's",
+    "demo": "Beispiel ausprobieren",
+    "demoQuery": "Heidi",
+    "progress": "Schritt {{step}} von {{count}}",
+    "welcome": {
+      "title": "Willkommen im Lesenest",
+      "text": "Hier findest du Bücher, sammelst sie in deiner eigenen Bibliothek und liest freie Bücher gleich im Browser. Wir zeigen dir kurz, wie es geht."
+    },
+    "search": {
+      "title": "Bücher suchen",
+      "text": "Tipp einen Titel, eine Autorin oder ein Genre ein. Lesenest sucht in mehreren Katalogen gleichzeitig. «Gratis lesbar» zeigt Bücher, die du sofort lesen kannst."
+    },
+    "scan": {
+      "title": "Strichcode scannen",
+      "text": "Hast du ein Buch in der Hand? Tipp auf das Kamera-Symbol neben der Suche und halte den Strichcode auf der Rückseite in den Rahmen."
+    },
+    "shelf": {
+      "title": "Ins Regal stellen",
+      "text": "Mit «In meine Bibliothek» landet ein Buch im passenden Regal. Für jedes Genre entsteht automatisch ein eigenes Regal."
+    },
+    "room": {
+      "title": "Deine 3D-Bibliothek",
+      "text": "Unter «Bibliothek» spazierst du durch deinen Lesesaal. Tipp ein Buch an, um es aufzuschlagen, und lies es gemütlich am Tisch. Probier es gleich mit einem Beispiel aus."
+    }
   }
 }

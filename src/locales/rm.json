@@ -193,5 +193,35 @@
     "sourceCode": "Code da funtauna",
     "back": "Enavos",
     "translationNote": "Quai è ina translaziun. En cas da differenzas vala il text tudestg."
+  },
+  "intro": {
+    "open": "Introducziun",
+    "skip": "Sursiglir",
+    "back": "Enavos",
+    "next": "Vinavant",
+    "start": "Partin",
+    "demo": "Empruvar in exempel",
+    "demoQuery": "Heidi",
+    "progress": "Pass {{step}} da {{count}}",
+    "welcome": {
+      "title": "Bainvegni en il Lesenest",
+      "text": "Qua chattas ti cudeschs, als rimnas en tia atgna biblioteca e legias cudeschs libers directamain en il navigatur. Nus ta mussain curt co che quai funcziuna."
+    },
+    "search": {
+      "title": "Tschertgar cudeschs",
+      "text": "Tippa in titel, in'autura u in gener. Lesenest tschertga en plirs catalogs a medem temp. «Gratuit da leger» mussa cudeschs che ti pos leger immediatamain."
+    },
+    "scan": {
+      "title": "Scannar il code da barras",
+      "text": "Has ti in cudesch en maun? Tutga il buttun da la camera sper la tschertga e tegna il code da barras sin il dies en il rom."
+    },
+    "shelf": {
+      "title": "Metter en la curuna",
+      "text": "Cun «En mia biblioteca» arriva in cudesch en la curuna adattada. Mintga gener survegn automaticamain sia atgna curuna."
+    },
+    "room": {
+      "title": "Tia biblioteca en 3D",
+      "text": "Sut «Biblioteca» spassegias ti tras tia sala da lectura. Tutga in cudesch per l'avrir e legia el cun calm a la maisa. Emprova quai gist cun in exempel."
+    }
   }
 }

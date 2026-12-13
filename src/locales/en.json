@@ -193,5 +193,35 @@
     "sourceCode": "Source code",
     "back": "Back",
     "translationNote": "This is a translation. If the versions differ, the German text prevails."
+  },
+  "intro": {
+    "open": "Introduction",
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Next",
+    "start": "Let's go",
+    "demo": "Try an example",
+    "demoQuery": "Heidi",
+    "progress": "Step {{step}} of {{count}}",
+    "welcome": {
+      "title": "Welcome to Lesenest",
+      "text": "Find books, collect them in your own library and read free books right in the browser. Here is a quick tour."
+    },
+    "search": {
+      "title": "Search for books",
+      "text": "Type a title, an author or a genre. Lesenest searches several catalogues at once. \"Free to read\" shows books you can read straight away."
+    },
+    "scan": {
+      "title": "Scan a barcode",
+      "text": "Holding a book? Tap the camera button next to the search and hold the barcode on the back inside the frame."
+    },
+    "shelf": {
+      "title": "Put it on a shelf",
+      "text": "\"Add to my library\" puts a book on the right shelf. Each genre gets its own shelf automatically."
+    },
+    "room": {
+      "title": "Your 3D library",
+      "text": "Under \"Library\" you stroll through your reading room. Tap a book to open it and read it at the table. Try it now with an example."
+    }
   }
 }

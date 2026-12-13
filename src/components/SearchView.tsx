@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { LanguageFilter, SearchField, SearchParams } from '../api/openLibrary'
 import { searchBooks } from '../api/search'
@@ -30,16 +30,20 @@ interface Props {
   onAdded: (message: string) => void
   /** The AI fallback for reading covers; only with an account. */
   readCoverWithAi?: (jpegBase64: string) => Promise<CoverResult>
+  /** A search to run when the page opens, as in the welcome tour's demo. */
+  initialQuery?: string | null
 }
 
-export function SearchView({ library, onOpen, onAdded, readCoverWithAi }: Props) {
+export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQuery }: Props) {
   const { t, i18n } = useTranslation()
-  const [text, setText] = useState('')
+  const [text, setText] = useState(initialQuery ?? '')
   const [field, setField] = useState<SearchField>('all')
   const [freeOnly, setFreeOnly] = useState(false)
   const [language, setLanguage] = useState<LanguageFilter>('ger')
-  const [state, setState] = useState<State>({ kind: 'idle' })
-  const [lastParams, setLastParams] = useState<SearchParams | null>(null)
+  // The demo's example search starts as soon as the page opens (the page is remounted for each demo).
+  const [demoParams] = useState<SearchParams | null>(() => initialQuery ? { text: initialQuery, field: 'all', freeOnly: false, language: 'ger' } : null)
+  const [state, setState] = useState<State>({ kind: demoParams ? 'loading' : 'idle' })
+  const [lastParams, setLastParams] = useState<SearchParams | null>(demoParams)
   const abortRef = useRef<AbortController | null>(null)
   const [scanning, setScanning] = useState(false)
 
@@ -63,6 +67,10 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi }: Props)
     setLastParams(params)
     setState({ kind: 'loading' })
     showResults()
+    fetchResults(params, controller)
+  }
+
+  const fetchResults = (params: SearchParams, controller: AbortController) => {
     searchBooks(params, controller.signal)
       .then(async (books) => {
         // A scanned or typed ISBN that names exactly one book opens it straight away.
@@ -79,6 +87,15 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi }: Props)
         if ((err as Error).name !== 'AbortError') setState({ kind: 'error' })
       })
   }
+
+  useEffect(() => {
+    if (!demoParams) return
+    const controller = new AbortController()
+    abortRef.current = controller
+    fetchResults(demoParams, controller)
+    return () => controller.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demoParams])
 
   // A filter change re-runs the last search.
   const changeFreeOnly = (value: boolean) => {
