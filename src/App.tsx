@@ -19,6 +19,7 @@ import { PERSONAL_FROM } from './suggestions/taste'
 import { clearAiSuggestions, useSuggestions } from './suggestions/useSuggestions'
 import { useDismissals } from './suggestions/useDismissals'
 import { useSeriesNews } from './series/useSeriesNews'
+import { useSuggestionPicks } from './achievements/store'
 
 function currentRoute(): Route {
   const { route, canonical } = routeFromHash(window.location.hash)
@@ -43,6 +44,9 @@ export default function App() {
   const suggestions = useSuggestions(library.books, i18n.language, aiSource, dismissals)
   // New volumes of series the reader collects, found daily on the server; shown above the library.
   const seriesNews = useSeriesNews(backend, account, library.books)
+  // Books taken from «For you» count towards a badge.
+  const suggestedIds = useMemo(() => suggestions.items.map((s) => s.book.id), [suggestions.items])
+  useSuggestionPicks(library.books, suggestedIds)
   const [aiConsentOpen, setAiConsentOpen] = useState(false)
   // Hides the offer at once; the account confirms the answer a moment later.
   const [aiAnswered, setAiAnswered] = useState(false)

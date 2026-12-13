@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createIsbnDetector } from '../scanner/detector'
 import { toIsbn13 } from '../scanner/isbn'
-import { frameOf, imageOf, jpegBase64, readCover } from '../cover/recognize'
+import { frameOf, imageOf, jpegBase64, readCover, regionUnder } from '../cover/recognize'
+import { SteadyWatcher } from '../cover/steady'
 import { CoverError, type CoverResult } from '../backend/types'
 
 interface Props {
@@ -28,11 +29,12 @@ function aiConsented(): boolean {
 }
 
 type Status = 'starting' | 'scanning' | 'denied' | 'unavailable'
+type Mode = 'barcode' | 'cover'
 
 /**
- * Reads the ISBN barcode on the back of a book from the camera.
- * Without a barcode, the front cover can be read instead: by the AI for signed-in readers who agreed to that,
- * otherwise on the device.
+ * Finds a book with the camera, in one of two modes: the ISBN barcode on the back, read continuously, or a photo
+ * of the front cover, taken with a shutter inside a cover-shaped frame. A cover is read by the AI for signed-in
+ * readers who agreed to that, otherwise on the device.
  */
 export function IsbnScanner({ onFound, onCover, hasResults, readCoverWithAi, onClose }: Props) {
   const { t, i18n } = useTranslation()
@@ -47,6 +49,15 @@ export function IsbnScanner({ onFound, onCover, hasResults, readCoverWithAi, onC
   const photo = useRef<HTMLCanvasElement | null>(null)
   const video = useRef<HTMLVideoElement>(null)
   const [status, setStatus] = useState<Status>('starting')
+  /** False when this browser cannot read barcodes; the camera still serves the cover mode. */
+  const [barcodes, setBarcodes] = useState(true)
+  const [mode, setMode] = useState<Mode>('barcode')
+  const modeRef = useRef<Mode>('barcode')
+  /** The photo being read, shown in place of the live picture so the reader sees what was sent. */
+  const [still, setStill] = useState<string | null>(null)
+  const coverFrame = useRef<HTMLDivElement>(null)
+  /** Counts photos: a reading that finishes after a newer photo was taken is dropped. */
+  const run = useRef(0)
   const found = useRef(onFound)
   useEffect(() => {
     found.current = onFound
@@ -77,16 +88,19 @@ export function IsbnScanner({ onFound, onCover, hasResults, readCoverWithAi, onC
       await video.current.play().catch(() => {})
       const detector = await createIsbnDetector().catch(() => null)
       if (stopped) return
+      setStatus('scanning')
       if (!detector) {
-        stopStream()
-        setStatus('unavailable')
+        setBarcodes(false)
         return
       }
-      setStatus('scanning')
       // A single misread passes the checksum only rarely; requiring the same code twice rules it out.
       let last = ''
       const scan = async () => {
         if (stopped || !video.current) return
+        if (modeRef.current !== 'barcode') {
+          timer = window.setTimeout(scan, 400)
+          return
+        }
         try {
           const codes = await detector.detect(video.current)
           const isbn = codes.map((c) => toIsbn13(c.rawValue)).find((v): v is string => v !== null)
@@ -116,35 +130,65 @@ export function IsbnScanner({ onFound, onCover, hasResults, readCoverWithAi, onC
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  /** Takes the photo, then reads it with the AI where the reader agreed to that, otherwise on the device. */
+  /** Takes the photo, shows it, then reads it with the AI where the reader agreed to that, otherwise on the device. */
   const capture = async (image: () => Promise<HTMLCanvasElement>) => {
+    const id = ++run.current
     setCover('reading')
     setAiFailed(null)
     try {
       photo.current = await image()
     } catch {
+      if (id !== run.current) return
       setCoverText('')
       setCover('nothing')
       return
     }
+    if (id !== run.current) return
+    setStill(photo.current.toDataURL('image/jpeg', 0.8))
     if (readCoverWithAi && aiAlways) void readWithAi()
     else if (readCoverWithAi) setCover('askAi')
     else void readOnDevice()
   }
 
+  /** The shutter: the camera picture, cut to the cover frame so that only the cover is read and sent. */
+  const shoot = () => {
+    const v = video.current
+    if (!v) return
+    const region = coverFrame.current ? regionUnder(v, coverFrame.current.getBoundingClientRect()) : undefined
+    void capture(async () => frameOf(v, region))
+  }
+
+  /** Back to the live picture; a reading still under way is dropped. */
+  const retake = () => {
+    run.current++
+    setStill(null)
+    setAiFailed(null)
+    setCover('idle')
+  }
+
+  const switchMode = (next: Mode) => {
+    modeRef.current = next
+    setMode(next)
+    if (next === 'barcode') retake()
+  }
+
   const readOnDevice = async () => {
     if (!photo.current) return
+    const id = run.current
     setCover('reading')
     try {
       const reading = await readCover(photo.current, i18n.language)
+      if (id !== run.current) return
       setCoverText(reading.text)
       setCoverGuess(reading.query)
       // Only a clearly read title is searched right away: a guess from drawn lettering would search for nonsense.
       // A reading that finds no book at all was misread: offer the AI instead of an empty result list.
       const sure = reading.query && reading.sure && (await (hasResults?.(reading.query) ?? Promise.resolve(true)).catch(() => true))
+      if (id !== run.current) return
       if (sure) onCover(reading.query)
       else setCover(reading.query ? 'unsure' : 'nothing')
     } catch {
+      if (id !== run.current) return
       setCoverText('')
       setCoverGuess('')
       setCover('nothing')
@@ -153,12 +197,15 @@ export function IsbnScanner({ onFound, onCover, hasResults, readCoverWithAi, onC
 
   const readWithAi = async () => {
     if (!readCoverWithAi || !photo.current) return
+    const id = run.current
     setCover('ai')
     try {
       const result = await readCoverWithAi(jpegBase64(photo.current))
+      if (id !== run.current) return
       if (result.found) onCover([result.title, result.author].filter(Boolean).join(' '))
       else setCover('aiNothing')
     } catch (error) {
+      if (id !== run.current) return
       // The AI is out for today or unreachable: the device still gets a go at the photo.
       setAiFailed(error instanceof CoverError && error.reason === 'limit' ? 'aiLimit' : 'aiUnavailable')
       await readOnDevice()
@@ -184,69 +231,116 @@ export function IsbnScanner({ onFound, onCover, hasResults, readCoverWithAi, onC
     setAiAlways(false)
   }
 
+  const shootRef = useRef(shoot)
+  useEffect(() => {
+    shootRef.current = shoot
+  })
+
+  // Cover mode takes the photo by itself once a book was held into the frame and is held still.
+  const watching = mode === 'cover' && status === 'scanning' && !still && cover === 'idle'
+  useEffect(() => {
+    if (!watching) return
+    const watcher = new SteadyWatcher()
+    const sample = document.createElement('canvas')
+    sample.width = 24
+    sample.height = 36
+    const ctx = sample.getContext('2d', { willReadFrequently: true })
+    const timer = window.setInterval(() => {
+      const v = video.current
+      const frame = coverFrame.current
+      if (!ctx || !v || !frame || v.readyState < 2) return
+      const region = regionUnder(v, frame.getBoundingClientRect(), 0)
+      if (!region) return
+      ctx.drawImage(v, region.x, region.y, region.width, region.height, 0, 0, sample.width, sample.height)
+      const { data } = ctx.getImageData(0, 0, sample.width, sample.height)
+      const grey = new Float32Array(data.length / 4)
+      for (let i = 0; i < grey.length; i++) grey[i] = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2]
+      if (watcher.push(grey)) {
+        window.clearInterval(timer)
+        shootRef.current()
+      }
+    }, 250)
+    return () => window.clearInterval(timer)
+  }, [watching])
+
+  const busy = cover === 'reading' || cover === 'ai'
+  const title = mode === 'barcode' ? t('scanner.title') : t('scanner.coverTitle')
+
   return (
     <div className="overlay" onClick={onClose}>
-      <section className="scanner" role="dialog" aria-modal="true" aria-label={t('scanner.title')} onClick={(e) => e.stopPropagation()}>
+      <section className="scanner" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <button type="button" className="close" onClick={onClose} aria-label={t('book.close')}>×</button>
-        <h2>{t('scanner.title')}</h2>
-        <div className="scanner-view">
-          <video ref={video} muted playsInline />
-          {status === 'scanning' && <div className="scanner-frame" aria-hidden="true"><span /></div>}
-          {status !== 'scanning' && <p className="scanner-status">{t(`scanner.${status}`)}</p>}
-        </div>
-        {status === 'scanning' && <p className="muted">{t('scanner.hint')}</p>}
-        <div className="scanner-cover">
-          {status === 'scanning' && (
-            <button type="button" disabled={cover === 'reading' || cover === 'ai' || cover === 'askAi'} onClick={() => video.current && void capture(async () => frameOf(video.current!))}>
-              {t('scanner.readCover')}
+        <h2>{title}</h2>
+        <div className="scanner-modes" role="group" aria-label={t('scanner.modes')}>
+          {(['barcode', 'cover'] as Mode[]).map((m) => (
+            <button key={m} type="button" className={`chip ${mode === m ? 'active' : ''}`} aria-pressed={mode === m} onClick={() => switchMode(m)}>
+              {t(m === 'barcode' ? 'scanner.modeBarcode' : 'scanner.modeCover')}
             </button>
-          )}
-          <label className={`button ${cover === 'reading' || cover === 'ai' || cover === 'askAi' ? 'disabled' : ''}`}>
-            {t('scanner.coverPhoto')}
-            <input
-              type="file"
-              accept="image/*"
-              capture="environment"
-              className="sr-only"
-              disabled={cover === 'reading' || cover === 'ai' || cover === 'askAi'}
-              onChange={(e) => {
-                const file = e.target.files?.[0]
-                e.target.value = ''
-                if (file) void capture(() => imageOf(file))
-              }}
-            />
-          </label>
+          ))}
         </div>
-        <p className={cover === 'idle' || cover === 'reading' || cover === 'ai' || cover === 'askAi' ? 'muted' : 'scanner-error'} role="status">
-          {t(`scanner.${{ idle: aiAlways && readCoverWithAi ? 'coverHintAi' : 'coverHint', reading: 'coverReading', askAi: 'aiAsk', nothing: 'coverNothing', unsure: 'coverUnsure', ai: 'aiReading', aiNothing: 'aiNothing', aiLimit: 'aiLimit', aiUnavailable: 'aiUnavailable' }[cover]}`)}
-        </p>
-        {cover === 'askAi' && (
-          <div className="scanner-ai">
-            <p>{t('scanner.aiConsentAlways')}</p>
-            <div className="scanner-cover">
-              <button type="button" className="primary" onClick={allowAiAlways}>{t('scanner.aiAllow')}</button>
-              <button type="button" onClick={() => void readOnDevice()}>{t('scanner.aiDecline')}</button>
-            </div>
-          </div>
-        )}
-        {cover === 'idle' && aiAlways && readCoverWithAi && (
-          <button type="button" className="link scanner-read" onClick={stopAi}>{t('scanner.aiStop')}</button>
-        )}
-        {(cover === 'nothing' || cover === 'unsure') && (
+        <div className={`scanner-view ${mode === 'cover' ? 'scanner-view-cover' : ''}`}>
+          <video ref={video} muted playsInline />
+          {still && mode === 'cover' && <img className="scanner-still" src={still} alt={t('scanner.stillAlt')} />}
+          {status === 'scanning' && mode === 'barcode' && barcodes && <div className="scanner-frame" aria-hidden="true"><span /></div>}
+          {status === 'scanning' && mode === 'cover' && !still && <div ref={coverFrame} className="scanner-cover-frame" aria-hidden="true" />}
+          {status !== 'scanning' && !still && <p className="scanner-status">{t(`scanner.${status}`)}</p>}
+          {status === 'scanning' && mode === 'barcode' && !barcodes && <p className="scanner-status">{t('scanner.noBarcodes')}</p>}
+          {status === 'scanning' && mode === 'cover' && !still && (
+            <button type="button" className="scanner-shutter" onClick={shoot} aria-label={t('scanner.shutter')} title={t('scanner.shutter')} />
+          )}
+        </div>
+        {mode === 'barcode' ? (
+          <p className="muted">{t('scanner.hint')}</p>
+        ) : (
           <>
-            <p className="muted scanner-read">{coverText ? t('scanner.coverRead', { text: coverText }) : t('scanner.coverNoText')}</p>
-            {cover === 'unsure' && (
-              <button type="button" onClick={() => onCover(coverGuess)}>{t('scanner.coverSearchGuess', { query: coverGuess })}</button>
-            )}
-            {aiFailed ? (
-              <p className="muted scanner-read">{t(`scanner.${aiFailed}`)}</p>
-            ) : readCoverWithAi ? (
+            <div className="scanner-cover">
+              {still && <button type="button" onClick={retake}>{t('scanner.retake')}</button>}
+              <label className="button">
+                {t('scanner.coverPhoto')}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0]
+                    e.target.value = ''
+                    if (file) void capture(() => imageOf(file))
+                  }}
+                />
+              </label>
+            </div>
+            <p className={cover === 'idle' || busy || cover === 'askAi' ? 'muted' : 'scanner-error'} role="status">
+              {t(`scanner.${{ idle: aiAlways && readCoverWithAi ? 'coverHintAi' : 'coverHint', reading: 'coverReading', askAi: 'aiAsk', nothing: 'coverNothing', unsure: 'coverUnsure', ai: 'aiReading', aiNothing: 'aiNothing', aiLimit: 'aiLimit', aiUnavailable: 'aiUnavailable' }[cover]}`)}
+            </p>
+            {cover === 'askAi' && (
               <div className="scanner-ai">
-                <p>{t('scanner.aiConsent')}</p>
-                <button type="button" className="primary" onClick={() => void readWithAi()}>{t('scanner.aiRead')}</button>
+                <p>{t('scanner.aiConsentAlways')}</p>
+                <div className="scanner-cover">
+                  <button type="button" className="primary" onClick={allowAiAlways}>{t('scanner.aiAllow')}</button>
+                  <button type="button" onClick={() => void readOnDevice()}>{t('scanner.aiDecline')}</button>
+                </div>
               </div>
-            ) : (
-              <p className="muted scanner-read">{t('scanner.aiSignIn')}</p>
+            )}
+            {cover === 'idle' && aiAlways && readCoverWithAi && (
+              <button type="button" className="link scanner-read" onClick={stopAi}>{t('scanner.aiStop')}</button>
+            )}
+            {(cover === 'nothing' || cover === 'unsure') && (
+              <>
+                <p className="muted scanner-read">{coverText ? t('scanner.coverRead', { text: coverText }) : t('scanner.coverNoText')}</p>
+                {cover === 'unsure' && (
+                  <button type="button" onClick={() => onCover(coverGuess)}>{t('scanner.coverSearchGuess', { query: coverGuess })}</button>
+                )}
+                {aiFailed ? (
+                  <p className="muted scanner-read">{t(`scanner.${aiFailed}`)}</p>
+                ) : readCoverWithAi ? (
+                  <div className="scanner-ai">
+                    <p>{t('scanner.aiConsent')}</p>
+                    <button type="button" className="primary" onClick={() => void readWithAi()}>{t('scanner.aiRead')}</button>
+                  </div>
+                ) : (
+                  <p className="muted scanner-read">{t('scanner.aiSignIn')}</p>
+                )}
+              </>
             )}
           </>
         )}

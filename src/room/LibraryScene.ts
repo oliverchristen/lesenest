@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { OutlineEffect } from 'three/examples/jsm/effects/OutlineEffect.js'
 import type { LibraryBook, Shelf } from '../types'
-import { LAMP_INTENSITY, MAT, SPOT_LAMPS, buildRoom, buildShelves, type RoomParts, type ShelfStructure } from './furniture'
+import { BADGE_BOARD, LAMP_INTENSITY, MAT, SPOT_LAMPS, buildRoom, buildShelves, drawBadgeBoard, type BoardBadge, type RoomParts, type ShelfStructure } from './furniture'
 import { BOARD_THICKNESS, BOARD_Y, CORRIDOR_WIDTH, CRATE, LOOP_PERIOD, LOOP_UNITS, lampWindow, lampZ, loopShift, loopStartUnits, ENTRANCE_DEPTH, ENTRANCE_WIDTH, SHELF_DEPTH, START, TABLE, TABLE_SPOTS, USER_ROWS, bookSize, computeLayout, shelfToWorld, UNIT_WIDTH, type BookTarget, type Layout, type ShelfSlot } from './layout'
 import { daySky, nightSky } from './outdoor'
 import { flakeTexture, inviteCardTexture, plaqueTexture, spineTexture } from './textures'
@@ -39,6 +39,10 @@ export interface SceneCallbacks {
   onInvite: () => void
   /** The suggested book leaning in the empty shelf was tapped. */
   onSuggestion: () => void
+  /** The cat on the window sill was petted. */
+  onPetCat: () => void
+  /** The board of badges was tapped. */
+  onBadges: () => void
 }
 
 interface BookEntity {
@@ -118,6 +122,8 @@ export class LibraryScene {
   private suggestionData: SceneSuggestion | null = null
   /** Pieces of decoration earned so far; each grows into the room when it arrives. */
   private decorLevel: number | null = null
+  /** Seconds since the cat was last petted, or null. */
+  private petted: number | null = null
   private presented: { id: string; t: number; from: THREE.Vector3; fromQuat: THREE.Quaternion; arrived: boolean } | null = null
 
   constructor(container: HTMLElement, callbacks: SceneCallbacks, themeId: RoomThemeId) {
@@ -270,13 +276,31 @@ export class LibraryScene {
     }
   }
 
+  /** Draws the badges on the board on the back wall, with the words for hovering over it and the cat. */
+  setBadges(title: string, badges: BoardBadge[], labels: { board: string; cat: string }): void {
+    drawBadgeBoard(this.room.badgeBoard, title, badges)
+    this.room.badgeBoard.mesh.userData.label = labels.board
+    this.room.catHit.userData.label = labels.cat
+  }
+
+  /** Turns round to the board of badges on the back wall. */
+  lookAtBadges(): void {
+    const { x, y, z } = BADGE_BOARD
+    const pos = this.clampPosition(new THREE.Vector3(x * 0.6, EYE, z - 2.1))
+    this.leaveLoop()
+    this.goal = { pos, yaw: Math.atan2(-(x - pos.x), -(z - pos.z)), pitch: Math.atan2(y - EYE, Math.hypot(x - pos.x, z - pos.z)) }
+  }
+
   /** Walks over to an earned piece of decoration and looks at it. */
   lookAtDecor(index: number): void {
     const group = this.room.decor[index]
     if (!group) return
     const at = group.getWorldPosition(new THREE.Vector3())
-    const y = index === 1 ? 2.8 : index === 2 ? 1.5 : 0.9
-    const pos = this.clampPosition(new THREE.Vector3(at.x * 0.3, EYE, Math.min(at.z + 2.4, ENTRANCE_DEPTH - 0.6)))
+    // Height to look at: the globe, the fairy lights, the clock, the chair, the ladder, the chandelier, the gallery.
+    const y = [0.9, 2.8, 1.5, 0.8, 1.6, 2.6, 1.9][index] ?? 1
+    // Pieces at the back of the room are seen from the front, the rest from behind.
+    const back = at.z > ENTRANCE_DEPTH - 2.5
+    const pos = this.clampPosition(new THREE.Vector3(at.x * 0.3, EYE, back ? at.z - 2.6 : Math.min(at.z + 2.4, ENTRANCE_DEPTH - 0.6)))
     this.leaveLoop()
     this.goal = { pos, yaw: Math.atan2(-(at.x - pos.x), -(at.z - pos.z)), pitch: Math.atan2(y - EYE, Math.hypot(at.x - pos.x, at.z - pos.z)) }
   }
@@ -640,6 +664,11 @@ export class LibraryScene {
     else if (data.invite) this.callbacks.onInvite()
     else if (data.suggestion) this.callbacks.onSuggestion()
     else if (data.door) this.openDoor()
+    else if (data.cat) {
+      this.petted = 0
+      this.callbacks.onPetCat()
+    }
+    else if (data.badges) this.callbacks.onBadges()
     else if (hit.object === this.room.floor) this.goal = { pos: this.clampPosition(new THREE.Vector3(hit.point.x, EYE, hit.point.z)) }
   }
 
@@ -712,6 +741,7 @@ export class LibraryScene {
     if (this.invite) targets.push(...this.invite.group.children)
     if (this.suggestion) targets.push(this.suggestion.mesh)
     this.room.door.traverse((o) => { if (o.userData.door) targets.push(o) })
+    targets.push(this.room.catHit, this.room.badgeBoard.mesh)
     const hits = this.raycaster.intersectObjects(targets, false)
     return hits[0] ?? null
   }
@@ -719,7 +749,7 @@ export class LibraryScene {
   private hover(e: PointerEvent): void {
     const hit = this.pick(e)
     const data = hit?.object.userData
-    const object = hit && (data?.bookId || data?.shelfId || data?.door || data?.invite || data?.suggestion) ? hit.object : null
+    const object = hit && (data?.bookId || data?.shelfId || data?.door || data?.invite || data?.suggestion || data?.cat || data?.badges) ? hit.object : null
     const label = data?.door ? this.doorLabel : (object?.userData.label as string | undefined)
     this.setHover(object, e.clientX, e.clientY, object ? label || null : null)
   }
@@ -888,6 +918,20 @@ export class LibraryScene {
     if (body) body.scale.y = body.userData.baseY * (1 + Math.sin(time * 1.5) * 0.035)
     const tail = this.room.cat.getObjectByName('tail')
     if (tail) tail.rotation.y = tail.userData.baseRot + Math.sin(time * 0.7) * 0.04
+    // Petted, the cat leans its head into the hand and swishes its tail for a moment.
+    const head = this.room.cat.getObjectByName('head')
+    if (head && this.petted !== null) {
+      this.petted += dt
+      const base = head.userData.baseRot as THREE.Euler
+      const t = Math.min(1, this.petted / 1.6)
+      const lean = reducedMotion ? 0 : Math.sin(t * Math.PI) * (0.35 + Math.sin(this.petted * 9) * 0.06)
+      head.rotation.set(base.x + lean, base.y, base.z + lean * 0.6)
+      if (tail && !reducedMotion) tail.rotation.y += Math.sin(t * Math.PI) * Math.sin(this.petted * 12) * 0.25
+      if (t >= 1) {
+        head.rotation.copy(base)
+        this.petted = null
+      }
+    }
 
     // The placeholder books glow softly, like a light left on for someone.
     if (this.invite) {
@@ -899,6 +943,9 @@ export class LibraryScene {
       if (group.visible && group.scale.x < 1) group.scale.setScalar(Math.min(1, group.scale.x + dt * 1.2 * (1.2 - group.scale.x)))
     }
     if (this.room.decor[2].visible && !reducedMotion) this.room.pendulum.rotation.z = Math.sin(time * Math.PI) * 0.12
+    if (this.room.decor[5].visible && !reducedMotion) {
+      for (const flame of this.room.crystals) flame.scale.set(1, 1.8 + Math.sin(time * 7 + (flame.userData.twinkle as number)) * 0.25, 1)
+    }
     if (this.room.decor[1].visible && !reducedMotion) {
       for (const bulb of this.room.decor[1].children) {
         const phase = bulb.userData.twinkle as number | undefined

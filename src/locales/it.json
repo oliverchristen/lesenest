@@ -155,10 +155,17 @@
     "starting": "Avvio della fotocamera …",
     "denied": "L’accesso alla fotocamera è bloccato. Consentilo nelle impostazioni del browser o digita l’ISBN qui sotto.",
     "unavailable": "Nessuna fotocamera disponibile. Digita l’ISBN qui sotto.",
-    "readCover": "Leggi la copertina",
-    "coverPhoto": "Foto della copertina",
-    "coverHint": "Nessun codice a barre? Mostra la copertina alla fotocamera e tocca «Leggi la copertina». L’immagine viene elaborata solo sul tuo dispositivo.",
-    "coverHintAi": "Nessun codice a barre? Mostra la copertina alla fotocamera e tocca «Leggi la copertina». Un’IA legge la foto.",
+    "coverTitle": "Leggi la copertina",
+    "modes": "Cosa scansionare?",
+    "modeBarcode": "Codice a barre",
+    "modeCover": "Copertina",
+    "shutter": "Scatta la foto",
+    "retake": "Nuova foto",
+    "stillAlt": "Foto scattata della copertina",
+    "noBarcodes": "Questo browser non sa leggere i codici a barre. Scegli «Copertina» o digita l’ISBN.",
+    "coverPhoto": "Scegli dalla galleria",
+    "coverHint": "Tieni la copertina nella cornice e resta fermo un attimo: la foto viene scattata automaticamente. L’immagine viene elaborata solo sul tuo dispositivo.",
+    "coverHintAi": "Tieni la copertina nella cornice e resta fermo un attimo: la foto viene scattata automaticamente e un’IA la legge.",
     "coverReading": "Lettura della copertina …",
     "coverNothing": "Non è stato possibile leggere un titolo sulla copertina. Avvicinati e tienila dritta, oppure digita il titolo.",
     "coverUnsure": "Il titolo non è stato letto con certezza.",
@@ -289,7 +296,11 @@
       "globe": "Per festeggiare, ora nella stanza c'è un mappamondo.",
       "lights": "Sopra il corridoio ora pende una catena di luci.",
       "clock": "Accanto alla porta ora ticchetta una pendola.",
-      "show": "Fammi vedere"
+      "show": "Fammi vedere",
+      "armchair": "Nell’angolo vicino alla porta ora c’è una seconda poltrona da lettura con lampada.",
+      "ladder": "Agli scaffali del corridoio ora è appoggiata una scala da biblioteca.",
+      "chandelier": "Sopra l’ingresso ora pende un lampadario.",
+      "gallery": "Una scala a chiocciola ora porta su alla galleria."
     },
     "reading": {
       "title": "Cosa stai leggendo?",
@@ -334,6 +345,89 @@
       "pushUnsupported": "Questo browser non può ricevere notifiche push.",
       "pushDenied": "Le notifiche sono bloccate per Lesenest. Puoi consentirle nelle impostazioni del browser.",
       "failed": "Non ha funzionato. Riprova, per favore."
+    }
+  },
+  "badges": {
+    "title": "Distintivi",
+    "chip": "Distintivi {{count}}/{{total}}",
+    "boardLabel": "Guarda i tuoi distintivi",
+    "catLabel": "Accarezza il gatto",
+    "secretName": "Distintivo nascosto",
+    "secretHint": "È un segreto. Forse lo trovi per caso.",
+    "hiddenTitle": "Distintivi nascosti: {{found}} di {{total}} trovati",
+    "nextDecor_one": "Ancora un libro fino a {{at}}: poi nella stanza arriva {{decor}}.",
+    "nextDecor_other": "Ancora {{count}} libri fino a {{at}}: poi nella stanza arriva {{decor}}.",
+    "allDecor": "La tua stanza è arredata del tutto. Complimenti!",
+    "decor": {
+      "globe": "un mappamondo",
+      "lights": "una catena di luci",
+      "clock": "una pendola",
+      "armchair": "una poltrona da lettura con lampada",
+      "ladder": "una scala da biblioteca",
+      "chandelier": "un lampadario",
+      "gallery": "una galleria"
+    },
+    "new": "Nuovo distintivo: {{name}}",
+    "newSecret": "Distintivo segreto trovato: {{name}}",
+    "showWall": "Mostra sulla parete",
+    "showAll": "Tutti i distintivi",
+    "seriesHero": {
+      "name": "Eroe delle serie",
+      "done": "Una serie sullo scaffale dal volume 1, senza buchi.",
+      "todo_one": "Ancora un volume e una serie è completa dal volume 1.",
+      "todo_other": "Ancora {{count}} volumi e una serie è completa dal volume 1."
+    },
+    "bookworm": {
+      "name": "Topo di biblioteca",
+      "done": "10 libri letti.",
+      "todo_one": "Segna ancora un libro come «Letto».",
+      "todo_other": "Segna ancora {{count}} libri come «Letto»."
+    },
+    "globetrotter": {
+      "name": "Giramondo",
+      "done": "Libri in 3 lingue sullo scaffale.",
+      "todo_one": "Ancora un libro in un’altra lingua.",
+      "todo_other": "Libri in altre {{count}} lingue."
+    },
+    "allRounder": {
+      "name": "Lettore onnivoro",
+      "done": "Libri su 5 scaffali diversi.",
+      "todo_one": "Riempi ancora uno scaffale con un altro genere.",
+      "todo_other": "Riempi ancora {{count}} scaffali con altri generi."
+    },
+    "explorer": {
+      "name": "Esploratore",
+      "done": "5 libri presi da «Per te».",
+      "todo_one": "Metti ancora un libro di «Per te» sullo scaffale.",
+      "todo_other": "Metti ancora {{count}} libri di «Per te» sullo scaffale."
+    },
+    "nightOwl": {
+      "name": "Nottambulo",
+      "done": "Un libro aggiunto dopo mezzanotte."
+    },
+    "brick": {
+      "name": "Mattone",
+      "done": "Un libro di oltre 1000 pagine sullo scaffale."
+    },
+    "tongueTwister": {
+      "name": "Scioglilingua",
+      "done": "Un titolo con una parola di oltre 25 lettere."
+    },
+    "repeatOffender": {
+      "name": "Recidivo",
+      "done": "Scansionato un libro già sullo scaffale."
+    },
+    "timeTraveller": {
+      "name": "Viaggiatore nel tempo",
+      "done": "Un libro uscito prima del 1900."
+    },
+    "eternalBeginner": {
+      "name": "Eterno principiante",
+      "done": "5 libri iniziati contemporaneamente."
+    },
+    "catLover": {
+      "name": "Amico dei gatti",
+      "done": "Accarezzato il gatto 20 volte. Fa le fusa."
     }
   }
 }

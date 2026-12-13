@@ -11,6 +11,8 @@ import type { LibraryScene, Weather } from '../room/LibraryScene'
 import { DEFAULT_ROOM_THEME, ROOM_THEMES, type RoomThemeId } from '../room/themes'
 import { LocationDenied, fetchLiveWeather } from '../weather/live'
 import { SMALL_TOUCH_SCREEN, TOUCH_SCREEN, useMediaQuery } from '../ui/useMediaQuery'
+import type { BoardBadge } from '../room/furniture'
+import { petCat } from '../achievements/store'
 
 const THEME_KEY = 'my-library/room-theme'
 
@@ -68,10 +70,16 @@ interface Props {
   /** The guide's card, shown over the bottom of the room. */
   overlay?: ReactNode
   /** Asks the room to walk somewhere; a new object each time. */
-  walkTo?: { to: 'invite' } | { to: 'decor'; index: number } | null
+  walkTo?: RoomWalk | null
+  /** The badges on the board on the back wall. */
+  badges: BoardBadge[]
+  /** The board of badges was tapped. */
+  onBadges: () => void
 }
 
-export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavailable, onLeave, extras, arrivals, inviteLabel, onInvite, suggestion, onSuggestion, decorLevel, overlay, walkTo }: Props) {
+export type RoomWalk = { to: 'invite' } | { to: 'decor'; index: number } | { to: 'badges' }
+
+export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavailable, onLeave, extras, arrivals, inviteLabel, onInvite, suggestion, onSuggestion, decorLevel, overlay, walkTo, badges, onBadges }: Props) {
   const { t } = useTranslation()
   // On phones the room fills the whole screen, so wiping never has to scroll the page past it.
   const immersive = useMediaQuery(SMALL_TOUCH_SCREEN)
@@ -95,9 +103,9 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
   const [held, setHeld] = useState<{ id: string; open: boolean } | null>(null)
   const [readLink, setReadLink] = useState<string | null>(null)
   const initialTheme = useRef(theme)
-  const callbacks = useRef({ onEditShelf, onLeave, onInvite, onSuggestion, books: library.books })
+  const callbacks = useRef({ onEditShelf, onLeave, onInvite, onSuggestion, onBadges, books: library.books })
   useEffect(() => {
-    callbacks.current = { onEditShelf, onLeave, onInvite, onSuggestion, books: library.books }
+    callbacks.current = { onEditShelf, onLeave, onInvite, onSuggestion, onBadges, books: library.books }
   })
 
   useEffect(() => {
@@ -131,6 +139,11 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
           onSuggestion: () => {
             if (document.fullscreenElement) void document.exitFullscreen()
             callbacks.current.onSuggestion()
+          },
+          onPetCat: petCat,
+          onBadges: () => {
+            if (document.fullscreenElement) void document.exitFullscreen()
+            callbacks.current.onBadges()
           },
         }, initialTheme.current)
         scene.current = instance
@@ -244,8 +257,13 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
   }, [ready, decorLevel])
 
   useEffect(() => {
+    if (ready) scene.current?.setBadges(t('badges.title'), badges, { board: t('badges.boardLabel'), cat: t('badges.catLabel') })
+  }, [ready, badges, t])
+
+  useEffect(() => {
     if (!ready || !walkTo) return
     if (walkTo.to === 'invite') scene.current?.goToInvite()
+    else if (walkTo.to === 'badges') scene.current?.lookAtBadges()
     else scene.current?.lookAtDecor(walkTo.index)
   }, [ready, walkTo])
 

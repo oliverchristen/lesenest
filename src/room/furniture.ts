@@ -108,11 +108,30 @@ export interface RoomParts {
   /** Lights that move along with the camera from lamp to lamp further down the corridor. */
   lampLights: THREE.PointLight[]
   weatherBox: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number }
-  /** Rewards for a growing library, hidden until earned: globe, fairy lights, grandfather clock. */
+  /**
+   * Rewards for a growing library, hidden until earned: globe, fairy lights, grandfather clock, a second reading
+   * chair, a library ladder, a chandelier and a spiral staircase up to the gallery.
+   */
   decor: THREE.Group[]
   /** The clock's pendulum, swung by the scene. */
   pendulum: THREE.Object3D
+  /** Crystals of the chandelier, which sparkle. */
+  crystals: THREE.Object3D[]
+  /** An invisible box round the cat, so a tap on it is easy to hit; carries userData.cat. */
+  catHit: THREE.Mesh
+  /** The board of badges on the back wall; carries userData.badges. */
+  badgeBoard: BadgeBoard
 }
+
+/** The board of badges: drawn on a canvas, redrawn when a badge is earned. */
+export interface BadgeBoard {
+  mesh: THREE.Mesh
+  canvas: HTMLCanvasElement
+  texture: THREE.CanvasTexture
+}
+
+/** Where the board of badges hangs: on the back wall, beside the door. */
+export const BADGE_BOARD = { x: -1.05, y: 1.65, z: ENTRANCE_DEPTH - 0.02, width: 1.5, height: 1.12 }
 
 /** Everything that never changes: floor, ceiling, entrance, lights and furniture. */
 export function buildRoom(): RoomParts {
@@ -220,6 +239,13 @@ export function buildRoom(): RoomParts {
   cat.position.set(EHALF + 0.16, WINDOW.bottom + 0.05, WINDOW.z - 0.05)
   cat.rotation.y = -2.5
   group.add(cat)
+  const catHit = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.5, 0.34), new THREE.MeshBasicMaterial({ visible: false }))
+  catHit.position.set(0, 0.22, 0)
+  catHit.userData = { cat: true, keep: true }
+  cat.add(catHit)
+
+  const badgeBoard = buildBadgeBoard()
+  group.add(badgeBoard.mesh.parent!)
 
   // Reading nook: rug, armchair, side table with cup, floor lamp.
   const rugMaps = rugTexture()
@@ -377,6 +403,9 @@ export function buildRoom(): RoomParts {
     steam,
     decor: decor.groups,
     pendulum: decor.pendulum,
+    crystals: decor.crystals,
+    catHit,
+    badgeBoard,
     weatherBox: { minX: EHALF + 0.45, maxX: EHALF + 1.3, minY: WINDOW.bottom - 0.2, maxY: WINDOW.top + 0.4, minZ: wz0 - 0.6, maxZ: wz1 + 0.6 },
   }
 }
@@ -559,10 +588,13 @@ function rugTexture(): { map: THREE.CanvasTexture; bump: THREE.CanvasTexture } {
   return { map, bump: new THREE.CanvasTexture(b) }
 }
 
-function buildArmchair(): THREE.Group {
+const RED_VELVET = { velvet: '#7d1b22', cushion: '#8f232b', sheen: '#e07a7a', throw: '#c9a36a' }
+const GREEN_VELVET = { velvet: '#2f5a46', cushion: '#386b53', sheen: '#8fd0ad', throw: '#b8a5d6' }
+
+function buildArmchair(fabric = RED_VELVET): THREE.Group {
   const chair = new THREE.Group()
-  const velvet = new THREE.MeshPhysicalMaterial({ color: '#7d1b22', roughness: 0.88, sheen: 1, sheenColor: new THREE.Color('#e07a7a'), sheenRoughness: 0.45 })
-  const cushion = new THREE.MeshPhysicalMaterial({ color: '#8f232b', roughness: 0.88, sheen: 1, sheenColor: new THREE.Color('#f09090'), sheenRoughness: 0.4 })
+  const velvet = new THREE.MeshPhysicalMaterial({ color: fabric.velvet, roughness: 0.88, sheen: 1, sheenColor: new THREE.Color(fabric.sheen), sheenRoughness: 0.45 })
+  const cushion = new THREE.MeshPhysicalMaterial({ color: fabric.cushion, roughness: 0.88, sheen: 1, sheenColor: new THREE.Color(fabric.sheen).offsetHSL(0, 0, 0.05), sheenRoughness: 0.4 })
   chair.add(rounded(0.86, 0.3, 0.82, 0.08, velvet, 0, 0.27, 0))
   chair.add(rounded(0.66, 0.16, 0.66, 0.07, cushion, 0, 0.48, 0.06))
   const backrest = rounded(0.86, 0.72, 0.2, 0.09, velvet, 0, 0.75, -0.32)
@@ -574,7 +606,7 @@ function buildArmchair(): THREE.Group {
   chair.add(rounded(0.16, 0.42, 0.8, 0.07, velvet, -0.39, 0.5, 0.01))
   chair.add(rounded(0.16, 0.42, 0.8, 0.07, velvet, 0.39, 0.5, 0.01))
   // Knitted throw over one arm and a pillow.
-  chair.add(rounded(0.2, 0.44, 0.5, 0.03, new THREE.MeshStandardMaterial({ color: '#c9a36a', roughness: 1 }), 0.4, 0.5, 0.05))
+  chair.add(rounded(0.2, 0.44, 0.5, 0.03, new THREE.MeshStandardMaterial({ color: fabric.throw, roughness: 1 }), 0.4, 0.5, 0.05))
   const pillow = rounded(0.34, 0.3, 0.1, 0.05, new THREE.MeshStandardMaterial({ color: '#d9c7a3', roughness: 0.95 }), 0.15, 0.68, -0.12)
   pillow.rotation.set(-0.2, 0, 0.25)
   chair.add(pillow)
@@ -668,6 +700,8 @@ function buildCat(): THREE.Group {
   const head = new THREE.Group()
   head.position.set(0.035, 0.27, 0)
   head.rotation.set(0.12, 0, 0.05)
+  head.name = 'head'
+  head.userData.baseRot = head.rotation.clone()
   cat.add(head)
   part(ball(0.075), fur, 0, 0, 0, 0.92, 0.88, 1.05, head)
   for (const s of [-1, 1]) {
@@ -896,7 +930,7 @@ function clockFaceTexture(): THREE.CanvasTexture {
  * Pieces that arrive as the library grows. They only use their own glowing materials, never new lights:
  * a different light count would recompile every material in the room.
  */
-function buildDecor(): { groups: THREE.Group[]; pendulum: THREE.Object3D } {
+function buildDecor(): { groups: THREE.Group[]; pendulum: THREE.Object3D; crystals: THREE.Object3D[] } {
   // A globe on a turned wooden stand, between the crate and the window.
   const globe = new THREE.Group()
   globe.add(cylinder(0.2, 0.24, 0.05, MAT.beam, 0, 0.025, 0, 28))
@@ -961,5 +995,285 @@ function buildDecor(): { groups: THREE.Group[]; pendulum: THREE.Object3D } {
   clock.position.set(EHALF - 0.2, 0, 5.4)
   clock.rotation.y = -Math.PI / 2
 
-  return { groups: [globe, lights, clock], pendulum }
+  const chandelier = buildChandelier()
+  return {
+    groups: [globe, lights, clock, buildReadingCorner(), buildLadder(), chandelier.group, buildGallery()],
+    pendulum,
+    crystals: chandelier.crystals,
+  }
+}
+
+/** 50 books: a second armchair in green velvet, a footstool and a brass reading lamp, in the corner by the door. */
+function buildReadingCorner(): THREE.Group {
+  const corner = new THREE.Group()
+  const chair = buildArmchair(GREEN_VELVET)
+  chair.rotation.y = -2.6
+  corner.add(chair)
+  const stool = new THREE.Group()
+  stool.add(rounded(0.48, 0.16, 0.36, 0.06, new THREE.MeshPhysicalMaterial({ color: GREEN_VELVET.velvet, roughness: 0.88, sheen: 1, sheenColor: new THREE.Color(GREEN_VELVET.sheen) }), 0, 0.24, 0))
+  for (const [x, z] of [[-0.19, -0.13], [0.19, -0.13], [-0.19, 0.13], [0.19, 0.13]]) stool.add(cylinder(0.02, 0.015, 0.16, MAT.beam, x, 0.08, z, 8))
+  stool.position.set(-0.4, 0, -0.7)
+  stool.rotation.y = -2.6
+  corner.add(stool)
+  // A pile of books on the stool, waiting.
+  const covers = ['#5b7fa6', '#c9844a', '#7a4a6e']
+  covers.forEach((color, i) => {
+    const b = box(0.2 - i * 0.015, 0.035, 0.28 - i * 0.02, new THREE.MeshStandardMaterial({ color, roughness: 0.8 }), -0.4, 0.34 + i * 0.036, -0.7)
+    b.rotation.y = -2.6 + (i - 1) * 0.25
+    corner.add(b)
+  })
+  // Arched brass reading lamp leaning over the chair; its shade glows, it brings no light of its own.
+  const lamp = new THREE.Group()
+  lamp.add(cylinder(0.15, 0.17, 0.03, MAT.iron, 0, 0.015, 0, 28))
+  lamp.add(cylinder(0.014, 0.014, 1.45, MAT.brass, 0, 0.74, 0, 10))
+  const arc = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 1.45, 0), new THREE.Vector3(-0.08, 1.7, 0.1), new THREE.Vector3(-0.3, 1.78, 0.3), new THREE.Vector3(-0.48, 1.66, 0.46)])
+  const arm = new THREE.Mesh(new THREE.TubeGeometry(arc, 24, 0.012, 8), MAT.brass)
+  arm.castShadow = true
+  lamp.add(arm)
+  const shade = cylinder(0.06, 0.15, 0.16, new THREE.MeshStandardMaterial({ color: '#2f5a46', metalness: 0.4, roughness: 0.4, side: THREE.DoubleSide }), -0.5, 1.58, 0.48, 28, true)
+  lamp.add(shade)
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 10), new THREE.MeshBasicMaterial({ color: '#fff0c8' }))
+  bulb.position.set(-0.5, 1.53, 0.48)
+  bulb.userData.keep = true
+  lamp.add(bulb)
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(0.55, 32), new THREE.MeshBasicMaterial({ map: softGlow(), color: '#ffcf8a', transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }))
+  pool.rotation.x = -Math.PI / 2
+  pool.position.set(-0.45, 0.012, 0.42)
+  pool.userData.keep = true
+  lamp.add(pool)
+  // Behind the chair in the corner, the shade reaching over the seat.
+  lamp.position.set(0.45, 0, 0.45)
+  lamp.rotation.y = -Math.PI / 2
+  corner.add(lamp)
+  corner.position.set(EHALF - 0.85, 0, ENTRANCE_DEPTH - 0.85)
+  return corner
+}
+
+/** 100 books: a rolling library ladder on a brass rail along the first shelves of the corridor. */
+function buildLadder(): THREE.Group {
+  const ladder = new THREE.Group()
+  const wood = new THREE.MeshStandardMaterial({ map: woodGrain([146, 98, 58], false, 41), roughness: 0.55 })
+  const front = HALF - SHELF_DEPTH
+  // Rail along the shelves, held by small brackets.
+  const railFrom = -0.3, railTo = -5.6
+  const rail = cylinder(0.014, 0.014, railFrom - railTo, MAT.brass, front - 0.06, 2.85, (railFrom + railTo) / 2, 10)
+  rail.rotation.x = Math.PI / 2
+  ladder.add(rail)
+  for (let z = railFrom - 0.2; z > railTo; z -= UNIT_WIDTH * 2) ladder.add(box(0.07, 0.025, 0.025, MAT.brass, front - 0.03, 2.85, z))
+  // The ladder leans from the rail down into the corridor.
+  const top = new THREE.Vector3(front - 0.08, 2.88, 0)
+  const foot = new THREE.Vector3(front - 0.72, 0.03, 0)
+  const length = top.distanceTo(foot)
+  const tilt = Math.atan2(top.x - foot.x, top.y - foot.y)
+  const frame = new THREE.Group()
+  frame.position.copy(foot)
+  frame.rotation.z = -tilt
+  const width = 0.5
+  for (const side of [-1, 1]) frame.add(box(0.05, length, 0.04, wood, 0, length / 2, side * width / 2))
+  for (let y = 0.28; y < length - 0.1; y += 0.3) {
+    const rung = cylinder(0.018, 0.018, width, wood, 0, y, 0, 8)
+    rung.rotation.x = Math.PI / 2
+    frame.add(rung)
+  }
+  // Hooks over the rail and little wheels on the floor.
+  for (const side of [-1, 1]) {
+    const hook = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 6, 14, Math.PI), MAT.brass)
+    hook.position.set(0.02, length - 0.01, side * width / 2)
+    frame.add(hook)
+    const wheel = cylinder(0.04, 0.04, 0.025, MAT.iron, 0, 0.01, side * width / 2, 14)
+    wheel.rotation.x = Math.PI / 2
+    frame.add(wheel)
+  }
+  ladder.add(frame)
+  ladder.position.set(0, 0, -1.9)
+  return ladder
+}
+
+/** 250 books: a brass chandelier with candles and crystals, between two pendant lamps. */
+function buildChandelier(): { group: THREE.Group; crystals: THREE.Object3D[] } {
+  const group = new THREE.Group()
+  group.add(cylinder(0.006, 0.006, 0.42, MAT.iron, 0, -0.21, 0, 6))
+  group.add(sphere(0.05, MAT.brass, 0, -0.45, 0))
+  group.add(cylinder(0.025, 0.012, 0.32, MAT.brass, 0, -0.64, 0, 12))
+  group.add(sphere(0.07, MAT.brass, 0, -0.84, 0))
+  const crystalMat = new THREE.MeshStandardMaterial({ color: '#e8f4ff', emissive: '#9fc8ff', emissiveIntensity: 0.6, metalness: 0.2, roughness: 0.05, transparent: true, opacity: 0.85 })
+  const crystalGeometry = new THREE.OctahedronGeometry(0.022)
+  const flameMat = new THREE.MeshBasicMaterial({ color: '#ffd27a' })
+  const candleMat = new THREE.MeshStandardMaterial({ color: '#f4ead6', roughness: 0.6 })
+  const crystals: THREE.Object3D[] = []
+  const tiers = [{ r: 0.42, y: -0.8, n: 8 }, { r: 0.24, y: -0.58, n: 5 }]
+  tiers.forEach(({ r, y, n }, tier) => {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.012, 8, 48), MAT.brass)
+    ring.rotation.x = Math.PI / 2
+    ring.position.y = y - 0.04
+    group.add(ring)
+    for (let i = 0; i < n; i += 1) {
+      const a = (i / n) * Math.PI * 2 + tier * 0.3
+      const x = Math.cos(a) * r, z = Math.sin(a) * r
+      const arm = cylinder(0.008, 0.008, r, MAT.brass, x / 2, y - 0.04, z / 2, 6)
+      arm.rotation.set(0, -a, Math.PI / 2)
+      group.add(arm)
+      group.add(cylinder(0.03, 0.02, 0.03, MAT.brass, x, y - 0.025, z, 12))
+      group.add(cylinder(0.014, 0.014, 0.1, candleMat, x, y + 0.04, z, 10))
+      const flame = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), flameMat)
+      flame.scale.y = 1.8
+      flame.position.set(x, y + 0.11, z)
+      flame.userData = { keep: true, twinkle: i * 1.3 + tier }
+      group.add(flame)
+      crystals.push(flame)
+      const drop = new THREE.Mesh(crystalGeometry, crystalMat)
+      drop.scale.y = 1.8
+      drop.position.set(x * 0.95, y - 0.12, z * 0.95)
+      group.add(drop)
+    }
+  })
+  for (let i = 0; i < 6; i += 1) {
+    const drop = new THREE.Mesh(crystalGeometry, crystalMat)
+    drop.scale.y = 2
+    drop.position.set(Math.cos(i) * 0.05, -0.98 - (i % 2) * 0.05, Math.sin(i) * 0.05)
+    group.add(drop)
+  }
+  group.traverse((o) => { if (o instanceof THREE.Mesh) o.castShadow = false })
+  group.position.set(0, CEILING, (LAMP_START - LAMP_SPACING * 1.5))
+  return { group, crystals }
+}
+
+/** 500 books: a spiral staircase up through the ceiling to the gallery above, where warm light is on. */
+function buildGallery(): THREE.Group {
+  const gallery = new THREE.Group()
+  const wood = new THREE.MeshStandardMaterial({ map: woodGrain([128, 84, 50], true, 51), roughness: 0.5 })
+  const radius = 0.56
+  const steps = 15
+  const rise = CEILING / (steps + 1)
+  const turn = (Math.PI * 2 * 0.9) / steps
+  gallery.add(cylinder(0.05, 0.05, CEILING, MAT.iron, 0, CEILING / 2, 0, 14))
+  for (let i = 0; i < steps; i += 1) {
+    const a = i * turn
+    const y = rise * (i + 1)
+    const step = new THREE.Group()
+    step.position.y = y
+    step.rotation.y = -a
+    const tread = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 0.045, 12, 1, false, 0, turn * 1.15), wood)
+    tread.castShadow = true
+    tread.receiveShadow = true
+    step.add(tread)
+    // A baluster at the outer edge of every step.
+    step.add(cylinder(0.01, 0.01, 0.85, MAT.iron, Math.sin(turn * 0.55) * (radius - 0.04), 0.45, Math.cos(turn * 0.55) * (radius - 0.04), 6))
+    gallery.add(step)
+  }
+  // The handrail follows the tops of the balusters.
+  const rail = Array.from({ length: steps }, (_, i) => {
+    const a = -(i * turn) + turn * 0.55
+    return new THREE.Vector3(Math.sin(a) * (radius - 0.04), rise * (i + 1) + 0.88, Math.cos(a) * (radius - 0.04))
+  })
+  const handrail = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rail), 80, 0.018, 8), MAT.brass)
+  gallery.add(handrail)
+  // The opening in the ceiling: warm light from the gallery above, with a wooden rim.
+  const hole = new THREE.Mesh(new THREE.CircleGeometry(radius + 0.05, 40), new THREE.MeshBasicMaterial({ color: '#f3b96a' }))
+  hole.rotation.x = Math.PI / 2
+  hole.position.y = CEILING - 0.004
+  hole.userData.keep = true
+  gallery.add(hole)
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(radius + 0.05, 0.03, 8, 48), wood)
+  rim.rotation.x = Math.PI / 2
+  rim.position.y = CEILING - 0.03
+  gallery.add(rim)
+  // Spines of books on the gallery shelves, just visible through the opening.
+  const spines = new THREE.Group()
+  const rnd = random(91)
+  for (let i = 0; i < 26; i += 1) {
+    const a = (i / 26) * Math.PI * 2
+    const spine = box(0.05, 0.22 + rnd() * 0.08, 0.04, new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(rnd(), 0.4, 0.35) }), Math.sin(a) * (radius + 0.05), CEILING + 0.14, Math.cos(a) * (radius + 0.05))
+    spine.rotation.y = a
+    spine.userData.keep = true
+    spines.add(spine)
+  }
+  gallery.add(spines)
+  // Between two ceiling beams, so the opening cuts none of them.
+  gallery.position.set(-EHALF + 0.62, 0, ENTRANCE_DEPTH - 0.6 - BEAM_SPACING / 2)
+  return gallery
+}
+
+// ---------- badges ----------
+
+function buildBadgeBoard(): BadgeBoard {
+  const holder = new THREE.Group()
+  const { x, y, z, width, height } = BADGE_BOARD
+  holder.position.set(x, y, z)
+  holder.rotation.y = Math.PI
+  // A dark wooden frame with a cork-like panel inside, drawn on the canvas.
+  const frameMat = new THREE.MeshStandardMaterial({ map: darkWood, roughness: 0.55 })
+  holder.add(box(width + 0.1, height + 0.1, 0.04, frameMat, 0, 0, -0.01))
+  const canvas = document.createElement('canvas')
+  canvas.width = 1024
+  canvas.height = Math.round(1024 * height / width)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 8
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshStandardMaterial({ map: texture, roughness: 0.8 }))
+  mesh.position.z = 0.012
+  mesh.userData.badges = true
+  holder.add(mesh)
+  return { mesh, canvas, texture }
+}
+
+export interface BoardBadge {
+  icon: string
+  label: string
+  state: 'earned' | 'open' | 'hidden'
+}
+
+/** Draws the board: a title and a grid of round plaques, brass for earned badges, dim for the rest, «?» for hidden ones. */
+export function drawBadgeBoard(board: BadgeBoard, title: string, badges: BoardBadge[]): void {
+  const c = board.canvas
+  const ctx = c.getContext('2d')!
+  const W = c.width, H = c.height
+  const bg = ctx.createLinearGradient(0, 0, 0, H)
+  bg.addColorStop(0, '#5a3a24')
+  bg.addColorStop(1, '#42291a')
+  ctx.fillStyle = bg
+  ctx.fillRect(0, 0, W, H)
+  ctx.fillStyle = '#f3dfb0'
+  ctx.font = '600 64px Georgia, "Times New Roman", serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(title, W / 2, 62)
+  const cols = 4
+  const rows = Math.ceil(badges.length / cols)
+  const cellW = W / cols
+  const cellH = (H - 120) / rows
+  const r = Math.min(cellW, cellH) * 0.3
+  badges.forEach((badge, i) => {
+    const cx = cellW * (i % cols + 0.5)
+    const cy = 120 + cellH * (Math.floor(i / cols) + 0.4)
+    const earned = badge.state === 'earned'
+    const g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r)
+    if (earned) {
+      g.addColorStop(0, '#f6dc98')
+      g.addColorStop(0.7, '#c79a45')
+      g.addColorStop(1, '#8c6428')
+    } else {
+      g.addColorStop(0, '#6d5040')
+      g.addColorStop(1, '#3a261a')
+    }
+    ctx.fillStyle = g
+    ctx.beginPath()
+    ctx.arc(cx, cy, r, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.lineWidth = 5
+    ctx.strokeStyle = earned ? '#6f4f1e' : 'rgb(255 255 255 / .18)'
+    ctx.stroke()
+    ctx.globalAlpha = earned ? 1 : 0.35
+    ctx.fillStyle = earned ? '#3b2a12' : '#f3dfb0'
+    ctx.font = badge.state === 'hidden' ? `700 ${Math.round(r * 1.1)}px Georgia, serif` : `${Math.round(r * 1.05)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`
+    ctx.fillText(badge.state === 'hidden' ? '?' : badge.icon, cx, cy + r * 0.06)
+    ctx.globalAlpha = 1
+    ctx.fillStyle = earned ? '#f3dfb0' : 'rgb(243 223 176 / .45)'
+    ctx.font = `600 ${Math.round(r * 0.42)}px Georgia, "Times New Roman", serif`
+    const label = badge.state === 'hidden' ? '?' : badge.label
+    let text = label
+    while (text.length > 1 && ctx.measureText(text).width > cellW - 16) text = text.slice(0, -1)
+    ctx.fillText(text === label ? text : `${text.trimEnd()}…`, cx, cy + r + r * 0.42)
+  })
+  board.texture.needsUpdate = true
 }

@@ -155,10 +155,17 @@
     "starting": "La camera vegn aviada …",
     "denied": "La camera n’è betg permessa. Ti pos la permetter en las configuraziuns dal navigatur u endatar l’ISBN sutvart.",
     "unavailable": "Nagina camera disponibla. Endatescha l’ISBN sutvart.",
-    "readCover": "Leger la cuverta",
-    "coverPhoto": "Foto da la cuverta",
-    "coverHint": "Nagin code da barras? Tegna la cuverta davant la camera e tutga «Leger la cuverta». Il maletg vegn analisà mo sin tes apparat.",
-    "coverHintAi": "Nagin code da barras? Tegna la cuverta davant la camera e tutga «Leger la cuverta». Ina IA legia la foto.",
+    "coverTitle": "Leger la cuverta",
+    "modes": "Tge scannar?",
+    "modeBarcode": "Code da barras",
+    "modeCover": "Cuverta",
+    "shutter": "Far ina foto",
+    "retake": "Nova foto",
+    "stillAlt": "Foto fatga da la cuverta",
+    "noBarcodes": "Quest navigatur na sa betg leger codes da barras. Tscherna «Cuverta» u tippa l’ISBN.",
+    "coverPhoto": "Tscherner ord la galaria",
+    "coverHint": "Tegna la cuverta en il rom e stai airi in mument: La foto vegn fatga automaticamain. Il maletg vegn analisà mo sin tes apparat.",
+    "coverHintAi": "Tegna la cuverta en il rom e stai airi in mument: La foto vegn fatga automaticamain ed ina IA la legia.",
     "coverReading": "La cuverta vegn legida …",
     "coverNothing": "Sin la cuverta n’ha nagin titel pudì vegnir legì. Emprova pli datiers e pli dretg, u tippa il titel.",
     "coverUnsure": "Il titel n’era betg cler legibel.",
@@ -289,7 +296,11 @@
       "globe": "Per festivar stat ussa in globus en la stanza.",
       "lights": "Sur il corridor penda ussa ina chadaina da glischs.",
       "clock": "Sper l'isch tictaca ussa in'ura da pendel.",
-      "show": "Mussa"
+      "show": "Mussa",
+      "armchair": "En il chantun sper l’isch stat ussa ina segunda sutga da leger cun ina lampa.",
+      "ladder": "Vi da las curuneras en il corridor è ussa pusada ina stgala da biblioteca.",
+      "chandelier": "Sur l’entrada penda ussa in candelaber.",
+      "gallery": "Ina stgala a lumaga maina ussa si en la galleria."
     },
     "reading": {
       "title": "Tge legias ti gist?",
@@ -334,6 +345,89 @@
       "pushUnsupported": "Quest navigatur na po betg retschaiver communicaziuns push.",
       "pushDenied": "Las communicaziuns èn bloccadas per Lesenest. Ti las pos permetter en las configuraziuns dal navigatur.",
       "failed": "Quai n'ha betg funcziunà. Emprova anc ina giada, per plaschair."
+    }
+  },
+  "badges": {
+    "title": "Insignas",
+    "chip": "Insignas {{count}}/{{total}}",
+    "boardLabel": "Guardar tias insignas",
+    "catLabel": "Charezzar il giat",
+    "secretName": "Insigna zuppada",
+    "secretHint": "Quai è in secret. Forsa la chattas per cas.",
+    "hiddenTitle": "Insignas zuppadas: {{found}} da {{total}} chattadas",
+    "nextDecor_one": "Anc in cudesch fin {{at}}: lura vegn {{decor}} en la stanza.",
+    "nextDecor_other": "Anc {{count}} cudeschs fin {{at}}: lura vegn {{decor}} en la stanza.",
+    "allDecor": "Tia stanza è endrizzada cumplettamain. Respect!",
+    "decor": {
+      "globe": "in globus",
+      "lights": "ina chadaina da glischs",
+      "clock": "in’ura da pendel",
+      "armchair": "ina sutga da leger cun lampa",
+      "ladder": "ina stgala da biblioteca",
+      "chandelier": "in candelaber",
+      "gallery": "ina galleria"
+    },
+    "new": "Nova insigna: {{name}}",
+    "newSecret": "Insigna secreta chattada: {{name}}",
+    "showWall": "Mussar a la paraid",
+    "showAll": "Tut las insignas",
+    "seriesHero": {
+      "name": "Eroi da las seria",
+      "done": "Ina seria en la curunera a partir dal tom 1, senza manchanza.",
+      "todo_one": "Anc in tom, lura è ina seria cumpletta a partir dal tom 1.",
+      "todo_other": "Anc {{count}} toms, lura è ina seria cumpletta a partir dal tom 1."
+    },
+    "bookworm": {
+      "name": "Verm da cudeschs",
+      "done": "10 cudeschs legids.",
+      "todo_one": "Marcar anc in cudesch sco «Legì».",
+      "todo_other": "Marcar anc {{count}} cudeschs sco «Legì»."
+    },
+    "globetrotter": {
+      "name": "Viagiatur dal mund",
+      "done": "Cudeschs en 3 linguas en la curunera.",
+      "todo_one": "Anc in cudesch en in’autra lingua.",
+      "todo_other": "Cudeschs en anc {{count}} autras linguas."
+    },
+    "allRounder": {
+      "name": "Lectur universal",
+      "done": "Cudeschs en 5 curuneras differentas.",
+      "todo_one": "Emplenir anc ina curunera cun in auter gener.",
+      "todo_other": "Emplenir anc {{count}} curuneras cun auters geners."
+    },
+    "explorer": {
+      "name": "Scuvrider",
+      "done": "5 cudeschs prendids da «Per tai».",
+      "todo_one": "Metter anc in cudesch da «Per tai» en la curunera.",
+      "todo_other": "Metter anc {{count}} cudeschs da «Per tai» en la curunera."
+    },
+    "nightOwl": {
+      "name": "Tschuetta",
+      "done": "In cudesch agiuntà suenter mesanotg."
+    },
+    "brick": {
+      "name": "Quader",
+      "done": "In cudesch cun dapli che 1000 paginas en la curunera."
+    },
+    "tongueTwister": {
+      "name": "Rumpa-lieunga",
+      "done": "In titel cun in pled da dapli che 25 bustabs."
+    },
+    "repeatOffender": {
+      "name": "Recidiv",
+      "done": "Scannà in cudesch ch’è gia en la curunera."
+    },
+    "timeTraveller": {
+      "name": "Viagiatur en il temp",
+      "done": "In cudesch cumparì avant 1900."
+    },
+    "eternalBeginner": {
+      "name": "Perpetn principiant",
+      "done": "5 cudeschs cumenzads a medem temp."
+    },
+    "catLover": {
+      "name": "Ami dals giats",
+      "done": "Charezzà il giat 20 giadas. El ronca."
     }
   }
 }

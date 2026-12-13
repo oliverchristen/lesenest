@@ -12,6 +12,7 @@ import { Cover } from './Cover'
 import { GenreIcon } from './GenreIcon'
 import { Hero } from './Hero'
 import { IsbnScanner } from './IsbnScanner'
+import { recordTriedTwice } from '../achievements/store'
 import { toIsbn13 } from '../scanner/isbn'
 import type { CoverResult } from '../backend/types'
 import { AUTO_SEARCH_DELAY_MS, shouldAutoSearch } from '../search/autoSearch'
@@ -112,7 +113,10 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
     searchBooks(params, controller.signal)
       .then(async (books) => {
         // A scanned or typed ISBN that names exactly one book opens it straight away.
-        if (params.field === 'isbn' && books.length === 1) onOpen(books[0])
+        if (params.field === 'isbn' && books.length === 1) {
+          if (library.has(books[0].id)) recordTriedTwice()
+          onOpen(books[0])
+        }
         // Nothing in the chosen language: check whether other languages have it.
         if (books.length === 0 && params.language !== 'any') {
           const others = await searchBooks({ ...params, language: 'any' }, controller.signal)

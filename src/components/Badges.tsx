@@ -1,0 +1,88 @@
+import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
+import { BADGES, progress, type Badge, type BadgeId, type Feats } from '../achievements/badges'
+import { DECOR, MILESTONES } from '../onboarding/guide'
+import type { LibraryBook } from '../types'
+
+interface DialogProps {
+  books: LibraryBook[]
+  feats: Feats
+  earned: Set<BadgeId>
+  onClose: () => void
+}
+
+/** All badges: earned ones, what is still missing for the others, and «?» for hidden ones not found yet. */
+export function BadgesDialog({ books, feats, earned, onClose }: DialogProps) {
+  const { t } = useTranslation()
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  useEffect(() => titleRef.current?.focus(), [])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  const next = MILESTONES.findIndex((m) => books.length < m)
+  const item = (badge: Badge) => {
+    const has = earned.has(badge.id)
+    const secret = badge.hidden && !has
+    const count = progress(badge.id, books, feats)
+    return (
+      <li key={badge.id} className={`badge-item ${has ? 'earned' : ''}`}>
+        <span className="badge-icon" aria-hidden="true">{secret ? '?' : badge.icon}</span>
+        <span className="badge-text">
+          <strong>{secret ? t('badges.secretName') : t(`badges.${badge.id}.name`)}</strong>
+          <span>
+            {has ? t(`badges.${badge.id}.done`) : secret ? t('badges.secretHint') : t(`badges.${badge.id}.todo`, { count: badge.goal - count })}
+          </span>
+          {!has && !secret && badge.goal > 1 && (
+            <span className="badge-progress" role="progressbar" aria-valuemin={0} aria-valuemax={badge.goal} aria-valuenow={count} aria-label={t(`badges.${badge.id}.name`)}>
+              <span style={{ width: `${(count / badge.goal) * 100}%` }} />
+            </span>
+          )}
+        </span>
+      </li>
+    )
+  }
+
+  return (
+    <div className="overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
+      <div className="detail badges-dialog" role="dialog" aria-modal="true" aria-labelledby="badges-title">
+        <button type="button" className="close" onClick={onClose} aria-label={t('book.close')} title={t('book.close')}>×</button>
+        <h2 id="badges-title" ref={titleRef} tabIndex={-1}>{t('badges.title')}</h2>
+        <p className="muted">
+          {next >= 0
+            ? t('badges.nextDecor', { count: MILESTONES[next] - books.length, at: MILESTONES[next], decor: t(`badges.decor.${DECOR[next]}`) })
+            : t('badges.allDecor')}
+        </p>
+        <ul className="badge-list">{BADGES.filter((b) => !b.hidden).map(item)}</ul>
+        <h3>{t('badges.hiddenTitle', { found: BADGES.filter((b) => b.hidden && earned.has(b.id)).length, total: BADGES.filter((b) => b.hidden).length })}</h3>
+        <ul className="badge-list">{BADGES.filter((b) => b.hidden).map(item)}</ul>
+      </div>
+    </div>
+  )
+}
+
+interface CardProps {
+  id: BadgeId
+  inRoom: boolean
+  onShow: () => void
+  onDismiss: () => void
+}
+
+/** The note for a badge just earned, in the place of the guide's card. */
+export function BadgeCard({ id, inRoom, onShow, onDismiss }: CardProps) {
+  const { t } = useTranslation()
+  const badge = BADGES.find((b) => b.id === id)!
+  return (
+    <div className="guide-card guide-celebrate" role="status">
+      <span className="guide-badge" aria-hidden="true">{badge.icon}</span>
+      <h2>{t(badge.hidden ? 'badges.newSecret' : 'badges.new', { name: t(`badges.${id}.name`) })}</h2>
+      <p>{t(`badges.${id}.done`)}</p>
+      <div className="guide-actions">
+        <button type="button" className="primary" onClick={onShow}>{t(inRoom ? 'badges.showWall' : 'badges.showAll')}</button>
+        <button type="button" onClick={onDismiss}>{t('guide.ok')}</button>
+      </div>
+    </div>
+  )
+}
