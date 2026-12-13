@@ -1,4 +1,4 @@
-import { coverQuery, coverScore, ocrLanguages, readText, type CoverLine } from './query'
+import { coverQuery, coverQueryIsSure, coverScore, ocrLanguages, readText, type CoverLine } from './query'
 
 /**
  * Text recognition runs entirely in the browser (Tesseract compiled to WebAssembly). The engine and the
@@ -50,10 +50,27 @@ export interface CoverReading {
   query: string
   /** All text that was read, to show the user what the camera saw. */
   text: string
+  /** True when the query was read clearly enough to search for it without asking. */
+  sure: boolean
 }
+
+/** A slow phone needs several seconds per pass; past this, something is stuck and the user should not wait. */
+const TIMEOUT_MS = 45_000
 
 /** Reads the cover as it is and inverted, and keeps the pass that found more readable text. */
 export async function readCover(image: HTMLCanvasElement, uiLanguage: string): Promise<CoverReading> {
+  let timer = 0
+  const timeout = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(() => reject(new Error('timeout')), TIMEOUT_MS)
+  })
+  try {
+    return await Promise.race([recognize(image, uiLanguage), timeout])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+async function recognize(image: HTMLCanvasElement, uiLanguage: string): Promise<CoverReading> {
   const { createWorker, OEM, PSM } = await import('tesseract.js')
   const worker = await createWorker(ocrLanguages(uiLanguage), OEM.LSTM_ONLY, {
     workerPath: `${OCR_BASE}worker.min.js`,
@@ -76,7 +93,7 @@ export async function readCover(image: HTMLCanvasElement, uiLanguage: string): P
     const grey = draw(image, image.width, image.height, 'grayscale(1) contrast(1.4)')
     const passes = [await read(grey), await read(draw(grey, grey.width, grey.height, 'invert(1)'))]
     const best = coverScore(passes[1]) > coverScore(passes[0]) ? passes[1] : passes[0]
-    return { query: coverQuery(best), text: readText(best) }
+    return { query: coverQuery(best), text: readText(best), sure: coverQueryIsSure(best) }
   } finally {
     await worker.terminate()
   }

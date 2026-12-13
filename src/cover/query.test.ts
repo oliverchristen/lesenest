@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { coverQuery, coverScore, ocrLanguages, readText, type CoverLine } from './query'
+import { coverQuery, coverQueryIsSure, coverScore, ocrLanguages, readText, type CoverLine } from './query'
 
 const line = (text: string, height: number, top: number, confidence = 85): CoverLine => ({ text, height, top, confidence })
 
@@ -45,5 +45,17 @@ describe('coverScore and readText', () => {
 
   it('lists what was read', () => {
     expect(readText([line('Der | Vorleser', 90, 0), line('~', 10, 50), line('Schlink', 40, 80)])).toBe('Der Vorleser · Schlink')
+  })
+})
+
+describe('coverQueryIsSure', () => {
+  it('trusts a clearly read title', () => {
+    expect(coverQueryIsSure([line('Small World', 110, 300, 88), line('Martin Suter', 60, 40, 85)])).toBe(true)
+  })
+
+  it('does not trust a few letters read off decorative lettering', () => {
+    expect(coverQueryIsSure([line('ALL', 120, 200, 80), line('rm', 20, 400, 60)])).toBe(false)
+    expect(coverQueryIsSure([line('Hooky Ma', 120, 200, 55)])).toBe(false)
+    expect(coverQueryIsSure([])).toBe(false)
   })
 })

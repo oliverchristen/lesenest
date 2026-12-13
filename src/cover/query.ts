@@ -44,17 +44,34 @@ export function readText(lines: CoverLine[]): string {
   return lines.map((l) => clean(l.text)).filter((t) => t.length > 1).join(' · ')
 }
 
-export function coverQuery(lines: CoverLine[]): string {
+/** The lines the query is made of: the biggest confident ones, in reading order from the top. */
+function titleLines(lines: CoverLine[]): CoverLine[] {
   const candidates = candidatesOf(lines)
-  if (candidates.length === 0) return ''
+  if (candidates.length === 0) return []
   const tallest = Math.max(...candidates.map((l) => l.height))
-  const big = candidates
+  return candidates
     .filter((l) => l.height >= tallest * 0.35)
     .sort((a, b) => b.height - a.height)
     .slice(0, 4)
     .sort((a, b) => a.top - b.top)
-  const words = big.flatMap((l) => l.text.split(' ')).filter(Boolean)
+}
+
+export function coverQuery(lines: CoverLine[]): string {
+  const words = titleLines(lines).flatMap((l) => l.text.split(' ')).filter(Boolean)
   return words.slice(0, MAX_WORDS).join(' ')
+}
+
+/**
+ * True when the query was read clearly enough to search for it straight away. Decorative cover lettering
+ * often comes out as a few confident-looking letters ("ALL" for a drawn title); those are not trusted.
+ */
+export function coverQueryIsSure(lines: CoverLine[]): boolean {
+  const title = titleLines(lines)
+  if (title.length === 0) return false
+  const letters = title.reduce((sum, l) => sum + (l.text.match(/\p{L}/gu)?.length ?? 0), 0)
+  const confidence = title.reduce((sum, l) => sum + l.confidence * l.text.length, 0) / title.reduce((sum, l) => sum + l.text.length, 0)
+  const longWord = title.some((l) => l.text.split(' ').some((w) => (w.match(/\p{L}/gu)?.length ?? 0) >= 4))
+  return letters >= 6 && longWord && confidence >= 75
 }
 
 /** Tesseract languages to read a cover with, by UI language. Romansh covers are read with German. */
