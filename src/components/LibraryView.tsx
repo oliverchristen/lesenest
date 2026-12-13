@@ -78,7 +78,7 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
     setCalm(true)
     remember(dismissStep(memory, shown, day))
   }
-  const arrivals = useArrivals(library.books)
+  const arrivals = useArrivals(library.books, library.key)
 
   // ---------- home screen ----------
   // On a phone, once the library has a few books, Lesenest offers itself for the home screen. It takes the
