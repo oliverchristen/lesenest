@@ -350,7 +350,7 @@
       "what": "Mintga damaun controllescha Lesenest, sch'ina seria, da la quala ti has almain dus cudeschs, ha in nov tom cumparì u annunzià.",
       "inApp": "Avis en l'app",
       "push": "Communicaziun push sin quest apparat",
-      "pushInstall": "Sin iPhone ed iPad funcziunan communicaziuns push mo, sche Lesenest è sin il visur da partenza (Parter → «Al visur da partenza»).",
+      "pushInstall": "Sin iPhone ed iPad funcziunan communicaziuns push mo, sche Lesenest è sin il visur da partenza.",
       "pushUnsupported": "Quest navigatur na po betg retschaiver communicaziuns push.",
       "pushDenied": "Las communicaziuns èn bloccadas per Lesenest. Ti las pos permetter en las configuraziuns dal navigatur.",
       "failed": "Quai n'ha betg funcziunà. Emprova anc ina giada, per plaschair."
@@ -476,6 +476,17 @@
       "title": "La cronica da Lesenest",
       "author": "scritta dal giat sin il bancal da la fanestra",
       "text": "I era ina giada in giavisch: ina biblioteca en il navigatur, nua ch'ins chatta, rimna e legia cudeschs. Ord il giavisch è daventà in chalet cun in fieu che scruscha, curuns che na finan mai e naiv davant la fanestra. Oli ha inventà quai, Claude l'ha construì lingia per lingia, ed jau hai guardà tut dal bancal da la fanestra ed hai gì las meglras ideas. Miau."
+    }
+  },
+  "install": {
+    "title": "Metter Lesenest sin il visur da partenza?",
+    "text": "Lura s'avra el sco ina app, sin l'entir visur ed era senza internet.",
+    "install": "Installar",
+    "done": "Fatg",
+    "how": "Ma mussa co",
+    "ios": {
+      "share": "Tutga «Parter». En il nov Safari è quai sut «•••».",
+      "add": "Tscherna «Al visur da partenza» (sche necessari sut «Dapli»)."
     }
   }
 }

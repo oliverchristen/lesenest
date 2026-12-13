@@ -65,6 +65,15 @@ the series in `Book.series`. The daily function `check-series` stores what it fi
 `src/series/useSeriesNews.ts` loads it, and `SeriesNewsPanel` shows it above the library. Push messages are
 shown by the service worker (`src/pwa/serviceWorker.ts`); `src/series/push.ts` subscribes the device.
 
+## Home screen offer
+
+On a phone that is not running Lesenest from the home screen yet, `src/pwa/install.ts` decides whether to
+offer the installation: from the third book on, in place of a guide nudge and never during the way in or the
+welcome tour. Chromium's `beforeinstallprompt` is kept from the start and opened by «Install»; on iPhone and
+iPad the card shows the two taps in Safari's share menu. «Later» rests the offer for 14 days, and after the
+second «Later» it never returns. The same steps are shown in the push settings on iPhone, where push needs
+the installed app.
+
 ## Planned
 
 - Cover recognition as a server-side function, so the AI key stays off the client.

@@ -202,6 +202,7 @@ export default function App() {
                   onSearch={openSearch}
                   onShowForYou={showForYou}
                   readCoverWithAi={backend && account ? (image) => backend.readCover(image) : undefined}
+                  introOpen={introOpen}
                 />
               </>
             )}

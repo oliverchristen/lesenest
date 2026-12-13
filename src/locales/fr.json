@@ -350,7 +350,7 @@
       "what": "Chaque matin, Lesenest vérifie si une série dont tu possèdes au moins deux livres a un nouveau tome paru ou annoncé.",
       "inApp": "Avis dans l'app",
       "push": "Notification push sur cet appareil",
-      "pushInstall": "Sur iPhone et iPad, les notifications push ne fonctionnent que si Lesenest est sur l'écran d'accueil (Partager → «Sur l'écran d'accueil»).",
+      "pushInstall": "Sur iPhone et iPad, les notifications push ne fonctionnent que si Lesenest est sur l'écran d'accueil.",
       "pushUnsupported": "Ce navigateur ne peut pas recevoir de notifications push.",
       "pushDenied": "Les notifications sont bloquées pour Lesenest. Tu peux les autoriser dans les réglages du navigateur.",
       "failed": "Cela n'a pas fonctionné. Réessaie, s'il te plaît."
@@ -476,6 +476,17 @@
       "title": "La chronique de Lesenest",
       "author": "écrite par le chat sur le rebord de la fenêtre",
       "text": "Il était une fois un souhait : une bibliothèque dans le navigateur pour trouver, collectionner et lire des livres. Le souhait est devenu un chalet avec un feu qui crépite, des étagères sans fin et de la neige derrière la fenêtre. Oli l'a imaginé, Claude l'a construit ligne après ligne, et moi, j'ai tout observé depuis le rebord de la fenêtre et j'ai eu les meilleures idées. Miaou."
+    }
+  },
+  "install": {
+    "title": "Mettre Lesenest sur ton écran d'accueil ?",
+    "text": "Il s'ouvre alors comme une app, en plein écran et même sans internet.",
+    "install": "Installer",
+    "done": "C'est fait",
+    "how": "Montre-moi comment",
+    "ios": {
+      "share": "Touche «Partager». Dans le nouveau Safari, c'est sous «•••».",
+      "add": "Choisis «Sur l'écran d'accueil» (si besoin sous «Plus»)."
     }
   }
 }

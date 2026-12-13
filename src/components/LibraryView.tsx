@@ -16,7 +16,9 @@ import { backendConfigured } from '../backend'
 import { IsbnScanner } from './IsbnScanner'
 import { AddBookSheet, LibraryGuide } from './LibraryGuide'
 import { LibraryRoom, type RoomWalk } from './LibraryRoom'
-import { finishEntry } from '../onboarding/entryGate'
+import { finishEntry, useEntryPending } from '../onboarding/entryGate'
+import { declineInstall, loadInstallMemory, offerInstall, promptInstall, saveInstallMemory, useInstallWay, type InstallMemory } from '../pwa/install'
+import { InstallCard } from './InstallCard'
 import { BadgeCard, BadgesDialog } from './Badges'
 import { boardBadges } from '../achievements/board'
 import { celebrate, recordTriedTwice, useAchievements } from '../achievements/store'
@@ -39,9 +41,11 @@ interface Props {
   onShowForYou: () => void
   /** The AI fallback for reading covers; only with an account. */
   readCoverWithAi?: (jpegBase64: string) => Promise<CoverResult>
+  /** The welcome tour is open: no offer to install appears behind it. */
+  introOpen?: boolean
 }
 
-export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, onSearch, onShowForYou, readCoverWithAi }: Props) {
+export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, onSearch, onShowForYou, readCoverWithAi, introOpen = false }: Props) {
   const { t } = useTranslation()
   const [filter, setFilter] = useState<ReadingStatus | 'all'>('all')
   const [editing, setEditing] = useState<string | 'new' | null>(null)
@@ -73,6 +77,34 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
     remember(dismissStep(memory, shown, day))
   }
   const arrivals = useArrivals(library.books)
+
+  // ---------- home screen ----------
+  // On a phone, once the library has a few books, Lesenest offers itself for the home screen. It takes the
+  // place of a nudge, never of the guide's own steps, and like them it stays away once a note was put away.
+  const installWay = useInstallWay()
+  const entering = useEntryPending()
+  const [installMemory, setInstallMemory] = useState<InstallMemory>(loadInstallMemory)
+  const rememberInstall = (next: InstallMemory) => {
+    setInstallMemory(next)
+    saveInstallMemory(next)
+  }
+  const showInstall = installWay !== null && !calm && !entering && !introOpen && (step === null || step.kind === 'nudge') && offerInstall(count, installMemory, day)
+  const laterInstall = () => {
+    setCalm(true)
+    rememberInstall(declineInstall(installMemory, day))
+  }
+  const install = async () => {
+    if (installWay === 'ios') {
+      setCalm(true)
+      rememberInstall({ ...installMemory, installed: true })
+      return
+    }
+    const outcome = await promptInstall()
+    if (outcome === 'accepted') {
+      setCalm(true)
+      rememberInstall({ ...installMemory, installed: true })
+    } else if (outcome === 'dismissed') laterInstall()
+  }
   // An empty library starts in front of the empty shelf that waits for the first book.
   const [walkTo, setWalkTo] = useState<RoomWalk | null>(() => (count === 0 ? { to: 'invite' } : null))
 
@@ -135,6 +167,8 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
       }}
       onDismiss={() => celebrate(pending)}
     />
+  ) : showInstall && installWay ? (
+    <InstallCard way={installWay} onInstall={() => void install()} onLater={laterInstall} />
   ) : step && (
     <LibraryGuide
       step={step}

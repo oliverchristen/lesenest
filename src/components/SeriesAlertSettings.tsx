@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Account, Backend } from '../backend'
+import { IosInstallSteps } from './InstallCard'
 import { currentSubscription, pushSupport, subscribe, forgetPushDevice } from '../series/push'
 
 type Push = 'checking' | 'off' | 'on' | 'saving' | 'denied' | 'failed'
@@ -11,6 +12,7 @@ export function SeriesAlertSettings({ backend, account }: { backend: Backend; ac
   const [hint, setHint] = useState<'idle' | 'saving' | 'failed'>('idle')
   const support = pushSupport()
   const [push, setPush] = useState<Push>('checking')
+  const [installSteps, setInstallSteps] = useState(false)
 
   useEffect(() => {
     if (support !== 'yes') return
@@ -57,7 +59,14 @@ export function SeriesAlertSettings({ backend, account }: { backend: Backend; ac
         <span>{t('series.settings.inApp')}</span>
       </label>
       {hint === 'failed' && <p className="scanner-error" role="alert">{t('series.settings.failed')}</p>}
-      {support === 'install' && <p className="muted">{t('series.settings.pushInstall')}</p>}
+      {support === 'install' && (
+        <>
+          <p className="muted">{t('series.settings.pushInstall')}</p>
+          {installSteps ? <IosInstallSteps /> : (
+            <button type="button" className="link install-how" onClick={() => setInstallSteps(true)}>{t('install.how')}</button>
+          )}
+        </>
+      )}
       {support === 'no' && <p className="muted">{t('series.settings.pushUnsupported')}</p>}
       {support === 'yes' && (
         <>

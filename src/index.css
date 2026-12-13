@@ -802,3 +802,14 @@ html:has(.room-immersive .room-menu, .open-book-overlay, .room-guide) .series-ne
 .badge-text > .badge-reward { color: var(--plum); font-weight: 600; }
 .badge-reward .link { font-weight: 700; }
 .guide-celebrate .badge-reward { color: var(--plum); font-weight: 600; margin-top: -4px; }
+
+/* Offer to put Lesenest on the home screen (phones) */
+.install-head { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; }
+.install-card .install-head h2 { margin: 0; font-size: 19px; }
+.install-icon { flex: none; width: 48px; height: 48px; border-radius: 14px; box-shadow: 0 3px 8px rgb(42 28 46 / .25); }
+.install-steps { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; counter-reset: step; }
+.install-steps li { display: flex; align-items: center; gap: 10px; font-weight: 600; line-height: 1.25; counter-increment: step; }
+.install-steps li::before { content: counter(step); flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--pumpkin); color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+.install-step-icon { flex: none; width: 36px; height: 36px; border-radius: 12px; background: rgb(58 42 63 / .08); color: #0a7aff; display: grid; place-items: center; }
+.account-series .install-how { align-self: flex-start; padding: 0; min-height: 0; }
+.account-series .install-steps { margin-top: 4px; }
