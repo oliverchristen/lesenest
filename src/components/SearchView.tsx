@@ -14,6 +14,7 @@ import { Hero } from './Hero'
 import { IsbnScanner } from './IsbnScanner'
 import { toIsbn13 } from '../scanner/isbn'
 import type { CoverResult } from '../backend/types'
+import { AUTO_SEARCH_DELAY_MS, shouldAutoSearch } from '../search/autoSearch'
 
 const FIELDS: SearchField[] = ['all', 'title', 'author', 'genre']
 const LANGUAGES: LanguageFilter[] = ['ger', 'eng', 'fre', 'ita', 'any']
@@ -46,6 +47,9 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
   const [lastParams, setLastParams] = useState<SearchParams | null>(demoParams)
   const abortRef = useRef<AbortController | null>(null)
   const [scanning, setScanning] = useState(false)
+  const typingTimer = useRef<number | undefined>(undefined)
+  const stopTypingTimer = () => window.clearTimeout(typingTimer.current)
+  useEffect(() => stopTypingTimer, [])
 
   const resultsRef = useRef<HTMLDivElement>(null)
   // On a phone the results start below the screen: close the keyboard and scroll them into view.
@@ -59,14 +63,22 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
     })
   }
 
-  const run = (params: SearchParams) => {
+  /** The search for the typed text: a valid ISBN looks up that book, anything else searches the chosen field. */
+  const paramsFor = (value: string, searchField = field): SearchParams => {
+    const isbn = toIsbn13(value)
+    return isbn ? { text: isbn, field: 'isbn', freeOnly: false, language } : { text: value, field: searchField, freeOnly, language }
+  }
+
+  /** `quiet` keeps the keyboard open and the page still, for a search that runs while the reader types. */
+  const run = (params: SearchParams, quiet = false) => {
+    stopTypingTimer()
     if (!params.text.trim()) return
     abortRef.current?.abort()
     const controller = new AbortController()
     abortRef.current = controller
     setLastParams(params)
     setState({ kind: 'loading' })
-    showResults()
+    if (!quiet) showResults()
     fetchResults(params, controller)
   }
 
@@ -107,7 +119,14 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
     if (lastParams) run({ ...lastParams, language: value })
   }
 
+  // With searching while typing, a field chosen after typing applies to the text at once.
+  const changeField = (value: SearchField) => {
+    setField(value)
+    if (lastParams && lastParams.field !== 'isbn' && shouldAutoSearch(text)) run(paramsFor(text, value), true)
+  }
+
   const reset = () => {
+    stopTypingTimer()
     abortRef.current?.abort()
     setText('')
     setField('all')
@@ -134,8 +153,7 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
         className="search-bar"
         onSubmit={(e) => {
           e.preventDefault()
-          const isbn = toIsbn13(text)
-          run(isbn ? { text: isbn, field: 'isbn', freeOnly: false, language } : { text, field, freeOnly, language })
+          run(paramsFor(text))
         }}
       >
         <input
@@ -143,9 +161,15 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
           enterKeyHint="search"
           value={text}
           onChange={(e) => {
-            setText(e.target.value)
+            const value = e.target.value
+            setText(value)
             // Clearing the field (also with its ✕) goes back to the start.
-            if (!e.target.value) reset()
+            if (!value) return reset()
+            // A short pause in typing starts the search; Enter still starts it at once.
+            stopTypingTimer()
+            if (shouldAutoSearch(value)) {
+              typingTimer.current = window.setTimeout(() => run(paramsFor(value), true), AUTO_SEARCH_DELAY_MS)
+            }
           }}
           placeholder={t('search.placeholder')}
           aria-label={t('search.placeholder')}
@@ -178,7 +202,7 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
 
       <div className="chips" role="group">
         {FIELDS.map((f) => (
-          <button key={f} type="button" className={`chip ${field === f ? 'active' : ''}`} aria-pressed={field === f} onClick={() => setField(f)}>
+          <button key={f} type="button" className={`chip ${field === f ? 'active' : ''}`} aria-pressed={field === f} onClick={() => changeField(f)}>
             {t(`search.field.${f}`)}
           </button>
         ))}
