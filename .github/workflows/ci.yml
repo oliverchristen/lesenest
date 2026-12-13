@@ -228,12 +228,17 @@ jobs:
           fi
           rm -f "$RUNNER_TEMP/functions.env"
       - if: steps.settings.outputs.ready == 'true'
+        name: Deploy Edge Functions
+        # check-series is called by the daily workflow with its own token, not with a user's session.
+        run: |
+          npx --yes supabase@2 functions deploy read-cover suggest-books --project-ref "${{ steps.settings.outputs.ref }}" --use-api
+          npx --yes supabase@2 functions deploy check-series --no-verify-jwt --project-ref "${{ steps.settings.outputs.ref }}" --use-api
+      - if: steps.settings.outputs.ready == 'true'
         name: Update the sign-in emails
-        id: emails
         # Sends the templates in supabase/templates/ (subjects and bodies) to Supabase Auth, together with a
-        # 6-digit code length, so the code in the email matches the app. The token needs the permission
-        # auth_config_write (the API also accepts
-        # project_admin_write); without it the step only warns, and the templates can be pasted by hand.
+        # 6-digit code length, so the code in the email matches the app. The token needs the permissions Auth config
+        # and Project settings (read and write, see docs/hosting.md); without them the step fails. It runs after the
+        # functions, so a failure here does not hold them back.
         run: |
           set -euo pipefail
           t=supabase/templates
@@ -251,18 +256,10 @@ jobs:
             "https://api.supabase.com/v1/projects/${{ steps.settings.outputs.ref }}/config/auth" -d "$body" -o "$RUNNER_TEMP/auth.json"; then
             # Only the error is shown: a successful response is the whole auth configuration.
             cat "$RUNNER_TEMP/auth.json" || true
-            echo "::warning::The sign-in emails were not updated (see the response above). Paste them by hand as described in supabase/templates/README.md."
-            echo "updated=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "updated=true" >> "$GITHUB_OUTPUT"
+            echo "::error::The sign-in emails were not updated (see the response above). Check the token permissions in docs/hosting.md."
+            exit 1
           fi
           rm -f "$RUNNER_TEMP/auth.json"
-      - if: steps.settings.outputs.ready == 'true'
-        name: Deploy Edge Functions
-        # check-series is called by the daily workflow with its own token, not with a user's session.
-        run: |
-          npx --yes supabase@2 functions deploy read-cover suggest-books --project-ref "${{ steps.settings.outputs.ref }}" --use-api
-          npx --yes supabase@2 functions deploy check-series --no-verify-jwt --project-ref "${{ steps.settings.outputs.ref }}" --use-api
       - name: Summary
         if: always()
         run: |
@@ -280,11 +277,7 @@ jobs:
               else
                 echo "- Database: skipped, SUPABASE_DB_PASSWORD is not set"
               fi
-              if [ "${{ steps.emails.outputs.updated }}" = "true" ]; then
-                echo "- Sign-in emails: updated from supabase/templates/"
-              else
-                echo "- Sign-in emails: not updated, the access token lacks auth_config_write (see supabase/templates/README.md)"
-              fi
+              echo "- Sign-in emails: updated from supabase/templates/"
               echo "- Functions deployed: read-cover (AI cover reading), suggest-books (AI suggestions), check-series (new series volumes)"
             else
               echo "### ❌ Supabase update failed"

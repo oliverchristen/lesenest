@@ -14,8 +14,8 @@ screen: links from Mail always open in Safari, which has its own storage, so onl
 the app in. Keep **Authentication → Sign In / Providers → Email → Email OTP length** at 6.
 
 The CI job *Update database and Supabase functions* sends both templates and the code length to Supabase on each
-push to `main` (the access token in the GitHub secret `SUPABASE_ACCESS_TOKEN` needs the permission `auth_config_write`;
-without it the job shows a warning and leaves the emails as they are). To do it by hand, paste the subject
+push to `main` (the access token in the GitHub secret `SUPABASE_ACCESS_TOKEN` needs the permissions listed in `docs/hosting.md`;
+without them the job fails and the emails stay as they are). To do it by hand, paste the subject
 and the body (in the *Source* view) and save. The other templates are not used by the app.
 
 The footer text "powered by Supabase" and the Supabase sender address only go away with your own SMTP
