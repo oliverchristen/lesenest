@@ -436,5 +436,15 @@
       "name": "Cat Lover",
       "done": "Petted the cat 20 times. It purrs."
     }
+  },
+  "eggs": {
+    "birthday_one": "This book moved in with you a year ago today. Happy birthday! 🎂",
+    "birthday_other": "This book moved in with you {{count}} years ago today. Happy birthday! 🎂",
+    "chronicle": {
+      "label": "A very special book",
+      "title": "The Chronicle of Lesenest",
+      "author": "written down by the cat on the window sill",
+      "text": "Once upon a time there was a wish: a library in the browser where you find, collect and read books. The wish became a chalet with a crackling fire, shelves that never end and snow outside the window. Oli dreamed it up, Claude built it line by line, and I watched from the window sill and had all the best ideas. Meow."
+    }
   }
 }

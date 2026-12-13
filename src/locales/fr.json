@@ -436,5 +436,15 @@
       "name": "Ami des chats",
       "done": "Caressé le chat 20 fois. Il ronronne."
     }
+  },
+  "eggs": {
+    "birthday_one": "Il y a un an jour pour jour, ce livre s'est installé chez toi. Joyeux anniversaire ! 🎂",
+    "birthday_other": "Il y a {{count}} ans jour pour jour, ce livre s'est installé chez toi. Joyeux anniversaire ! 🎂",
+    "chronicle": {
+      "label": "Un livre très spécial",
+      "title": "La chronique de Lesenest",
+      "author": "écrite par le chat sur le rebord de la fenêtre",
+      "text": "Il était une fois un souhait : une bibliothèque dans le navigateur pour trouver, collectionner et lire des livres. Le souhait est devenu un chalet avec un feu qui crépite, des étagères sans fin et de la neige derrière la fenêtre. Oli l'a imaginé, Claude l'a construit ligne après ligne, et moi, j'ai tout observé depuis le rebord de la fenêtre et j'ai eu les meilleures idées. Miaou."
+    }
   }
 }

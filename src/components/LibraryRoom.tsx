@@ -13,6 +13,7 @@ import { LocationDenied, fetchLiveWeather } from '../weather/live'
 import { SMALL_TOUCH_SCREEN, TOUCH_SCREEN, useMediaQuery } from '../ui/useMediaQuery'
 import type { BoardBadge } from '../room/furniture'
 import { petCat } from '../achievements/store'
+import { aprilFoolsRighted, bookBirthday, isAprilFools, rememberAprilFoolsRighted } from '../eggs/eggs'
 
 const THEME_KEY = 'my-library/room-theme'
 
@@ -103,6 +104,8 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
   const [held, setHeld] = useState<{ id: string; open: boolean } | null>(null)
   const [readLink, setReadLink] = useState<string | null>(null)
   const initialTheme = useRef(theme)
+  // The day the room was opened, for birthdays and 1 April.
+  const [today] = useState(() => new Date())
   const callbacks = useRef({ onEditShelf, onLeave, onInvite, onSuggestion, onBadges, books: library.books })
   useEffect(() => {
     callbacks.current = { onEditShelf, onLeave, onInvite, onSuggestion, onBadges, books: library.books }
@@ -141,6 +144,7 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
             callbacks.current.onSuggestion()
           },
           onPetCat: petCat,
+          onRighted: () => rememberAprilFoolsRighted(new Date()),
           onBadges: () => {
             if (document.fullscreenElement) void document.exitFullscreen()
             callbacks.current.onBadges()
@@ -164,6 +168,10 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
   useEffect(() => {
     if (ready) scene.current?.setDoorLabel(t('room.door'))
   }, [ready, t])
+
+  useEffect(() => {
+    if (ready && isAprilFools(today) && !aprilFoolsRighted(today)) scene.current?.setUpsideDown(true)
+  }, [ready, today])
 
   useEffect(() => {
     if (ready) scene.current?.setWeather(weather)
@@ -211,11 +219,12 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
         languageCode: book.language ? languageCode(book.language) : null,
         faded: filter !== 'all' && book.status !== filter,
         arriving: arrivals.ids.has(book.id),
+        birthday: bookBirthday(book.addedAt, today) !== null,
       })),
       library.shelves,
       labels,
     )
-  }, [ready, library.books, library.shelves, labels, filter, arrivals])
+  }, [ready, library.books, library.shelves, labels, filter, arrivals, today])
 
   // A new book: walk to where it went, so its flight ends in view.
   const latest = arrivals.latest

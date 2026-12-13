@@ -749,3 +749,43 @@ html:has(.room-immersive .room-menu, .open-book-overlay, .room-guide) .series-ne
 /* A toast over the page, so the row below does not jump when it comes and goes. */
 .for-you-undo { display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 32px); font-weight: 400; font-size: 15px; }
 .for-you-undo .link { padding: 0 2px; min-height: 0; font-size: inherit; font-weight: 700; color: #fff; white-space: nowrap; }
+
+/* ---------- Easter eggs ---------- */
+
+.book-birthday { margin: 4px 0 0; font-weight: 700; color: #c2416b; }
+
+.chronicle {
+  display: flex; gap: 18px; align-items: flex-start; margin: 0 0 16px; padding: 18px;
+  background: var(--paper); border-radius: 20px; box-shadow: var(--shadow);
+  border: 2px dashed #d9a441;
+}
+.chronicle-cover {
+  flex: 0 0 auto; width: 96px; height: 140px; border-radius: 4px 10px 10px 4px; padding: 12px 8px;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center;
+  background: linear-gradient(90deg, #4a2c1a 0 8px, #7b3f2a 8px); color: #f6e7c1;
+  box-shadow: inset -3px 0 0 rgba(0, 0, 0, 0.2), 0 4px 10px rgba(0, 0, 0, 0.25);
+  font-family: Fredoka, Nunito, sans-serif; font-size: 0.8rem; line-height: 1.15;
+}
+.chronicle-cover-cat { font-size: 1.8rem; }
+.chronicle-text h2 { margin: 0; }
+.chronicle-text p { margin: 4px 0 0; }
+.chronicle-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #b07a18; }
+@media (max-width: 480px) {
+  .chronicle { flex-direction: column; align-items: center; text-align: center; }
+}
+
+.fondue { position: fixed; inset: 0 0 auto 0; height: 100vh; pointer-events: none; z-index: 50; overflow: hidden; animation: fondue-fade 4.2s ease-in forwards; }
+.fondue-pool { position: absolute; inset: 0 0 auto 0; height: 22px; background: #f5c542; border-bottom: 3px solid #e0a82a; animation: fondue-pool 0.5s ease-out both; }
+.fondue-drip {
+  position: absolute; top: 14px; height: 0; border-radius: 0 0 999px 999px;
+  background: linear-gradient(90deg, #e9b232, #f7d264 40%, #f5c542);
+  box-shadow: inset -2px 0 0 rgba(176, 116, 0, 0.25);
+  animation: fondue-drip 2.6s cubic-bezier(0.5, 0, 0.6, 1) forwards;
+}
+.fondue-drip::after {
+  content: ''; position: absolute; left: 50%; bottom: -8px; width: 140%; aspect-ratio: 1; transform: translateX(-50%);
+  border-radius: 50%; background: #f5c542;
+}
+@keyframes fondue-pool { from { transform: translateY(-100%); } to { transform: none; } }
+@keyframes fondue-drip { from { height: 0; } to { height: var(--drip); } }
+@keyframes fondue-fade { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }

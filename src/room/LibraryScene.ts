@@ -7,6 +7,8 @@ import { daySky, nightSky } from './outdoor'
 import { flakeTexture, inviteCardTexture, plaqueTexture, spineTexture } from './textures'
 import { ROOM_THEMES, applyMaterials, applyTheme, forgetToon, type RoomTheme, type RoomThemeId } from './themes'
 import { FrameWatch, QUALITY, initialQuality, storeQuality, storedQuality, type Quality } from './quality'
+import { CatNap, FrostedPane, partyHat } from './eggs'
+import { countTaps, dominoDuration, dominoLean } from '../eggs/eggs'
 
 export type Weather = 'snow' | 'sunny' | 'rain' | 'clear'
 
@@ -17,6 +19,8 @@ export interface SceneBook {
   faded: boolean
   /** New since the room was last open: it flies in from the visitor instead of standing there already. */
   arriving?: boolean
+  /** Today is the day the book moved in, a year or more ago: it wears a party hat. */
+  birthday?: boolean
 }
 
 /** A suggested book, shown leaning in the inviting empty shelf. */
@@ -43,6 +47,8 @@ export interface SceneCallbacks {
   onPetCat: () => void
   /** The board of badges was tapped. */
   onBadges: () => void
+  /** On 1 April the books stood on their heads, and a tap put them right again. */
+  onRighted?: () => void
 }
 
 interface BookEntity {
@@ -125,6 +131,19 @@ export class LibraryScene {
   /** Seconds since the cat was last petted, or null. */
   private petted: number | null = null
   private presented: { id: string; t: number; from: THREE.Vector3; fromQuat: THREE.Quaternion; arrived: boolean } | null = null
+  // ---------- easter eggs ----------
+  private catNap: CatNap
+  private frost = new FrostedPane()
+  /** The pointer drawing on the frosted window, if any. */
+  private drawing: number | null = null
+  /** Times of recent taps on the shelves; five quick ones knock the books over like dominoes. */
+  private shelfTaps: number[] = []
+  private domino: { t: number; books: Map<BookEntity, { index: number; count: number; sign: number }>; length: number } | null = null
+  /** 1 April: every book stands on its head until one is tapped. */
+  private upsideDown = false
+  /** Seconds since the books were put right again, while they turn. */
+  private righting: number | null = null
+  private rightingDelay = new WeakMap<BookEntity, number>()
 
   constructor(container: HTMLElement, callbacks: SceneCallbacks, themeId: RoomThemeId) {
     this.container = container
@@ -148,6 +167,8 @@ export class LibraryScene {
 
     this.room = buildRoom()
     this.scene.add(this.room.group)
+    this.catNap = new CatNap(this.room.cat)
+    this.scene.add(this.frost.mesh)
 
     const b = this.room.weatherBox
     const count = 320
@@ -232,6 +253,12 @@ export class LibraryScene {
     }
     this.syncInvite()
     this.initialised = true
+  }
+
+  /** 1 April: the books stand on their heads until one of them is tapped. */
+  setUpsideDown(on: boolean): void {
+    this.upsideDown = on
+    if (on) this.righting = null
   }
 
   /** Text on the card and plaque of the inviting empty shelf. */
@@ -331,6 +358,7 @@ export class LibraryScene {
     this.room.moon.visible = weather === 'snow' || weather === 'clear'
     this.room.sun.visible = weather === 'sunny'
     this.particles.visible = weather === 'snow' || weather === 'rain'
+    this.frost.mesh.visible = weather === 'snow'
     const pm = this.particles.material as THREE.PointsMaterial
     pm.size = weather === 'rain' ? 0.018 : 0.03
     pm.color.set(weather === 'rain' ? '#9fb6cc' : '#ffffff')
@@ -538,6 +566,34 @@ export class LibraryScene {
     this.suggestion = { mesh, key: suggestionKey }
   }
 
+  /** On the day a book moved in, years ago, it wears a party hat (on top, also when lying down). */
+  private syncPartyHat(mesh: THREE.Mesh, item: SceneBook, lying: boolean): void {
+    const { book } = item
+    mesh.userData.label = `${book.title}${book.authors[0] ? ` – ${book.authors[0]}` : ''}${item.birthday ? ' 🎂' : ''}`
+    let hat = mesh.children.find((o) => o.userData.partyHat)
+    if (!item.birthday) {
+      if (hat) {
+        mesh.remove(hat)
+        this.disposeGroup(hat)
+      }
+      return
+    }
+    if (!hat) {
+      hat = partyHat()
+      applyTheme(hat, this.theme)
+      mesh.add(hat)
+    }
+    const box = (mesh.geometry as THREE.BoxGeometry).parameters
+    // Lying down, the book's local x points up.
+    if (lying) {
+      hat.position.set(box.width / 2, 0, 0)
+      hat.rotation.set(0, 0, -Math.PI / 2 + 0.18)
+    } else {
+      hat.position.set(0, box.height / 2, 0)
+      hat.rotation.set(0, 0, 0.18)
+    }
+  }
+
   private bookMaterials(item: SceneBook): THREE.MeshStandardMaterial[] {
     const cover = new THREE.MeshStandardMaterial({ color: item.color, roughness: 0.75 })
     const spine = new THREE.MeshStandardMaterial({ map: spineTexture(item.book.title, item.color, item.languageCode, item.book.status), roughness: 0.7 })
@@ -583,6 +639,7 @@ export class LibraryScene {
       m.opacity = item.faded ? 0.18 : 1
     }
     applyMaterials(entity.mesh, this.theme)
+    this.syncPartyHat(entity.mesh, item, target.lying)
 
     const moved = entity.to.distanceTo(new THREE.Vector3(target.x, target.y, target.z)) > 0.002
       || Math.abs(Math.sin(entity.toRot.y - target.rotY)) > 0.001
@@ -603,6 +660,20 @@ export class LibraryScene {
   private onPointerDown = (e: PointerEvent) => {
     this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
     this.renderer.domElement.setPointerCapture(e.pointerId)
+    this.catNap.poke()
+    // On the misted window a finger draws instead of looking around.
+    if (this.touches.size === 1 && this.frost.mesh.visible) {
+      const hit = this.pick(e)
+      if (hit?.object === this.frost.mesh && hit.uv) {
+        this.drawing = e.pointerId
+        this.frost.start(hit.uv)
+        return
+      }
+    }
+    if (this.drawing !== null) {
+      this.drawing = null
+      this.frost.end()
+    }
     // A second finger turns looking around into walking: spread the fingers to go forward, pinch to go back.
     if (this.touches.size === 2) {
       this.drag = null
@@ -619,6 +690,12 @@ export class LibraryScene {
 
   private onPointerMove = (e: PointerEvent) => {
     if (this.touches.has(e.pointerId)) this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (this.drawing === e.pointerId) {
+      const hit = this.raycast(e, [this.frost.mesh])
+      if (hit?.uv) this.frost.stroke(hit.uv)
+      else this.frost.end()
+      return
+    }
     if (this.pinch !== null) {
       if (this.touches.size < 2) return
       const distance = this.fingerDistance()
@@ -645,6 +722,11 @@ export class LibraryScene {
 
   private onPointerUp = (e: PointerEvent) => {
     this.touches.delete(e.pointerId)
+    if (this.drawing === e.pointerId) {
+      this.drawing = null
+      this.frost.end()
+      return
+    }
     if (this.pinch !== null) {
       // Walking ends with the last finger; no tap is counted for it.
       if (this.touches.size === 0) this.pinch = null
@@ -653,10 +735,18 @@ export class LibraryScene {
     const drag = this.drag
     this.drag = null
     if (!drag || drag.moved) return
-    const hit = this.pick(e)
+    const picked = this.pick(e)
+    // The shelves themselves only count for taps (the dominoes), so they are tested here and not on hover.
+    const shelfHit = this.shelves ? this.raycast(e, [this.shelves.group], true) : null
+    if (shelfHit && (!picked || shelfHit.distance < picked.distance)) {
+      this.tapShelf(shelfHit.point)
+      return
+    }
+    const hit = picked
     if (!hit) return
     const data = hit.object.userData
-    if (data.bookId) {
+    if (data.bookId && this.upsideDown) this.rightBooks()
+    else if (data.bookId) {
       this.presentBook(data.bookId)
       this.callbacks.onOpenBook(data.bookId)
     }
@@ -665,7 +755,8 @@ export class LibraryScene {
     else if (data.suggestion) this.callbacks.onSuggestion()
     else if (data.door) this.openDoor()
     else if (data.cat) {
-      this.petted = 0
+      // A sleeping cat yawns instead of leaning into the hand.
+      if (!this.catNap.tap()) this.petted = 0
       this.callbacks.onPetCat()
     }
     else if (data.badges) this.callbacks.onBadges()
@@ -676,12 +767,17 @@ export class LibraryScene {
 
   private onPointerCancel = (e: PointerEvent) => {
     this.touches.delete(e.pointerId)
+    if (this.drawing === e.pointerId) {
+      this.drawing = null
+      this.frost.end()
+    }
     if (this.touches.size === 0) this.pinch = null
     if (this.drag?.id === e.pointerId) this.drag = null
   }
 
   private onWheel = (e: WheelEvent) => {
     e.preventDefault()
+    this.catNap.poke()
     this.walk(-e.deltaY * 0.004)
   }
 
@@ -693,6 +789,7 @@ export class LibraryScene {
   }
 
   private onKeyDown = (e: KeyboardEvent) => {
+    this.catNap.poke()
     if (['w', 'a', 's', 'd', 'q', 'e', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(e.key.toLowerCase())) {
       e.preventDefault()
       this.keys.add(e.key.toLowerCase())
@@ -730,11 +827,15 @@ export class LibraryScene {
     el.removeEventListener('blur', this.onBlur)
   }
 
-  private pick(e: PointerEvent): THREE.Intersection | null {
+  private raycast(e: PointerEvent, targets: THREE.Object3D[], recursive = false): THREE.Intersection | null {
     const rect = this.renderer.domElement.getBoundingClientRect()
     this.pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1)
     this.raycaster.setFromCamera(this.pointer, this.camera)
     this.raycaster.far = 14
+    return this.raycaster.intersectObjects(targets, recursive)[0] ?? null
+  }
+
+  private pick(e: PointerEvent): THREE.Intersection | null {
     const targets: THREE.Object3D[] = [this.room.floor]
     for (const b of this.books.values()) targets.push(b.mesh)
     for (const p of this.plaques.values()) targets.push(p.mesh)
@@ -742,8 +843,66 @@ export class LibraryScene {
     if (this.suggestion) targets.push(this.suggestion.mesh)
     this.room.door.traverse((o) => { if (o.userData.door) targets.push(o) })
     targets.push(this.room.catHit, this.room.badgeBoard.mesh)
-    const hits = this.raycaster.intersectObjects(targets, false)
-    return hits[0] ?? null
+    if (this.frost.mesh.visible) targets.push(this.frost.mesh)
+    return this.raycast(e, targets)
+  }
+
+  /** Five quick taps on a shelf knock its books over like dominoes. The view stays put, so every tap lands. */
+  private tapShelf(point: THREE.Vector3): void {
+    const { taps, fired } = countTaps(this.shelfTaps, performance.now())
+    this.shelfTaps = taps
+    if (fired && !reducedMotion && !this.domino) this.startDomino(point)
+  }
+
+  /** The standing books on that wall near the tap fall one after the other, row by row, and stand up again. */
+  private startDomino(point: THREE.Vector3): void {
+    const left = point.x < 0
+    const near = [...this.books.values()].filter((b) =>
+      b.t >= 1 && b.toRot.z === 0 && (b.to.x < 0) === left && Math.abs(b.to.z - point.z) < 1.1 && b.mesh.userData.bookId !== this.presented?.id)
+    const rows = new Map<number, BookEntity[]>()
+    for (const b of near) {
+      const row = Math.round(b.to.y * 10)
+      rows.set(row, [...(rows.get(row) ?? []), b])
+    }
+    const books = new Map<BookEntity, { index: number; count: number; sign: number }>()
+    let longest = 0
+    for (const row of rows.values()) {
+      // From the entrance end towards the depth of the corridor.
+      row.sort((a, b) => b.to.z - a.to.z)
+      longest = Math.max(longest, row.length)
+      row.forEach((b, index) => {
+        // Lean so the top moves away from the entrance, onto the next book.
+        const across = new THREE.Vector3(1, 0, 0).applyEuler(b.toRot)
+        books.set(b, { index, count: row.length, sign: across.z > 0 ? 1 : -1 })
+      })
+    }
+    if (books.size) this.domino = { t: 0, books, length: dominoDuration(longest) }
+  }
+
+  /** 1 April is over for this visitor: the books turn the right way up again, one after the other. */
+  private rightBooks(): void {
+    this.upsideDown = false
+    this.righting = reducedMotion ? null : 0
+    for (const b of this.books.values()) this.rightingDelay.set(b, Math.random() * 0.6)
+    this.callbacks.onRighted?.()
+  }
+
+  /** Extra pose on a book standing in its place: upside down on 1 April, leaning in the dominoes. */
+  private eggPose(b: BookEntity): void {
+    let flip = this.upsideDown ? 1 : 0
+    if (this.righting !== null) {
+      const t = THREE.MathUtils.clamp((this.righting - (this.rightingDelay.get(b) ?? 0)) / 0.5, 0, 1)
+      flip = 1 - ease(t)
+    }
+    const d = this.domino?.books.get(b)
+    const lean = d && this.domino ? d.sign * dominoLean(this.domino.t, d.index, d.count) : 0
+    if (!flip && !lean) return
+    if (lean) {
+      // Tip over the bottom edge rather than the middle.
+      const h = (b.mesh.geometry as THREE.BoxGeometry).parameters.height / 2
+      b.mesh.position.add(new THREE.Vector3(-h * Math.sin(lean), h * Math.cos(lean) - h, 0).applyQuaternion(b.mesh.quaternion))
+    }
+    b.mesh.rotateZ(Math.PI * flip + lean)
   }
 
   private hover(e: PointerEvent): void {
@@ -903,7 +1062,16 @@ export class LibraryScene {
         const out = 0.07 * b.lift
         b.mesh.position.set(b.to.x + Math.sin(b.toRot.y) * out, b.to.y + (b.toRot.z ? out * 0.5 : 0), b.to.z + Math.cos(b.toRot.y) * out)
         b.mesh.rotation.copy(b.toRot)
+        this.eggPose(b)
       }
+    }
+    if (this.domino) {
+      this.domino.t += dt
+      if (this.domino.t > this.domino.length) this.domino = null
+    }
+    if (this.righting !== null) {
+      this.righting += dt
+      if (this.righting > 1.2) this.righting = null
     }
 
     if (this.leaving !== null) {
@@ -920,7 +1088,7 @@ export class LibraryScene {
     if (tail) tail.rotation.y = tail.userData.baseRot + Math.sin(time * 0.7) * 0.04
     // Petted, the cat leans its head into the hand and swishes its tail for a moment.
     const head = this.room.cat.getObjectByName('head')
-    if (head && this.petted !== null) {
+    if (head && this.petted !== null && !this.catNap.busy) {
       this.petted += dt
       const base = head.userData.baseRot as THREE.Euler
       const t = Math.min(1, this.petted / 1.6)
@@ -932,6 +1100,9 @@ export class LibraryScene {
         this.petted = null
       }
     }
+
+    this.catNap.step(dt, time, reducedMotion)
+    this.frost.step(dt)
 
     // The placeholder books glow softly, like a light left on for someone.
     if (this.invite) {
@@ -1026,6 +1197,7 @@ export class LibraryScene {
 
   private disposeBook(entity: BookEntity): void {
     this.scene.remove(entity.mesh)
+    for (const hat of entity.mesh.children.filter((o) => o.userData.partyHat)) this.disposeGroup(hat)
     entity.mesh.geometry.dispose()
     this.disposeBookMaterials(entity.mesh)
   }
