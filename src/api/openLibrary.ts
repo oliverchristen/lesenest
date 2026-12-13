@@ -46,11 +46,23 @@ function pickIsbn(isbns?: string[]): string | undefined {
     isbns.find((i) => i.length === 13) ?? isbns[0]
 }
 
+/**
+ * Catalogue notes that are not part of the title: «[microform]», «[electronic resource]», «(German Edition)»,
+ * a trailing full stop.
+ */
+export function cleanTitle(title: string): string {
+  return title
+    .replace(/\s*\[[^\]]*\]/g, '')
+    .replace(/\s*\((German|English|French|Italian|Spanish|Kindle)( Kindle)? Edition\)\s*$/i, '')
+    .replace(/[.\s]+$/, '')
+    .trim() || title
+}
+
 function toBook(doc: SearchDoc): Book {
   const edition = doc.editions?.docs[0]
   return {
     id: doc.key,
-    title: edition?.title?.replace(/\.$/, '') ?? doc.title,
+    title: cleanTitle(edition?.title ?? doc.title),
     authors: doc.author_name ?? [],
     year: doc.first_publish_year,
     // With an edition, only its own ISBN counts: the work's list mixes in other languages.

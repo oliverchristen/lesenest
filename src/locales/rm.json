@@ -255,6 +255,8 @@
       "switchOn": "Activar las propostas da la IA …",
       "switchOff": "Deactivar las propostas da la IA",
       "failed": "Quai n’ha betg funcziunà. Emprova anc ina giada, per plaschair."
-    }
+    },
+    "aiLoading": "La IA tschertga propostas per tai …",
+    "aiError": "Las propostas da la IA n’èn betg disponiblas per il mument. Qua vesas propostas dal catalog."
   }
 }

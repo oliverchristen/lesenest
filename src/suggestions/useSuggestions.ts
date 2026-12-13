@@ -122,7 +122,8 @@ export function useSuggestions(books: LibraryBook[], uiLanguage: string, ai: AiS
     const controller = new AbortController()
     const newest = [...snapshot].sort((a, b) => b.addedAt.localeCompare(a.addedAt)).slice(0, AI_BOOKS)
     const language = tasteProfile(snapshot, uiLanguage).language
-    suggest(newest.map((b) => ({ title: b.title, author: b.authors[0] ?? '' })), uiLanguage)
+    // The server refuses texts over 200 characters; long subtitles say nothing about taste anyway.
+    suggest(newest.map((b) => ({ title: b.title.slice(0, 200), author: (b.authors[0] ?? '').slice(0, 200) })), uiLanguage)
       .then(async (suggestions) => {
         // Each suggestion is looked up in the catalogue for its cover; ones not found are left out.
         const found = await Promise.all(suggestions.map(async (s) => {
