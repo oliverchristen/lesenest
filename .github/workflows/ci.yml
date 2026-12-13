@@ -1,4 +1,4 @@
-name: CI
+name: Prüfen und veröffentlichen
 
 on:
   push:
@@ -11,24 +11,44 @@ permissions:
 
 jobs:
   check:
+    name: Code prüfen und testen
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - name: Code holen
+        uses: actions/checkout@v7
+      - name: Node.js einrichten
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm test
-      - run: npm run build:single
-      - uses: actions/upload-artifact@v7
+      - name: Abhängigkeiten installieren
+        run: npm ci
+      - name: Typen prüfen (TypeScript)
+        run: npm run typecheck
+      - name: Code-Stil prüfen (Lint)
+        run: npm run lint
+      - name: Tests ausführen
+        run: npm test
+      - name: Einzeldatei-Version bauen
+        run: npm run build:single
+      - name: Einzeldatei-Version zum Herunterladen ablegen
+        uses: actions/upload-artifact@v7
         with:
           name: lesenest-single-file
           path: dist/index.html
+      - name: Zusammenfassung
+        if: always()
+        run: |
+          if [ "${{ job.status }}" = "success" ]; then
+            echo "### ✅ Code geprüft" >> "$GITHUB_STEP_SUMMARY"
+            echo "Typen, Code-Stil und Tests sind in Ordnung, die Einzeldatei-Version (\`index.html\`) liegt unten unter *Artifacts*." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### ❌ Prüfung fehlgeschlagen" >> "$GITHUB_STEP_SUMMARY"
+            echo "Der rot markierte Schritt zeigt, was nicht stimmt. Veröffentlicht wird nichts." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   deploy:
+    name: Website veröffentlichen (Cloudflare)
     # Publishes main to Cloudflare Pages. Skipped until the Cloudflare secrets exist (see docs/hosting.md).
     needs: check
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -39,7 +59,7 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       PAGES_PROJECT: lesenest
     steps:
-      - name: Skip when main has moved on
+      - name: Prüfen, ob ein neuerer Stand unterwegs ist
         id: newest
         # Two merges in quick succession start two runs. Their deploy jobs queue in the concurrency group in the
         # order their checks finish, so an older commit could deploy after a newer one. Only the run for the
@@ -53,7 +73,7 @@ jobs:
             echo "::notice::main is now at ${head:0:7}; the run for that commit deploys instead of this one."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Check Cloudflare settings
+      - name: Cloudflare-Zugang prüfen
         id: settings
         run: |
           if [ "${{ steps.newest.outputs.skip }}" = "true" ]; then
@@ -65,16 +85,19 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.settings.outputs.ready == 'true'
+        name: Code holen
         uses: actions/checkout@v7
       - if: steps.settings.outputs.ready == 'true'
+        name: Node.js einrichten
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
       - if: steps.settings.outputs.ready == 'true'
+        name: Abhängigkeiten installieren
         run: npm ci
       - if: steps.settings.outputs.ready == 'true'
-        name: Build
+        name: Website bauen
         # Accepts the Supabase settings as repository variables or as secrets.
         run: |
           if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ]; then
@@ -87,19 +110,39 @@ jobs:
           # Push messages about new volumes of a series; without it the app offers no push (see docs/hosting.md).
           VITE_VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
       - if: steps.settings.outputs.ready == 'true'
-        name: Deploy to Cloudflare Pages
+        name: Website hochladen (Cloudflare Pages)
         run: |
           # Creates the Pages project on the first run; later runs only deploy.
           npx --yes wrangler@4 pages project list | grep -qw "$PAGES_PROJECT" \
             || npx --yes wrangler@4 pages project create "$PAGES_PROJECT" --production-branch=main
           npx --yes wrangler@4 pages deploy dist --project-name="$PAGES_PROJECT" --branch=main --commit-hash="$GITHUB_SHA"
 
+      - name: Zusammenfassung
+        if: always()
+        run: |
+          {
+            if [ "${{ steps.newest.outputs.skip }}" = "true" ]; then
+              echo "### ⏭️ Website nicht veröffentlicht"
+              echo "Auf \`main\` ist schon ein neuerer Stand. Dessen Lauf veröffentlicht die Website, mit diesen Änderungen."
+            elif [ "${{ steps.settings.outputs.ready }}" != "true" ]; then
+              echo "### ⏭️ Website nicht veröffentlicht"
+              echo "Die Cloudflare-Zugangsdaten fehlen (siehe docs/hosting.md)."
+            elif [ "${{ job.status }}" = "success" ]; then
+              echo "### ✅ Website veröffentlicht"
+              echo "Stand \`${GITHUB_SHA:0:7}\` ist live auf Cloudflare Pages."
+            else
+              echo "### ❌ Veröffentlichen fehlgeschlagen"
+              echo "Die Website zeigt weiter den vorherigen Stand. Der rot markierte Schritt zeigt den Fehler."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
   functions:
+    name: Datenbank und Supabase-Funktionen aktualisieren
     # Applies the database migrations and deploys the Supabase Edge Functions (AI cover reading and suggestions,
     # daily check for new volumes of a series).
     # Skipped until SUPABASE_ACCESS_TOKEN is set; migrations also need SUPABASE_DB_PASSWORD (see docs/hosting.md).
     needs: check
-    # A manual run (Actions → CI → Run workflow) also runs it from another branch, to try a change before merging.
+    # A manual run (Actions → Prüfen und veröffentlichen → Run workflow) also runs it from another branch, to try a change before merging.
     if: github.event_name == 'workflow_dispatch' || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     concurrency: deploy-functions
@@ -112,7 +155,7 @@ jobs:
       VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
       VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
     steps:
-      - name: Skip when main has moved on
+      - name: Prüfen, ob ein neuerer Stand unterwegs ist
         id: newest
         # Two merges in quick succession start two runs. Their deploy jobs queue in the concurrency group in the
         # order their checks finish, so an older commit could deploy after a newer one. Only the run for the
@@ -126,7 +169,7 @@ jobs:
             echo "::notice::main is now at ${head:0:7}; the run for that commit deploys instead of this one."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Check Supabase settings
+      - name: Supabase-Zugang prüfen
         id: settings
         run: |
           if [ "${{ steps.newest.outputs.skip }}" = "true" ]; then
@@ -141,12 +184,13 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.settings.outputs.ready == 'true'
+        name: Code holen
         uses: actions/checkout@v7
       - if: steps.settings.outputs.ready == 'true' && env.SUPABASE_DB_PASSWORD == ''
-        name: Note skipped migrations
+        name: "Hinweis: Datenbank wird nicht aktualisiert"
         run: echo "::notice::SUPABASE_DB_PASSWORD is not set, skipping the database migrations."
       - if: steps.settings.outputs.ready == 'true' && env.SUPABASE_DB_PASSWORD != ''
-        name: Apply database migrations
+        name: Datenbank aktualisieren (Migrationen)
         # Runs the files in supabase/migrations/ that the database has not recorded yet, before the functions
         # that use them. Every migration is written to be safe on a database that already has it, so files
         # that were once run by hand in the SQL editor are simply run again and recorded.
@@ -170,7 +214,7 @@ jobs:
           # Port 5432 is the session mode of the pooler, which migrations need (6543 is transaction mode).
           npx --yes supabase@2 db push --yes --db-url "postgresql://$user:$password@$host:5432/$name"
       - if: steps.settings.outputs.ready == 'true'
-        name: Copy the function secrets
+        name: Geheimnisse an Supabase übergeben
         # Kept in GitHub with the other secrets; the functions read them from Supabase at run time.
         # Passed through a temporary env file so no secret appears on a command line. Unset ones are left out.
         run: |
@@ -184,8 +228,31 @@ jobs:
           fi
           rm -f "$RUNNER_TEMP/functions.env"
       - if: steps.settings.outputs.ready == 'true'
-        name: Deploy Edge Functions
+        name: Supabase-Funktionen hochladen
         # check-series is called by the daily workflow with its own token, not with a user's session.
         run: |
           npx --yes supabase@2 functions deploy read-cover suggest-books --project-ref "${{ steps.settings.outputs.ref }}" --use-api
           npx --yes supabase@2 functions deploy check-series --no-verify-jwt --project-ref "${{ steps.settings.outputs.ref }}" --use-api
+      - name: Zusammenfassung
+        if: always()
+        run: |
+          {
+            if [ "${{ steps.newest.outputs.skip }}" = "true" ]; then
+              echo "### ⏭️ Supabase nicht aktualisiert"
+              echo "Auf \`main\` ist schon ein neuerer Stand. Dessen Lauf aktualisiert Datenbank und Funktionen."
+            elif [ "${{ steps.settings.outputs.ready }}" != "true" ]; then
+              echo "### ⏭️ Supabase nicht aktualisiert"
+              echo "SUPABASE_ACCESS_TOKEN oder SUPABASE_URL fehlt (siehe docs/hosting.md)."
+            elif [ "${{ job.status }}" = "success" ]; then
+              echo "### ✅ Supabase aktualisiert"
+              if [ -n "$SUPABASE_DB_PASSWORD" ]; then
+                echo "- Datenbank: neue Migrationen angewendet"
+              else
+                echo "- Datenbank: übersprungen, SUPABASE_DB_PASSWORD fehlt"
+              fi
+              echo "- Funktionen hochgeladen: read-cover (Umschlag mit KI lesen), suggest-books (KI-Vorschläge), check-series (neue Serienbände)"
+            else
+              echo "### ❌ Supabase-Aktualisierung fehlgeschlagen"
+              echo "Der rot markierte Schritt zeigt den Fehler."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

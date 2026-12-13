@@ -1,4 +1,4 @@
-name: Series check
+name: Neue Serienbände suchen
 
 # Every morning, asks the Edge Function check-series to look for new volumes of the series readers collect
 # (see docs/hosting.md). Skipped until SUPABASE_URL and SERIES_CHECK_TOKEN are set.
@@ -15,17 +15,26 @@ permissions:
 
 jobs:
   check:
+    name: Täglich nach neuen Serienbänden suchen
     runs-on: ubuntu-latest
     env:
       SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
       SERIES_CHECK_TOKEN: ${{ secrets.SERIES_CHECK_TOKEN }}
     steps:
-      - name: Run the check
+      - name: Suche bei Supabase starten
         run: |
           if [ -z "$SUPABASE_URL" ] || [ -z "$SERIES_CHECK_TOKEN" ]; then
             echo "::notice::SUPABASE_URL or SERIES_CHECK_TOKEN is not set, skipping the series check."
+            echo "### ⏭️ Suche übersprungen" >> "$GITHUB_STEP_SUMMARY"
+            echo "SUPABASE_URL oder SERIES_CHECK_TOKEN fehlt (siehe docs/hosting.md)." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           # Prints only counts (readers, series, new volumes, push messages), nothing about a reader.
-          curl -sS --fail-with-body --max-time 170 -X POST -H "x-check-token: $SERIES_CHECK_TOKEN" "$SUPABASE_URL/functions/v1/check-series"
-          echo
+          result=$(curl -sS --fail-with-body --max-time 170 -X POST -H "x-check-token: $SERIES_CHECK_TOKEN" "$SUPABASE_URL/functions/v1/check-series")
+          echo "$result"
+          {
+            echo "### ✅ Suche nach neuen Serienbänden erledigt"
+            echo '```'
+            echo "$result"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
