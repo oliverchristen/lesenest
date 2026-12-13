@@ -8,7 +8,7 @@
 // Only titles, authors and ISBNs go to the catalogues, never anything about the reader.
 //
 // Secrets: SERIES_CHECK_TOKEN, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY (push only).
-// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
+// SUPABASE_URL and SUPABASE_SECRET_KEYS (or the legacy SUPABASE_SERVICE_ROLE_KEY) are provided by Supabase.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
@@ -27,9 +27,21 @@ const SERIES_BUDGET_MS = 110_000
 const PARALLEL = 4
 const PUSH_TTL_SECONDS = 7 * 24 * 3600
 
-const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
-  auth: { persistSession: false },
+/** The project's secret key: the new kind where the project has one, else the legacy service role key. */
+function secretKey(): string {
+  try {
+    const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}') as Record<string, string>
+    if (keys.default) return keys.default
+  } catch { /* fall back below */ }
+  return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+}
+
+const supabase = createClient(Deno.env.get('SUPABASE_URL')!, secretKey(), {
+  auth: { persistSession: false, autoRefreshToken: false },
 })
+
+/** What the run is doing, so a failure says where it happened. */
+let step = 'start'
 
 interface LibraryRow {
   user_id: string
@@ -161,18 +173,21 @@ Deno.serve(async (req) => {
   try {
     return json(await check(started))
   } catch (error) {
-    // Only the kind of error: no reader data in the logs.
-    console.error('Series check failed', error instanceof Error ? error.message.slice(0, 200) : String(error))
-    return json({ error: 'internal' }, 500)
+    // Step and error message only (from the database or the catalogues): no reader data in the logs.
+    const message = error instanceof Error ? error.message : typeof error === 'object' && error && 'message' in error ? String(error.message) : String(error)
+    console.error('Series check failed', step, message.slice(0, 200))
+    return json({ error: 'internal', step, message: message.slice(0, 200) }, 500)
   }
 })
 
 async function check(started: number) {
 
   // Who wants to hear about new volumes: the in-app hint is on unless switched off, push only where switched on.
+  step = 'push subscriptions'
   const subscriptions = await selectAll<{ user_id: string; endpoint: string; p256dh: string; auth: string }>(
     'push_subscriptions', 'user_id, endpoint, p256dh, auth', (q) => q)
   const pushUsers = new Set(subscriptions.map((s) => s.user_id))
+  step = 'users'
   const readers = new Map<string, Reader>()
   for (const user of await allUsers()) {
     const alerts = user.user_metadata?.series_alerts as { in_app_off_at?: string | null } | undefined
@@ -180,6 +195,7 @@ async function check(started: number) {
     if (!inApp && !pushUsers.has(user.id)) continue
     readers.set(user.id, { id: user.id, locale: String(user.user_metadata?.locale ?? 'de'), inApp, books: [] })
   }
+  step = 'libraries'
   const ids = [...readers.keys()]
   for (let i = 0; i < ids.length; i += 200) {
     const rows = await selectAll<LibraryRow>('library_books', 'user_id, book', (q) => q.in('user_id', ids.slice(i, i + 200)))
@@ -187,6 +203,7 @@ async function check(started: number) {
   }
 
   // 1. Series of books whose catalogue record did not name one: from the cache, else from the catalogues.
+  step = 'series lookups'
   const unknown = new Map<string, SeriesBook>()
   for (const reader of readers.values()) {
     for (const book of reader.books) if (!book.series && book.authors?.length) unknown.set(lookupKey(book), book)
@@ -212,6 +229,7 @@ async function check(started: number) {
   const seriesFor = (book: SeriesBook) => seriesOf(book.series ? book : { ...book, series: known.get(lookupKey(book)) ?? undefined })
 
   // 2. New volumes per series, asked once even when several readers collect it.
+  step = 'catalogue'
   const collected = new Map<string, CollectedSeries[]>()
   const queries = new Map<string, CollectedSeries>()
   for (const reader of readers.values()) {
@@ -234,6 +252,7 @@ async function check(started: number) {
   }), started + SERIES_BUDGET_MS)
 
   // 3. Store what is new for each reader; push to the devices of readers who asked for it.
+  step = 'storing news'
   let found = 0
   let pushed = 0
   for (const reader of readers.values()) {
