@@ -10,6 +10,7 @@ import { flakeTexture, ghostSpineTexture, inviteCardTexture, plaqueTexture, book
 import { ROOM_THEMES, type RoomTheme, type RoomThemeId } from './themes'
 import { applyMaterials, applyTheme, forgetToon } from './toon'
 import { ShadowCache } from './shadowCache'
+import { leaningPose, leaningQuaternion } from './leaning'
 import { mergeStatic } from './mergeStatic'
 import { FrameWatch, LOWEST, QUALITY, initialQuality, storeQuality, storedQuality, type Quality } from './quality'
 import { CatNap, FrostedPane, partyHat } from './eggs'
@@ -90,17 +91,6 @@ const CARD_X = 0.1
 /** The suggested book, and how far it leans from upright against the side panel. */
 const SUGGESTION = { thickness: 0.035, height: 0.3, depth: 0.21, lean: 0.2 }
 
-/**
- * Centre of a book that stands on its lower outer edge and leans with its top against a wall at x = wall,
- * tilted by `lean` radians. y is measured from the board.
- */
-export function leaningPose(wall: number, thickness: number, height: number, lean: number): { x: number; y: number } {
-  const foot = wall - 0.002 - height * Math.sin(lean)
-  return {
-    x: foot - (thickness / 2) * Math.cos(lean) + (height / 2) * Math.sin(lean),
-    y: (thickness / 2) * Math.sin(lean) + (height / 2) * Math.cos(lean),
-  }
-}
 const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function ease(t: number): number {
@@ -730,9 +720,7 @@ export class LibraryScene {
     const pose = leaningPose(UNIT_WIDTH / 2 - SIDE_PANEL / 2, SUGGESTION.thickness, SUGGESTION.height, SUGGESTION.lean)
     const w = shelfToWorld(slot, pose.x, SHELF_DEPTH / 2 - 0.12)
     mesh.position.set(w.x, base + pose.y, w.z)
-    mesh.rotation.set(0, slot.rotY, 0, 'YXZ')
-    // Top towards the side panel: local x of the book runs against the shelf's own x on the left wall.
-    mesh.rotateZ(slot.wall === 'left' ? SUGGESTION.lean : -SUGGESTION.lean)
+    mesh.quaternion.copy(leaningQuaternion(slot.rotY, SUGGESTION.lean))
     applyMaterials(mesh, this.theme)
     this.scene.add(mesh)
     const entity: BookEntity = {
