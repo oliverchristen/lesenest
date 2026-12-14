@@ -15,6 +15,7 @@ import type { BoardBadge } from '../room/furniture'
 import { petCat } from '../achievements/store'
 import { aprilFoolsRighted, bookBirthday, isAprilFools, rememberAprilFoolsRighted } from '../eggs/eggs'
 import { enteredThisSession, entryPending, entryStarted, finishEntry, markEnteredThisSession } from '../onboarding/entryGate'
+import { prefetchDescriptions } from '../api/openLibrary'
 
 const THEME_KEY = 'my-library/room-theme'
 
@@ -376,6 +377,14 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
     }, 1700)
   }
 
+  // The book flies up to the visitor for almost a second: time to fetch its description.
+  const heldId = held?.id
+  useEffect(() => {
+    const book = heldId ? library.books.find((b) => b.id === heldId) ?? held?.book : undefined
+    if (book) prefetchDescriptions([book])
+    // Only a newly taken book counts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [heldId])
   const heldBook = held?.open ? library.books.find((b) => b.id === held.id) ?? held.book : undefined
 
   const chooseWeather = (value: string) => {

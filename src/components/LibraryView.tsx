@@ -26,6 +26,7 @@ import { BadgeCard, BadgesDialog } from './Badges'
 import { boardBadges } from '../achievements/board'
 import { celebrate, recordTriedTwice, useAchievements } from '../achievements/store'
 import { BADGES } from '../achievements/badges'
+import { prefetchDescriptions } from '../api/openLibrary'
 
 const FILTERS: (ReadingStatus | 'all')[] = ['all', 'reading', 'wantToRead', 'read']
 
@@ -213,6 +214,7 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
   const opened = openedId ? library.books.find((b) => b.id === openedId) : undefined
   const takeOut = (book: LibraryBook, spine: HTMLElement) => {
     if (taking || openedId) return
+    prefetchDescriptions([book])
     setReturning(null)
     if (reducedMotion) setOpenedId(book.id)
     else setTaking({ book, from: spine.getBoundingClientRect() })

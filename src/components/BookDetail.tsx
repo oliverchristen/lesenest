@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { fetchDescription, readUrl, shopUrls, type Description } from '../api/openLibrary'
+import { knownDescription, loadDescription, readUrl, shopUrls, type Description } from '../api/openLibrary'
 import { shelfLabel } from '../library/labels'
 import { bookLanguageLabel } from '../library/languages'
 import type { Library } from '../library/useLibrary'
@@ -35,7 +35,9 @@ const External = () => (
 export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog', onRead }: Props) {
   const { t, i18n } = useTranslation()
   const languageLabel = bookLanguageLabel(book.language, book.languages, i18n.language)
-  const [description, setDescription] = useState<Description | null | undefined>(undefined)
+  // Usually prefetched while the book was on screen, so the text is there when the details open.
+  const [loaded, setLoaded] = useState<{ id: string; description: Description | null } | null>(null)
+  const description = loaded?.id === book.id ? loaded.description : knownDescription(book)
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const expanded = expandedId === book.id
   const entry = library.books.find((b) => b.id === book.id)
@@ -49,9 +51,14 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
   useSwipeDown(sheet, variant === 'book' ? spread : null, narrow, onClose)
 
   useEffect(() => {
-    const controller = new AbortController()
-    fetchDescription(book, controller.signal).then(setDescription).catch(() => setDescription(null))
-    return () => controller.abort()
+    let current = true
+    const id = book.id
+    loadDescription(book)
+      .then((d) => current && setLoaded({ id, description: d }))
+      .catch(() => current && setLoaded({ id, description: null }))
+    return () => {
+      current = false
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [book.id])
 
