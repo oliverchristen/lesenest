@@ -191,12 +191,33 @@ export function knownDescription(book: Book): Description | null | undefined {
   return knownDescriptions.get(descriptionKey(book))
 }
 
+/** Large covers loaded ahead, kept so the browser holds them ready; the oldest are let go first. */
+const preloadedCovers = new Map<string, HTMLImageElement>()
+const KEEP_COVERS = 40
+
+/** Loads the large cover the details show, so it appears at once when they open. */
+function preloadCover(book: Book): void {
+  const url = coverUrl(book.coverId, 'L') ?? book.coverImage
+  if (!url || preloadedCovers.has(url) || typeof Image === 'undefined') return
+  const image = new Image()
+  image.decoding = 'async'
+  image.src = url
+  preloadedCovers.set(url, image)
+  if (preloadedCovers.size > KEEP_COVERS) preloadedCovers.delete(preloadedCovers.keys().next().value as string)
+}
+
+const isPrefetched = (book: Book) => {
+  const url = coverUrl(book.coverId, 'L') ?? book.coverImage
+  return descriptions.has(descriptionKey(book)) && (!url || preloadedCovers.has(url))
+}
+
 /**
- * Starts fetching the descriptions of books the reader is likely to open next, a few at a time. The
- * latest list goes first: what came on screen last matters most.
+ * Starts fetching what the details of a book show (its description and large cover) for books the
+ * reader is likely to open next, a few at a time. The latest list goes first: what came on screen
+ * last matters most.
  */
-export function prefetchDescriptions(books: Book[]): void {
-  const fresh = books.filter((b) => !descriptions.has(descriptionKey(b)))
+export function prefetchDetails(books: Book[]): void {
+  const fresh = books.filter((b) => !isPrefetched(b))
   const keys = new Set(fresh.map(descriptionKey))
   prefetchQueue = [...fresh, ...prefetchQueue.filter((b) => !keys.has(descriptionKey(b)))].slice(0, PREFETCH_WAITING)
   pumpPrefetch()
@@ -205,6 +226,7 @@ export function prefetchDescriptions(books: Book[]): void {
 function pumpPrefetch(): void {
   while (prefetching < PREFETCH_AT_ONCE && prefetchQueue.length) {
     const book = prefetchQueue.shift()!
+    preloadCover(book)
     if (descriptions.has(descriptionKey(book))) continue
     prefetching += 1
     loadDescription(book)

@@ -15,7 +15,7 @@ import type { BoardBadge } from '../room/furniture'
 import { petCat } from '../achievements/store'
 import { aprilFoolsRighted, bookBirthday, isAprilFools, rememberAprilFoolsRighted } from '../eggs/eggs'
 import { enteredThisSession, entryPending, entryStarted, finishEntry, markEnteredThisSession } from '../onboarding/entryGate'
-import { prefetchDescriptions } from '../api/openLibrary'
+import { prefetchDetails } from '../api/openLibrary'
 
 const THEME_KEY = 'my-library/room-theme'
 
@@ -381,7 +381,7 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
   const heldId = held?.id
   useEffect(() => {
     const book = heldId ? library.books.find((b) => b.id === heldId) ?? held?.book : undefined
-    if (book) prefetchDescriptions([book])
+    if (book) prefetchDetails([book])
     // Only a newly taken book counts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [heldId])

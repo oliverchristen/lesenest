@@ -6,7 +6,7 @@ import type { Book } from '../types'
 import { Cover } from './Cover'
 import { TASTE_GOAL } from '../onboarding/guide'
 import { workKey } from '../suggestions/taste'
-import { prefetchDescriptions } from '../api/openLibrary'
+import { prefetchDetails } from '../api/openLibrary'
 
 interface Props {
   suggestions: SuggestionsState
@@ -40,7 +40,7 @@ export function ForYou({ suggestions, library, onOpen, onAdd, onOfferAi, onDismi
   const items = suggestions.items.filter((s) => !library.has(s.book.id))
   const itemIds = items.map((s) => s.book.id).join('|')
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => prefetchDescriptions(items.slice(0, 6).map((s) => s.book)), [itemIds])
+  useEffect(() => prefetchDetails(items.slice(0, 6).map((s) => s.book)), [itemIds])
   if (suggestions.status === 'error' && !items.length && !dismissed) return null
 
   return (
