@@ -29,9 +29,9 @@ describe('descriptions', () => {
 
   it('prefetches a few at a time and tries a failed one again', async () => {
     const fetchMock = stubFetch(5)
-    const { prefetchDescriptions, loadDescription } = await import('./openLibrary')
+    const { prefetchDetails, loadDescription } = await import('./openLibrary')
     const books = Array.from({ length: 5 }, (_, i) => libraryBook({ id: `/works/OL${i}W` }))
-    prefetchDescriptions(books)
+    prefetchDetails(books)
     expect(fetchMock).toHaveBeenCalledTimes(3)
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(5))
 
@@ -39,5 +39,16 @@ describe('descriptions', () => {
     const other = libraryBook({ id: '/works/OL99W' })
     await expect(loadDescription(other)).rejects.toThrow('offline')
     await expect(loadDescription(other)).resolves.toMatchObject({ text: expect.stringContaining('OL99W') })
+  })
+
+  it('loads the large cover of a prefetched book once', async () => {
+    stubFetch()
+    const sources: string[] = []
+    vi.stubGlobal('Image', class { decoding = ''; set src(url: string) { sources.push(url) } })
+    const { prefetchDetails } = await import('./openLibrary')
+    const book = libraryBook({ id: '/works/OL5W', coverId: 42 })
+    prefetchDetails([book])
+    prefetchDetails([book])
+    expect(sources).toEqual(['https://covers.openlibrary.org/b/id/42-L.jpg'])
   })
 })
