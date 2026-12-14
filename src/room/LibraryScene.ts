@@ -87,8 +87,8 @@ const IDLE_FRAME = 1 / 30 - 0.004
 const SIDE_PANEL = 0.035
 /** Where the place card stands in the empty unit, from its middle. */
 const CARD_X = 0.1
-/** The suggested book, and how far it leans from upright against the side panel. */
-const SUGGESTION = { thickness: 0.035, height: 0.3, depth: 0.21, lean: 0.2 }
+/** The suggested book, and how far it leans from upright against the side panel: it stands upright, since a tilted book looked like a mistake. */
+const SUGGESTION = { thickness: 0.035, height: 0.3, depth: 0.21, lean: 0 }
 
 /**
  * Centre of a book that stands on its lower outer edge and leans with its top against a wall at x = wall,
@@ -716,7 +716,7 @@ export class LibraryScene {
       }
     }
 
-    // The suggestion leans against the side panel of the empty shelf, its spine towards the corridor.
+    // The suggestion stands against the side panel of the empty shelf, its spine towards the corridor.
     const data = this.suggestionData
     const suggestionKey = slot && data ? `${key}|${data.id}` : ''
     if (this.suggestion?.key === suggestionKey) return
