@@ -10,17 +10,17 @@ import { newArrivals, useArrivals, type Arrivals } from './useArrivals'
 
 afterEach(() => localStorage.clear())
 
-function renderArrivals(books: LibraryBook[], key: string) {
+function renderArrivals(books: LibraryBook[], key: string, quiet = false) {
   const ref: { current: Arrivals | null } = { current: null }
-  function Probe(props: { books: LibraryBook[]; libraryKey: string }) {
-    ref.current = useArrivals(props.books, props.libraryKey)
+  function Probe(props: { books: LibraryBook[]; libraryKey: string; quiet: boolean }) {
+    ref.current = useArrivals(props.books, props.libraryKey, props.quiet)
     return null
   }
   const root = createRoot(document.createElement('div'))
-  act(() => root.render(<Probe books={books} libraryKey={key} />))
+  act(() => root.render(<Probe books={books} libraryKey={key} quiet={quiet} />))
   return {
     arrivals: () => ref.current!,
-    show: (next: LibraryBook[], nextKey: string) => act(() => root.render(<Probe books={next} libraryKey={nextKey} />)),
+    show: (next: LibraryBook[], nextKey: string, nextQuiet = false) => act(() => root.render(<Probe books={next} libraryKey={nextKey} quiet={nextQuiet} />)),
     unmount: () => act(() => root.unmount()),
   }
 }
@@ -68,5 +68,23 @@ describe('useArrivals', () => {
     const view = renderArrivals([a], account)
     view.show([a, b], account)
     expect(view.arrivals()).toEqual({ ids: new Set(['b']), latest: 'b' })
+  })
+
+  it('lets nothing arrive when the app starts with a book the library has not shown yet', () => {
+    renderArrivals([a], account).unmount()
+    expect(renderArrivals([a, b], account, true).arrivals().latest).toBeNull()
+  })
+
+  it('lets nothing arrive while the app starts, also books added on another device', () => {
+    renderArrivals([a], account).unmount()
+    const view = renderArrivals([], 'my-library/v1', true)
+    view.show([a, b], account, true)
+    expect(view.arrivals().latest).toBeNull()
+    // Once started, the loaded books count as seen; only books added now arrive.
+    view.show([a, b], account)
+    expect(view.arrivals().latest).toBeNull()
+    const c = libraryBook({ id: 'c', addedAt: '2026-12-04T00:00:00Z' })
+    view.show([a, b, c], account)
+    expect(view.arrivals()).toEqual({ ids: new Set(['c']), latest: 'c' })
   })
 })
