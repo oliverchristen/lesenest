@@ -21,6 +21,10 @@ import { ForYou } from './ForYou'
 import { applyYouthFilter, saveYouthFilter, youthFilterOn } from '../search/youthFilter'
 import { searchEgg } from '../eggs/eggs'
 import { Chronicle, FondueDrips } from './SearchEggs'
+import { prefetchDescriptions } from '../api/openLibrary'
+
+/** Results whose descriptions are fetched as soon as they are shown. */
+const PREFETCH_RESULTS = 10
 
 const FIELDS: SearchField[] = ['all', 'title', 'author', 'genre']
 const LANGUAGES: LanguageFilter[] = ['ger', 'eng', 'fre', 'ita', 'any']
@@ -120,6 +124,8 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
           onOpen(books[0])
         }
         // Nothing in the chosen language: check whether other languages have it.
+        // Most readers open one of the first results: have their descriptions ready.
+        prefetchDescriptions(books.slice(0, PREFETCH_RESULTS))
         if (books.length === 0 && params.language !== 'any') {
           const others = await searchBooks({ ...params, language: 'any' }, controller.signal)
           setState({ kind: 'done', books, otherLanguages: others.length })

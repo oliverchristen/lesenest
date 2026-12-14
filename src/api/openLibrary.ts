@@ -147,6 +147,75 @@ export async function fetchDescription(book: Book, signal?: AbortSignal): Promis
   return text ? { text, fromWork: Boolean(book.editionId) } : null
 }
 
+const descriptionKey = (book: Book) => `${book.source ?? 'openlibrary'}|${book.id}|${book.editionId ?? ''}|${book.isbn ?? ''}`
+/** Descriptions asked for in this visit, so the details open with the text already there. */
+const descriptions = new Map<string, Promise<Description | null>>()
+const knownDescriptions = new Map<string, Description | null>()
+/** Enough for a few result lists; the oldest are forgotten first. */
+const KEEP_DESCRIPTIONS = 200
+/** Open Library is asked for at most this many descriptions at once while prefetching. */
+const PREFETCH_AT_ONCE = 3
+/** Books further back in the queue are dropped: the reader has moved on. */
+const PREFETCH_WAITING = 30
+let prefetchQueue: Book[] = []
+let prefetching = 0
+
+/** The book's description, fetched once per visit and shared by every caller. */
+export function loadDescription(book: Book): Promise<Description | null> {
+  const key = descriptionKey(book)
+  let pending = descriptions.get(key)
+  if (!pending) {
+    pending = fetchDescription(book).then(
+      (description) => {
+        knownDescriptions.set(key, description)
+        return description
+      },
+      (error: unknown) => {
+        // A failed request (offline, rate limit) is tried again next time.
+        descriptions.delete(key)
+        throw error
+      },
+    )
+    descriptions.set(key, pending)
+    if (descriptions.size > KEEP_DESCRIPTIONS) {
+      const oldest = descriptions.keys().next().value as string
+      descriptions.delete(oldest)
+      knownDescriptions.delete(oldest)
+    }
+  }
+  return pending
+}
+
+/** The description if it has already arrived (null: the book has none), undefined while unknown. */
+export function knownDescription(book: Book): Description | null | undefined {
+  return knownDescriptions.get(descriptionKey(book))
+}
+
+/**
+ * Starts fetching the descriptions of books the reader is likely to open next, a few at a time. The
+ * latest list goes first: what came on screen last matters most.
+ */
+export function prefetchDescriptions(books: Book[]): void {
+  const fresh = books.filter((b) => !descriptions.has(descriptionKey(b)))
+  const keys = new Set(fresh.map(descriptionKey))
+  prefetchQueue = [...fresh, ...prefetchQueue.filter((b) => !keys.has(descriptionKey(b)))].slice(0, PREFETCH_WAITING)
+  pumpPrefetch()
+}
+
+function pumpPrefetch(): void {
+  while (prefetching < PREFETCH_AT_ONCE && prefetchQueue.length) {
+    const book = prefetchQueue.shift()!
+    if (descriptions.has(descriptionKey(book))) continue
+    prefetching += 1
+    loadDescription(book)
+      .catch(() => undefined)
+      .finally(() => {
+        prefetching -= 1
+        pumpPrefetch()
+      })
+  }
+}
+
 export function coverUrl(coverId: number | undefined, size: 'S' | 'M' | 'L' = 'M'): string | null {
   return coverId ? `https://covers.openlibrary.org/b/id/${coverId}-${size}.jpg` : null
 }
