@@ -787,9 +787,11 @@ export class LibraryScene {
       const pos = new THREE.Vector3(target.x, target.y, target.z)
       const rot = new THREE.Euler(0, target.rotY, target.lying ? Math.PI / 2 : 0, 'YXZ')
       entity = { mesh, key, from: pos.clone(), to: pos.clone(), fromRot: rot.clone(), toRot: rot.clone(), t: 1, delay: 0, lift: 0, fromQuat: new THREE.Quaternion().setFromEuler(rot) }
-      if ((this.initialised || item.arriving) && !reducedMotion) {
+      // Only books the reader just added fly in. Books that merely load (the account's library arriving
+      // after the guest one, a copy from another device) are simply on their shelves.
+      if (item.arriving && !reducedMotion) {
         // New books fly in from the visitor, so it is clear where they went. While the visitor is still
-        // on the way in, they wait for them inside.
+        // on the way in, they wait for them inside, hidden until their flight starts.
         const viewer = this.camera
         if (this.entry) {
           const end = entryPose(this.entry.kind, ENTRY_DURATION[this.entry.kind])
@@ -804,6 +806,7 @@ export class LibraryScene {
         entity.delay = this.entry ? this.entryLeft() + 0.3 : this.initialised ? 0.15 : 0.9
       }
       mesh.position.copy(entity.t < 1 ? entity.from : pos)
+      mesh.visible = entity.t >= 1 || entity.delay <= 0
       mesh.rotation.copy(rot)
       this.books.set(book.id, entity)
       this.scene.add(mesh)
@@ -1497,6 +1500,8 @@ export class LibraryScene {
     }
     b.lift = THREE.MathUtils.lerp(b.lift, this.hovered === b.mesh ? 1 : 0, 1 - Math.exp(-dt * 12))
     if (b.t < 1) {
+      // A book waiting for its flight is not shown: it would hang in the air by the door.
+      b.mesh.visible = b.delay <= 0
       if (b.delay > 0) { b.delay -= dt; return }
       b.t = Math.min(1, b.t + dt / 1.3)
       const e = ease(b.t)

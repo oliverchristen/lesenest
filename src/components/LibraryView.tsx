@@ -82,13 +82,14 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
     setCalm(true)
     remember(dismissStep(memory, shown, day))
   }
-  const arrivals = useArrivals(library.books, library.key)
+  const entering = useEntryPending()
+  // Books that show up while the app starts were not just added by the reader: they stay put.
+  const arrivals = useArrivals(library.books, library.key, entering || library.syncStatus === 'loading')
 
   // ---------- home screen ----------
   // On a phone, once the library has a few books, Lesenest offers itself for the home screen. It takes the
   // place of a nudge, never of the guide's own steps, and like them it stays away once a note was put away.
   const installWay = useInstallWay()
-  const entering = useEntryPending()
   const [installMemory, setInstallMemory] = useState<InstallMemory>(loadInstallMemory)
   const rememberInstall = (next: InstallMemory) => {
     setInstallMemory(next)
