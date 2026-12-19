@@ -231,7 +231,10 @@
   "legal": {
     "privacy": "Datenschutz",
     "sourceCode": "Quellcode",
-    "back": "Zurück"
+    "back": "Zurück",
+    "moreTools": "Weitere Tools von mir:",
+    "albumize": "Die besten Fotos fürs Fotoalbum auswählen",
+    "artgrader": "KI-Vorschlag für die Beurteilung im Bildnerischen Gestalten"
   },
   "intro": {
     "open": "Einführung",

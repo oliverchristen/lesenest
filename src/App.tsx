@@ -10,6 +10,7 @@ import { SearchView } from './components/SearchView'
 import { SeriesNewsPanel } from './components/SeriesNewsPanel'
 import { Welcome } from './components/Welcome'
 import { UI_LANGUAGES } from './i18n'
+import { albumizeUrl, artgraderUrl } from './otherApps'
 import { useLibrary } from './library/useLibrary'
 import { markIntroSeen, shouldShowIntro } from './onboarding/firstRun'
 import { useEntryPending } from './onboarding/entryGate'
@@ -214,6 +215,7 @@ export default function App() {
         <button type="button" className="link footer-link" onClick={() => setIntroOpen(true)}>{t('intro.open')}</button>
         <a href="#privacy">{t('legal.privacy')}</a>
         <a href="https://github.com/oliverchristen/lesenest" target="_blank" rel="noreferrer">{t('legal.sourceCode')}</a>
+        <p className="more-tools">{t('legal.moreTools')} <a href={albumizeUrl(i18n.language)}>Albumize</a> ({t('legal.albumize')}) · <a href={artgraderUrl(i18n.language)}>ArtGrader</a> ({t('legal.artgrader')})</p>
       </footer>
 
       <nav className="tabs">

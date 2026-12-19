@@ -232,7 +232,10 @@
     "privacy": "Privacy policy",
     "sourceCode": "Source code",
     "back": "Back",
-    "translationNote": "This is a translation. If the versions differ, the German text prevails."
+    "translationNote": "This is a translation. If the versions differ, the German text prevails.",
+    "moreTools": "More tools by me:",
+    "albumize": "pick the best photos for a photo album",
+    "artgrader": "AI-suggested assessment of student artwork for art teachers"
   },
   "intro": {
     "open": "Introduction",

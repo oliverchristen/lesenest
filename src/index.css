@@ -573,9 +573,11 @@ html:has(.room-immersive) { overflow: hidden; }
 }
 
 /* Footer and legal pages */
-.site-footer { display: flex; justify-content: center; gap: 18px; padding: 28px 0 8px; font-size: 14px; }
+.site-footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; padding: 28px 0 8px; font-size: 14px; }
 .site-footer a, .site-footer .footer-link { color: var(--muted); }
 .site-footer .footer-link { min-height: 0; padding: 0; font-weight: 400; }
+/* The author's other apps, on a line of their own under the links. */
+.site-footer .more-tools { flex-basis: 100%; margin: -8px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
 .legal { max-width: 760px; margin: 8px auto 24px; padding: 24px clamp(18px, 4vw, 40px) 32px; background: var(--paper); border-radius: 20px; box-shadow: var(--shadow); line-height: 1.6; overflow-wrap: anywhere; }
 .legal h2 { margin: 12px 0 4px; color: var(--plum); font-size: clamp(26px, 4vw, 34px); }
 .legal h3 { margin: 28px 0 6px; color: var(--plum); font-size: 20px; }
