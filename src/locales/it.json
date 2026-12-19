@@ -232,7 +232,10 @@
     "privacy": "Protezione dei dati",
     "sourceCode": "Codice sorgente",
     "back": "Indietro",
-    "translationNote": "Questa è una traduzione. In caso di divergenze fa fede il testo tedesco."
+    "translationNote": "Questa è una traduzione. In caso di divergenze fa fede il testo tedesco.",
+    "moreTools": "Altri miei strumenti:",
+    "albumize": "scegliere le foto migliori per l'album fotografico",
+    "artgrader": "valutazione dei lavori degli allievi in arti visive con proposta dell'IA"
   },
   "intro": {
     "open": "Introduzione",
