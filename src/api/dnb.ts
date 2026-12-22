@@ -1,5 +1,5 @@
 import type { Book } from '../types'
-import type { SearchParams } from './openLibrary'
+import { matchesLanguage, type SearchParams } from './openLibrary'
 import { isReadingSeries, parseVolume, type Series } from '../../supabase/functions/_shared/series'
 
 const BASE = 'https://services.dnb.de/sru/dnb'
@@ -24,7 +24,8 @@ interface Edition {
   title: string
   author?: string
   isbn?: string
-  language?: string
+  /** Languages of the text, main one first. */
+  languages: string[]
   year?: number
   pages?: number
   subjects: string[]
@@ -98,7 +99,7 @@ function toEdition(record: Element): Edition | null {
     title: clean(title),
     author: author ? invertName(clean(author)) : undefined,
     isbn: isbn ?? undefined,
-    language: fields(record, '041', 'a')[0],
+    languages: fields(record, '041', 'a'),
     year: year ? Number(year) : undefined,
     pages,
     subjects: [...genres, ...fields(record, '650', 'a')].map(clean),
@@ -150,6 +151,7 @@ export async function searchDnb(params: SearchParams, signal?: AbortSignal): Pro
   const response = await fetch(url, { signal })
   if (!response.ok) throw new Error(`DNB search failed: ${response.status}`)
   const xml = new DOMParser().parseFromString(await response.text(), 'application/xml')
+  const filter = params.field === 'isbn' ? 'any' : params.language
   const seen = new Set<string>()
   const groups = new Map<string, Edition[]>()
   for (const record of Array.from(xml.getElementsByTagNameNS('*', 'record'))) {
@@ -157,7 +159,7 @@ export async function searchDnb(params: SearchParams, signal?: AbortSignal): Pro
     const edition = toEdition(record)
     if (!edition || seen.has(edition.id)) continue
     // Bilingual or foreign editions slip through the language index.
-    if (params.language !== 'any' && params.field !== 'isbn' && edition.language && edition.language !== params.language) continue
+    if (!matchesLanguage(edition.languages, filter)) continue
     seen.add(edition.id)
     const key = workKey(edition.title, edition.author)
     groups.set(key, [...(groups.get(key) ?? []), edition])
@@ -166,7 +168,7 @@ export async function searchDnb(params: SearchParams, signal?: AbortSignal): Pro
     // Show the newest edition that has an ISBN, so cover and shop links work.
     const best = [...editions].sort((a, b) => Number(Boolean(b.isbn)) - Number(Boolean(a.isbn)) || (b.year ?? 0) - (a.year ?? 0))[0]
     const series = best.series ?? editions.find((e) => e.series)?.series
-    const languages = [...new Set(editions.map((e) => e.language).filter((l): l is string => Boolean(l)))]
+    const languages = [...new Set(editions.flatMap((e) => (filter === 'roh' ? e.languages : e.languages.slice(0, 1))))]
     return {
       editions: editions.length,
       book: {
@@ -176,7 +178,7 @@ export async function searchDnb(params: SearchParams, signal?: AbortSignal): Pro
         year: Math.min(...editions.map((e) => e.year ?? 9999)) === 9999 ? undefined : Math.min(...editions.map((e) => e.year ?? 9999)),
         isbn: best.isbn,
         subjects: [...new Set(editions.flatMap((e) => e.subjects))].slice(0, 40),
-        language: best.language,
+        language: filter === 'roh' && best.languages.includes('roh') ? 'roh' : best.languages[0],
         languages,
         pages: best.pages ?? editions.find((e) => e.pages)?.pages,
         freeToRead: false,
