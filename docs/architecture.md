@@ -37,6 +37,12 @@ The server is reached only through the `Backend` interface in `src/backend/types
 Shelves marked `auto` are created for a genre when the first book of that genre arrives and removed when they
 run empty. Books moved by hand are `pinned` and never re-sorted automatically.
 
+## Search in the library
+
+`src/library/searchLibrary.ts` is pure and unit-tested: it matches the reader's own books by title, author, series or
+ISBN, ignoring case and accents, without any network call. `LibrarySearch` shows the matches in both views. Picking one
+takes the book out: in the room `LibraryScene.fetchBook` walks up to it first, on the flat shelves the page scrolls to it.
+
 ## Goodreads import and ratings
 
 Goodreads has no API any more, so `src/import/goodreads.ts` reads its library export (CSV, «My Books → Import and

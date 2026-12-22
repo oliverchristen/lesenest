@@ -77,6 +77,15 @@
     "wantToRead": "Da leggere"
   },
   "library": {
+    "search": {
+      "open": "Cerca",
+      "close": "Chiudi la ricerca",
+      "label": "Cerca nella mia biblioteca",
+      "placeholder": "I miei libri …",
+      "clear": "Cancella la ricerca",
+      "empty": "Questo libro non è nella tua biblioteca.",
+      "catalogue": "Cerca in «Scopri»"
+    },
     "unsorted": "Non ordinati",
     "unsortedHint": "Libri che non vanno su nessuno scaffale",
     "addShelf": "Aggiungi scaffale",

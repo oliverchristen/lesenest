@@ -393,6 +393,34 @@ html:has(.room:not(.room-immersive, :fullscreen)) .site-footer .footer-link { pa
 .room-menu .library-head { flex-direction: column; align-items: stretch; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 2px dotted rgb(58 42 63 / .25); }
 .room-menu .library-head .chips { margin: 0; }
 .room-menu .library-head .chip { width: auto; min-height: 40px; }
+/* Search in the reader's own books: beside the filters, or as a panel in the room when it fills the screen. */
+.library-tools { display: flex; flex: 1 1 360px; align-items: center; justify-content: flex-end; gap: 8px; }
+.library-tools .view-toggle { flex: none; }
+.library-search { position: relative; flex: 1 1 0; max-width: 340px; }
+.library-search > svg { position: absolute; left: 14px; top: 13px; pointer-events: none; color: var(--muted); }
+.library-search input { width: 100%; min-height: 44px; padding: 8px 14px 8px 40px; border: var(--line); border-radius: 999px; background: var(--paper); font-size: 16px; }
+.library-search input:not(:placeholder-shown) { padding-right: 44px; }
+.library-search-clear { position: absolute; top: 2px; right: 2px; width: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 999px; background: none; box-shadow: none; font-size: 22px; line-height: 1; }
+.library-search-results {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 6; width: max(100%, 320px); max-height: min(50vh, 380px); overflow: auto;
+  overscroll-behavior: contain; padding: 6px; border-radius: 18px; background: var(--paper); box-shadow: 0 12px 30px rgb(58 42 63 / .3);
+}
+.library-search-results ul { list-style: none; margin: 0; padding: 0; }
+.library-search-results li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; cursor: pointer; }
+.library-search-results li[aria-selected="true"] { background: #f1e6d3; }
+@media (hover: hover) { .library-search-results li:hover { background: #f1e6d3; } }
+.library-search-results .cover { flex: none; width: 34px; }
+.library-search-results .cover-fallback span { display: none; }
+.library-search-text { display: flex; flex-direction: column; line-height: 1.25; }
+.library-search-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.library-search-empty { padding: 8px; }
+.library-search-empty p { margin: 0 0 10px; }
+.room-search { position: absolute; top: 62px; left: 12px; right: 12px; z-index: 3; }
+.room-search .library-search { max-width: 460px; }
+.room-search .library-search-results { width: 100%; }
+.room-immersive .room-search { top: calc(max(12px, env(safe-area-inset-top)) + 54px); left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); }
+.room-menu .library-tools { flex: none; }
+.room-menu .library-tools .view-toggle { flex: 1; }
 .room-menu .view-toggle { box-shadow: none; background: #f1e6d3; }
 .room-menu .view-toggle button { flex: 1; width: auto; }
 /* Phones: the room fills the screen, under the tab bar; its menu holds the filters and the switch to the list. */
@@ -438,6 +466,8 @@ html:has(.room-immersive) { overflow: hidden; }
 .editor-dialog h2 { margin-bottom: 12px; }
 .editor-dialog .category-editor { padding: 0; }
 @media (max-width: 600px) {
+  .library-tools { flex-wrap: wrap; justify-content: flex-start; }
+  .library-tools .library-search { flex-basis: 100%; max-width: none; }
   .room-canvas { height: max(380px, calc(100vh - 320px)); height: max(380px, calc(100dvh - 320px)); border-radius: 18px; }
   .room-controls button, .room-shelf-select select { min-height: 36px; padding: 4px 10px; font-size: 14px; }
 }
@@ -797,7 +827,7 @@ html:has(.room-immersive) .series-news .cover-fallback span { display: none; }
 html:has(.room-immersive) .series-new-badge { top: -2px; left: -2px; font-size: 10px; padding: 0 6px; }
 html:has(.room-immersive) .series-dismiss { top: -4px; right: -4px; width: 24px; height: 24px; font-size: 15px; }
 /* Out of the way while the room's menu, an opened book or the guide is shown. */
-html:has(.room-immersive .room-menu, .open-book-overlay, .room-guide) .series-news { display: none; }
+html:has(.room-immersive .room-menu, .room-immersive .room-search, .open-book-overlay, .room-guide) .series-news { display: none; }
 
 /* ---------- badges ---------- */
 .badges-chip { white-space: nowrap; }
