@@ -109,7 +109,7 @@ describe('searchBooks', () => {
       <datafield tag="336"><subfield code="b">${type}</subfield></datafield></record></recordData></record>`
     const book = '02217nam a2200589 a 4500'
     const xml = `<searchRetrieveResponse xmlns="http://www.loc.gov/zing/srw/"><records>${[
-      record(book, '1', 'Fain manü'), record(book, '2', '&lt;&lt;Fain&gt;&gt; manü'), record('02217naa a2200589 a 4500', '3', 'In artitgel'), record(book, '4', 'In disc', 'spw'),
+      record(book, '1', 'Fain manü'), record(book, '2', '&lt;&lt;Fain&gt;&gt; manu\u0308'), record('02217naa a2200589 a 4500', '3', 'In artitgel'), record(book, '4', 'In disc', 'spw'),
     ].join('')}</records></searchRetrieveResponse>`
     const down = () => new Response('', { status: 503 })
     mockFetch({ openlibrary: down, dnb: down, helveticat: () => new Response(xml) })

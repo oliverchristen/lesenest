@@ -19,8 +19,8 @@ export interface Edition {
 }
 
 function clean(text: string): string {
-  // MARC non-sorting markers and trailing ISBD punctuation.
-  return text.replace(/[\u0098\u009c¬]|<<|>>/g, '').replace(/\s*[/:;,.=]\s*$/, '').trim()
+  // Accents as single characters, without MARC non-sorting markers and trailing ISBD punctuation.
+  return text.normalize('NFC').replace(/[\u0098\u009c¬]|<<|>>/g, '').replace(/\s*[/:;,.=]\s*$/, '').trim()
 }
 
 function invertName(name: string): string {
