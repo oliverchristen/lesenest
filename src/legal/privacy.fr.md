@@ -49,6 +49,7 @@ Quand tu cherches, ton navigateur envoie les termes de recherche directement à 
 
 - Open Library et Internet Archive (Internet Archive, États-Unis), aussi pour les couvertures et descriptions : [protection des données](https://archive.org/about/terms.php)
 - Bibliothèque nationale allemande (Allemagne) : [protection des données](https://www.dnb.de/datenschutz)
+- Bibliothèque nationale suisse (catalogue Helveticat, hébergé par Ex Libris en Allemagne), uniquement pour la recherche de livres en romanche : [protection des données](https://www.nb.admin.ch/en/data-protection)
 - Project Gutenberg (Project Gutenberg Literary Archive Foundation, États-Unis), aussi pour les couvertures : [protection des données](https://www.gutenberg.org/policy/privacy_policy.html)
 
 S’il manque le nombre de pages d’un livre de ta bibliothèque, ton navigateur le demande en arrière-plan aux mêmes catalogues. Ils reçoivent le numéro de catalogue, l’ISBN ou le titre et l’auteur du livre. L’application note dans le localStorage de ton navigateur les livres pour lesquels aucun nombre de pages n’a été trouvé.

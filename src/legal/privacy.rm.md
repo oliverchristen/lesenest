@@ -49,6 +49,7 @@ Cura che ti tschertgas, trametta tes navigatur ils terms da tschertga directamai
 
 - Open Library ed Internet Archive (Internet Archive, USA), er per cuvertas e descripziuns: [protecziun da datas](https://archive.org/about/terms.php)
 - Biblioteca naziunala tudestga (Germania): [protecziun da datas](https://www.dnb.de/datenschutz)
+- Biblioteca naziunala svizra (catalog Helveticat, manà dad Ex Libris en Germania), mo tar la tschertga da cudeschs rumantschs: [protecziun da datas](https://www.nb.admin.ch/en/data-protection)
 - Project Gutenberg (Project Gutenberg Literary Archive Foundation, USA), er per cuvertas: [protecziun da datas](https://www.gutenberg.org/policy/privacy_policy.html)
 
 Sch’il dumber da paginas d’in cudesch en tia biblioteca manca, dumonda tes navigatur el en il fund tar ils medems catalogs. Quels retschaivan il numer da catalog, l’ISBN u il titel e l’autur dal cudesch. L’app memorisescha en il localStorage da tes navigatur per tge cudeschs ch’i n’è vegnì chattà nagin dumber da paginas.

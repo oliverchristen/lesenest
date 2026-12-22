@@ -10,7 +10,8 @@ The UI speaks German (default), English, French, Italian and Romansh.
 
 - **Search** across [Open Library](https://openlibrary.org), the
   [German National Library (DNB)](https://www.dnb.de) and [Project Gutenberg](https://www.gutenberg.org)
-  at once. Duplicates are merged, editions are grouped per work and study guides rank below the book itself.
+  at once, and for Romansh books also [Helveticat](https://helveticat.nb.admin.ch), the catalogue of the Swiss
+  National Library. Duplicates are merged, editions are grouped per work and study guides rank below the book itself.
   Filters: title, author, genre, language and "free to read".
 - **Barcode scanner**: the camera button next to the search reads the ISBN barcode on the back of a book
   (native `BarcodeDetector` where available, otherwise ZXing compiled to WebAssembly, bundled with the app).
@@ -55,7 +56,7 @@ The library is stored in the browser's `localStorage` for now. Accounts and clou
 
 | Path | Contents |
 | --- | --- |
-| `src/api/` | Catalogue clients (`openLibrary`, `dnb`, `gutenberg`) and the merging search (`search.ts`) |
+| `src/api/` | Catalogue clients (`openLibrary`, `dnb`, `helveticat`, `gutenberg`), the MARC records of the libraries (`marc.ts`) and the merging search (`search.ts`) |
 | `src/scanner/` | ISBN validation and conversion, barcode detector selection |
 | `src/backend/` | Server interface (`types.ts`) and its Supabase implementation, sign-in hook |
 | `src/series/` | New volumes of a series: loading them, push subscription (series logic in `supabase/functions/_shared/`) |
@@ -81,7 +82,8 @@ Issues and pull requests are welcome. Please run `npm run check` before opening 
 ## Data sources
 
 Book data comes from [Open Library](https://openlibrary.org) (Internet Archive), the
-[Deutsche Nationalbibliothek](https://www.dnb.de) (metadata under CC0) and [Project Gutenberg](https://www.gutenberg.org).
+[Deutsche Nationalbibliothek](https://www.dnb.de) (metadata under CC0), the [Swiss National Library](https://www.nb.admin.ch/en/open-data-policy-en) (metadata free to use)
+and [Project Gutenberg](https://www.gutenberg.org).
 Lesenest is not affiliated with any of them, nor with Galaxus or Orell Füssli. Fonts (Fredoka, Nunito) are loaded from
 Google Fonts under the SIL Open Font License.
 

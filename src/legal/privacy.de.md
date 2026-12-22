@@ -49,6 +49,7 @@ Wenn du suchst, fragt dein Browser die Suchbegriffe direkt bei öffentlichen Buc
 
 - Open Library und Internet Archive (Internet Archive, USA), auch für Buchcover und Beschreibungen: [Datenschutz](https://archive.org/about/terms.php)
 - Deutsche Nationalbibliothek (Deutschland): [Datenschutz](https://www.dnb.de/datenschutz)
+- Schweizerische Nationalbibliothek (Katalog Helveticat, betrieben von Ex Libris in Deutschland), nur bei der Suche nach rätoromanischen Büchern: [Datenschutz](https://www.nb.admin.ch/en/data-protection)
 - Project Gutenberg (Project Gutenberg Literary Archive Foundation, USA), auch für Cover: [Datenschutz](https://www.gutenberg.org/policy/privacy_policy.html)
 
 Fehlt bei einem Buch in deiner Bibliothek die Seitenzahl, fragt dein Browser sie im Hintergrund bei denselben Katalogen ab. Dabei erhalten sie die Katalognummer, die ISBN oder Titel und Autor des Buchs. Für welche Bücher keine Seitenzahl gefunden wurde, merkt sich die App im localStorage deines Browsers.

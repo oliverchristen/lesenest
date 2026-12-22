@@ -33,11 +33,12 @@ const openLibraryJson = {
   ],
 }
 
-function mockFetch(overrides: Partial<Record<'openlibrary' | 'dnb' | 'gutenberg', () => Response>> = {}) {
+function mockFetch(overrides: Partial<Record<'openlibrary' | 'dnb' | 'gutenberg' | 'helveticat', () => Response>> = {}) {
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
     if (url.includes('openlibrary.org')) return overrides.openlibrary?.() ?? new Response(JSON.stringify(openLibraryJson))
     if (url.includes('dnb.de')) return overrides.dnb?.() ?? new Response(dnbXml)
     if (url.includes('gutenberg.org')) return overrides.gutenberg?.() ?? new Response(gutenbergXml)
+    if (url.includes('helveticat')) return overrides.helveticat?.() ?? new Response('<records/>')
     throw new Error(`unexpected ${url}`)
   }))
 }
@@ -97,6 +98,32 @@ describe('searchBooks', () => {
     expect(urls.find((u) => u.host === 'openlibrary.org')?.searchParams.get('q')).toBe('prinzi language:roh')
     expect(urls.find((u) => u.host === 'services.dnb.de')?.searchParams.get('query')).toContain('spr=roh')
     expect(urls.some((u) => u.host === 'www.gutenberg.org')).toBe(false)
+  })
+
+  it('asks the Swiss National Library for Romansh books only', async () => {
+    const record = (leader: string, id: string, title: string, type = 'txt') => `<record><recordData><record xmlns="http://www.loc.gov/MARC21/slim">
+      <leader>${leader}</leader><controlfield tag="001">${id}</controlfield>
+      <datafield tag="100"><subfield code="a">Biert, Cla</subfield></datafield>
+      <datafield tag="245"><subfield code="a">${title} /</subfield></datafield>
+      <datafield tag="300"><subfield code="a">200 p.</subfield></datafield>
+      <datafield tag="336"><subfield code="b">${type}</subfield></datafield></record></recordData></record>`
+    const book = '02217nam a2200589 a 4500'
+    const xml = `<searchRetrieveResponse xmlns="http://www.loc.gov/zing/srw/"><records>${[
+      record(book, '1', 'Fain manü'), record(book, '2', '&lt;&lt;Fain&gt;&gt; manu\u0308'), record('02217naa a2200589 a 4500', '3', 'In artitgel'), record(book, '4', 'In disc', 'spw'),
+    ].join('')}</records></searchRetrieveResponse>`
+    const down = () => new Response('', { status: 503 })
+    mockFetch({ openlibrary: down, dnb: down, helveticat: () => new Response(xml) })
+    const books = await searchBooks({ ...params, text: 'Cla Biert', field: 'author', language: 'roh' })
+    expect(books).toEqual([expect.objectContaining({ title: 'Fain manü', authors: ['Cla Biert'], pages: 200, language: 'roh', source: 'helveticat' })])
+    const asked = () => vi.mocked(fetch).mock.calls.map(([url]) => new URL(String(url))).filter((u) => u.host === 'helveticat.nb.admin.ch')
+    expect(asked()[0].searchParams.get('query')).toBe('alma.creator="Cla" and alma.creator="Biert" and alma.language=roh and alma.mms_material_type=BK')
+
+    mockFetch()
+    await searchBooks(params)
+    expect(asked()).toHaveLength(0)
+
+    mockFetch({ openlibrary: down, dnb: down, helveticat: down })
+    await expect(searchBooks({ ...params, language: 'roh' })).rejects.toThrow()
   })
 
   it('leaves out audiobooks from the DNB', async () => {

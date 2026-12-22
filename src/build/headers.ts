@@ -7,7 +7,7 @@
 const IMAGE_SOURCES = ['https://covers.openlibrary.org', 'https://archive.org', 'https://*.archive.org', 'https://www.gutenberg.org']
 
 /** Catalogue searches and the live weather, fetched from the browser. */
-const API_SOURCES = ['https://openlibrary.org', 'https://services.dnb.de', 'https://www.gutenberg.org', 'https://api.open-meteo.com']
+const API_SOURCES = ['https://openlibrary.org', 'https://services.dnb.de', 'https://helveticat.nb.admin.ch', 'https://www.gutenberg.org', 'https://api.open-meteo.com']
 
 /** The origin of the Supabase project URL, or null when the build has no (valid) URL. */
 export function supabaseOrigin(url: string | undefined): string | null {
