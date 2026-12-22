@@ -174,6 +174,11 @@ export function useLibrary(remote: Remote | null = null) {
     }))
   }, [])
 
+  /** Fills in page counts found later; a count the book already has stays. */
+  const setPages = useCallback((found: Map<string, number>) => {
+    setState((s) => ({ ...s, books: s.books.map((b) => (!b.pages && found.has(b.id) ? { ...b, pages: found.get(b.id) } : b)) }))
+  }, [])
+
   /**
    * Adds many books at once (an import), each sorted onto the shelf of its genre. Books already in the
    * library keep their place; they only get a status, rating or reading date they did not have yet.
@@ -250,7 +255,7 @@ export function useLibrary(remote: Remote | null = null) {
   }, [])
 
   // Which library this is (guest or an account), for what is remembered about it.
-  return { ...state, key: loadedKey, syncStatus, retrySync, has, addBook, removeBook, setStatus, setRating, importBooks, moveBook, changeShelfCategory, addShelf, removeShelf }
+  return { ...state, key: loadedKey, syncStatus, retrySync, has, addBook, removeBook, setStatus, setRating, setPages, importBooks, moveBook, changeShelfCategory, addShelf, removeShelf }
 }
 
 export type Library = ReturnType<typeof useLibrary>
