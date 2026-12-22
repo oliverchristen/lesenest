@@ -31,6 +31,9 @@ i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 })
 
+// The browser picks its hyphenation rules by this. The listener below misses the language set by init.
+if (typeof document !== 'undefined') document.documentElement.lang = i18n.language
+
 i18n.on('languageChanged', (lng) => {
   document.documentElement.lang = lng
   try {
