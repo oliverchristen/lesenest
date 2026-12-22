@@ -943,3 +943,5 @@ html:has(.room-immersive .room-menu, .room-immersive .room-search, .open-book-ov
 .install-step-icon { flex: none; width: 36px; height: 36px; border-radius: 12px; background: rgb(58 42 63 / .08); color: #0a7aff; display: grid; place-items: center; }
 .account-series .install-how { align-self: flex-start; padding: 0; min-height: 0; }
 .account-series .install-steps { margin-top: 4px; }
+.badge-because { font-style: italic; }
+.badge-text > .badge-because { color: var(--ink); }

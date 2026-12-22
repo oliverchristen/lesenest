@@ -120,7 +120,7 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
       .then(async (books) => {
         // A scanned or typed ISBN that names exactly one book opens it straight away.
         if (params.field === 'isbn' && books.length === 1) {
-          if (library.has(books[0].id)) recordTriedTwice()
+          if (library.has(books[0].id)) recordTriedTwice(books[0].title)
           onOpen(books[0])
         }
         // Nothing in the chosen language: check whether other languages have it.

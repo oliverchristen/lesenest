@@ -157,7 +157,7 @@ export function LibraryView({ library, mode, onMode, onOpen, onLeave, suggestion
       const book = found.find((b) => b.isbn === isbn) ?? (found.length === 1 ? found[0] : null)
       if (book && !library.has(book.id)) add(book)
       else if (book) {
-        recordTriedTwice()
+        recordTriedTwice(book.title)
         onOpen(book)
       }
       else search(isbn)
@@ -172,6 +172,7 @@ export function LibraryView({ library, mode, onMode, onOpen, onLeave, suggestion
   const guide = pending ? (
     <BadgeCard
       id={pending}
+      reason={achievements.state.reasons[pending]}
       inRoom={inRoom}
       onShow={() => {
         celebrate(pending)
@@ -452,6 +453,7 @@ export function LibraryView({ library, mode, onMode, onOpen, onLeave, suggestion
           books={library.books}
           feats={achievements.state.feats}
           earned={achievements.earned}
+          reasons={achievements.state.reasons}
           onShow={inRoom ? (what) => {
             setBadgesOpen(false)
             setWalkTo('badge' in what ? { to: 'reward', id: what.badge } : { to: 'decor', index: what.decor })

@@ -488,7 +488,8 @@
       "ladder": "eine Bibliotheksleiter im Gang",
       "chandelier": "ein Kronleuchter im Eingang",
       "gallery": "eine Wendeltreppe zur Galerie"
-    }
+    },
+    "because": "Für «{{title}}»"
   },
   "eggs": {
     "birthday_one": "Heute vor einem Jahr ist dieses Buch bei dir eingezogen. Alles Gute zum Geburtstag! 🎂",

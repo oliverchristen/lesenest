@@ -489,7 +489,8 @@
       "ladder": "una scala da biblioteca nel corridoio",
       "chandelier": "un lampadario all’ingresso",
       "gallery": "una scala a chiocciola verso la galleria"
-    }
+    },
+    "because": "Per «{{title}}»"
   },
   "eggs": {
     "birthday_one": "Un anno fa, proprio oggi, questo libro è arrivato da te. Buon compleanno! 🎂",

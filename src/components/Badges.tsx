@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BADGES, progress, type Badge, type BadgeId, type Feats } from '../achievements/badges'
+import { BADGES, earnedFor, progress, type Badge, type BadgeId, type Feats } from '../achievements/badges'
 import { DECOR, MILESTONES } from '../onboarding/guide'
 import type { LibraryBook } from '../types'
 
@@ -12,13 +12,15 @@ interface DialogProps {
   books: LibraryBook[]
   feats: Feats
   earned: Set<BadgeId>
+  /** The book or series each badge was given for, as remembered when it was earned. */
+  reasons: Partial<Record<BadgeId, string>>
   /** Shows a badge's reward or a piece of decoration in the room; missing outside the room. */
   onShow?: (what: { badge: BadgeId } | { decor: number }) => void
   onClose: () => void
 }
 
 /** All badges: earned ones, what is still missing for the others, and «?» for hidden ones not found yet. */
-export function BadgesDialog({ books, feats, earned, onShow, onClose }: DialogProps) {
+export function BadgesDialog({ books, feats, earned, reasons, onShow, onClose }: DialogProps) {
   const { t } = useTranslation()
   const titleRef = useRef<HTMLHeadingElement>(null)
   useEffect(() => titleRef.current?.focus(), [])
@@ -41,6 +43,9 @@ export function BadgesDialog({ books, feats, earned, onShow, onClose }: DialogPr
           <span>
             {has ? t(`badges.${badge.id}.done`) : secret ? t('badges.secretHint') : t(`badges.${badge.id}.todo`, { count: badge.goal - count })}
           </span>
+          {has && (reasons[badge.id] ?? earnedFor(badge.id, books, feats)) && (
+            <span className="badge-because">{t('badges.because', { title: reasons[badge.id] ?? earnedFor(badge.id, books, feats) })}</span>
+          )}
           <span className="badge-reward">
             {has ? t('badges.earnedReward', { reward: t(`badges.${badge.id}.reward`) }) : secret ? t('badges.secretReward') : t('badges.openReward', { reward: t(`badges.${badge.id}.reward`) })}
             {has && onShow && <> <button type="button" className="link" onClick={() => onShow({ badge: badge.id })}>{t('badges.show')}</button></>}
@@ -100,13 +105,15 @@ export function BadgesDialog({ books, feats, earned, onShow, onClose }: DialogPr
 
 interface CardProps {
   id: BadgeId
+  /** The book or series it was given for, if one book earns it. */
+  reason?: string
   inRoom: boolean
   onShow: () => void
   onDismiss: () => void
 }
 
 /** The note for a badge just earned, in the place of the guide's card. */
-export function BadgeCard({ id, inRoom, onShow, onDismiss }: CardProps) {
+export function BadgeCard({ id, reason, inRoom, onShow, onDismiss }: CardProps) {
   const { t } = useTranslation()
   const badge = BADGES.find((b) => b.id === id)!
   return (
@@ -114,6 +121,7 @@ export function BadgeCard({ id, inRoom, onShow, onDismiss }: CardProps) {
       <span className="guide-badge" aria-hidden="true">{badge.icon}</span>
       <h2>{t(badge.hidden ? 'badges.newSecret' : 'badges.new', { name: t(`badges.${id}.name`) })}</h2>
       <p>{t(`badges.${id}.done`)}</p>
+      {reason && <p className="badge-because">{t('badges.because', { title: reason })}</p>}
       <p className="badge-reward">{t('badges.earnedReward', { reward: t(`badges.${id}.reward`) })}</p>
       <div className="guide-actions">
         <button type="button" className="primary" onClick={onShow}>{t(inRoom ? 'badges.showReward' : 'badges.showAll')}</button>

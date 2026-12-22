@@ -489,7 +489,8 @@
       "ladder": "ina stgala da biblioteca en il corridor",
       "chandelier": "in candelaber en l’entrada",
       "gallery": "ina stgala a lumaga a la galleria"
-    }
+    },
+    "because": "Per «{{title}}»"
   },
   "eggs": {
     "birthday_one": "Oz avant in onn è quest cudesch vegnì tar tai. Tut il bun per il anniversari! 🎂",

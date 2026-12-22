@@ -489,7 +489,8 @@
       "ladder": "une échelle de bibliothèque dans le couloir",
       "chandelier": "un lustre dans l’entrée",
       "gallery": "un escalier en colimaçon vers la galerie"
-    }
+    },
+    "because": "Pour « {{title}} »"
   },
   "eggs": {
     "birthday_one": "Il y a un an jour pour jour, ce livre s'est installé chez toi. Joyeux anniversaire ! 🎂",
