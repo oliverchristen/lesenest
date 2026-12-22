@@ -16,7 +16,7 @@ import { markIntroSeen, shouldShowIntro } from './onboarding/firstRun'
 import { useEntryPending } from './onboarding/entryGate'
 import { appUrl, canShareApp, shareApp } from './ui/share'
 import { NestMark } from './components/NestMark'
-import { routeFromHash, type Route, type View } from './navigation/routes'
+import { hashFor, libraryModeFromHash, routeFromHash, type LibraryMode, type Route, type View } from './navigation/routes'
 import type { Book } from './types'
 import { PERSONAL_FROM } from './suggestions/taste'
 import { clearAiSuggestions, useSuggestions } from './suggestions/useSuggestions'
@@ -73,6 +73,8 @@ export default function App() {
   // The tab shown under the privacy policy and when it closes.
   const [lastView, setLastView] = useState<View>(() => (route === 'privacy' ? 'library' : route))
   const view: View = route === 'privacy' ? lastView : route
+  // The library view last shown: coming back from another page opens it again.
+  const [libraryMode, setLibraryMode] = useState<LibraryMode>(() => libraryModeFromHash(window.location.hash) ?? 'room')
   const [openBook, setOpenBook] = useState<Book | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   // The welcome tour opens by itself on the first visit, and from the footer at any time.
@@ -84,20 +86,23 @@ export default function App() {
 
   // Every page has its own address, so links work and the browser's back button goes back a page.
   useEffect(() => {
-    const onHash = () => {
+    const onHash = (e: HashChangeEvent) => {
       const next = currentRoute()
       setRoute(next)
-      // A new page starts at its top, not where the last one was scrolled to.
-      window.scrollTo(0, 0)
+      const mode = libraryModeFromHash(window.location.hash)
+      if (mode) setLibraryMode(mode)
+      // A new page starts at its top, not where the last one was scrolled to. The library's two views are one page.
+      if (routeFromHash(new URL(e.oldURL).hash).route !== next) window.scrollTo(0, 0)
       if (next !== 'privacy') setLastView(next)
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  const navigate = useCallback((next: Route) => {
-    if (window.location.hash !== `#${next}`) window.location.hash = next
-  }, [])
+  const navigate = useCallback((next: Route, mode: LibraryMode = libraryMode) => {
+    const hash = hashFor(next, mode)
+    if (window.location.hash !== `#${hash}`) window.location.hash = hash
+  }, [libraryMode])
 
   // The logo leads to the start page: the library.
   const [searchVisits, setSearchVisits] = useState(0)
@@ -152,7 +157,7 @@ export default function App() {
         <div className="brand">
           <h1>
             <a
-              href="#library"
+              href={`#${hashFor('library', libraryMode)}`}
               className="home-link"
               onClick={(e) => {
                 e.preventDefault()
@@ -198,6 +203,8 @@ export default function App() {
                 <SeriesNewsPanel news={seriesNews} onOpen={setOpenBook} />
                 <LibraryView
                   library={library}
+                  mode={libraryMode}
+                  onMode={(mode) => navigate('library', mode)}
                   onOpen={setOpenBook}
                   onLeave={() => navigate('discover')}
                   suggestions={suggestions}

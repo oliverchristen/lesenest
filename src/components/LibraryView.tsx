@@ -29,11 +29,15 @@ import { boardBadges } from '../achievements/board'
 import { celebrate, recordTriedTwice, useAchievements } from '../achievements/store'
 import { BADGES } from '../achievements/badges'
 import { prefetchDetails } from '../api/openLibrary'
+import type { LibraryMode } from '../navigation/routes'
 
 const FILTERS: (ReadingStatus | 'all')[] = ['all', 'reading', 'wantToRead', 'read']
 
 interface Props {
   library: Library
+  /** The 3D room or the flat shelves; each has its own address. */
+  mode: LibraryMode
+  onMode: (mode: LibraryMode) => void
   onOpen: (book: Book) => void
   /** Leaves the library through the door of the 3D room. */
   onLeave: () => void
@@ -51,13 +55,12 @@ interface Props {
   introOpen?: boolean
 }
 
-export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, onSearch, onShowForYou, readCoverWithAi, introOpen = false }: Props) {
+export function LibraryView({ library, mode, onMode, onOpen, onLeave, suggestions, onAdded, onSearch, onShowForYou, readCoverWithAi, introOpen = false }: Props) {
   const { t } = useTranslation()
   const [filter, setFilter] = useState<ReadingStatus | 'all'>('all')
   const [editing, setEditing] = useState<string | 'new' | null>(null)
-  // The library always opens in the 3D room, on weak devices at the low level remembered from earlier
-  // visits. Only when it is still too slow there does it hand over to the flat shelves.
-  const [mode, setMode] = useState<'room' | 'list'>('room')
+  // Unless the address asks for the list, the library opens in the 3D room, on weak devices at the low level
+  // remembered from earlier visits. Only when it is still too slow there does it hand over to the flat shelves.
   const [roomUnavailable, setRoomUnavailable] = useState(false)
   /** Why the room handed over to the flat shelves during this visit, if it did. */
   const [tooSlow, setTooSlow] = useState<'slow' | 'lost' | null>(null)
@@ -252,11 +255,9 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
     spine.scrollIntoView({ block: 'center', inline: 'center' })
     takeOut(book, spine)
   }
-  const showList = () => {
-    setMode('list')
-    // Back in the room later, the book found last must not come out again.
-    setWalkTo((walk) => (walk?.to === 'book' ? null : walk))
-  }
+  // Back in the room later, the book found last must not come out again. The browser's back button
+  // switches views too, so this follows the view and not the button.
+  if (mode === 'list' && walkTo?.to === 'book') setWalkTo(null)
   const searchField = (onPicked?: () => void) => (
     <LibrarySearch
       query={query}
@@ -294,8 +295,8 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
         {withSearch && count > 0 && searchField()}
         {!roomUnavailable && (
           <div className="view-toggle" role="group" aria-label={t('room.viewLabel')}>
-            <button type="button" className={mode === 'room' ? 'active' : ''} aria-pressed={mode === 'room'} onClick={() => setMode('room')}>{t('room.view')}</button>
-            <button type="button" className={mode === 'list' ? 'active' : ''} aria-pressed={mode === 'list'} onClick={showList}>{t('room.list')}</button>
+            <button type="button" className={mode === 'room' ? 'active' : ''} aria-pressed={mode === 'room'} onClick={() => onMode('room')}>{t('room.view')}</button>
+            <button type="button" className={mode === 'list' ? 'active' : ''} aria-pressed={mode === 'list'} onClick={() => onMode('list')}>{t('room.list')}</button>
           </div>
         )}
       </div>
@@ -326,7 +327,7 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
             stayAnyway={tooSlow !== null}
             onTooSlow={(reason) => {
               setTooSlow(reason)
-              showList()
+              onMode('list')
             }}
             onLeave={onLeave}
             extras={head(false)}
