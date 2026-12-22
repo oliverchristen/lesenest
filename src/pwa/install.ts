@@ -7,7 +7,8 @@ import { PERSONAL_FROM } from '../suggestions/taste'
  * (a few books in the library), never on the first look, and gives up for good after two «Later».
  *
  * Android and other Chromium browsers bring their own install dialog, which the app keeps and opens on
- * «Install». Safari on iPhone and iPad has none, so the card shows the two taps instead.
+ * «Install». Safari on iPhone and iPad has none, so the card shows the two taps instead. Chrome on Android 8
+ * and older installs an app that crashes on start, so the card shows how to add a shortcut there.
  */
 
 /** Books in the library before the offer comes: the same point at which «For you» becomes personal. */
@@ -17,8 +18,8 @@ export const REST_DAYS = 14
 /** After this many «Later» the offer never comes back. */
 export const MAX_DECLINES = 2
 
-/** How this device installs: the browser's own dialog, or the steps in Safari's share menu. */
-export type InstallWay = 'prompt' | 'ios'
+/** How this device installs: the browser's own dialog, the steps in Safari's share menu, or a shortcut from Chrome's menu. */
+export type InstallWay = 'prompt' | 'ios' | 'shortcut'
 
 export interface InstallEnv {
   /** Already running from the home screen. */
@@ -28,11 +29,13 @@ export interface InstallEnv {
   apple: boolean
   /** The browser has offered its install dialog. */
   canPrompt: boolean
+  /** Whether an app installed by this browser crashes on start; null while the browser has not said yet. */
+  brokenApps: boolean | null
 }
 
 export function installWay(env: InstallEnv): InstallWay | null {
   if (env.standalone || !env.mobile) return null
-  if (env.canPrompt) return 'prompt'
+  if (env.canPrompt) return env.brokenApps === null ? null : env.brokenApps ? 'shortcut' : 'prompt'
   if (env.apple) return 'ios'
   return null
 }
@@ -43,13 +46,16 @@ export interface InstallMemory {
   restUntil: string | null
   /** Installed from the offer or the browser menu. */
   installed: boolean
+  /** Added as a shortcut. Apart from `installed`, which may stand for an app that never started. */
+  shortcut: boolean
 }
 
-export const FRESH: InstallMemory = { declines: 0, restUntil: null, installed: false }
+export const FRESH: InstallMemory = { declines: 0, restUntil: null, installed: false, shortcut: false }
 
 /** Whether the card may come now. `day` is today as YYYY-MM-DD. */
-export function offerInstall(count: number, memory: InstallMemory, day: string): boolean {
-  if (count < OFFER_FROM || memory.installed || memory.declines >= MAX_DECLINES) return false
+export function offerInstall(count: number, memory: InstallMemory, day: string, way: InstallWay = 'prompt'): boolean {
+  const done = way === 'shortcut' ? memory.shortcut : memory.installed
+  if (count < OFFER_FROM || done || memory.declines >= MAX_DECLINES) return false
   return memory.restUntil === null || day >= memory.restUntil
 }
 
@@ -75,6 +81,7 @@ export function loadInstallMemory(storage: Pick<Storage, 'getItem'> | null = saf
         declines: typeof parsed.declines === 'number' ? parsed.declines : 0,
         restUntil: typeof parsed.restUntil === 'string' ? parsed.restUntil : null,
         installed: parsed.installed === true,
+        shortcut: parsed.shortcut === true,
       }
     }
   } catch {
@@ -99,6 +106,35 @@ function safeStorage(): Storage | null {
   }
 }
 
+// ---------- Android versions that cannot start the installed app ----------
+
+/** The part of the User-Agent Client Hints used here; not in the DOM typings. */
+export interface AgentHints {
+  platform: string
+  brands: { brand: string }[]
+  getHighEntropyValues: (hints: string[]) => Promise<{ platformVersion?: string }>
+}
+
+/** First Android version that can read the DEX format (039) of the app shell Chrome installs. */
+const FIRST_WORKING_ANDROID = 9
+
+/**
+ * Whether apps installed by this browser crash on start: Chrome on Android 8 and older. The version comes from
+ * the client hints, because Chrome's user agent string names Android 10 on every device.
+ */
+export async function hasBrokenApps(agent: AgentHints | undefined): Promise<boolean> {
+  if (!agent || agent.platform !== 'Android' || !agent.brands.some(({ brand }) => brand === 'Google Chrome')) return false
+  try {
+    const { platformVersion } = await agent.getHighEntropyValues(['platformVersion'])
+    const major = Number.parseInt(platformVersion ?? '', 10)
+    return major > 0 && major < FIRST_WORKING_ANDROID
+  } catch {
+    return false
+  }
+}
+
+let brokenApps: boolean | null = null
+
 // ---------- the browser's install dialog ----------
 
 /** Chromium's install event; not in the DOM typings. */
@@ -116,6 +152,10 @@ const notify = () => listeners.forEach((listener) => listener())
  * often before the app has drawn anything.
  */
 if (typeof window !== 'undefined') {
+  void hasBrokenApps((navigator as Navigator & { userAgentData?: AgentHints }).userAgentData).then((broken) => {
+    brokenApps = broken
+    notify()
+  })
   window.addEventListener('beforeinstallprompt', (event) => {
     // Keeps Chrome's own mini bar away: the card asks at a better moment.
     event.preventDefault()
@@ -155,6 +195,7 @@ function currentEnv(): InstallEnv {
     mobile: matchMedia('(pointer: coarse)').matches,
     apple: isAppleMobile(),
     canPrompt: deferred !== null,
+    brokenApps,
   }
 }
 

@@ -100,7 +100,7 @@ export function LibraryView({ library, mode, onMode, onOpen, onLeave, suggestion
     setInstallMemory(next)
     saveInstallMemory(next)
   }
-  const showInstall = installWay !== null && !calm && !entering && !introOpen && (step === null || step.kind === 'nudge') && offerInstall(count, installMemory, day)
+  const showInstall = installWay !== null && !calm && !entering && !introOpen && (step === null || step.kind === 'nudge') && offerInstall(count, installMemory, day, installWay)
   const laterInstall = () => {
     setCalm(true)
     rememberInstall(declineInstall(installMemory, day))
@@ -109,6 +109,11 @@ export function LibraryView({ library, mode, onMode, onOpen, onLeave, suggestion
     if (installWay === 'ios') {
       setCalm(true)
       rememberInstall({ ...installMemory, installed: true })
+      return
+    }
+    if (installWay === 'shortcut') {
+      setCalm(true)
+      rememberInstall({ ...installMemory, shortcut: true })
       return
     }
     const outcome = await promptInstall()

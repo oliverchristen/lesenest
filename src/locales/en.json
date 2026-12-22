@@ -512,6 +512,11 @@
     "ios": {
       "share": "Tap «Share». In the new Safari it is under «•••».",
       "add": "Choose «Add to Home Screen» (under «More» if needed)."
+    },
+    "shortcut": {
+      "text": "The installed app does not start on this device. A shortcut opens Lesenest directly in Chrome.",
+      "menu": "Tap «⋮» in Chrome, then «Add to Home screen».",
+      "add": "Choose «Create shortcut», not «Install»."
     }
   },
   "rating": {

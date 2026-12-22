@@ -511,6 +511,11 @@
     "ios": {
       "share": "Tippe auf «Teilen». Im neuen Safari findest du es unter «•••».",
       "add": "Wähle «Zum Home-Bildschirm» (falls nötig unter «Mehr»)."
+    },
+    "shortcut": {
+      "text": "Die installierte App startet auf diesem Gerät nicht. Eine Verknüpfung öffnet Lesenest direkt in Chrome.",
+      "menu": "Tippe in Chrome auf «⋮» und dann auf «Zum Startbildschirm hinzufügen».",
+      "add": "Wähle «Verknüpfung erstellen», nicht «Installieren»."
     }
   },
   "rating": {

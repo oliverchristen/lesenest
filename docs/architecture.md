@@ -103,6 +103,10 @@ iPad the card shows the two taps in Safari's share menu. «Later» rests the off
 second «Later» it never returns. The same steps are shown in the push settings on iPhone, where push needs
 the installed app.
 
+Chrome on Android 8 and older installs an app shell that crashes on start: its code is in DEX format 039, which
+needs Android 9. There the card shows how to add a shortcut from Chrome's menu instead. The Android version comes
+from the User-Agent Client Hints, because Chrome's user agent string names Android 10 on every device.
+
 ## Planned
 
 - Cover recognition as a server-side function, so the AI key stays off the client.
