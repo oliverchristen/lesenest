@@ -82,7 +82,8 @@ function toEdition(record: Element): Edition | null {
   if (genres.some((g) => SKIPPED_GENRES.includes(g.toLowerCase()))) return null
   const isbn = fields(record, '020', 'a').map((i) => i.replace(/-/g, '').match(/\d{13}|\d{9}[\dX]/)?.[0]).find(Boolean)
   const year = fields(record, '264', 'c').concat(fields(record, '260', 'c')).map((c) => c.match(/\d{4}/)?.[0]).find(Boolean)
-  const pages = fields(record, '300', 'a').map((p) => p.match(/(\d+)\s*Seiten/)?.[1]).find(Boolean)
+  // Newer records say "186 Seiten", older ones "186 S.".
+  const pages = fields(record, '300', 'a').map((p) => p.match(/(\d+)\]?\s*(?:Seiten|S\b)/)?.[1]).find(Boolean)
   const author = fields(record, '100', 'a')[0] ?? fields(record, '700', 'a')[0]
   return {
     id,
@@ -159,7 +160,7 @@ export async function searchDnb(params: SearchParams, signal?: AbortSignal): Pro
         subjects: [...new Set(editions.flatMap((e) => e.subjects))].slice(0, 40),
         language: best.language,
         languages,
-        pages: best.pages,
+        pages: best.pages ?? editions.find((e) => e.pages)?.pages,
         freeToRead: false,
         coverImage: best.isbn ? `https://covers.openlibrary.org/b/isbn/${best.isbn}-M.jpg` : undefined,
         source: 'dnb',

@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
-import { colorFor } from '../library/colors'
+import { spineLook } from '../library/spineLook'
 import type { Book } from '../types'
 import { Cover } from './Cover'
 
@@ -34,7 +34,7 @@ export function FlyingBook({ book, from, onArrived }: Props) {
   const centerX = innerWidth / 2
   const centerY = innerHeight / 2
   const style = {
-    '--cloth': colorFor(book.id),
+    '--cloth': spineLook(book).cloth,
     '--dx': `${from.left + from.width / 2 - centerX}px`,
     '--dy': `${from.top + from.height / 2 - centerY}px`,
     '--sx': from.width / COVER_W,

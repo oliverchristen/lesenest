@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { searchBooks } from '../api/search'
 import type { CoverResult } from '../backend/types'
@@ -10,8 +10,6 @@ import type { Library } from '../library/useLibrary'
 import { TASTE_GOAL, decorLevel, dismissStep, guideStep, loadGuideMemory, saveGuideMemory, type GuideMemory, type GuideStep } from '../onboarding/guide'
 import { today, type SuggestionsState } from '../suggestions/useSuggestions'
 import type { Book, LibraryBook, ReadingStatus, Shelf } from '../types'
-import { colorFor } from '../library/colors'
-import { languageCode, languageName } from '../library/languages'
 import { backendConfigured } from '../backend'
 import { IsbnScanner } from './IsbnScanner'
 import { AddBookSheet, LibraryGuide } from './LibraryGuide'
@@ -23,6 +21,7 @@ import { declineInstall, loadInstallMemory, offerInstall, promptInstall, saveIns
 import { InstallCard } from './InstallCard'
 import { BookDetail } from './BookDetail'
 import { FlyingBook } from './FlyingBook'
+import { Spine } from './Spine'
 import { useMediaQuery } from '../ui/useMediaQuery'
 import { BadgeCard, BadgesDialog } from './Badges'
 import { boardBadges } from '../achievements/board'
@@ -487,25 +486,18 @@ interface BoardProps {
 }
 
 function Board({ books, visible, onOpen, arriving, out, returning, onReturned }: BoardProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   return (
     <div className="board">
       {books.length === 0 && <span className="board-empty">{t('library.emptyShelf')}</span>}
       {books.map((book) => (
-        <button
+        <Spine
           key={book.id}
-          type="button"
-          data-book={book.id}
-          className={`spine ${visible(book) ? '' : 'faded'} ${arriving.has(book.id) ? 'arriving' : ''} ${out.has(book.id) ? 'taken' : ''} ${returning === book.id ? 'returning' : ''}`}
-          style={{ '--cloth': colorFor(book.id), height: `${150 + (book.title.length % 5) * 8}px`, width: `${42 + (book.title.length % 3) * 5}px` } as CSSProperties}
-          onClick={(e) => onOpen(book, e.currentTarget)}
+          book={book}
+          className={`${visible(book) ? '' : 'faded'} ${arriving.has(book.id) ? 'arriving' : ''} ${out.has(book.id) ? 'taken' : ''} ${returning === book.id ? 'returning' : ''}`}
+          onOpen={onOpen}
           onAnimationEnd={returning === book.id ? onReturned : undefined}
-          title={`${book.title} – ${book.authors.join(', ')}${book.language ? ` (${languageName(book.language, i18n.language)})` : ''}`}
-        >
-          <span className="spine-title">{book.title}</span>
-          {book.language && <span className="spine-lang">{languageCode(book.language)}</span>}
-          {book.status !== 'none' && <span className={`ribbon status-${book.status}`} aria-label={t(`status.${book.status}`)} />}
-        </button>
+        />
       ))}
     </div>
   )
