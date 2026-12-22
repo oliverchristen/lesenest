@@ -317,6 +317,7 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
           <ul className="results">
             {books.map((book) => {
               const inLibrary = library.has(book.id)
+              const languageLabel = bookLanguageLabel(book.language, book.languages, i18n.language)
               return (
                 <li key={book.id} className="result">
                   <button type="button" className="result-open" onClick={() => onOpen(book)}>
@@ -324,15 +325,15 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
                     <span className="result-text">
                       <strong>{book.title}</strong>
                       <span>{book.authors.join(', ') || t('book.unknownAuthor')}</span>
-                      {book.year && <span className="muted">{book.year}</span>}
-                      {bookLanguageLabel(book.language, book.languages, i18n.language) && (
-                        <span className="lang-badge">{bookLanguageLabel(book.language, book.languages, i18n.language)}</span>
-                      )}
-                      {book.freeToRead && <span className="badge">{t('book.free')}</span>}
+                      <span className="result-meta">
+                        {book.year && <span className="muted">{book.year}</span>}
+                        {languageLabel && <span className="lang-badge">{languageLabel}</span>}
+                        {book.freeToRead && <span className="badge">{t('book.free')}</span>}
+                      </span>
                     </span>
                   </button>
-                  <button type="button" className={inLibrary ? 'added' : 'primary'} disabled={inLibrary} onClick={() => add(book)}>
-                    {inLibrary ? `✓ ${t('book.inLibrary')}` : t('book.add')}
+                  <button type="button" className="result-add" disabled={inLibrary} onClick={() => add(book)}>
+                    {inLibrary ? `✓ ${t('book.inLibrary')}` : `+ ${t('book.add')}`}
                   </button>
                 </li>
               )
