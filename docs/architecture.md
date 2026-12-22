@@ -5,12 +5,13 @@ go straight from the browser to public APIs that allow cross-origin requests.
 
 ## Search
 
-`src/api/search.ts` queries three catalogues in parallel and tolerates any of them failing:
+`src/api/search.ts` queries the catalogues in parallel and tolerates any of them failing:
 
 | Source | Used for | Notes |
 | --- | --- | --- |
 | Open Library | General search, covers, descriptions | Picks the edition in the chosen language |
 | DNB (SRU, MARC21-XML) | German books Open Library misses | No covers or blurbs; editions are grouped per work, audiobooks and study material dropped |
+| Helveticat (SRU, MARC21-XML) | Romansh books only | Swiss National Library; journal articles are dropped |
 | Project Gutenberg (OPDS) | Free public-domain books | Read link points to the Gutenberg HTML edition |
 
 Results are scored by how well title or author match, plus a popularity signal per source (Open Library's
@@ -18,7 +19,7 @@ rank, number of DNB editions), then merged by normalised title + author surname 
 
 The language filter goes by an edition's first language. Romansh is the exception: many Romansh books are bilingual
 and list the other language first, so there any listed language counts. Open Library gets Romansh as `language:roh`
-inside the query, because its `lang` parameter does not know the language; Project Gutenberg is not asked.
+inside the query, because its `lang` parameter does not know the language; Project Gutenberg has no Romansh books and is not asked.
 
 ## Library state
 

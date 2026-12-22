@@ -22,7 +22,7 @@ export interface Book {
   /** Where the book can be read for free, if not on archive.org. */
   readLink?: string
   /** Catalogue the book was found in; missing means Open Library. */
-  source?: 'openlibrary' | 'dnb' | 'gutenberg'
+  source?: 'openlibrary' | 'dnb' | 'helveticat' | 'gutenberg'
   /** Series the book belongs to, as recorded by the catalogue. */
   series?: { name: string; volume?: number }
 }

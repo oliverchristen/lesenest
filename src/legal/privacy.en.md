@@ -49,6 +49,7 @@ When you search, your browser sends the search terms directly to public book cat
 
 - Open Library and Internet Archive (Internet Archive, USA), also for covers and descriptions: [privacy](https://archive.org/about/terms.php)
 - German National Library (Germany): [privacy](https://www.dnb.de/datenschutz)
+- Swiss National Library (Helveticat catalogue, hosted by Ex Libris in Germany), only when searching for Romansh books: [privacy](https://www.nb.admin.ch/en/data-protection)
 - Project Gutenberg (Project Gutenberg Literary Archive Foundation, USA), also for covers: [privacy](https://www.gutenberg.org/policy/privacy_policy.html)
 
 If a book in your library has no page count, your browser asks the same catalogues for it in the background. They receive the book's catalogue number, its ISBN or its title and author. The app remembers in your browser's localStorage which books no page count was found for.

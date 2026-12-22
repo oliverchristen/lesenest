@@ -1,6 +1,7 @@
 import type { Book } from '../types'
 import { searchDnb } from './dnb'
 import { searchGutenberg } from './gutenberg'
+import { searchHelveticat } from './helveticat'
 import { searchOpenLibrary, type SearchParams } from './openLibrary'
 
 /** Guides about a book rank below the book itself. */
@@ -62,18 +63,20 @@ function mergeInto(target: Book, other: Book): Book {
 }
 
 /**
- * Searches Open Library, the German National Library and Project Gutenberg at once,
+ * Searches Open Library, the German National Library, Project Gutenberg and, for Romansh, the Swiss National Library at once,
  * merges duplicates and ranks by how well the title or author matches.
  * A source that fails is skipped; only if all fail does the search fail.
  */
 export async function searchBooks(params: SearchParams, signal?: AbortSignal): Promise<Book[]> {
-  const [openLibrary, dnb, gutenberg] = await Promise.allSettled([
+  const [openLibrary, dnb, gutenberg, helveticat] = await Promise.allSettled([
     searchOpenLibrary(params, signal),
     params.freeOnly ? Promise.resolve([]) : searchDnb(params, signal),
     searchGutenberg(params, signal),
+    params.freeOnly ? Promise.resolve([]) : searchHelveticat(params, signal),
   ])
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
-  if (openLibrary.status === 'rejected' && dnb.status === 'rejected' && gutenberg.status === 'rejected') {
+  // A catalogue that is not asked counts as answered, so for Romansh three of them have to fail.
+  if (openLibrary.status === 'rejected' && dnb.status === 'rejected' && (params.language === 'roh' ? helveticat : gutenberg).status === 'rejected') {
     throw openLibrary.reason
   }
 
@@ -82,8 +85,9 @@ export async function searchBooks(params: SearchParams, signal?: AbortSignal): P
     // Open Library's own order already reflects relevance and popularity.
     openLibrary.value.forEach((book, i) => scored.push({ book, score: textScore(book, params) + Math.max(0, 12 - i / 2) }))
   }
-  if (dnb.status === 'fulfilled') {
-    for (const { book, editions } of dnb.value) {
+  for (const catalogue of [dnb, helveticat]) {
+    if (catalogue.status !== 'fulfilled') continue
+    for (const { book, editions } of catalogue.value) {
       scored.push({ book, score: textScore(book, params) + Math.min(editions, 10) * 1.2 })
     }
   }

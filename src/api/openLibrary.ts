@@ -158,8 +158,8 @@ function stripMarkdown(text: string): string {
 /** Prefers the description of the shown edition, falls back to the work's. */
 export async function fetchDescription(book: Book, signal?: AbortSignal): Promise<Description | null> {
   if (book.source === 'gutenberg') return null
-  if (book.source === 'dnb') {
-    // The DNB has no blurbs; Open Library may know the edition by its ISBN.
+  if (book.source === 'dnb' || book.source === 'helveticat') {
+    // The library catalogues have no blurbs; Open Library may know the edition by its ISBN.
     const text = book.isbn ? await readDescription(`/isbn/${book.isbn}`, signal) : null
     return text ? { text, fromWork: false } : null
   }
