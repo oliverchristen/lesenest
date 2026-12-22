@@ -77,6 +77,15 @@
     "wantToRead": "Möchte ich lesen"
   },
   "library": {
+    "search": {
+      "open": "Suchen",
+      "close": "Suche schliessen",
+      "label": "In meiner Bibliothek suchen",
+      "placeholder": "Meine Bücher …",
+      "clear": "Suche leeren",
+      "empty": "Dieses Buch steht nicht in deiner Bibliothek.",
+      "catalogue": "Unter Entdecken suchen"
+    },
     "unsorted": "Unsortiert",
     "unsortedHint": "Bücher, die in kein Regal passen",
     "addShelf": "Regal hinzufügen",

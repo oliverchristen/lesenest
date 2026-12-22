@@ -77,6 +77,15 @@
     "wantToRead": "Vuless leger"
   },
   "library": {
+    "search": {
+      "open": "Tschertgar",
+      "close": "Serrar la tschertga",
+      "label": "Tschertgar en mia biblioteca",
+      "placeholder": "Mes cudeschs …",
+      "clear": "Stizzar la tschertga",
+      "empty": "Quest cudesch n’è betg en tia biblioteca.",
+      "catalogue": "Tschertgar en «Scuvrir»"
+    },
     "unsorted": "Betg zavrà",
     "unsortedHint": "Cudeschs che na tutgan en nagina curuna",
     "addShelf": "Agiuntar ina curuna",

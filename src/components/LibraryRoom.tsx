@@ -52,6 +52,12 @@ function saveWeatherMode(mode: WeatherMode): void {
 interface Props {
   library: Library
   filter: ReadingStatus | 'all'
+  /** Books the search in the library found, or null while nothing is searched; the others fade. */
+  found: Set<string> | null
+  /** The search field, for when the room fills the screen and covers the one above it; null in an empty library. */
+  search: ((onPicked: () => void) => ReactNode) | null
+  /** The search field in the room was closed. */
+  onSearchClosed: () => void
   onEditShelf: (id: string) => void
   onAddShelf: () => void
   onUnavailable: () => void
@@ -87,17 +93,18 @@ interface Props {
   earnedBadges: string[]
 }
 
-export type RoomWalk = { to: 'invite' } | { to: 'decor'; index: number } | { to: 'badges' } | { to: 'reward'; id: string }
+export type RoomWalk = { to: 'invite' } | { to: 'decor'; index: number } | { to: 'badges' } | { to: 'reward'; id: string } | { to: 'book'; id: string }
 
 /** Rooms on screen; one at a time in practice. */
 let mountedRooms = 0
 
-export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavailable, onTooSlow, stayAnyway, onLeave, extras, arrivals, inviteLabel, onInvite, suggestion, onAdded, decorLevel, overlay, walkTo, badges, onBadges, earnedBadges }: Props) {
+export function LibraryRoom({ library, filter, found, search, onSearchClosed, onEditShelf, onAddShelf, onUnavailable, onTooSlow, stayAnyway, onLeave, extras, arrivals, inviteLabel, onInvite, suggestion, onAdded, decorLevel, overlay, walkTo, badges, onBadges, earnedBadges }: Props) {
   const { t } = useTranslation()
   // On phones the room fills the whole screen, so wiping never has to scroll the page past it.
   const immersive = useMediaQuery(SMALL_TOUCH_SCREEN)
   const touch = useMediaQuery(TOUCH_SCREEN)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const [hintSeen, setHintSeen] = useState(false)
   const mount = useRef<HTMLDivElement>(null)
   const scene = useRef<LibraryScene | null>(null)
@@ -264,14 +271,14 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
         book,
         color: colorFor(book.id),
         languageCode: book.language ? languageCode(book.language) : null,
-        faded: filter !== 'all' && book.status !== filter,
+        faded: found ? !found.has(book.id) : filter !== 'all' && book.status !== filter,
         arriving: arrivals.ids.has(book.id),
         birthday: bookBirthday(book.addedAt, today) !== null,
       })),
       library.shelves,
       labels,
     )
-  }, [ready, library.books, library.shelves, labels, filter, arrivals, today])
+  }, [ready, library.books, library.shelves, labels, filter, found, arrivals, today])
 
   // A new book: walk to where it went, so its flight ends in view.
   const latest = arrivals.latest
@@ -324,6 +331,7 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
     if (!ready || !entered || !walkTo) return
     if (walkTo.to === 'invite') scene.current?.goToInvite()
     else if (walkTo.to === 'badges') scene.current?.lookAtBadges()
+    else if (walkTo.to === 'book')  scene.current?.fetchBook(walkTo.id)
     else if (walkTo.to === 'reward') scene.current?.lookAtReward(walkTo.id)
     else scene.current?.lookAtDecor(walkTo.index)
   }, [ready, entered, walkTo])
@@ -355,6 +363,15 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
   const toggleFullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen()
     else void room.current?.requestFullscreen?.()
+  }
+
+  // The field above the room is out of sight on phones and in full screen, so the room brings its own.
+  const ownSearch = search !== null && (immersive || fullscreen)
+  const searchShown = ownSearch && searchOpen
+  const closeSearch = () => {
+    if (!searchShown) return
+    setSearchOpen(false)
+    onSearchClosed()
   }
 
   const closeBook = () => {
@@ -415,7 +432,7 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
         className={fading ? 'room-canvas room-fade' : 'room-canvas'}
         aria-label={t('room.label')}
         role="application"
-        onPointerDown={() => { setHintSeen(true); setMenuOpen(false) }}
+        onPointerDown={() => { setHintSeen(true); setMenuOpen(false); closeSearch() }}
       />
       {hover && (
         <div className="room-tooltip" style={{ left: hover.x, top: hover.y }}>{hover.label}</div>
@@ -424,18 +441,27 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
         <button type="button" className="room-skip" onClick={() => scene.current?.skipEntry()}>{t('room.skipEntry')}</button>
       )}
       {entered && <div className="room-controls">
-        <button type="button" className="room-menu-button" aria-expanded={menuOpen} aria-controls="room-menu" onClick={() => setMenuOpen((o) => !o)}>
+        <button type="button" className="room-menu-button" aria-expanded={menuOpen} aria-controls="room-menu" onClick={() => { closeSearch(); setMenuOpen((o) => !o) }}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
             {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
           </svg>
           {menuOpen ? t('room.closeMenu') : t('room.menu')}
         </button>
+        {ownSearch && (
+          <button type="button" aria-expanded={searchShown} aria-controls="room-search" onClick={() => { setMenuOpen(false); if (searchShown) closeSearch(); else setSearchOpen(true) }}>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+              {searchShown ? <path d="M6 6l12 12M18 6L6 18" /> : <><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></>}
+            </svg>
+            {t(searchShown ? 'library.search.close' : 'library.search.open')}
+          </button>
+        )}
         {document.fullscreenEnabled && !immersive && (
           <button type="button" className="room-fullscreen" onClick={toggleFullscreen}>
             {fullscreen ? t('room.exitFullscreen') : t('room.fullscreen')}
           </button>
         )}
       </div>}
+      {searchShown && <div id="room-search" className="room-search">{search?.(() => setSearchOpen(false))}</div>}
       {menuOpen && (
         <div id="room-menu" className="room-menu">
           {immersive && extras}
@@ -481,7 +507,7 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
         </a>
       )}
       {/* One card at a time: the menu covers the same corner, so the note waits until the menu is closed. */}
-      {weatherNote && !menuOpen && (
+      {weatherNote && !menuOpen && !searchShown && (
         <div className="room-weather-note" role="status">
           <p>
             {t(`weather.${weatherNote}`)}
@@ -501,8 +527,8 @@ export function LibraryRoom({ library, filter, onEditShelf, onAddShelf, onUnavai
           )}
         </div>
       )}
-      {entered && overlay && !menuOpen && <div className="room-guide">{overlay}</div>}
-      {entered && (!immersive || (!hintSeen && !menuOpen && !overlay)) && <p className="room-hint">{t(touch ? 'room.hintTouch' : 'room.hint')}</p>}
+      {entered && overlay && !menuOpen && !searchShown && <div className="room-guide">{overlay}</div>}
+      {entered && (!immersive || (!hintSeen && !menuOpen && !searchShown && !overlay)) && <p className="room-hint">{t(touch ? 'room.hintTouch' : 'room.hint')}</p>}
     </div>
   )
 }

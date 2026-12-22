@@ -4,6 +4,7 @@ import { searchBooks } from '../api/search'
 import type { CoverResult } from '../backend/types'
 import { CATEGORIES } from '../library/categories'
 import { shelfLabel } from '../library/labels'
+import { searchLibrary } from '../library/searchLibrary'
 import { useArrivals } from '../library/useArrivals'
 import type { Library } from '../library/useLibrary'
 import { TASTE_GOAL, decorLevel, dismissStep, guideStep, loadGuideMemory, saveGuideMemory, type GuideMemory, type GuideStep } from '../onboarding/guide'
@@ -14,6 +15,7 @@ import { languageCode, languageName } from '../library/languages'
 import { backendConfigured } from '../backend'
 import { IsbnScanner } from './IsbnScanner'
 import { AddBookSheet, LibraryGuide } from './LibraryGuide'
+import { LibrarySearch } from './LibrarySearch'
 import { GoodreadsImport } from './GoodreadsImport'
 import { LibraryRoom, type RoomWalk } from './LibraryRoom'
 import { finishEntry, useEntryPending } from '../onboarding/entryGate'
@@ -234,10 +236,49 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
   const out = new Set([taking?.book.id, openedId].filter((id): id is string => Boolean(id)))
   const shelfProps = { onOpen: takeOut, arriving: arrivals.ids, out, returning, onReturned: () => setReturning(null) }
 
-  const visible = (b: LibraryBook) => filter === 'all' || b.status === filter
+  // ---------- searching the reader's own books ----------
+  // The search looks through the whole library, whatever status is chosen.
+  const [query, setQuery] = useState('')
+  const matches = useMemo(() => searchLibrary(library.books, query), [library.books, query])
+  const found = useMemo(() => (query.trim() ? new Set(matches.map((b) => b.id)) : null), [matches, query])
+  const pick = (book: LibraryBook) => {
+    setQuery('')
+    if (inRoom) {
+      setWalkTo({ to: 'book', id: book.id })
+      return
+    }
+    const spine = document.querySelector<HTMLElement>(`.spine[data-book="${CSS.escape(book.id)}"]`)
+    if (!spine) return
+    spine.scrollIntoView({ block: 'center', inline: 'center' })
+    takeOut(book, spine)
+  }
+  const showList = () => {
+    setMode('list')
+    // Back in the room later, the book found last must not come out again.
+    setWalkTo((walk) => (walk?.to === 'book' ? null : walk))
+  }
+  const searchField = (onPicked?: () => void) => (
+    <LibrarySearch
+      query={query}
+      onQuery={setQuery}
+      matches={matches}
+      shelfOf={(book) => {
+        const shelf = library.shelves.find((s) => s.id === book.shelfId)
+        return shelf ? shelfLabel(shelf, t) : t('library.unsorted')
+      }}
+      onPick={(book) => {
+        onPicked?.()
+        pick(book)
+      }}
+      onCatalogue={search}
+      autoFocus={onPicked !== undefined}
+    />
+  )
+
+  const visible = (b: LibraryBook) => (found ? found.has(b.id) : filter === 'all' || b.status === filter)
   const unsorted = library.books.filter((b) => b.shelfId === null)
 
-  const head = (
+  const head = (withSearch: boolean) => (
     <div className="library-head">
       <div className="chips" role="group">
       {FILTERS.map((f) => (
@@ -249,18 +290,21 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
           <span aria-hidden="true">🏅</span> {t('badges.chip', { count: achievements.earned.size, total: BADGES.length })}
         </button>
       </div>
-      {!roomUnavailable && (
-        <div className="view-toggle" role="group" aria-label={t('room.viewLabel')}>
-          <button type="button" className={mode === 'room' ? 'active' : ''} aria-pressed={mode === 'room'} onClick={() => setMode('room')}>{t('room.view')}</button>
-          <button type="button" className={mode === 'list' ? 'active' : ''} aria-pressed={mode === 'list'} onClick={() => setMode('list')}>{t('room.list')}</button>
-        </div>
-      )}
+      <div className="library-tools">
+        {withSearch && count > 0 && searchField()}
+        {!roomUnavailable && (
+          <div className="view-toggle" role="group" aria-label={t('room.viewLabel')}>
+            <button type="button" className={mode === 'room' ? 'active' : ''} aria-pressed={mode === 'room'} onClick={() => setMode('room')}>{t('room.view')}</button>
+            <button type="button" className={mode === 'list' ? 'active' : ''} aria-pressed={mode === 'list'} onClick={showList}>{t('room.list')}</button>
+          </div>
+        )}
+      </div>
     </div>
   )
 
   return (
     <section className="library">
-      {head}
+      {head(true)}
 
       {roomUnavailable && <p className="preview-note">{t('room.unavailable')}</p>}
       {tooSlow && !inRoom && !roomUnavailable && (
@@ -273,16 +317,19 @@ export function LibraryView({ library, onOpen, onLeave, suggestions, onAdded, on
           <LibraryRoom
             library={library}
             filter={filter}
+            found={found}
+            search={count > 0 ? searchField : null}
+            onSearchClosed={() => setQuery('')}
             onEditShelf={setEditing}
             onAddShelf={() => setEditing('new')}
             onUnavailable={() => setRoomUnavailable(true)}
             stayAnyway={tooSlow !== null}
             onTooSlow={(reason) => {
               setTooSlow(reason)
-              setMode('list')
+              showList()
             }}
             onLeave={onLeave}
-            extras={head}
+            extras={head(false)}
             arrivals={arrivals}
             inviteLabel={t(count ? 'guide.invite.next' : 'guide.invite.first')}
             onInvite={() => setSheetOpen(true)}
@@ -448,6 +495,7 @@ function Board({ books, visible, onOpen, arriving, out, returning, onReturned }:
         <button
           key={book.id}
           type="button"
+          data-book={book.id}
           className={`spine ${visible(book) ? '' : 'faded'} ${arriving.has(book.id) ? 'arriving' : ''} ${out.has(book.id) ? 'taken' : ''} ${returning === book.id ? 'returning' : ''}`}
           style={{ '--cloth': colorFor(book.id), height: `${150 + (book.title.length % 5) * 8}px`, width: `${42 + (book.title.length % 3) * 5}px` } as CSSProperties}
           onClick={(e) => onOpen(book, e.currentTarget)}

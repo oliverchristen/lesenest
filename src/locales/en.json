@@ -77,6 +77,15 @@
     "wantToRead": "Want to read"
   },
   "library": {
+    "search": {
+      "open": "Search",
+      "close": "Close search",
+      "label": "Search my library",
+      "placeholder": "My books …",
+      "clear": "Clear search",
+      "empty": "This book is not in your library.",
+      "catalogue": "Search in Discover"
+    },
     "unsorted": "Unsorted",
     "unsortedHint": "Books that fit no shelf",
     "addShelf": "Add shelf",

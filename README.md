@@ -21,6 +21,8 @@ The UI speaks German (default), English, French, Italian and Romansh.
 - **Way in**: at the start the camera flies down to the snowy chalet, the door opens and the visitor steps inside
   (about 6 s, the first time in a browser session; later starts only open the door). A tap, a key or «Skip» ends it;
   reduced motion and weak devices just fade the room in. The welcome tour and the guide wait until the visitor is inside.
+- **Search in your own library**: by title, author, series or ISBN, in the 3D room and the list. Other books fade;
+  picking a match walks to its shelf and takes the book out.
 - **Reading status**: read, currently reading, want to read. Wish-list and current books lie on the table.
 - **Milestones and badges**: the room fills up as the library grows (a globe at 5 books, then fairy lights, a
   grandfather clock, a second reading chair, a library ladder, a chandelier and at 500 a spiral staircase up to the

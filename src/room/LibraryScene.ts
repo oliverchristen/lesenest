@@ -123,7 +123,8 @@ export class LibraryScene {
   private hovered: THREE.Object3D | null = null
   private yaw = 0
   private pitch = -0.06
-  private goal: { pos: THREE.Vector3; yaw?: number; pitch?: number } | null = null
+  /** Where the visitor walks to. With `fetch`, that book is taken out on arrival; any other walk drops it. */
+  private goal: { pos: THREE.Vector3; yaw?: number; pitch?: number; fetch?: string } | null = null
   /** First shelf unit of the repeating part of the corridor. */
   private loopStart = LOOP_UNITS
   /** Periods the camera has been moved back while walking deep into the corridor. */
@@ -410,6 +411,20 @@ export class LibraryScene {
       this.leaveLoop()
       this.goal = { pos, yaw: Math.atan2(-(CRATE.x - pos.x), -(CRATE.z - pos.z)), pitch: -0.55 }
     }
+  }
+
+  /** Walks right up to a book, wherever it stands, and takes it out. */
+  fetchBook(id: string): void {
+    const target = this.layout?.books.get(id)
+    if (!target) return
+    this.focusBook(id)
+    if (!this.goal) return
+    if (target.place === 'shelf') {
+      // In front of the book itself: a full genre is several shelf units wide.
+      this.goal.pos.z = target.z
+      this.goal.pitch = Math.atan2(target.y - EYE, Math.abs(target.x - this.goal.pos.x))
+    }
+    this.goal.fetch = id
   }
 
   /** Draws the badges on the board on the back wall, with the words for hovering over it and the cat. */
@@ -1346,7 +1361,14 @@ export class LibraryScene {
       this.camera.position.lerp(this.goal.pos, f)
       if (this.goal.yaw !== undefined) this.yaw = angleLerp(this.yaw, this.goal.yaw, f)
       if (this.goal.pitch !== undefined) this.pitch = THREE.MathUtils.lerp(this.pitch, this.goal.pitch, f)
-      if (this.camera.position.distanceTo(this.goal.pos) < 0.01 && (this.goal.yaw === undefined || Math.abs(Math.sin(this.yaw - this.goal.yaw)) < 0.005)) this.goal = null
+      const fetch = this.goal.fetch
+      if (fetch && this.camera.position.distanceTo(this.goal.pos) < 0.06) {
+        this.goal = null
+        if (this.books.has(fetch)) {
+          this.presentBook(fetch)
+          this.callbacks.onOpenBook(fetch)
+        }
+      } else if (this.camera.position.distanceTo(this.goal.pos) < 0.01 && (this.goal.yaw === undefined || Math.abs(Math.sin(this.yaw - this.goal.yaw)) < 0.005)) this.goal = null
     }
     this.camera.rotation.set(this.pitch, this.yaw, 0)
     this.keepInLoop()

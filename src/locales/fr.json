@@ -77,6 +77,15 @@
     "wantToRead": "À lire"
   },
   "library": {
+    "search": {
+      "open": "Rechercher",
+      "close": "Fermer la recherche",
+      "label": "Rechercher dans ma bibliothèque",
+      "placeholder": "Mes livres …",
+      "clear": "Effacer la recherche",
+      "empty": "Ce livre n’est pas dans ta bibliothèque.",
+      "catalogue": "Rechercher dans «Découvrir»"
+    },
     "unsorted": "Non classé",
     "unsortedHint": "Livres qui ne vont sur aucune étagère",
     "addShelf": "Ajouter une étagère",
