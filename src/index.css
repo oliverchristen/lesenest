@@ -1,12 +1,13 @@
-/* Storybook style: warm parchment, pumpkin, teal and plum, soft shadows, rounded shapes. */
+/* Storybook style: warm parchment, teal and plum, soft shadows, rounded shapes. */
 :root {
   --ink: #3a2a3f;
   --line-color: rgb(58 42 63 / .85);
   --paper: #fffaf0;
   --wall: #f3e6d0;
   --muted: #7b6672;
-  --pumpkin: #d9643a;
   --teal: #1f6f78;
+  --teal-dark: #154e55;
+  --teal-soft: #e0ecea;
   --plum: #5a2e4f;
   --mustard: #e3b04b;
   --wood: #b07a4f;
@@ -67,8 +68,7 @@ button, .button {
 button:active, .button:active { translate: 0 2px; box-shadow: 0 1px 0 rgb(58 42 63 / .2); }
 button:disabled { cursor: default; translate: none; }
 button:focus-visible, .button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--mustard); outline-offset: 2px; }
-.primary, .button.primary { background: var(--pumpkin); color: #fff; border-color: #9c4322; }
-.added { background: #e4efe0; box-shadow: none; }
+.primary, .button.primary { background: var(--teal); color: #fff; border-color: var(--teal-dark); }
 .button.disabled { opacity: .55; box-shadow: none; cursor: default; }
 .link { border: 0; box-shadow: none; background: none; text-decoration: underline; padding: 8px 4px; }
 .danger { color: #b0402a; }
@@ -100,6 +100,8 @@ button:focus-visible, .button:focus-visible, input:focus-visible, select:focus-v
   flex: 1; min-height: 52px; padding: 10px 18px; font-size: 18px; color: var(--ink);
   border: 0; border-radius: 16px; background: var(--paper); box-shadow: inset 0 2px 4px rgb(58 42 63 / .15);
 }
+/* A light edge sets the teal button off from the teal hero. */
+.search-submit { border-color: rgb(255 250 240 / .7); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 14px 0; }
 .chip { min-height: 40px; padding: 6px 14px; border-radius: 999px; box-shadow: none; font-weight: 600; }
 .chip.active { background: var(--teal); border-color: var(--teal); color: #fff; }
@@ -142,12 +144,26 @@ button:focus-visible, .button:focus-visible, input:focus-visible, select:focus-v
 .error { color: #b0402a; }
 .result-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 12px; }
 .result-head .status-line { margin: 0; }
-.results { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 14px; }
-.result { display: flex; flex-direction: column; gap: 10px; padding: 14px; background: var(--paper); border-radius: 20px; box-shadow: var(--shadow); }
-.result-open { display: flex; justify-content: flex-start; width: 100%; gap: 14px; align-items: flex-start; text-align: left; border: 0; box-shadow: none; padding: 0; background: none; font-weight: 400; }
-.result-open:hover, .result-open:active { translate: none; }
-.result-text { display: flex; flex-direction: column; gap: 2px; }
-.result-text strong { font-size: 18px; line-height: 1.25; }
+.results { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+/* The cover fills the left side of the card; it belongs to the button that opens the book, so it is clickable too. */
+.result {
+  --cover-width: 88px;
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
+  min-height: calc(var(--cover-width) * 1.5 + 28px); padding: 14px 14px 14px calc(var(--cover-width) + 30px);
+  background: var(--paper); border-radius: 20px; box-shadow: var(--shadow);
+}
+.result .cover { position: absolute; top: 14px; left: 14px; width: var(--cover-width); }
+.result-open { display: block; width: 100%; min-height: 0; text-align: left; border: 0; border-radius: 6px; box-shadow: none; padding: 0; background: none; font-weight: 400; }
+.result-open:hover, .result-open:active { translate: none; box-shadow: none; }
+.result-text { display: flex; flex-direction: column; gap: 2px; line-height: 1.35; }
+.result-text strong { font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.result-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; }
+.result-meta .lang-badge, .result-meta .badge { align-self: center; margin-top: 0; }
+/* Repeated on every card, so it stays quiet and leaves the colour to the covers. */
+.result-add { margin-top: auto; padding: 6px 12px; border: 0; border-radius: 999px; background: var(--teal-soft); color: var(--teal-dark); box-shadow: none; font-size: 14px; line-height: 1.2; }
+.result-add:active { box-shadow: none; }
+@media (hover: hover) { .result-add:hover:enabled { background: var(--teal); color: #fff; } }
+.result-add:disabled { padding-left: 0; text-align: left; background: none; color: #2f6a3d; }
 .cover { width: 72px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; flex: none; background: #e8dccb; box-shadow: 0 2px 6px rgb(58 42 63 / .25); }
 .cover-fallback { overflow-wrap: anywhere; hyphens: auto; display: flex; align-items: center; justify-content: center; padding: 6px; color: #fff; font-size: 11px; font-weight: 700; text-align: center; overflow: hidden; }
 .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
@@ -334,7 +350,7 @@ button:focus-visible, .button:focus-visible, input:focus-visible, select:focus-v
 }
 .tabs button { min-width: 130px; box-shadow: none; border: 0; font-size: 17px; border-radius: 14px; }
 .tabs button.active { background: var(--plum); color: #fff; }
-.count { background: var(--pumpkin); color: #fff; border-radius: 999px; padding: 0 8px; font-size: 13px; }
+.count { background: var(--teal); color: #fff; border-radius: 999px; padding: 0 8px; font-size: 13px; }
 .toast {
   position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); translate: -50% 0; background: var(--plum); color: #fff;
   padding: 10px 18px; border-radius: 14px; font-weight: 700; z-index: 20; box-shadow: 0 10px 24px rgb(58 42 63 / .3);
@@ -671,7 +687,7 @@ button.danger { background: #b3261e; border-color: #8c1d17; color: #fff; }
 /* Small dots with a big enough tap area around them. */
 .welcome-dots button { width: 28px; min-height: 28px; padding: 0; border: 0; box-shadow: none; background: transparent; }
 .welcome-dots button::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: rgb(58 42 63 / .25); transition: width .2s, background .2s; }
-.welcome-dots button.active::after { width: 22px; border-radius: 5px; background: var(--pumpkin); }
+.welcome-dots button.active::after { width: 22px; border-radius: 5px; background: var(--teal); }
 .welcome-buttons { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .welcome-finish { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
 @media (max-width: 420px) {
@@ -770,8 +786,8 @@ button.danger { background: #b3261e; border-color: #8c1d17; color: #fff; }
 .guide-bar p { flex: 1; margin: 0; font-weight: 700; line-height: 1.25; }
 .guide-bar button { flex: none; min-height: 44px; }
 .guide-progress { display: flex; gap: 5px; flex: none; }
-.guide-progress span { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--pumpkin); }
-.guide-progress span.done { background: var(--pumpkin); }
+.guide-progress span { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--teal); }
+.guide-progress span.done { background: var(--teal); }
 .guide-celebrate { text-align: center; }
 .guide-celebrate h2 { margin: 2px 0 4px; }
 .guide-celebrate .guide-actions { justify-content: center; }
@@ -817,7 +833,7 @@ button.danger { background: #b3261e; border-color: #8c1d17; color: #fff; }
 .import-steps li + li { margin-top: 6px; }
 .import-steps a { color: var(--teal); font-weight: 700; overflow-wrap: anywhere; }
 .import-error { color: #a33a1f; font-weight: 700; }
-.import-progress progress { width: 100%; height: 14px; accent-color: var(--pumpkin); }
+.import-progress progress { width: 100%; height: 14px; accent-color: var(--teal); }
 .import-done p { margin: 0 0 8px; }
 .import-sheet .primary { margin-top: 8px; }
 
@@ -825,10 +841,10 @@ button.danger { background: #b3261e; border-color: #8c1d17; color: #fff; }
 .board-invite { align-items: center; justify-content: center; min-height: 170px; padding-bottom: 14px; }
 /* The card that waits for the next book, as it leans in the room's empty shelf. */
 .invite-slot {
-  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 24px; border: 3px dashed var(--pumpkin); border-radius: 14px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 24px; border: 3px dashed var(--teal); border-radius: 14px;
   background: #fff6df; color: var(--ink); box-shadow: 0 0 0 2px var(--contour), 0 4px 0 rgb(42 26 16 / .4); font: 700 16px Georgia, "Times New Roman", serif;
 }
-.invite-slot span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--pumpkin); color: #fff; font: 700 32px/1 Nunito, sans-serif; }
+.invite-slot span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--teal); color: #fff; font: 700 32px/1 Nunito, sans-serif; }
 .spine.arriving { animation: spine-drop .7s cubic-bezier(.3, 1.4, .5, 1) both; }
 @keyframes spine-drop { from { translate: 0 -120px; opacity: 0; } }
 /* On wide screens the card sits in a corner, so the shelves stay in view. */
@@ -840,9 +856,9 @@ button.danger { background: #b3261e; border-color: #8c1d17; color: #fff; }
 .series-news { margin: 0 0 14px; }
 .series-news h2 { margin: 0 0 8px; font-size: 20px; }
 .series-news-item { position: relative; flex: none; scroll-snap-align: start; }
-.series-new-badge { position: absolute; top: 6px; left: 6px; background: var(--pumpkin); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 700; }
+.series-new-badge { position: absolute; top: 6px; left: 6px; background: var(--teal); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 700; }
 .series-dismiss { position: absolute; top: 2px; right: 2px; width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 999px; line-height: 1; font-size: 18px; }
-.tab-dot { display: inline-block; flex: none; width: 9px; height: 9px; margin-left: 6px; border-radius: 999px; background: var(--pumpkin); vertical-align: middle; }
+.tab-dot { display: inline-block; flex: none; width: 9px; height: 9px; margin-left: 6px; border-radius: 999px; background: var(--teal); vertical-align: middle; }
 
 /* On phones the room fills the screen: the new volumes float as a compact strip over its top. */
 html:has(.room-immersive) .series-news {
@@ -939,7 +955,7 @@ html:has(.room-immersive .room-menu, .room-immersive .room-search, .open-book-ov
 .install-icon { flex: none; width: 48px; height: 48px; border-radius: 14px; box-shadow: 0 3px 8px rgb(42 28 46 / .25); }
 .install-steps { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; counter-reset: step; }
 .install-steps li { display: flex; align-items: center; gap: 10px; font-weight: 600; line-height: 1.25; counter-increment: step; }
-.install-steps li::before { content: counter(step); flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--pumpkin); color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+.install-steps li::before { content: counter(step); flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
 .install-step-icon { flex: none; width: 36px; height: 36px; border-radius: 12px; background: rgb(58 42 63 / .08); color: #0a7aff; display: grid; place-items: center; }
 .account-series .install-how { align-self: flex-start; padding: 0; min-height: 0; }
 .account-series .install-steps { margin-top: 4px; }
