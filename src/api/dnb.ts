@@ -126,6 +126,16 @@ function buildQuery(params: SearchParams): string | null {
   return parts.join(' and ')
 }
 
+/** The page count of one record or edition, by its DNB number or ISBN. */
+export async function dnbPageCount(by: { idn: string } | { isbn: string }, signal?: AbortSignal): Promise<number | undefined> {
+  const query = 'idn' in by ? `idn=${by.idn}` : `num="${by.isbn}" and mat=books`
+  const url = `${BASE}?${new URLSearchParams({ version: '1.1', operation: 'searchRetrieve', query, recordSchema: 'MARC21-xml', maximumRecords: '10' })}`
+  const response = await fetch(url, { signal })
+  if (!response.ok) throw new Error(`DNB lookup failed: ${response.status}`)
+  const xml = new DOMParser().parseFromString(await response.text(), 'application/xml')
+  return fields(xml.documentElement, '300', 'a').map(pageCount).find(Boolean)
+}
+
 export interface DnbWork {
   book: Book
   /** Number of editions found: a rough measure of how well known a work is. */

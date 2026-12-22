@@ -1,6 +1,6 @@
 # Déclaration de protection des données
 
-État : 13 décembre 2026
+État : 22 décembre 2026
 
 Lesenest est une application web qui te permet de chercher des livres et de gérer ta propre bibliothèque. Nous traitons aussi peu de données personnelles que possible : pas de publicité, pas de suivi, pas d’outils d’analyse et pas de cookies à des fins marketing.
 
@@ -50,6 +50,8 @@ Quand tu cherches, ton navigateur envoie les termes de recherche directement à 
 - Open Library et Internet Archive (Internet Archive, États-Unis), aussi pour les couvertures et descriptions : [protection des données](https://archive.org/about/terms.php)
 - Bibliothèque nationale allemande (Allemagne) : [protection des données](https://www.dnb.de/datenschutz)
 - Project Gutenberg (Project Gutenberg Literary Archive Foundation, États-Unis), aussi pour les couvertures : [protection des données](https://www.gutenberg.org/policy/privacy_policy.html)
+
+S’il manque le nombre de pages d’un livre de ta bibliothèque, ton navigateur le demande en arrière-plan aux mêmes catalogues. Ils reçoivent le numéro de catalogue, l’ISBN ou le titre et l’auteur du livre. L’application note dans le localStorage de ton navigateur les livres pour lesquels aucun nombre de pages n’a été trouvé.
 
 Ces requêtes ne passent pas par nos serveurs. Nous ne voyons pas tes termes de recherche.
 

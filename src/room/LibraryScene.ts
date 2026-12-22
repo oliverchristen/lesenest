@@ -818,6 +818,12 @@ export class LibraryScene {
       entity.mesh.userData.std = this.bookMaterials(item)
       entity.key = key
     }
+    // The page count can arrive after the book: its box grows to the thickness the layout reckons with.
+    const { thickness, height, depth } = bookSize(book)
+    if ((entity.mesh.geometry as THREE.BoxGeometry).parameters.width !== thickness) {
+      entity.mesh.geometry.dispose()
+      entity.mesh.geometry = bookGeometry(thickness, height, depth)
+    }
 
     const std = entity.mesh.userData.std as THREE.MeshStandardMaterial[]
     for (const m of new Set(std)) {

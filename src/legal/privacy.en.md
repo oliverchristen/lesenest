@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 13 December 2026
+Last updated: 22 December 2026
 
 Lesenest is a web app for finding books and keeping your own library. We process as little personal data as possible: there is no advertising, no tracking, no analytics and no marketing cookies.
 
@@ -50,6 +50,8 @@ When you search, your browser sends the search terms directly to public book cat
 - Open Library and Internet Archive (Internet Archive, USA), also for covers and descriptions: [privacy](https://archive.org/about/terms.php)
 - German National Library (Germany): [privacy](https://www.dnb.de/datenschutz)
 - Project Gutenberg (Project Gutenberg Literary Archive Foundation, USA), also for covers: [privacy](https://www.gutenberg.org/policy/privacy_policy.html)
+
+If a book in your library has no page count, your browser asks the same catalogues for it in the background. They receive the book's catalogue number, its ISBN or its title and author. The app remembers in your browser's localStorage which books no page count was found for.
 
 These requests do not pass through our servers. We do not see your search terms.
 

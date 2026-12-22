@@ -105,6 +105,15 @@ export async function searchOpenLibrary(params: SearchParams, signal?: AbortSign
   return params.freeOnly ? books.filter((b) => b.freeToRead) : books
 }
 
+/** The median page count over a work's editions. */
+export async function openLibraryPageCount(workKey: string, signal?: AbortSignal): Promise<number | undefined> {
+  const query = new URLSearchParams({ q: `key:"${workKey}"`, fields: 'key,number_of_pages_median', limit: '1' })
+  const response = await fetch(`${BASE}/search.json?${query}`, { signal })
+  if (!response.ok) throw new Error(`Lookup failed: ${response.status}`)
+  const data = (await response.json()) as { docs: SearchDoc[] }
+  return data.docs[0]?.number_of_pages_median || undefined
+}
+
 export interface Description {
   text: string
   /** True when the text comes from the work, which is often in the original language. */

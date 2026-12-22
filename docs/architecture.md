@@ -37,6 +37,13 @@ The server is reached only through the `Backend` interface in `src/backend/types
 Shelves marked `auto` are created for a genre when the first book of that genre arrives and removed when they
 run empty. Books moved by hand are `pinned` and never re-sorted automatically.
 
+## Page counts
+
+Spines are as thick as the page count says. `src/library/usePageCounts.ts` fills in counts a book was saved without, a
+few books at a time while the app is open. `src/api/pageCount.ts` asks for the book's own record first, then its ISBN,
+then for the same title and author. Books without a count anywhere are noted in `lesenest/pages-tried` and asked for
+again after 30 days; failed requests are repeated on the next visit.
+
 ## Search in the library
 
 `src/library/searchLibrary.ts` is pure and unit-tested: it matches the reader's own books by title, author, series or
