@@ -232,7 +232,7 @@ button:focus-visible, .button:focus-visible, input:focus-visible, select:focus-v
 }
 .shelf-sign:hover { background: linear-gradient(#f3da98, #d3a650 55%, #a67b36); }
 .board {
-  position: relative; display: flex; align-items: flex-end; gap: 3px; min-height: 200px; padding: 22px 12px 0; overflow-x: auto;
+  position: relative; display: flex; align-items: flex-end; gap: 2px; min-height: 290px; padding: 22px 12px 0; overflow-x: auto;
   /* The back of the compartment: dark boards with seams, in the lamp light from above. */
   background:
     linear-gradient(rgb(20 10 4 / .55), rgb(20 10 4 / 0) 45%),
@@ -249,31 +249,63 @@ button:focus-visible, .button:focus-visible, input:focus-visible, select:focus-v
   box-shadow: 0 5px 0 rgb(42 26 16 / .4);
 }
 .board-empty { align-self: center; margin: auto; color: #f1d79a; font: italic 17px Georgia, "Times New Roman", serif; opacity: .8; }
+/* A spine stands upright; only its title is turned. Width, height, cloth and binding come from spineLook.ts. */
 .spine {
   --cloth: #7a3b2e;
-  position: relative; flex: none; width: 46px; padding: 30px 5px 50px; border: 2px solid var(--contour); border-bottom-width: 0; border-radius: 5px 5px 2px 2px;
-  background:
-    linear-gradient(transparent 14px, #d8b46a 14px 17px, transparent 17px 21px, #d8b46a 21px 24px, transparent 24px calc(100% - 24px), #d8b46a calc(100% - 24px) calc(100% - 21px), transparent calc(100% - 21px) calc(100% - 17px), #d8b46a calc(100% - 17px) calc(100% - 14px), transparent calc(100% - 14px)),
-    linear-gradient(90deg, rgb(0 0 0 / .35), rgb(255 255 255 / .1) 30%, rgb(0 0 0 / 0) 70%, rgb(0 0 0 / .35)),
-    var(--cloth);
-  writing-mode: vertical-rl; transform: rotate(180deg); color: #f1d79a; text-shadow: 0 1px 2px rgb(0 0 0 / .7);
-  font: 600 13px/1.1 Georgia, "Times New Roman", serif; overflow: hidden; transition: opacity .2s, translate .15s;
+  --gold: #e2bd6e;
+  /* The rounded back: light on the left shoulder, shade towards the hinges. */
+  --round: linear-gradient(90deg, rgb(0 0 0 / .5), rgb(0 0 0 / .12) 9%, rgb(255 255 255 / .2) 26%, rgb(255 255 255 / .05) 46%, rgb(0 0 0 / .1) 72%, rgb(0 0 0 / .48));
+  --weave: repeating-linear-gradient(0deg, rgb(255 255 255 / .045) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(0 0 0 / .06) 0 1px, transparent 1px 3px);
+  position: relative; flex: none; min-height: 0; padding: 35px 0 39px; gap: 0;
+  border: 2px solid var(--contour); border-bottom-width: 0; border-radius: 7px 7px 2px 2px / 5px 5px 2px 2px;
+  background: var(--round), var(--weave), var(--cloth);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / .22), 2px 0 5px rgb(0 0 0 / .35);
+  color: #fff0cd; overflow: hidden; transition: opacity .2s, translate .15s;
 }
 @media (hover: hover) { .spine:hover { translate: 0 -8px; } }
-.spine:active { transform: rotate(180deg); }
+.spine:active { box-shadow: inset 0 2px 0 rgb(255 255 255 / .22), 2px 0 5px rgb(0 0 0 / .35); }
 .spine.faded { opacity: .25; }
-/* The title sets its own vertical writing mode: Safari on iOS keeps a <button> horizontal, so an inherited one
-   would leave the title lying upside down. At most two columns, without -webkit-box, which WebKit lays out wrong here. */
-.spine-title { display: block; writing-mode: vertical-rl; max-height: 100%; max-width: 2.2em; overflow: hidden; }
-/* The spine is turned upside down for the vertical title: bottom here is the top of the book. */
-.spine-lang {
-  position: absolute; bottom: 30px; left: 50%; translate: -50% 0; rotate: 180deg; writing-mode: horizontal-tb;
-  padding: 1px 4px; border-radius: 2px; background: #f4ead3; color: #2b2018; text-shadow: none; font: 700 10px Georgia, serif;
+/* Gold tooling at the head and foot. */
+.spine::before { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.spine-bands::before {
+  /* Raised bands, as on leather bindings. */
+  --band: rgb(0 0 0 / .4) 0 1px, var(--gold) 1px 2px, rgb(255 255 255 / .28) 2px 4px, rgb(0 0 0 / .05) 4px 6px, var(--gold) 6px 7px, rgb(0 0 0 / .45) 7px 9px;
+  background:
+    linear-gradient(var(--band)) 0 10px / 100% 9px no-repeat, linear-gradient(var(--band)) 0 22px / 100% 9px no-repeat,
+    linear-gradient(var(--band)) 0 calc(100% - 30px) / 100% 9px no-repeat;
 }
-.ribbon { position: absolute; top: -2px; left: 50%; width: 12px; height: 30px; translate: -50% 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
-.ribbon.status-read { background: var(--read); }
-.ribbon.status-reading { background: #3aa6b0; }
-.ribbon.status-wantToRead { background: var(--want); }
+.spine-label::before {
+  /* A dark title label between two gold rules. */
+  inset: 24px 0 30px; border: solid var(--gold); border-width: 2px 0; background: var(--round), rgb(22 12 16 / .58);
+}
+.spine-frame::before { inset: 7px 4px; border: 1px solid var(--gold); border-radius: 3px; box-shadow: inset 0 0 0 2px rgb(0 0 0 / .12); }
+.spine-frame::after {
+  content: ''; position: absolute; top: 15px; left: 50%; width: 9px; height: 9px; translate: -50% 0; rotate: 45deg;
+  border: 1px solid var(--gold); background: radial-gradient(circle, var(--gold) 28%, transparent 34%);
+}
+.spine-plain::before {
+  background:
+    linear-gradient(var(--gold) 0 2px, transparent 2px 5px, var(--gold) 5px 6px) 0 15px / 100% 6px no-repeat,
+    linear-gradient(var(--gold) 0 1px, transparent 1px 4px, var(--gold) 4px 6px) 0 calc(100% - 26px) / 100% 6px no-repeat;
+}
+/* The title sets its own vertical writing mode: Safari on iOS keeps a <button> horizontal. The lines are broken
+   in fitTitle, so the browser never cuts a word. */
+.spine-title {
+  position: relative; flex: none; display: block; writing-mode: vertical-rl; rotate: 180deg; text-align: center;
+  font: 700 14px/1.1 Georgia, "Times New Roman", serif; text-shadow: 0 1px 1px rgb(0 0 0 / .55);
+}
+.spine-line { display: block; white-space: nowrap; }
+.spine-author { font-size: 11px; font-weight: 400; line-height: 16px; color: var(--gold); }
+.spine-lang {
+  position: absolute; bottom: 7px; left: 50%; translate: -50% 0; padding: 0 3px; border-radius: 2px;
+  color: #fff0cd; text-shadow: 0 1px 1px rgb(0 0 0 / .55); font: 700 10px/13px Georgia, serif; letter-spacing: .5px;
+}
+.spine-frame .spine-lang { bottom: 12px; }
+/* The bookmark hangs over the head of the spine. */
+.ribbon { position: absolute; top: 0; right: 5px; width: 11px; height: 30px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+.ribbon.status-read { background: #6fbf80; }
+.ribbon.status-reading { background: #4cc3ce; }
+.ribbon.status-wantToRead { background: #ffc94d; }
 .add-shelf {
   align-self: center; margin: 18px 0 0; border: 2px solid var(--contour); border-radius: 3px;
   background: linear-gradient(#ecce86, #c79a45 55%, #9c7330); color: #3b2a12; font-family: Georgia, "Times New Roman", serif;

@@ -72,6 +72,15 @@ function controlNumber(record: Element): string | undefined {
   return undefined
 }
 
+/**
+ * Pages from a record's extent: "186 Seiten" in newer records, "186 S." in older ones. Of several counts, as in
+ * "156, [16] S.", the largest is the main one; the others are unnumbered pages, plates or advertisements.
+ */
+function pageCount(extent: string): number | undefined {
+  const counted = extent.match(/^.*\d.*?(?:Seiten|S\b|pages)/)?.[0]
+  return counted ? Math.max(...counted.match(/\d+/g)!.map(Number)) || undefined : undefined
+}
+
 function toEdition(record: Element): Edition | null {
   const id = controlNumber(record)
   const title = fields(record, '245', 'a')[0]
@@ -82,7 +91,7 @@ function toEdition(record: Element): Edition | null {
   if (genres.some((g) => SKIPPED_GENRES.includes(g.toLowerCase()))) return null
   const isbn = fields(record, '020', 'a').map((i) => i.replace(/-/g, '').match(/\d{13}|\d{9}[\dX]/)?.[0]).find(Boolean)
   const year = fields(record, '264', 'c').concat(fields(record, '260', 'c')).map((c) => c.match(/\d{4}/)?.[0]).find(Boolean)
-  const pages = fields(record, '300', 'a').map((p) => p.match(/(\d+)\s*Seiten/)?.[1]).find(Boolean)
+  const pages = fields(record, '300', 'a').map(pageCount).find(Boolean)
   const author = fields(record, '100', 'a')[0] ?? fields(record, '700', 'a')[0]
   return {
     id,
@@ -91,7 +100,7 @@ function toEdition(record: Element): Edition | null {
     isbn: isbn ?? undefined,
     language: fields(record, '041', 'a')[0],
     year: year ? Number(year) : undefined,
-    pages: pages ? Number(pages) : undefined,
+    pages,
     subjects: [...genres, ...fields(record, '650', 'a')].map(clean),
     series: seriesOf(record),
   }
@@ -159,7 +168,7 @@ export async function searchDnb(params: SearchParams, signal?: AbortSignal): Pro
         subjects: [...new Set(editions.flatMap((e) => e.subjects))].slice(0, 40),
         language: best.language,
         languages,
-        pages: best.pages,
+        pages: best.pages ?? editions.find((e) => e.pages)?.pages,
         freeToRead: false,
         coverImage: best.isbn ? `https://covers.openlibrary.org/b/isbn/${best.isbn}-M.jpg` : undefined,
         source: 'dnb',

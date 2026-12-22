@@ -96,6 +96,15 @@ describe('searchBooks', () => {
     expect(books[0]).toMatchObject({ title: 'Tschick', source: 'dnb', authors: ['Wolfgang Herrndorf'] })
   })
 
+  it('reads the page count of new and old library records', async () => {
+    const record = (pages: string) => () => new Response(`<records>${marcRecord('1', { '245$a': 'Tschick', '100$a': 'Herrndorf, Wolfgang', '300$a': pages })}</records>`)
+    const none = () => new Response('', { status: 503 })
+    for (const [text, pages] of [['254 Seiten', 254], ['186 S.', 186], ['VIII, 240 S.', 240], ['[96] S.', 96], ['156, [16] S.', 156], ['1 Band (240 Seiten)', 240], ['11 Bände', undefined], ['1 CD', undefined]] as const) {
+      mockFetch({ openlibrary: none, gutenberg: none, dnb: record(text) })
+      expect((await searchBooks(params))[0].pages).toBe(pages)
+    }
+  })
+
   it('fails only when every catalogue fails', async () => {
     const down = () => new Response('', { status: 503 })
     mockFetch({ openlibrary: down, dnb: down, gutenberg: down })
