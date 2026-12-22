@@ -512,6 +512,11 @@
     "ios": {
       "share": "Tocca «Condividi». Nel nuovo Safari è sotto «•••».",
       "add": "Scegli «Aggiungi alla schermata Home» (se serve sotto «Altro»)."
+    },
+    "shortcut": {
+      "text": "L'app installata non si avvia su questo dispositivo. Una scorciatoia apre Lesenest direttamente in Chrome.",
+      "menu": "In Chrome tocca «⋮», poi «Aggiungi a schermata Home».",
+      "add": "Scegli «Crea scorciatoia», non «Installa»."
     }
   },
   "rating": {

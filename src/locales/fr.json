@@ -512,6 +512,11 @@
     "ios": {
       "share": "Touche «Partager». Dans le nouveau Safari, c'est sous «•••».",
       "add": "Choisis «Sur l'écran d'accueil» (si besoin sous «Plus»)."
+    },
+    "shortcut": {
+      "text": "L'app installée ne démarre pas sur cet appareil. Un raccourci ouvre Lesenest directement dans Chrome.",
+      "menu": "Dans Chrome, touche «⋮», puis «Ajouter à l'écran d'accueil».",
+      "add": "Choisis «Créer un raccourci», pas «Installer»."
     }
   },
   "rating": {

@@ -512,6 +512,11 @@
     "ios": {
       "share": "Tutga «Parter». En il nov Safari è quai sut «•••».",
       "add": "Tscherna «Al visur da partenza» (sche necessari sut «Dapli»)."
+    },
+    "shortcut": {
+      "text": "L'app installada na s'avra betg sin quest apparat. Ina scursanida avra Lesenest directamain en Chrome.",
+      "menu": "Tutga en Chrome «⋮» e lura «Agiuntar al visur da partenza».",
+      "add": "Tscherna «Crear ina scursanida», betg «Installar»."
     }
   },
   "rating": {
