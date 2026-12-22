@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import type { LibraryBook } from '../types'
-import { BADGES, earnedNow, noFeats, type BadgeId, type Feats } from './badges'
+import { BADGES, earnedFor, earnedNow, noFeats, type BadgeId, type Feats } from './badges'
 
 /**
  * Badges earned and the feats behind them, kept in this browser. A badge once earned stays, even when the
@@ -11,12 +11,14 @@ export interface AchievementState {
   earned: BadgeId[]
   /** Earned badges whose note was shown or put away. */
   celebrated: BadgeId[]
+  /** The book or series each badge was given for, where one book earns it. */
+  reasons: Partial<Record<BadgeId, string>>
   /** False until the badges were first checked against a library: what a reader already had is not celebrated. */
   started: boolean
 }
 
 const KEY = 'lesenest/achievements'
-const empty: AchievementState = { feats: noFeats, earned: [], celebrated: [], started: false }
+const empty: AchievementState = { feats: noFeats, earned: [], celebrated: [], reasons: {}, started: false }
 const known = new Set<string>(BADGES.map((b) => b.id))
 
 export function parseState(raw: string | null): AchievementState {
@@ -30,7 +32,9 @@ export function parseState(raw: string | null): AchievementState {
         pets: typeof feats.pets === 'number' ? feats.pets : 0,
         fromSuggestions: Array.isArray(feats.fromSuggestions) ? feats.fromSuggestions.filter((id) => typeof id === 'string') : [],
         triedTwice: Boolean(feats.triedTwice),
+        ...(typeof feats.triedTwiceTitle === 'string' ? { triedTwiceTitle: feats.triedTwiceTitle } : {}),
       },
+      reasons: Object.fromEntries(Object.entries(parsed.reasons ?? {}).filter(([id, title]) => known.has(id) && typeof title === 'string')),
       earned: ids(parsed.earned),
       celebrated: ids(parsed.celebrated),
       started: Boolean(parsed.started),
@@ -41,8 +45,14 @@ export function parseState(raw: string | null): AchievementState {
 }
 
 /** The state once the library and feats were checked: new badges are added, and only celebrated after the start. */
-export function award(state: AchievementState, books: LibraryBook[]): AchievementState {
-  const now = earnedNow(books, state.feats).filter((id) => !state.earned.includes(id))
+export function award(before: AchievementState, books: LibraryBook[]): AchievementState {
+  const now = earnedNow(books, before.feats).filter((id) => !before.earned.includes(id))
+  const reasons = { ...before.reasons }
+  for (const id of now) {
+    const title = earnedFor(id, books, before.feats)
+    if (title) reasons[id] = title
+  }
+  const state = now.length ? { ...before, reasons } : before
   // Nothing to check yet: an empty library may just still be loading.
   if (!state.started && books.length === 0) return now.length ? { ...state, earned: [...state.earned, ...now] } : state
   if (!state.started) return { ...state, started: true, earned: [...state.earned, ...now], celebrated: [...state.earned, ...now] }
@@ -90,8 +100,8 @@ export function recordFromSuggestions(ids: string[]): void {
 }
 
 /** A book already on the shelf was scanned or looked up again. */
-export function recordTriedTwice(): void {
-  if (!read().feats.triedTwice) updateFeats((f) => ({ ...f, triedTwice: true }))
+export function recordTriedTwice(title: string): void {
+  if (!read().feats.triedTwice) updateFeats((f) => ({ ...f, triedTwice: true, triedTwiceTitle: title }))
 }
 
 /** The note about a badge was shown and put away. */

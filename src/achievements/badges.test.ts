@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { libraryBook } from '../test/factories'
-import { earnedNow, longestSeriesRun, longestWord, noFeats, progress } from './badges'
+import { earnedFor, earnedNow, longestSeriesRun, longestWord, noFeats, progress } from './badges'
 import { award, parseState } from './store'
 
 const NOON = '2026-12-01T12:00:00'
@@ -36,6 +36,14 @@ describe('badges', () => {
     expect(earnedNow([], { ...noFeats, pets: 20, triedTwice: true })).toEqual(['repeatOffender', 'catLover'])
   })
 
+  it('names the book or series a badge was given for', () => {
+    expect(earnedFor('brick', [book('a'), book('b', { title: 'Krieg und Frieden', pages: 1600 })], noFeats)).toBe('Krieg und Frieden')
+    const vol = (id: string, volume: number) => book(id, { series: { name: 'Harry Potter', volume } })
+    expect(earnedFor('seriesHero', [vol('a', 1), vol('b', 2), vol('c', 3)], noFeats)).toBe('Harry Potter')
+    expect(earnedFor('repeatOffender', [], { ...noFeats, triedTwice: true, triedTwiceTitle: 'Monsterjagen für Fortgeschrittene' })).toBe('Monsterjagen für Fortgeschrittene')
+    expect(earnedFor('bookworm', [], noFeats)).toBeUndefined()
+  })
+
   it('counts letters only, so hyphens split words', () => {
     expect(longestWord('Wunsch-Punsch')).toBe(6)
     expect(longestWord('')).toBe(0)
@@ -55,8 +63,8 @@ describe('award', () => {
   })
 
   it('adds new badges for celebration, and keeps earned ones', () => {
-    const next = award(started, [book('a', { year: 1850 })])
-    expect(next).toMatchObject({ earned: ['timeTraveller'], celebrated: [] })
+    const next = award(started, [book('a', { title: 'Faust', year: 1850 })])
+    expect(next).toMatchObject({ earned: ['timeTraveller'], celebrated: [], reasons: { timeTraveller: 'Faust' } })
     expect(award(next, [book('b')]).earned).toEqual(['timeTraveller'])
   })
 

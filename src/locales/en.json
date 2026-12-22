@@ -489,7 +489,8 @@
       "ladder": "a library ladder in the corridor",
       "chandelier": "a chandelier in the entrance",
       "gallery": "a spiral staircase to the gallery"
-    }
+    },
+    "because": "For “{{title}}”"
   },
   "eggs": {
     "birthday_one": "This book moved in with you a year ago today. Happy birthday! 🎂",
