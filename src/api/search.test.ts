@@ -78,6 +78,27 @@ describe('searchBooks', () => {
     expect(await searchBooks({ ...params, text: 'Heidi', language: 'any' })).toHaveLength(1)
   })
 
+  it('finds Romansh books, also bilingual ones', async () => {
+    const docs = [{
+      key: '/works/OL7W', title: 'Le petit prince', author_name: ['Antoine de Saint-Exupéry'], language: ['fre', 'ger', 'roh'],
+      editions: { docs: [{ key: '/books/OL8M', title: 'Il pitschen prinzi', language: ['roh'] }] },
+    }, {
+      key: '/works/OL9W', title: 'Der Nachkomme', author_name: ['Cla Biert'], language: ['ger', 'roh'],
+      editions: { docs: [{ key: '/books/OL9M', title: 'Der Nachkomme', language: ['ger', 'roh'] }] },
+    }]
+    const bilingual = marcRecord('6', { '245$a': 'Uorsin', '100$a': 'Chönz, Selina' })
+      .replace('</record>', '<datafield tag="041"><subfield code="a">ger</subfield><subfield code="a">roh</subfield></datafield></record>')
+    const german = marcRecord('7', { '245$a': 'Schellen-Ursli', '100$a': 'Chönz, Selina', '041$a': 'ger' })
+    mockFetch({ openlibrary: () => new Response(JSON.stringify({ docs })), dnb: () => new Response(`<records>${bilingual}${german}</records>`) })
+    const books = await searchBooks({ ...params, text: 'prinzi', language: 'roh' })
+    expect(books.map((b) => b.title).sort()).toEqual(['Der Nachkomme', 'Il pitschen prinzi', 'Uorsin'])
+    expect(books.every((b) => b.language === 'roh')).toBe(true)
+    const urls = vi.mocked(fetch).mock.calls.map(([url]) => new URL(String(url)))
+    expect(urls.find((u) => u.host === 'openlibrary.org')?.searchParams.get('q')).toBe('prinzi language:roh')
+    expect(urls.find((u) => u.host === 'services.dnb.de')?.searchParams.get('query')).toContain('spr=roh')
+    expect(urls.some((u) => u.host === 'www.gutenberg.org')).toBe(false)
+  })
+
   it('leaves out audiobooks from the DNB', async () => {
     mockFetch()
     const books = await searchBooks(params)

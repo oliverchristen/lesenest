@@ -27,7 +27,7 @@ import { prefetchDetails } from '../api/openLibrary'
 const PREFETCH_RESULTS = 10
 
 const FIELDS: SearchField[] = ['all', 'title', 'author', 'genre']
-const LANGUAGES: LanguageFilter[] = ['ger', 'eng', 'fre', 'ita', 'any']
+const LANGUAGES: LanguageFilter[] = ['ger', 'eng', 'fre', 'ita', 'roh', 'any']
 
 type State =
   | { kind: 'idle' }

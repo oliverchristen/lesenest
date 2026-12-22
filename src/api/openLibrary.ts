@@ -13,7 +13,7 @@ const EDITION_LANG: Record<string, string> = { ger: 'de', eng: 'en', fre: 'fr', 
 
 /** 'isbn' is used by the barcode scanner and when an ISBN is typed into the search field. */
 export type SearchField = 'all' | 'title' | 'author' | 'genre' | 'isbn'
-export type LanguageFilter = 'ger' | 'eng' | 'fre' | 'ita' | 'any'
+export type LanguageFilter = 'ger' | 'eng' | 'fre' | 'ita' | 'roh' | 'any'
 
 export interface SearchParams {
   text: string
@@ -23,6 +23,15 @@ export interface SearchParams {
   limit?: number
   /** Open Library's order; 'rating' puts well-liked books first (default: relevance). */
   sort?: 'rating'
+}
+
+/**
+ * Whether an edition in these languages passes the filter. Usually its first language decides. Romansh books are
+ * often printed bilingually with the other language listed first, so there any of the languages counts.
+ */
+export function matchesLanguage(languages: string[], filter: LanguageFilter): boolean {
+  if (filter === 'any' || !languages.length) return true
+  return filter === 'roh' ? languages.includes('roh') : languages[0] === filter
 }
 
 interface SearchDoc {
@@ -58,8 +67,9 @@ export function cleanTitle(title: string): string {
     .trim() || title
 }
 
-function toBook(doc: SearchDoc): Book {
+function toBook(doc: SearchDoc, filter: LanguageFilter): Book {
   const edition = doc.editions?.docs[0]
+  const editionLanguage = filter === 'roh' && edition?.language?.includes('roh') ? 'roh' : edition?.language?.[0]
   return {
     id: doc.key,
     title: cleanTitle(edition?.title ?? doc.title),
@@ -69,7 +79,7 @@ function toBook(doc: SearchDoc): Book {
     isbn: edition ? pickIsbn(edition.isbn) : pickIsbn(doc.isbn),
     coverId: edition?.cover_i ?? doc.cover_i,
     subjects: (doc.subject ?? []).slice(0, 40),
-    language: edition?.language?.[0] ?? (doc.language?.length === 1 ? doc.language[0] : undefined),
+    language: editionLanguage ?? (doc.language?.length === 1 ? doc.language[0] : undefined),
     languages: doc.language ?? [],
     pages: doc.number_of_pages_median,
     editionId: edition?.key,
@@ -89,8 +99,13 @@ export async function searchOpenLibrary(params: SearchParams, signal?: AbortSign
   else query.set('q', text)
   // A scanned book is the edition it is, whatever the language filter says.
   if (params.language !== 'any' && params.field !== 'isbn') {
-    query.set('language', params.language)
-    query.set('lang', EDITION_LANG[params.language])
+    if (params.language === 'roh') {
+      // Open Library's 'lang' does not know Romansh; as part of the query the language also picks the edition.
+      query.set('q', `${query.get('q') ?? ''} language:roh`.trim())
+    } else {
+      query.set('language', params.language)
+      query.set('lang', EDITION_LANG[params.language])
+    }
   }
   if (params.freeOnly) query.set('has_fulltext', 'true')
   if (params.sort) query.set('sort', params.sort)
@@ -100,8 +115,8 @@ export async function searchOpenLibrary(params: SearchParams, signal?: AbortSign
   const data = (await response.json()) as { docs: SearchDoc[] }
   // Open Library's language filter matches any listed language, and a translation also lists the
   // language it was translated from: an English "Heidi" passes as German. The edition's first language is its own.
-  const language = params.language !== 'any' && params.field !== 'isbn' ? params.language : null
-  const books = data.docs.map(toBook).filter((b) => !language || !b.language || b.language === language)
+  const language = params.field === 'isbn' ? 'any' : params.language
+  const books = data.docs.map((doc) => toBook(doc, language)).filter((b) => matchesLanguage(b.language ? [b.language] : [], language))
   return params.freeOnly ? books.filter((b) => b.freeToRead) : books
 }
 

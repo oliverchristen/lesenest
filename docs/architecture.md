@@ -16,6 +16,10 @@ go straight from the browser to public APIs that allow cross-origin requests.
 Results are scored by how well title or author match, plus a popularity signal per source (Open Library's
 rank, number of DNB editions), then merged by normalised title + author surname or ISBN.
 
+The language filter goes by an edition's first language. Romansh is the exception: many Romansh books are bilingual
+and list the other language first, so there any listed language counts. Open Library gets Romansh as `language:roh`
+inside the query, because its `lang` parameter does not know the language; Project Gutenberg is not asked.
+
 ## Library state
 
 `src/library/useLibrary.ts` holds books and shelves. Without an account they live in `localStorage`
