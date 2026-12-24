@@ -12,7 +12,7 @@ import { applyMatte, applyMatteTo, forgetMatte } from './matte'
 import { ShadowCache } from './shadowCache'
 import { leaningPose, leaningQuaternion } from './leaning'
 import { mergeStatic } from './mergeStatic'
-import { FrameWatch, LOWEST, QUALITY, initialQuality, storeQuality, storedQuality, type Quality } from './quality'
+import { FrameWatch, LOWEST, QUALITY, QualityPilot, deviceHints, initialQuality, storeQuality, storedQuality, type Quality } from './quality'
 import { CatNap, FrostedPane, partyHat } from './eggs'
 import { bookGeometry } from './bookGeometry'
 import { countTaps, dominoDuration, dominoLean } from '../eggs/eggs'
@@ -139,8 +139,10 @@ export class LibraryScene {
   private pinch: number | null = null
   private drag: { x: number; y: number; moved: boolean; id: number } | null = null
   private timer = new THREE.Timer()
-  private quality: Quality
+  private pilot: QualityPilot
   private frameWatch = new FrameWatch()
+  /** Every frame since the last measurement was drawn, none skipped. */
+  private busy = true
   private shadowCache = new ShadowCache()
   /** Seconds since the last drawn frame, while frames are skipped. */
   private pending = 0
@@ -193,13 +195,9 @@ export class LibraryScene {
     this.stayAnyway = stayAnyway
     this.theme = ROOM_THEMES[themeId]
     setRoomMaterials(this.theme)
-    this.quality = storedQuality() ?? initialQuality({
-      cores: navigator.hardwareConcurrency || undefined,
-      memory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
-      touch: matchMedia('(pointer: coarse)').matches,
-    })
-    // Edge smoothing is set once; weaker devices go without it from the start.
-    this.renderer = new THREE.WebGLRenderer({ antialias: this.quality <= 1, powerPreference: 'high-performance' })
+    this.pilot = new QualityPilot(initialQuality(deviceHints()), storedQuality())
+    // Edge smoothing is set once; only the weakest devices go without it.
+    this.renderer = new THREE.WebGLRenderer({ antialias: this.quality < LOWEST, powerPreference: 'high-performance' })
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
     this.renderer.toneMappingExposure = this.theme.exposure
@@ -257,6 +255,10 @@ export class LibraryScene {
     this.loop()
   }
 
+  private get quality(): Quality {
+    return this.pilot.level
+  }
+
   // ---------- public API ----------
 
   /**
@@ -295,6 +297,7 @@ export class LibraryScene {
 
   private finishEntry(): void {
     this.entry = null
+    this.frameWatch.reset()
     this.room.door.rotation.y = 0
     if (this.exterior) {
       this.scene.remove(this.exterior.group)
@@ -1238,14 +1241,29 @@ export class LibraryScene {
     this.applyDaylight()
   }
 
-  /** The room stutters: one level less, remembered for the next visit. At the lowest level it gives up. */
-  private stepDown(): void {
-    if (this.quality === LOWEST) {
-      this.giveUp('slow')
+  /** Measures the frame rate and moves the quality with it. The way in is heavier than the room, so it does not count. */
+  private watchFrames(elapsed: number): void {
+    if (this.entry) return
+    const quiet = this.isQuiet()
+    if (quiet) this.busy = false
+    // A better level compiles shaders, which shows least while nobody moves.
+    if (quiet && this.pilot.climb()) {
+      this.changeQuality()
       return
     }
-    this.quality = (this.quality + 1) as Quality
-    storeQuality(this.quality)
+    const average = this.frameWatch.add(elapsed)
+    if (average === null) return
+    const verdict = this.pilot.judge(average, this.busy)
+    this.busy = true
+    if (verdict === 'change') this.changeQuality()
+    else if (verdict === 'give-up' && !this.stayAnyway) this.giveUp('slow')
+  }
+
+  /** Applies the pilot's new level and remembers it for the next visit. */
+  private changeQuality(): void {
+    storeQuality(this.pilot.memory)
+    this.frameWatch.reset()
+    this.busy = true
     this.applyRendererQuality()
     this.applyShadowQuality()
     this.applyLightQuality()
@@ -1257,8 +1275,8 @@ export class LibraryScene {
     if (this.gaveUp || this.disposed) return
     this.gaveUp = true
     cancelAnimationFrame(this.frame)
-    this.quality = LOWEST
-    storeQuality(LOWEST)
+    this.pilot.giveUp()
+    storeQuality(this.pilot.memory)
     this.callbacks.onTooSlow?.(reason)
   }
 
@@ -1286,7 +1304,7 @@ export class LibraryScene {
     this.frame = requestAnimationFrame(this.loop)
     this.timer.update(timestamp)
     const elapsed = this.timer.getDelta()
-    if ((this.quality < LOWEST || !this.stayAnyway) && this.frameWatch.add(elapsed)) this.stepDown()
+    this.watchFrames(elapsed)
     if (this.gaveUp) return
     // A quiet room (only the fire, the cat and the snow moving) draws at most 30 frames a second.
     this.pending += elapsed

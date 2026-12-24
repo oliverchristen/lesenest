@@ -38,9 +38,9 @@ export const ROOM_THEMES: Record<RoomThemeId, RoomTheme> = {
     plate: '#f7f9f5', lettering: '#1b2a25',
   },
   dark: {
-    id: 'dark', exposure: 0.95, fogColor: '#0f1714', fogDensity: 0.06, ambient: 0.4, sky: '#b9cfc4', ground: '#2c3a33', lamp: '#ffe4c4',
-    shelfWood: [122, 106, 86], darkWood: [66, 60, 52], timber: [96, 88, 76], floor: [132, 114, 94], boards: [84, 94, 87],
-    shelfBack: '#3a4a43', ceiling: '#c4ccc6',
+    id: 'dark', exposure: 1.1, fogColor: '#1b2621', fogDensity: 0.05, ambient: 1.6, sky: '#e6dccb', ground: '#8d8676', lamp: '#ffe4c4',
+    shelfWood: [146, 124, 98], darkWood: [96, 84, 70], timber: [128, 114, 96], floor: [146, 126, 102], boards: [122, 124, 112],
+    shelfBack: '#4a5c53', ceiling: '#dcdcd2',
     books: ['#3f7565', '#6d8f7d', '#a9b8a6', '#c9c1ae', '#b8704f', '#c9a67f', '#4d6a76', '#7f979f', '#d6d0c2', '#927f66', '#2c4f46', '#a4573c'],
     plate: '#2c3632', lettering: '#e9f0ec',
   },

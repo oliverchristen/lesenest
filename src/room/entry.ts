@@ -10,7 +10,7 @@ export type EntryStart = EntryKind | 'fade'
 
 export interface EntryChoice {
   reducedMotion: boolean
-  /** The room's quality level; 2 is the lowest. */
+  /** The room's quality level; from 2 on the flight would stutter. */
   quality: number
   /** The flight was already shown in this browser session. */
   seenThisSession: boolean
