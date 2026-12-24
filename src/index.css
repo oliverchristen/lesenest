@@ -287,7 +287,7 @@ button:focus-visible, .button:focus-visible, input:focus-visible, select:focus-v
 .add-shelf { align-self: center; }
 .category-editor { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; background: var(--paper); border-radius: 14px; padding: 12px; margin-bottom: 8px; }
 .category-editor label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
-.category-editor input { min-height: 44px; border: 1px solid var(--hairline); border-radius: 12px; padding: 8px 10px; font-size: 16px; }
+.category-editor input { min-height: 44px; border: 1px solid var(--hairline); border-radius: 12px; padding: 8px 10px; font-size: 16px; background: var(--field); }
 .editor-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
 /* Books without a shelf, like the wooden box in the room. */
 .unsorted-box { margin-top: 28px; }
@@ -597,7 +597,7 @@ html:has(.room-immersive) { overflow: hidden; }
 .account-panel p { margin: 0; }
 .account-panel form { display: flex; flex-direction: column; gap: 10px; }
 .account-panel label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
-.account-panel input { min-height: 46px; border: 1px solid var(--hairline); border-radius: 12px; padding: 8px 12px; font-size: 17px; color: var(--ink); background: #fff; }
+.account-panel input { min-height: 46px; border: 1px solid var(--hairline); border-radius: 12px; padding: 8px 12px; font-size: 17px; color: var(--ink); background: var(--field); }
 .account-panel .account-benefits-title { font-weight: 700; }
 .account-benefits { margin: -4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
 .account-benefits li { position: relative; padding-left: 22px; line-height: 1.35; }
@@ -721,7 +721,7 @@ button.danger { background: var(--danger); color: var(--paper); }
 .account-series { display: flex; flex-direction: column; gap: 6px; border-top: 2px dotted var(--hairline); padding-top: 10px; }
 .account-series p { margin: 0; }
 .account-panel .account-switch { flex-direction: row; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
-.account-panel .account-switch input { flex: none; width: 22px; height: 22px; min-height: 0; padding: 0; accent-color: var(--ink); }
+.account-panel .account-switch input { flex: none; width: 22px; height: 22px; min-height: 0; padding: 0; accent-color: var(--accent); }
 .account-ai { display: flex; flex-direction: column; gap: 6px; border-top: 2px dotted var(--hairline); padding-top: 10px; }
 .youth-filter-note { margin: 0 0 10px; font-size: 15px; }
 .youth-filter-note .link { padding: 0 2px; min-height: 0; font-size: inherit; }
@@ -876,7 +876,7 @@ html:has(.room-immersive .room-menu, .room-immersive .room-search, .open-book-ov
 .for-you-dismiss:hover { background: rgb(42 28 46 / .85); }
 /* A toast over the page, so the row below does not jump when it comes and goes. */
 .for-you-undo { display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 32px); font-weight: 400; font-size: 15px; }
-.for-you-undo .link { padding: 0 2px; min-height: 0; font-size: inherit; font-weight: 700; color: #fff; white-space: nowrap; }
+.for-you-undo .link { padding: 0 2px; min-height: 0; font-size: inherit; font-weight: 700; color: inherit; white-space: nowrap; }
 
 /* ---------- Easter eggs ---------- */
 
