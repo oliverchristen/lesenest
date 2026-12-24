@@ -550,5 +550,10 @@
     "notFound_one": "{{count}} libro non è in nessun catalogo e aspetta senza copertina nella cassa «Non ordinati».",
     "notFound_other": "{{count}} libri non sono in nessun catalogo e aspettano senza copertina nella cassa «Non ordinati».",
     "finish": "Alla mia biblioteca"
+  },
+  "newVersion": {
+    "text": "È disponibile una nuova versione di Lesenest.",
+    "reload": "Ricarica",
+    "close": "Chiudi"
   }
 }

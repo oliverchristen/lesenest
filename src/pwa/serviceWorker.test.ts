@@ -8,6 +8,7 @@ describe('shouldPrecache', () => {
     expect(shouldPrecache('ocr/lang/deu.traineddata.gz')).toBe(false)
     expect(shouldPrecache('_headers')).toBe(false)
     expect(shouldPrecache('sw.js')).toBe(false)
+    expect(shouldPrecache('version.txt')).toBe(false)
   })
 })
 

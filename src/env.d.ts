@@ -1,5 +1,8 @@
 /// <reference types="vite/client" />
 
+/** The commit this build comes from, or 'dev' (see vite.config.ts). */
+declare const __BUILD__: string
+
 interface ImportMetaEnv {
   /** Project URL, e.g. https://abcd.supabase.co. Leave empty to run without accounts. */
   readonly VITE_SUPABASE_URL?: string

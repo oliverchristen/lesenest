@@ -1,4 +1,5 @@
 import react from '@vitejs/plugin-react'
+import { execSync } from 'node:child_process'
 import { readFileSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
@@ -33,6 +34,29 @@ function serviceWorker(): Plugin {
     apply: 'build',
     generateBundle(_options, bundle) {
       this.emitFile({ type: 'asset', fileName: 'sw.js', source: serviceWorkerSource([...Object.keys(bundle), ...publicFiles()]) })
+    },
+  }
+}
+
+/** The commit this build comes from. */
+function buildId(): string {
+  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA
+  try {
+    return execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim()
+  } catch {
+    return 'dev'
+  }
+}
+
+const BUILD = buildId()
+
+// Writes dist/version.txt: an open page compares it with its own version (see src/pwa/newVersion.ts).
+function versionFile(): Plugin {
+  return {
+    name: 'lesenest-version',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'version.txt', source: `${BUILD}\n` })
     },
   }
 }
@@ -76,8 +100,9 @@ function ocrAssets(): Plugin {
 export default defineConfig(({ mode }) => ({
   plugins: mode === 'single'
     ? [react(), viteSingleFile()]
-    : [react(), ocrAssets(), securityHeaders(loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_URL), serviceWorker()],
+    : [react(), ocrAssets(), securityHeaders(loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_URL), versionFile(), serviceWorker()],
   base: './',
+  define: { __BUILD__: JSON.stringify(BUILD) },
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
   },

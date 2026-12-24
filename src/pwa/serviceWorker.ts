@@ -7,7 +7,8 @@
 
 /** Files that are not stored ahead: the cover recognition's engine and language data are large and loaded only when used. */
 export function shouldPrecache(fileName: string): boolean {
-  return !fileName.startsWith('ocr/') && fileName !== '_headers' && fileName !== 'sw.js' && !fileName.endsWith('.map')
+  // version.txt tells an open page about a newer version, so it must always come from the network.
+  return !fileName.startsWith('ocr/') && fileName !== '_headers' && fileName !== 'sw.js' && fileName !== 'version.txt' && !fileName.endsWith('.map')
     // Every browser that runs service workers reads woff2; the older woff copies are never used.
     && !fileName.endsWith('.woff')
 }

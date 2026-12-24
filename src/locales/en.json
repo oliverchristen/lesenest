@@ -550,5 +550,10 @@
     "notFound_one": "{{count}} book was not found in any catalogue and waits without a cover in the «Unsorted» box.",
     "notFound_other": "{{count}} books were not found in any catalogue and wait without a cover in the «Unsorted» box.",
     "finish": "To my library"
+  },
+  "newVersion": {
+    "text": "A new version of Lesenest is here.",
+    "reload": "Reload",
+    "close": "Close"
   }
 }
