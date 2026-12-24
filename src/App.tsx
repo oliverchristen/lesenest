@@ -16,6 +16,7 @@ import { usePageCounts } from './library/usePageCounts'
 import { markIntroSeen, shouldShowIntro } from './onboarding/firstRun'
 import { useEntryPending } from './onboarding/entryGate'
 import { appUrl, canShareApp, shareApp } from './ui/share'
+import { NestMark } from './components/NestMark'
 import { TabIcon } from './components/TabIcon'
 import { NewVersion } from './components/NewVersion'
 import { useNewVersion } from './pwa/newVersion'
@@ -170,6 +171,7 @@ export default function App() {
               }}
             >
               {t('app.title')}
+              <NestMark />
             </a>
           </h1>
           <p className="subtitle">{t('app.subtitle')}</p>

@@ -58,7 +58,7 @@ export function InstallCard({ way, onInstall, onLater }: Props) {
   return (
     <div className="guide-card install-card" role="region" aria-labelledby="install-title">
       <div className="install-head">
-        <img className="install-icon" src="icons/icon-192.png" alt="" width="48" height="48" />
+        <img className="install-icon" src="icons/chair-192.png" alt="" width="48" height="48" />
         <h2 id="install-title">{t('install.title')}</h2>
       </div>
       <p>{t(way === 'shortcut' ? 'install.shortcut.text' : 'install.text')}</p>

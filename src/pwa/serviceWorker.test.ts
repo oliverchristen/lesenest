@@ -4,7 +4,7 @@ import { cacheVersion, serviceWorkerSource, shouldPrecache } from './serviceWork
 describe('shouldPrecache', () => {
   it('stores the app but not the large cover recognition files', () => {
     expect(shouldPrecache('assets/index-abc.js')).toBe(true)
-    expect(shouldPrecache('icons/icon-192.png')).toBe(true)
+    expect(shouldPrecache('icons/chair-192.png')).toBe(true)
     expect(shouldPrecache('ocr/lang/deu.traineddata.gz')).toBe(false)
     expect(shouldPrecache('_headers')).toBe(false)
     expect(shouldPrecache('sw.js')).toBe(false)

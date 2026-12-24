@@ -75,7 +75,7 @@ self.addEventListener('push', (event) => {
   }
   event.waitUntil(self.registration.showNotification(data.title || 'Lesenest', {
     body: data.body || '',
-    icon: './icons/icon-192.png',
+    icon: './icons/chair-192.png',
     tag: data.tag || 'lesenest',
     data: { url: data.url || './' },
   }))
