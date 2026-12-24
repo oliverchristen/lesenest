@@ -17,6 +17,8 @@ import { markIntroSeen, shouldShowIntro } from './onboarding/firstRun'
 import { useEntryPending } from './onboarding/entryGate'
 import { appUrl, canShareApp, shareApp } from './ui/share'
 import { NestMark } from './components/NestMark'
+import { NewVersion } from './components/NewVersion'
+import { useNewVersion } from './pwa/newVersion'
 import { hashFor, libraryModeFromHash, routeFromHash, type LibraryMode, type Route, type View } from './navigation/routes'
 import type { Book } from './types'
 import { PERSONAL_FROM } from './suggestions/taste'
@@ -83,6 +85,7 @@ export default function App() {
   const [introOpen, setIntroOpen] = useState(() => route !== 'privacy' && shouldShowIntro())
   // It waits until the visitor has come into the library at the start.
   const entering = useEntryPending()
+  const newVersion = useNewVersion()
   // A search the library asked for: a query to run (a scanned ISBN, a read cover) or just the cursor in the field.
   const [searchRequest, setSearchRequest] = useState<{ query: string | null } | null>(null)
 
@@ -250,6 +253,8 @@ export default function App() {
         />
       )}
       {introOpen && !entering && <Welcome onClose={closeIntro} />}
+      {/* The region is always there: screen readers only announce changes inside a region they know. */}
+      <div role="status">{newVersion && !entering && <NewVersion />}</div>
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   )

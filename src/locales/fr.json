@@ -550,5 +550,10 @@
     "notFound_one": "{{count}} livre n’a été trouvé dans aucun catalogue et attend sans couverture dans la caisse «Non classé».",
     "notFound_other": "{{count}} livres n’ont été trouvés dans aucun catalogue et attendent sans couverture dans la caisse «Non classé».",
     "finish": "Vers ma bibliothèque"
+  },
+  "newVersion": {
+    "text": "Une nouvelle version de Lesenest est disponible.",
+    "reload": "Recharger",
+    "close": "Fermer"
   }
 }

@@ -549,5 +549,10 @@
     "notFound_one": "{{count}} Buch war in keinem Katalog und wartet ohne Cover in der Kiste «Unsortiert».",
     "notFound_other": "{{count}} Bücher waren in keinem Katalog und warten ohne Cover in der Kiste «Unsortiert».",
     "finish": "Zur Bibliothek"
+  },
+  "newVersion": {
+    "text": "Eine neue Version von Lesenest ist da.",
+    "reload": "Neu laden",
+    "close": "Schliessen"
   }
 }

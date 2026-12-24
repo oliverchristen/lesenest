@@ -550,5 +550,10 @@
     "notFound_one": "{{count}} cudesch n’è en nagin catalog e spetga senza cuverta en la stgatla «Betg zavrà».",
     "notFound_other": "{{count}} cudeschs n’èn en nagin catalog e spetgan senza cuverta en la stgatla «Betg zavrà».",
     "finish": "Tar mia biblioteca"
+  },
+  "newVersion": {
+    "text": "Ina nova versiun da Lesenest è qua.",
+    "reload": "Chargiar da nov",
+    "close": "Serrar"
   }
 }

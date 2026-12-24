@@ -107,6 +107,13 @@ Chrome on Android 8 and older installs an app shell that crashes on start: its c
 needs Android 9. There the card shows how to add a shortcut from Chrome's menu instead. The Android version comes
 from the User-Agent Client Hints, because Chrome's user agent string names Android 10 on every device.
 
+## New version while open
+
+The build writes its commit into `dist/version.txt`. An open page compares it with its own commit when it comes to
+the front or online and every five minutes (`src/pwa/newVersion.ts`), and shows a note with a reload button
+(`src/components/NewVersion.tsx`). A closed note comes back only with the next version. The service worker never
+stores `version.txt`.
+
 ## Planned
 
 - Cover recognition as a server-side function, so the AI key stays off the client.
