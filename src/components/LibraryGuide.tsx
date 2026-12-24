@@ -65,6 +65,7 @@ export function LibraryGuide(props: GuideProps) {
   if (step.kind === 'first') {
     return (
       <div className="guide-card guide-first" role="region" aria-labelledby="guide-title">
+        <button type="button" className="close guide-close" onClick={props.onDismiss} aria-label={t('guide.later')} title={t('guide.later')}>×</button>
         <h2 id="guide-title">{t('guide.first.title')}</h2>
         <p>{t('guide.first.text')}</p>
         <div className="guide-actions">

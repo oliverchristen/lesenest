@@ -13,6 +13,13 @@ describe('guideStep', () => {
     expect(guideStep(books(2), fresh, DAY, false)).toEqual({ kind: 'taste', count: 2, goal: 3 })
   })
 
+  it('lets the reader put the first-book card away for the day, but still counts the first books', () => {
+    const rested = dismissStep(fresh, { kind: 'first' }, DAY)
+    expect(guideStep([], rested, DAY, false)).toBeNull()
+    expect(guideStep([], rested, '2026-12-14', false)).toEqual({ kind: 'first' })
+    expect(guideStep(books(1), rested, DAY, false)).toEqual({ kind: 'taste', count: 1, goal: 3 })
+  })
+
   it('announces «For you» once the goal is reached', () => {
     expect(guideStep(books(3), fresh, DAY, false)).toEqual({ kind: 'unlocked' })
     expect(guideStep(books(3, 'read'), { ...fresh, unlockSeen: true }, DAY, false)).toBeNull()
