@@ -1,6 +1,6 @@
 import { useMemo, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { languageCode, languageName } from '../library/languages'
+import { languageCode, languageName, spineDirection } from '../library/languages'
 import { fitTitle, spineLook, type Measure } from '../library/spineLook'
 import type { LibraryBook } from '../types'
 
@@ -48,7 +48,7 @@ export function Spine({ book, className, onOpen, onAnimationEnd }: Props) {
       onAnimationEnd={onAnimationEnd}
       title={`${title} – ${book.authors.join(', ')}${book.language ? ` (${languageName(book.language, i18n.language)})` : ''}`}
     >
-      <span className="spine-title" style={{ fontSize: `${text.fontSize}px` }}>
+      <span className={`spine-title lettered-${spineDirection(book.language)}`} style={{ fontSize: `${text.fontSize}px` }}>
         {/* The spaces keep the words apart for screen readers. */}
         {text.lines.map((line, i) => <span key={i} className="spine-line">{line} </span>)}
         {text.author && <span className="spine-line spine-author">{surname}</span>}
