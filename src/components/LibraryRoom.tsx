@@ -298,6 +298,7 @@ export function LibraryRoom({ dark, library, filter, found, search, onSearchClos
     scene.current?.setSuggestion(suggestion ? {
       id: suggestion.id,
       title: suggestion.title,
+      language: suggestion.language,
       label: t('guide.suggestionLabel', { title: suggestion.title }),
       color: colorFor(suggestion.id),
     } : null)

@@ -42,6 +42,12 @@ The server is reached only through the `Backend` interface in `src/backend/types
 Shelves marked `auto` are created for a genre when the first book of that genre arrives and removed when they
 run empty. Books moved by hand are `pinned` and never re-sorted automatically.
 
+## Spine lettering
+
+Titles run along the spine in the direction usual for the book's language, in the room and on the flat shelves:
+German, French, Italian and Romansh from foot to head, English and all others from head to foot. Books without a
+known language are lettered like German ones. The rule is `spineDirection` in `src/library/languages.ts`.
+
 ## Page counts
 
 Spines are as thick as the page count says. `src/library/usePageCounts.ts` fills in counts a book was saved without, a

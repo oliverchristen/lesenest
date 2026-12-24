@@ -268,9 +268,11 @@ button:focus-visible, .button:focus-visible, input:focus-visible, select:focus-v
 /* The title sets its own vertical writing mode: Safari on iOS keeps a <button> horizontal. The lines are broken
    in fitTitle, so the browser never cuts a word. */
 .spine-title {
-  position: relative; flex: none; display: block; writing-mode: vertical-rl; rotate: 180deg; text-align: center;
+  position: relative; flex: none; display: block; writing-mode: vertical-rl; text-align: center;
   font: 700 14px/1.1 'Figtree Variable', system-ui, sans-serif;
 }
+/* The direction follows the language of the book, see spineDirection in languages.ts. */
+.spine-title.lettered-up { rotate: 180deg; }
 .spine-line { display: block; white-space: nowrap; }
 .spine-author { font-size: 11px; font-weight: 400; line-height: 16px; opacity: .85; }
 .spine-lang {

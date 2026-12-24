@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import type { SpineDirection } from '../library/languages'
 import type { RoomTheme } from './themes'
 
 /** The app's font; it is loaded before the room is built. */
@@ -291,7 +292,7 @@ export const PAGES_COLOR = '#efe4cc'
 export const BOOK_UV = { spineEnd: 80 / 128, cover: 104 / 128 - 12 / 128, pages: 1 - 12 / 128 }
 
 /** A book's texture: its spine with title, language and reading ribbon, its cover colour and its pages. */
-export function bookTexture(title: string, color: string, languageCode: string | null, status: string): THREE.CanvasTexture {
+export function bookTexture(title: string, color: string, languageCode: string | null, direction: SpineDirection, status: string): THREE.CanvasTexture {
   const [c, ctx] = canvas(128, 420)
   ctx.fillStyle = color
   ctx.fillRect(80, 0, 24, 420)
@@ -320,7 +321,7 @@ export function bookTexture(title: string, color: string, languageCode: string |
 
   ctx.save()
   ctx.translate(40, 228)
-  ctx.rotate(Math.PI / 2)
+  ctx.rotate(direction === 'up' ? -Math.PI / 2 : Math.PI / 2)
   ctx.fillStyle = '#ffffff'
   ctx.font = `700 29px ${FONT}`
   ctx.textAlign = 'center'

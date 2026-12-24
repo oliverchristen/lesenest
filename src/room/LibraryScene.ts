@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { LibraryBook, Shelf } from '../types'
+import { spineDirection } from '../library/languages'
 import { BADGE_BOARD, LAMP_INTENSITY, MAT, SPOT_LAMPS, setRoomMaterials, buildRoom, buildShelves, drawBadgeBoard, type BoardBadge, type RoomParts, type ShelfStructure } from './furniture'
 import { BOARD_THICKNESS, BOARD_Y, CORRIDOR_WIDTH, CRATE, LOOP_PERIOD, LOOP_UNITS, lampWindow, lampZ, loopShift, loopStartUnits, ENTRANCE_DEPTH, ENTRANCE_WIDTH, SHELF_DEPTH, START, TABLE, TABLE_SPOTS, USER_ROWS, bookSize, computeLayout, shelfToWorld, UNIT_WIDTH, type BookTarget, type Layout, type ShelfSlot } from './layout'
 import { daySky, nightSky } from './outdoor'
@@ -33,6 +34,7 @@ export interface SceneBook {
 export interface SceneSuggestion {
   id: string
   title: string
+  language?: string
   label: string
   color: string
 }
@@ -721,7 +723,7 @@ export class LibraryScene {
     if (this.suggestion) this.disposeGroup(this.suggestion.entity.mesh)
     this.suggestion = null
     if (!slot || !data) return
-    const mesh = new THREE.Mesh(bookGeometry(SUGGESTION.thickness, SUGGESTION.height, SUGGESTION.depth), [new THREE.MeshStandardMaterial({ map: bookTexture(data.title, data.color, null, 'none'), roughness: 0.75 })])
+    const mesh = new THREE.Mesh(bookGeometry(SUGGESTION.thickness, SUGGESTION.height, SUGGESTION.depth), [new THREE.MeshStandardMaterial({ map: bookTexture(data.title, data.color, null, spineDirection(data.language), 'none'), roughness: 0.75 })])
     mesh.castShadow = true
     mesh.userData = { suggestionId: data.id, label: data.label, std: mesh.material }
     const base = BOARD_Y[USER_ROWS[0]] + BOARD_THICKNESS / 2
@@ -767,7 +769,7 @@ export class LibraryScene {
   }
 
   private bookMaterials(item: SceneBook): THREE.MeshStandardMaterial[] {
-    return [new THREE.MeshStandardMaterial({ map: bookTexture(item.book.title, item.color, item.languageCode, item.book.status), roughness: 0.75 })]
+    return [new THREE.MeshStandardMaterial({ map: bookTexture(item.book.title, item.color, item.languageCode, spineDirection(item.book.language), item.book.status), roughness: 0.75 })]
   }
 
   private syncBook(item: SceneBook, target: BookTarget): void {
