@@ -137,7 +137,6 @@
     "unavailable": "Your browser can't show the 3D room, so you see the list.",
     "tooSlow": "The 3D room was too slow on this device, so you see the list. Tap «3D room» to go back anytime.",
     "tooSlowLost": "This device ran out of memory for the 3D room, so you see the list. Tap «3D room» to try again.",
-    "theme": "Style",
     "fullscreen": "Full screen",
     "exitFullscreen": "Exit full screen",
     "door": "Open the door: to Discover",
@@ -158,9 +157,6 @@
     "denied": "Without your location there is no live weather. You can still choose the weather yourself.",
     "failed": "The current weather could not be loaded right now. Lesenest will try again later.",
     "credit": "Weather data: Open-Meteo.com"
-  },
-  "themes": {
-    "comic": "Comic"
   },
   "scanner": {
     "open": "Scan barcode",

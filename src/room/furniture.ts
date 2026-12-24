@@ -7,7 +7,8 @@ import {
 } from './layout'
 import { buildOutdoor } from './outdoor'
 import { DOORWAY } from './entry'
-import { PAGES_COLOR, chaletBoards, flameTexture, genericSpine, granite, softGlow, oakParquet, random, stackedStone, woodGrain, type Surface } from './textures'
+import { ROOM_THEMES, type RoomTheme, type RoomThemeId } from './themes'
+import { FONT, PAGES_COLOR, chaletBoards, flameTexture, genericSpine, granite, softGlow, oakParquet, random, stackedStone, woodGrain, type Surface } from './textures'
 
 const HALF = CORRIDOR_WIDTH / 2
 /** The entrance door: hinge on the right (seen from the room), knob on the left. */
@@ -19,20 +20,34 @@ export const LAMP_LIGHTS = 12
 /** Brightness of a lamp light at full strength. */
 export const LAMP_INTENSITY = 5
 const EHALF = ENTRANCE_WIDTH / 2
-const shelfWoodH = woodGrain([120, 78, 48], true, 11)
-const shelfWoodV = woodGrain([120, 78, 48], false, 12)
-const darkWood = woodGrain([70, 44, 28], true, 13)
 
-export const MAT = {
-  board: new THREE.MeshStandardMaterial({ map: shelfWoodH, roughness: 0.62 }),
-  side: new THREE.MeshStandardMaterial({ map: shelfWoodV, roughness: 0.62 }),
-  back: new THREE.MeshStandardMaterial({ color: '#4a3020', roughness: 0.9 }),
-  beam: new THREE.MeshStandardMaterial({ map: darkWood, roughness: 0.7 }),
-  /** Heavy, weathered larch for the ceiling beams. */
-  timber: new THREE.MeshStandardMaterial({ map: woodGrain([150, 112, 76], true, 61), roughness: 0.85 }),
-  brass: new THREE.MeshStandardMaterial({ color: '#c49a4a', metalness: 0.85, roughness: 0.35 }),
-  iron: new THREE.MeshStandardMaterial({ color: '#2a2420', metalness: 0.6, roughness: 0.5 }),
-  pages: new THREE.MeshStandardMaterial({ color: PAGES_COLOR, roughness: 0.9 }),
+function buildMaterials(theme: RoomTheme) {
+  return {
+    board: new THREE.MeshStandardMaterial({ map: woodGrain(theme.shelfWood, true, 11), roughness: 0.62 }),
+    side: new THREE.MeshStandardMaterial({ map: woodGrain(theme.shelfWood, false, 12), roughness: 0.62 }),
+    back: new THREE.MeshStandardMaterial({ color: theme.shelfBack, roughness: 0.9 }),
+    beam: new THREE.MeshStandardMaterial({ map: woodGrain(theme.darkWood, true, 13), roughness: 0.7 }),
+    /** Heavy, weathered larch for the ceiling beams. */
+    timber: new THREE.MeshStandardMaterial({ map: woodGrain(theme.timber, true, 61), roughness: 0.85 }),
+    brass: new THREE.MeshStandardMaterial({ color: '#c49a4a', metalness: 0.85, roughness: 0.35 }),
+    iron: new THREE.MeshStandardMaterial({ color: '#2a2420', metalness: 0.6, roughness: 0.5 }),
+    pages: new THREE.MeshStandardMaterial({ color: PAGES_COLOR, roughness: 0.9 }),
+  }
+}
+
+let materialsFor: RoomThemeId = 'light'
+/** Materials shared all over the room, in the colours of its theme. */
+export let MAT = buildMaterials(ROOM_THEMES.light)
+
+/** Call before building anything: the shared materials take the theme's colours. */
+export function setRoomMaterials(theme: RoomTheme): void {
+  if (materialsFor === theme.id) return
+  materialsFor = theme.id
+  for (const material of Object.values(MAT)) {
+    material.map?.dispose()
+    material.dispose()
+  }
+  MAT = buildMaterials(theme)
 }
 
 function box(w: number, h: number, d: number, material: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh {
@@ -137,12 +152,12 @@ export interface BadgeBoard {
 export const BADGE_BOARD = { x: -1.05, y: 1.65, z: ENTRANCE_DEPTH - 0.02, width: 1.5, height: 1.12 }
 
 /** Everything that never changes: floor, ceiling, entrance, lights and furniture. */
-export function buildRoom(): RoomParts {
+export function buildRoom(theme: RoomTheme): RoomParts {
   const group = new THREE.Group()
   const length = ENTRANCE_DEPTH - CORRIDOR_END
 
   // Oak parquet, planks running down the corridor.
-  const oak = oakParquet()
+  const oak = oakParquet(theme.floor)
   oak.map.repeat.set(ENTRANCE_WIDTH, length)
   oak.bump.repeat.set(ENTRANCE_WIDTH, length)
   const floor = new THREE.Mesh(
@@ -156,12 +171,12 @@ export function buildRoom(): RoomParts {
   group.add(floor)
 
   // Board ceiling with heavy timber beams, like an old chalet.
-  const ceilingBoards = chaletBoards(27)
+  const ceilingBoards = chaletBoards(27, theme.boards)
   // One tile per metre, so the ceiling repeats with the corridor.
   for (const map of [ceilingBoards.map, ceilingBoards.bump]) map.repeat.set(ENTRANCE_WIDTH, length)
   const ceiling = new THREE.Mesh(
     new THREE.PlaneGeometry(ENTRANCE_WIDTH, length),
-    new THREE.MeshStandardMaterial({ map: ceilingBoards.map, bumpMap: ceilingBoards.bump, bumpScale: 1.5, color: '#d8c6ae', roughness: 0.9 }),
+    new THREE.MeshStandardMaterial({ map: ceilingBoards.map, bumpMap: ceilingBoards.bump, bumpScale: 1.5, color: theme.ceiling, roughness: 0.9 }),
   )
   ceiling.rotation.x = Math.PI / 2
   ceiling.position.set(0, CEILING, floor.position.z)
@@ -174,7 +189,7 @@ export function buildRoom(): RoomParts {
   }
 
   // Entrance walls clad in weathered boards, a window in the right wall and a log niche in the left one.
-  const wallMat = surfaceMaterial(chaletBoards(), 1.6, 0.85)
+  const wallMat = surfaceMaterial(chaletBoards(21, theme.boards), 1.6, 0.85)
   const wallT = WINDOW.depth
   const wall = (w: number, h: number, d: number, x: number, y: number, z: number) => group.add(tiled(box(w, h, d, wallMat, x, y, z)))
   const wallWithOpening = (x: number, hole: { z: number; width: number; bottom: number; top: number }) => {
@@ -205,15 +220,13 @@ export function buildRoom(): RoomParts {
   // Door behind the start position. It swings into the room on its right-hand hinge; behind it is daylight.
   const door = new THREE.Group()
   door.position.set(DOOR.hingeX, 0, ENTRANCE_DEPTH - 0.03)
-  const panel = box(DOOR.width, DOOR.height, 0.06, new THREE.MeshStandardMaterial({ map: darkWood, roughness: 0.55 }), -DOOR.width / 2, DOOR.height / 2, 0)
+  const panel = box(DOOR.width, DOOR.height, 0.06, new THREE.MeshStandardMaterial({ map: MAT.beam.map, roughness: 0.55 }), -DOOR.width / 2, DOOR.height / 2, 0)
   const knob = sphere(0.03, MAT.brass, -DOOR.width + 0.1, 1.05, -0.05)
   panel.userData.door = true
   knob.userData.door = true
   door.add(panel, knob)
   group.add(door)
   const daylight = new THREE.Mesh(new THREE.PlaneGeometry(DOOR.width - 0.02, DOOR.height - 0.01), new THREE.MeshBasicMaterial({ color: '#fff4dc', fog: false, toneMapped: false }))
-  // A single face: from outside, on the way in, it must not show up as an outline either.
-  ;(daylight.material as THREE.Material).userData.outlineParameters = { visible: false }
   daylight.rotation.y = Math.PI
   daylight.position.set(DOOR.hingeX - DOOR.width / 2, DOOR.height / 2, ENTRANCE_DEPTH - 0.001)
   group.add(daylight)
@@ -228,7 +241,7 @@ export function buildRoom(): RoomParts {
   group.add(box(0.06, h, 0.06, frameMat, fx, WINDOW.bottom + h / 2, wz1 - 0.03))
   group.add(box(0.04, h, 0.04, frameMat, fx, WINDOW.bottom + h / 2, WINDOW.z))
   for (const t of [0.36, 0.68]) group.add(box(0.04, 0.04, WINDOW.width, frameMat, fx, WINDOW.bottom + h * t, WINDOW.z))
-  group.add(box(wallT + 0.08, 0.05, WINDOW.width + 0.16, new THREE.MeshStandardMaterial({ map: shelfWoodH, roughness: 0.5 }), EHALF + wallT / 2 - 0.04, WINDOW.bottom + 0.025, WINDOW.z))
+  group.add(box(wallT + 0.08, 0.05, WINDOW.width + 0.16, new THREE.MeshStandardMaterial({ map: MAT.board.map, roughness: 0.5 }), EHALF + wallT / 2 - 0.04, WINDOW.bottom + 0.025, WINDOW.z))
 
   const outdoor = buildOutdoor()
   group.add(outdoor.group)
@@ -279,7 +292,7 @@ export function buildRoom(): RoomParts {
 
   const table = new THREE.Group()
   const tableWood = new THREE.MeshStandardMaterial({ map: woodGrain([128, 86, 52], true, 31), roughness: 0.4 })
-  const legWood = new THREE.MeshStandardMaterial({ map: darkWood, roughness: 0.5 })
+  const legWood = new THREE.MeshStandardMaterial({ map: MAT.beam.map, roughness: 0.5 })
   // Low rectangular coffee table with a shelf below.
   table.add(rounded(0.95, 0.04, 0.52, 0.012, tableWood, 0, TABLE.top - 0.02, 0))
   table.add(box(0.85, 0.025, 0.44, tableWood, 0, 0.12, 0))
@@ -369,7 +382,7 @@ export function buildRoom(): RoomParts {
     bulb.userData.keep = true
     pendant.add(bulb)
     if (i < SPOT_LAMPS) {
-      const spot = new THREE.SpotLight('#ffd49a', 16, 9, 1.15, 0.75, 2)
+      const spot = new THREE.SpotLight(theme.lamp, 16, 9, 1.15, 0.75, 2)
       spot.position.set(0, CEILING - 0.78, 0)
       spot.target.position.set(0, 0, 0)
       spot.castShadow = true
@@ -379,7 +392,7 @@ export function buildRoom(): RoomParts {
       spot.shadow.camera.near = 0.1
       spot.shadow.camera.far = 6
       pendant.add(spot, spot.target)
-      const fill = new THREE.PointLight('#ffcf8f', 1.1, 3.5, 2)
+      const fill = new THREE.PointLight(theme.lamp, 1.1, 3.5, 2)
       fill.position.y = CEILING - 0.6
       pendant.add(fill)
     }
@@ -392,7 +405,7 @@ export function buildRoom(): RoomParts {
   // A fixed number of lights for all other lamps: the scene moves them to the lamps around the camera.
   // Changing the number of lights would recompile every material.
   const lampLights = Array.from({ length: LAMP_LIGHTS }, () => {
-    const point = new THREE.PointLight('#ffcf8f', 0, 6, 2)
+    const point = new THREE.PointLight(theme.lamp, 0, 6, 2)
     point.position.y = CEILING - 0.8
     group.add(point)
     return point
@@ -475,7 +488,6 @@ function buildFireplace(): { group: THREE.Group; fire: Fire } {
   for (const side of [-1, 1]) group.add(box(0.06, opening.h, 0.04, granitMat, side * (opening.w / 2 + 0.03), opening.y + opening.h / 2, depth + 0.02))
   group.add(box(opening.w + 0.36, 0.05, depth + 0.16, granitMat, 0, opening.y - 0.025, (depth + 0.16) / 2))
   const glassMat = new THREE.MeshStandardMaterial({ color: '#b8c8cf', transparent: true, opacity: 0.14, roughness: 0.05, metalness: 0.5, depthWrite: false })
-  glassMat.userData.outlineParameters = { visible: false }
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(opening.w, opening.h), glassMat)
   glass.position.set(0, opening.y + opening.h / 2, depth + 0.005)
   glass.userData.keep = true
@@ -510,7 +522,6 @@ function buildFireplace(): { group: THREE.Group; fire: Fire } {
   // Grey ash on the firebox floor, with a soft red glow of embers under the logs.
   group.add(box(opening.w - 0.1, 0.012, inner - 0.08, new THREE.MeshStandardMaterial({ color: '#4a4440', roughness: 1 }), 0, floorY + 0.006, 0.1 + inner / 2))
   const embers = new THREE.MeshBasicMaterial({ map: softGlow(), color: '#ff5a14', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false })
-  embers.userData.outlineParameters = { visible: false }
   const emberBed = new THREE.Mesh(new THREE.PlaneGeometry(opening.w - 0.2, inner - 0.1), embers)
   emberBed.rotation.x = -Math.PI / 2
   emberBed.position.set(0, floorY + 0.03, 0.1 + inner / 2)
@@ -621,10 +632,10 @@ function rugTexture(): { map: THREE.CanvasTexture; bump: THREE.CanvasTexture } {
   return { map, bump: new THREE.CanvasTexture(b) }
 }
 
-const RED_VELVET = { velvet: '#7d1b22', cushion: '#8f232b', sheen: '#e07a7a', throw: '#c9a36a' }
+const TERRACOTTA_VELVET = { velvet: '#a8583c', cushion: '#b9694b', sheen: '#efb79c', throw: '#e6dcc6' }
 const GREEN_VELVET = { velvet: '#2f5a46', cushion: '#386b53', sheen: '#8fd0ad', throw: '#b8a5d6' }
 
-function buildArmchair(fabric = RED_VELVET): THREE.Group {
+function buildArmchair(fabric = TERRACOTTA_VELVET): THREE.Group {
   const chair = new THREE.Group()
   const velvet = new THREE.MeshPhysicalMaterial({ color: fabric.velvet, roughness: 0.88, sheen: 1, sheenColor: new THREE.Color(fabric.sheen), sheenRoughness: 0.45 })
   const cushion = new THREE.MeshPhysicalMaterial({ color: fabric.cushion, roughness: 0.88, sheen: 1, sheenColor: new THREE.Color(fabric.sheen).offsetHSL(0, 0, 0.05), sheenRoughness: 0.4 })
@@ -806,15 +817,13 @@ function buildCat(): THREE.Group {
 
 // ---------- shelves ----------
 
-const BOOK_COLORS = ['#5c1f1f', '#7a2e22', '#1f2f4f', '#263d2c', '#3d2a1c', '#5a4425', '#8a6a3a', '#2b2b2b', '#6b5a48', '#4a1e33', '#2d4a52', '#a38b5f', '#3a3352', '#6f2d2d']
-
 export interface ShelfStructure {
   group: THREE.Group
   dispose: () => void
 }
 
 /** All shelf carcasses along both walls plus the old library books that fill them. */
-export function buildShelves(layout: Layout): ShelfStructure {
+export function buildShelves(layout: Layout, theme: RoomTheme): ShelfStructure {
   const group = new THREE.Group()
   const loopStart = loopStartUnits(layout.used)
   const perWall = unitsPerWall(loopStart)
@@ -891,7 +900,7 @@ export function buildShelves(layout: Layout): ShelfStructure {
             const t = 0.025 + rnd() * 0.03
             const h = 0.22 + rnd() * 0.06
             place(books, n, u.wall, along, x + h / 2 - UNIT_WIDTH / 2, y + t / 2, SHELF_DEPTH / 2 - depth / 2 - 0.02, h, t, depth, (rnd() - 0.5) * 0.15)
-            books.setColorAt(n++, color.set(BOOK_COLORS[Math.floor(rnd() * BOOK_COLORS.length)]).multiplyScalar(0.7 + rnd() * 0.5))
+            books.setColorAt(n++, color.set(theme.books[Math.floor(rnd() * theme.books.length)]).multiplyScalar(0.9 + rnd() * 0.15))
             y += t
           }
           x += 0.3
@@ -902,7 +911,7 @@ export function buildShelves(layout: Layout): ShelfStructure {
         const h = Math.min(clear, 0.2 + rnd() * 0.17)
         const depth = 0.16 + rnd() * 0.08
         place(books, n, u.wall, along, x + t / 2 - UNIT_WIDTH / 2, base + h / 2, SHELF_DEPTH / 2 - depth / 2 - 0.01 - rnd() * 0.02, t, h, depth)
-        books.setColorAt(n++, color.set(BOOK_COLORS[Math.floor(rnd() * BOOK_COLORS.length)]).multiplyScalar(0.7 + rnd() * 0.5))
+        books.setColorAt(n++, color.set(theme.books[Math.floor(rnd() * theme.books.length)]).multiplyScalar(0.9 + rnd() * 0.15))
         x += t + 0.002
       }
     }
@@ -964,7 +973,7 @@ function clockFaceTexture(): THREE.CanvasTexture {
   ctx.arc(128, 128, 124, 0, Math.PI * 2)
   ctx.fill()
   ctx.fillStyle = '#3a2a1c'
-  ctx.font = 'bold 30px Georgia, serif'
+  ctx.font = `700 30px ${FONT}`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   const numerals = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI']
@@ -1492,7 +1501,7 @@ function buildBadgeBoard(): BadgeBoard {
   holder.position.set(x, y, z)
   holder.rotation.y = Math.PI
   // A dark wooden frame with a cork-like panel inside, drawn on the canvas.
-  const frameMat = new THREE.MeshStandardMaterial({ map: darkWood, roughness: 0.55 })
+  const frameMat = new THREE.MeshStandardMaterial({ map: MAT.beam.map, roughness: 0.55 })
   holder.add(box(width + 0.1, height + 0.1, 0.04, frameMat, 0, 0, -0.01))
   const canvas = document.createElement('canvas')
   canvas.width = 1024
@@ -1513,18 +1522,15 @@ export interface BoardBadge {
   state: 'earned' | 'open' | 'hidden'
 }
 
-/** Draws the board: a title and a grid of round plaques, brass for earned badges, dim for the rest, «?» for hidden ones. */
-export function drawBadgeBoard(board: BadgeBoard, title: string, badges: BoardBadge[]): void {
+/** Draws the board: a title and a grid of round plaques, filled for earned badges, dim for the rest, «?» for hidden ones. */
+export function drawBadgeBoard(board: BadgeBoard, title: string, badges: BoardBadge[], theme: RoomTheme): void {
   const c = board.canvas
   const ctx = c.getContext('2d')!
   const W = c.width, H = c.height
-  const bg = ctx.createLinearGradient(0, 0, 0, H)
-  bg.addColorStop(0, '#5a3a24')
-  bg.addColorStop(1, '#42291a')
-  ctx.fillStyle = bg
+  ctx.fillStyle = theme.plate
   ctx.fillRect(0, 0, W, H)
-  ctx.fillStyle = '#f3dfb0'
-  ctx.font = '600 64px Georgia, "Times New Roman", serif'
+  ctx.fillStyle = theme.lettering
+  ctx.font = `600 64px ${FONT}`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillText(title, W / 2, 62)
@@ -1537,33 +1543,23 @@ export function drawBadgeBoard(board: BadgeBoard, title: string, badges: BoardBa
     const cx = cellW * (i % cols + 0.5)
     const cy = 120 + cellH * (Math.floor(i / cols) + 0.4)
     const earned = badge.state === 'earned'
-    const g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r)
-    if (earned) {
-      g.addColorStop(0, '#f6dc98')
-      g.addColorStop(0.7, '#c79a45')
-      g.addColorStop(1, '#8c6428')
-    } else {
-      g.addColorStop(0, '#6d5040')
-      g.addColorStop(1, '#3a261a')
-    }
-    ctx.fillStyle = g
+    ctx.globalAlpha = earned ? 1 : 0.1
+    ctx.fillStyle = earned ? '#e8b98f' : theme.lettering
     ctx.beginPath()
     ctx.arc(cx, cy, r, 0, Math.PI * 2)
     ctx.fill()
-    ctx.lineWidth = 5
-    ctx.strokeStyle = earned ? '#6f4f1e' : 'rgb(255 255 255 / .18)'
-    ctx.stroke()
-    ctx.globalAlpha = earned ? 1 : 0.35
-    ctx.fillStyle = earned ? '#3b2a12' : '#f3dfb0'
-    ctx.font = badge.state === 'hidden' ? `700 ${Math.round(r * 1.1)}px Georgia, serif` : `${Math.round(r * 1.05)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`
+    ctx.globalAlpha = earned ? 1 : 0.4
+    ctx.fillStyle = earned ? '#1b2a25' : theme.lettering
+    ctx.font = badge.state === 'hidden' ? `700 ${Math.round(r * 1.1)}px ${FONT}` : `${Math.round(r * 1.05)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`
     ctx.fillText(badge.state === 'hidden' ? '?' : badge.icon, cx, cy + r * 0.06)
-    ctx.globalAlpha = 1
-    ctx.fillStyle = earned ? '#f3dfb0' : 'rgb(243 223 176 / .45)'
-    ctx.font = `600 ${Math.round(r * 0.42)}px Georgia, "Times New Roman", serif`
+    ctx.globalAlpha = earned ? 1 : 0.55
+    ctx.fillStyle = theme.lettering
+    ctx.font = `600 ${Math.round(r * 0.42)}px ${FONT}`
     const label = badge.state === 'hidden' ? '?' : badge.label
     let text = label
     while (text.length > 1 && ctx.measureText(text).width > cellW - 16) text = text.slice(0, -1)
     ctx.fillText(text === label ? text : `${text.trimEnd()}…`, cx, cy + r + r * 0.42)
+    ctx.globalAlpha = 1
   })
   board.texture.needsUpdate = true
 }

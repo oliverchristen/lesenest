@@ -15,8 +15,7 @@
     "check": "npm run typecheck && npm run lint && npm run test"
   },
   "dependencies": {
-    "@fontsource/fredoka": "^5.3.1",
-    "@fontsource/nunito": "^5.3.1",
+    "@fontsource-variable/figtree": "^5.3.1",
     "@supabase/supabase-js": "^2.120.0",
     "@tesseract.js-data/deu": "^1.0.0",
     "@tesseract.js-data/eng": "^1.0.0",

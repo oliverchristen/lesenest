@@ -1,8 +1,8 @@
 import type { Book } from '../types'
 import { colorFor } from './colors'
 
-/** Gold-white of the lettering; the cloth is darkened until this reads well on it. */
-const LETTERING: Rgb = [255, 240, 205]
+/** White of the lettering; the cloth is darkened until this reads well on it. */
+const LETTERING: Rgb = [255, 255, 255]
 const MIN_CONTRAST = 4.5
 
 /** How a spine is decorated; each has its own rules in index.css. */

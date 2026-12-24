@@ -137,7 +137,6 @@
     "unavailable": "Dein Browser kann den 3D-Raum nicht anzeigen, deshalb siehst du die Liste.",
     "tooSlow": "Der 3D-Raum lief auf diesem Gerät zu langsam, deshalb siehst du die Liste. Mit «3D-Raum» kommst du jederzeit zurück.",
     "tooSlowLost": "Diesem Gerät ging für den 3D-Raum der Speicher aus, deshalb siehst du die Liste. Mit «3D-Raum» versuchst du es nochmals.",
-    "theme": "Stil",
     "fullscreen": "Vollbild",
     "exitFullscreen": "Vollbild beenden",
     "door": "Tür öffnen: zu Entdecken",
@@ -158,9 +157,6 @@
     "denied": "Ohne Standort gibt es kein aktuelles Wetter. Du kannst das Wetter weiterhin selbst wählen.",
     "failed": "Das aktuelle Wetter konnte gerade nicht geladen werden. Lesenest versucht es später nochmals.",
     "credit": "Wetterdaten: Open-Meteo.com"
-  },
-  "themes": {
-    "comic": "Comic"
   },
   "scanner": {
     "open": "Strichcode scannen",

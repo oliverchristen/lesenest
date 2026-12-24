@@ -5,12 +5,10 @@ import { fitTitle, spineLook, type Measure } from '../library/spineLook'
 import type { LibraryBook } from '../types'
 
 /** Matches `.spine-title` in index.css. */
-const FONT = 'Georgia, "Times New Roman", serif'
+const FONT = '"Figtree Variable", system-ui, sans-serif'
 /** Head and foot of the spine (ornament, language) and the edges beside the title; match `.spine` in index.css. */
 const ENDS = 74
 const EDGES = 12
-/** The gold frame takes its own space beside the title. */
-const FRAME_EDGES = 20
 
 let context: CanvasRenderingContext2D | null | undefined
 const measure: Measure = (text, fontSize) => {
@@ -37,7 +35,7 @@ export function Spine({ book, className, onOpen, onAnimationEnd }: Props) {
   const text = useMemo(() => {
     const length = look.height - ENDS
     const hasAuthor = Boolean(surname) && measure(surname!, 11) <= length
-    return fitTitle(title, length, look.width - (look.binding === 'frame' ? FRAME_EDGES : EDGES), measure, hasAuthor)
+    return fitTitle(title, length, look.width - EDGES, measure, hasAuthor)
   }, [title, surname, look])
 
   return (

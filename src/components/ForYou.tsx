@@ -75,7 +75,7 @@ export function ForYou({ suggestions, library, onOpen, onAdd, onOfferAi, onDismi
                 <span className="row-author">{book.authors[0] ?? ''}</span>
               </button>
               {reason && <p className="for-you-reason">{reason}</p>}
-              <button type="button" className="primary for-you-add" onClick={() => onAdd(book)}>{t('book.add')}</button>
+              <button type="button" className="for-you-add" onClick={() => onAdd(book)}>{t('book.add')}</button>
             </div>
           ))}
       </div>

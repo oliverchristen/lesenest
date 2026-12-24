@@ -137,7 +137,6 @@
     "unavailable": "Il tuo browser non può mostrare la stanza 3D, ecco l'elenco.",
     "tooSlow": "La stanza 3D era troppo lenta su questo dispositivo, ecco l'elenco. Tocca «Stanza 3D» per tornarci quando vuoi.",
     "tooSlowLost": "Questo dispositivo non aveva abbastanza memoria per la stanza 3D, ecco l'elenco. Tocca «Stanza 3D» per riprovare.",
-    "theme": "Stile",
     "fullscreen": "Schermo intero",
     "exitFullscreen": "Esci da schermo intero",
     "door": "Apri la porta: verso Scopri",
@@ -158,9 +157,6 @@
     "denied": "Senza la tua posizione non c’è meteo attuale. Puoi sempre scegliere il meteo tu stesso.",
     "failed": "Il meteo attuale non ha potuto essere caricato. Lesenest riproverà più tardi.",
     "credit": "Dati meteo: Open-Meteo.com"
-  },
-  "themes": {
-    "comic": "Fumetto"
   },
   "scanner": {
     "open": "Scansiona codice a barre",

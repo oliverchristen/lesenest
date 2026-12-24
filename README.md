@@ -29,7 +29,7 @@ The UI speaks German (default), English, French, Italian and Romansh.
   grandfather clock, a second reading chair, a library ladder, a chandelier and at 500 a spiral staircase up to the
   gallery). A board of badges on the back wall rewards reading, sorting and discovering, plus seven hidden silly
   ones shown as «?» until found. Badges are kept in the browser.
-- **Room style**: comic (more styles may follow); weather: snow, sunny, rain, clear night.
+- **Light and dark**: the interface and the 3D room follow the system setting; weather: snow, sunny, rain, clear night.
 - **Accounts** (optional): sign in with an emailed link, the library syncs across devices.
   Hosting: Cloudflare Pages and Supabase in Zurich, see [docs/hosting.md](docs/hosting.md).
 - **New volumes of your series**: with an account, a daily check reports new or announced volumes of series you
@@ -84,8 +84,8 @@ Issues and pull requests are welcome. Please run `npm run check` before opening 
 Book data comes from [Open Library](https://openlibrary.org) (Internet Archive), the
 [Deutsche Nationalbibliothek](https://www.dnb.de) (metadata under CC0), the [Swiss National Library](https://www.nb.admin.ch/en/open-data-policy-en) (metadata free to use)
 and [Project Gutenberg](https://www.gutenberg.org).
-Lesenest is not affiliated with any of them, nor with Galaxus or Orell Füssli. Fonts (Fredoka, Nunito) are loaded from
-Google Fonts under the SIL Open Font License.
+Lesenest is not affiliated with any of them, nor with Galaxus or Orell Füssli. The font (Figtree) is bundled
+with the app under the SIL Open Font License.
 
 ## Licence
 

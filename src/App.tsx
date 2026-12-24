@@ -16,7 +16,7 @@ import { usePageCounts } from './library/usePageCounts'
 import { markIntroSeen, shouldShowIntro } from './onboarding/firstRun'
 import { useEntryPending } from './onboarding/entryGate'
 import { appUrl, canShareApp, shareApp } from './ui/share'
-import { NestMark } from './components/NestMark'
+import { TabIcon } from './components/TabIcon'
 import { NewVersion } from './components/NewVersion'
 import { useNewVersion } from './pwa/newVersion'
 import { hashFor, libraryModeFromHash, routeFromHash, type LibraryMode, type Route, type View } from './navigation/routes'
@@ -170,7 +170,6 @@ export default function App() {
               }}
             >
               {t('app.title')}
-              <NestMark />
             </a>
           </h1>
           <p className="subtitle">{t('app.subtitle')}</p>
@@ -233,6 +232,7 @@ export default function App() {
       <nav className="tabs">
         {(['library', 'discover'] as View[]).map((v) => (
           <button key={v} type="button" className={view === v ? 'active' : ''} aria-current={route === v} onClick={() => { if (v === 'discover') setSearchRequest(null); navigate(v) }}>
+            <TabIcon view={v} />
             {t(`nav.${v}`)}
             {v === 'library' && library.books.length > 0 && <span className="count">{library.books.length}</span>}
             {v === 'library' && seriesNews.unseen > 0 && <span className="tab-dot" role="img" aria-label={t('series.tabDot', { count: seriesNews.unseen })} />}

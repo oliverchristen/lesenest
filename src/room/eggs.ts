@@ -1,13 +1,9 @@
 import * as THREE from 'three'
 import { CAT_SLEEP_AFTER } from '../eggs/eggs'
 import { ENTRANCE_WIDTH, WINDOW } from './layout'
+import { FONT } from './textures'
 
 /** Hidden surprises in the room: the cat's nap, the frosted window and the party hat. */
-
-const noOutline = (material: THREE.Material) => {
-  material.userData.outlineParameters = { visible: false }
-  return material
-}
 
 /** A little striped party hat with a pompom; its base sits at y = 0. */
 export function partyHat(): THREE.Group {
@@ -65,7 +61,7 @@ export class FrostedPane {
     this.ctx = this.canvas.getContext('2d')!
     this.texture = new THREE.CanvasTexture(this.canvas)
     this.texture.colorSpace = THREE.SRGBColorSpace
-    const material = noOutline(new THREE.MeshBasicMaterial({ map: this.texture, transparent: true, depthWrite: false, fog: false }))
+    const material = new THREE.MeshBasicMaterial({ map: this.texture, transparent: true, depthWrite: false, fog: false })
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(WINDOW.width - 0.04, h - 0.04), material)
     // Just outside the frame and muntins, facing into the room.
     this.mesh.position.set(ENTRANCE_WIDTH / 2 + WINDOW.depth - 0.035, WINDOW.bottom + h / 2, WINDOW.z)
@@ -176,7 +172,7 @@ function zTexture(): THREE.CanvasTexture {
   canvas.width = 64
   canvas.height = 64
   const ctx = canvas.getContext('2d')!
-  ctx.font = 'bold 52px Fredoka, Nunito, sans-serif'
+  ctx.font = `bold 52px ${FONT}`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.lineWidth = 6
@@ -227,7 +223,7 @@ export class CatNap {
     this.head?.add(this.mouth)
     const map = zTexture()
     for (let i = 0; i < 3; i += 1) {
-      const sprite = new THREE.Sprite(noOutline(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, opacity: 0 })) as THREE.SpriteMaterial)
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, opacity: 0 }))
       sprite.visible = false
       cat.add(sprite)
       this.zs.push(sprite)
