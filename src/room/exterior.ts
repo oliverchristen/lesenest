@@ -56,14 +56,14 @@ function metres(geometry: THREE.PlaneGeometry): THREE.PlaneGeometry {
 export function buildExterior(door: THREE.Group): Exterior {
   const group = new THREE.Group()
   const boards = chaletBoards(33)
-  const wallMat = standard({ map: boards.map, bumpMap: boards.bump, bumpScale: 1.6, roughness: 0.85, color: '#c9a27c' })
-  const darkWood = standard({ map: woodGrain([92, 60, 38], false, 71), roughness: 0.8 })
-  const deckWood = standard({ map: woodGrain([150, 108, 70], true, 72), roughness: 0.8 })
+  const wallMat = standard({ map: boards.map, bumpMap: boards.bump, bumpScale: 1.6, roughness: 0.85, color: '#e6d6c0' })
+  const darkWood = standard({ map: woodGrain([112, 92, 72], false, 71), roughness: 0.8 })
+  const deckWood = standard({ map: woodGrain([170, 146, 116], true, 72), roughness: 0.8 })
   const snowMat = standard({ color: '#eef3fb', roughness: 0.75 })
   const stone = stackedStone(43)
   const stoneMat = standard({ map: stone.map, bumpMap: stone.bump, bumpScale: 1.2, roughness: 0.95 })
   const glow = new THREE.MeshBasicMaterial({ color: '#ffc067', fog: false })
-  const shutterMat = standard({ color: '#8a3b2e', roughness: 0.7 })
+  const shutterMat = standard({ color: '#3f6b5a', roughness: 0.7 })
 
   // Front: a gable with the doorway cut out, on a low stone base.
   const shape = new THREE.Shape()
@@ -87,12 +87,9 @@ export function buildExterior(door: THREE.Group): Exterior {
 
   // Long sides and the back, as single faces looking outwards: seen from inside the room they vanish.
   const back = FRONT - LENGTH
-  // The outline pass draws back faces, which would show from inside; these faces get none.
-  const outerMat = wallMat.clone()
-  outerMat.userData.outlineParameters = { visible: false }
   const sideGeometry = metres(new THREE.PlaneGeometry(LENGTH, EAVE - GROUND))
   for (const side of [-1, 1]) {
-    const wall = mesh(sideGeometry, outerMat, side * HALF, (EAVE + GROUND) / 2, FRONT - LENGTH / 2)
+    const wall = mesh(sideGeometry, wallMat, side * HALF, (EAVE + GROUND) / 2, FRONT - LENGTH / 2)
     wall.rotation.y = side * Math.PI / 2
     group.add(wall)
   }
@@ -103,7 +100,7 @@ export function buildExterior(door: THREE.Group): Exterior {
   backShape.lineTo(0, RIDGE)
   backShape.lineTo(-HALF, EAVE)
   backShape.closePath()
-  const backWall = mesh(new THREE.ShapeGeometry(backShape), outerMat, 0, 0, back)
+  const backWall = mesh(new THREE.ShapeGeometry(backShape), wallMat, 0, 0, back)
   backWall.rotation.y = Math.PI
   group.add(backWall)
 
@@ -280,14 +277,11 @@ export function buildExterior(door: THREE.Group): Exterior {
   const mountainMaterial = new THREE.MeshBasicMaterial({ map: mountainMap, transparent: true, side: THREE.BackSide, fog: false, depthWrite: false })
   const mountains = mesh(new THREE.CylinderGeometry(150, 150, 46, 64, 1, true), mountainMaterial, 0, GROUND + 20, 0)
   mountains.userData.keep = true
-  // Seen from inside, the outline pass would paint over them.
-  mountainMaterial.userData.outlineParameters = { visible: false }
   mountains.renderOrder = -1
   group.add(mountains)
   const skyMaterial = new THREE.MeshBasicMaterial({ fog: false, side: THREE.BackSide, depthWrite: false })
   const sky = mesh(new THREE.SphereGeometry(170, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), skyMaterial, 0, GROUND - 0.5, 0)
   sky.userData.keep = true
-  skyMaterial.userData.outlineParameters = { visible: false }
   sky.renderOrder = -2
   group.add(sky)
 

@@ -1,4 +1,4 @@
-const COLORS = ['#c8553d', '#f2a541', '#3d7a8c', '#7a9e4f', '#8c5a9e', '#d97a5b']
+const COLORS = ['#2f5d50', '#5f8a76', '#46606b', '#c4694a', '#8a7a4a', '#7d93a0', '#a9705a', '#6d5f7c']
 
 /** Stable spine colour per book, used where no cover image exists. */
 export function colorFor(id: string): string {

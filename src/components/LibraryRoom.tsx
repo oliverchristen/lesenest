@@ -8,7 +8,6 @@ import { colorFor } from '../library/colors'
 import { languageCode } from '../library/languages'
 import { shelfLabel } from '../library/labels'
 import type { LibraryScene, Weather } from '../room/LibraryScene'
-import { DEFAULT_ROOM_THEME, ROOM_THEMES, type RoomThemeId } from '../room/themes'
 import { LocationDenied, fetchLiveWeather } from '../weather/live'
 import { SMALL_TOUCH_SCREEN, TOUCH_SCREEN, useMediaQuery } from '../ui/useMediaQuery'
 import type { BoardBadge } from '../room/furniture'
@@ -16,17 +15,6 @@ import { petCat } from '../achievements/store'
 import { aprilFoolsRighted, bookBirthday, isAprilFools, rememberAprilFoolsRighted } from '../eggs/eggs'
 import { enteredThisSession, entryPending, entryStarted, finishEntry, markEnteredThisSession } from '../onboarding/entryGate'
 import { prefetchDetails } from '../api/openLibrary'
-
-const THEME_KEY = 'my-library/room-theme'
-
-function loadTheme(): RoomThemeId {
-  try {
-    const stored = localStorage.getItem(THEME_KEY) as RoomThemeId | null
-    return stored && stored in ROOM_THEMES ? stored : DEFAULT_ROOM_THEME
-  } catch {
-    return DEFAULT_ROOM_THEME
-  }
-}
 
 const WEATHERS: Weather[] = ['snow', 'sunny', 'rain', 'clear']
 /** The chosen weather: one of the fixed ones, or 'live' for the weather at the user's rough location. */
@@ -50,6 +38,8 @@ function saveWeatherMode(mode: WeatherMode): void {
 }
 
 interface Props {
+  /** Dark colours. The room is built for one of the two, so the parent mounts a new one when this changes. */
+  dark: boolean
   library: Library
   filter: ReadingStatus | 'all'
   /** Books the search in the library found, or null while nothing is searched; the others fade. */
@@ -98,7 +88,7 @@ export type RoomWalk = { to: 'invite' } | { to: 'decor'; index: number } | { to:
 /** Rooms on screen; one at a time in practice. */
 let mountedRooms = 0
 
-export function LibraryRoom({ library, filter, found, search, onSearchClosed, onEditShelf, onAddShelf, onUnavailable, onTooSlow, stayAnyway, onLeave, extras, arrivals, inviteLabel, onInvite, suggestion, onAdded, decorLevel, overlay, walkTo, badges, onBadges, earnedBadges }: Props) {
+export function LibraryRoom({ dark, library, filter, found, search, onSearchClosed, onEditShelf, onAddShelf, onUnavailable, onTooSlow, stayAnyway, onLeave, extras, arrivals, inviteLabel, onInvite, suggestion, onAdded, decorLevel, overlay, walkTo, badges, onBadges, earnedBadges }: Props) {
   const { t } = useTranslation()
   // On phones the room fills the whole screen, so wiping never has to scroll the page past it.
   const immersive = useMediaQuery(SMALL_TOUCH_SCREEN)
@@ -122,11 +112,9 @@ export function LibraryRoom({ library, filter, found, search, onSearchClosed, on
   const [liveWeather, setLiveWeather] = useState<Weather | null>(null)
   const [weatherNote, setWeatherNote] = useState<'consent' | 'loading' | 'denied' | 'failed' | null>(null)
   const weather = weatherMode === 'live' && liveWeather ? liveWeather : manualWeather
-  const [theme, setTheme] = useState<RoomThemeId>(loadTheme)
   /** The book taken out; a suggestion keeps its own book, since it is not in the library (yet). */
   const [held, setHeld] = useState<{ id: string; open: boolean; book?: Book } | null>(null)
   const [readLink, setReadLink] = useState<string | null>(null)
-  const initialTheme = useRef(theme)
   // The day the room was opened, for birthdays and 1 April.
   const [today] = useState(() => new Date())
   const callbacks = useRef({ onEditShelf, onLeave, onInvite, onBadges, onTooSlow, books: library.books, suggestion })
@@ -183,7 +171,7 @@ export function LibraryRoom({ library, filter, found, search, onSearchClosed, on
             finishEntry()
             callbacks.current.onTooSlow(reason)
           },
-        }, initialTheme.current, stayAnyway)
+        }, dark ? 'dark' : 'light', stayAnyway)
         scene.current = instance
         setReady(true)
         if (entryPending()) {
@@ -347,12 +335,6 @@ export function LibraryRoom({ library, filter, found, search, onSearchClosed, on
     return () => window.removeEventListener('keydown', onKey)
   }, [ready, entered])
 
-  const changeTheme = (id: RoomThemeId) => {
-    setTheme(id)
-    scene.current?.setTheme(id)
-    try { localStorage.setItem(THEME_KEY, id) } catch { /* not stored */ }
-  }
-
   const room = useRef<HTMLDivElement>(null)
   const [fullscreen, setFullscreen] = useState(false)
   useEffect(() => {
@@ -482,12 +464,6 @@ export function LibraryRoom({ library, filter, found, search, onSearchClosed, on
               {WEATHERS.map((w) => <option key={w} value={w}>{t('room.weather')}: {t(`weather.${w}`)}</option>)}
             </select>
           </label>
-          {Object.keys(ROOM_THEMES).length > 1 && <label className="room-shelf-select">
-            <span className="sr-only">{t('room.theme')}</span>
-            <select value={theme} onChange={(e) => changeTheme(e.target.value as RoomThemeId)}>
-              {(Object.keys(ROOM_THEMES) as RoomThemeId[]).map((id) => <option key={id} value={id}>{t('room.theme')}: {t(`themes.${id}`)}</option>)}
-            </select>
-          </label>}
           <button type="button" onClick={() => { setMenuOpen(false); if (document.fullscreenElement) void document.exitFullscreen(); onAddShelf() }}>+ {t('library.addShelf')}</button>
         </div>
       )}

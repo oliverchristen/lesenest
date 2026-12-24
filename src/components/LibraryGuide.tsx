@@ -31,7 +31,7 @@ function CoverPicks({ books, onPick, label }: { books: Book[]; onPick: (book: Bo
     <div className="guide-picks">
       {books.map((book) => (
         <button key={book.id} type="button" className="guide-pick" onClick={() => onPick(book)} aria-label={label(book)} title={label(book)}>
-          <Cover book={book} size="S" />
+          <Cover book={book} size="M" />
           <span>{book.title}</span>
         </button>
       ))}
@@ -143,7 +143,7 @@ export function LibraryGuide(props: GuideProps) {
   return (
     <div className="guide-card guide-suggestion" role="region" aria-labelledby="guide-title">
       <button type="button" className="close guide-close" onClick={props.onDismiss} aria-label={t('guide.later')} title={t('guide.later')}>×</button>
-      <button type="button" className="guide-suggestion-cover" onClick={() => props.onOpen(book)} tabIndex={-1} aria-hidden="true"><Cover book={book} size="S" /></button>
+      <button type="button" className="guide-suggestion-cover" onClick={() => props.onOpen(book)} tabIndex={-1} aria-hidden="true"><Cover book={book} size="M" /></button>
       <div>
         <h2 id="guide-title">{t('guide.suggestion.title')}</h2>
         <p>{t(props.inRoom ? 'guide.suggestion.inRoom' : 'guide.suggestion.text', { title: book.title, author: book.authors[0] ?? t('book.unknownAuthor') })}</p>

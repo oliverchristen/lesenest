@@ -22,7 +22,7 @@ import { InstallCard } from './InstallCard'
 import { BookDetail } from './BookDetail'
 import { FlyingBook } from './FlyingBook'
 import { Spine } from './Spine'
-import { useMediaQuery } from '../ui/useMediaQuery'
+import { DARK_MODE, useMediaQuery } from '../ui/useMediaQuery'
 import { BadgeCard, BadgesDialog } from './Badges'
 import { boardBadges } from '../achievements/board'
 import { celebrate, recordTriedTwice, useAchievements } from '../achievements/store'
@@ -63,6 +63,7 @@ export function LibraryView({ library, mode, onMode, onOpen, onLeave, suggestion
   const [roomUnavailable, setRoomUnavailable] = useState(false)
   /** Why the room handed over to the flat shelves during this visit, if it did. */
   const [tooSlow, setTooSlow] = useState<'slow' | 'lost' | null>(null)
+  const dark = useMediaQuery(DARK_MODE)
   const inRoom = mode === 'room' && !roomUnavailable
   // Flat shelves have no way in to wait for.
   useEffect(() => {
@@ -321,6 +322,8 @@ export function LibraryView({ library, mode, onMode, onOpen, onLeave, suggestion
       {inRoom ? (
         <>
           <LibraryRoom
+            key={dark ? 'dark' : 'light'}
+            dark={dark}
             library={library}
             filter={filter}
             found={found}

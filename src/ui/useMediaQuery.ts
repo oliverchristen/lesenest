@@ -18,3 +18,5 @@ export function useMediaQuery(query: string): boolean {
 export const SMALL_TOUCH_SCREEN = '(pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 500px)'
 /** Any device whose main pointer is a finger. */
 export const TOUCH_SCREEN = '(pointer: coarse)'
+/** The system asks for dark colours; index.css switches the page by the same query. */
+export const DARK_MODE = '(prefers-color-scheme: dark)'

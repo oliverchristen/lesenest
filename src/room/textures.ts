@@ -1,6 +1,8 @@
 import * as THREE from 'three'
+import type { RoomTheme } from './themes'
 
-const SERIF = 'Georgia, "Times New Roman", serif'
+/** The app's font; it is loaded before the room is built. */
+export const FONT = '"Figtree Variable", system-ui, sans-serif'
 
 function canvas(width: number, height: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement('canvas')
@@ -49,7 +51,7 @@ export interface Surface { map: THREE.Texture; bump: THREE.Texture }
  * Oak strip parquet: 1024 px = 1 m. Planks run along the texture's v axis.
  * Returns a colour map and a bump map with grain and joints.
  */
-export function oakParquet(): Surface {
+export function oakParquet(base: [number, number, number]): Surface {
   const size = 1024
   const [c, ctx] = canvas(size, size)
   const [bc, bctx] = canvas(size, size)
@@ -79,9 +81,9 @@ export function oakParquet(): Surface {
       const joint = lx < 2 || ly < 2
       if (joint) shade *= 0.45
       const i = (y * size + x) * 4
-      img.data[i] = Math.min(255, 196 * shade)
-      img.data[i + 1] = Math.min(255, 146 * shade)
-      img.data[i + 2] = Math.min(255, 92 * shade)
+      img.data[i] = Math.min(255, base[0] * shade)
+      img.data[i + 1] = Math.min(255, base[1] * shade)
+      img.data[i + 2] = Math.min(255, base[2] * shade)
       img.data[i + 3] = 255
       const b = joint ? 40 : 150 + ring * 50 + fine * 30
       bump.data[i] = bump.data[i + 1] = bump.data[i + 2] = b
@@ -118,28 +120,11 @@ export function woodGrain(base: [number, number, number], horizontal: boolean, s
   return toTexture(c, true, true)
 }
 
-export function plaster(): THREE.CanvasTexture {
-  const size = 256
-  const [c, ctx] = canvas(size, size)
-  const img = ctx.createImageData(size, size)
-  const noise = smoothNoise(32, 3)
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const n = noise(x / 8, y / 8) * 0.6 + noise(x / 2, y / 2) * 0.4
-      const s = 0.93 + n * 0.07
-      const i = (y * size + x) * 4
-      img.data[i] = 236 * s; img.data[i + 1] = 222 * s; img.data[i + 2] = 198 * s; img.data[i + 3] = 255
-    }
-  }
-  ctx.putImageData(img, 0, 0)
-  return toTexture(c, true, true)
-}
-
 /**
  * Weathered chalet boards, 512 px = 1 m. Boards of varying width run along v, with knots and dark joints.
  * Tiles in both directions.
  */
-export function chaletBoards(seed = 21): Surface {
+export function chaletBoards(seed = 21, base: [number, number, number] = [160, 132, 104]): Surface {
   const size = 512
   const [c, ctx] = canvas(size, size)
   const [bc, bctx] = canvas(size, size)
@@ -174,9 +159,9 @@ export function chaletBoards(seed = 21): Surface {
       }
       if (local < 2 || local >= width - 1) { shade *= 0.32; height = 0.05 }
       const i = (y * size + x) * 4
-      img.data[i] = Math.min(255, (160 + hue * 12) * shade)
-      img.data[i + 1] = Math.min(255, (132 + hue * 6) * shade)
-      img.data[i + 2] = Math.min(255, (104 - hue * 8) * shade)
+      img.data[i] = Math.min(255, (base[0] + hue * 12) * shade)
+      img.data[i + 1] = Math.min(255, (base[1] + hue * 6) * shade)
+      img.data[i + 2] = Math.min(255, (base[2] - hue * 8) * shade)
       img.data[i + 3] = 255
       const v = Math.max(0, Math.min(255, height * 255))
       bump.data[i] = v; bump.data[i + 1] = v; bump.data[i + 2] = v; bump.data[i + 3] = 255
@@ -296,7 +281,6 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number):
 
 const STATUS_COLORS: Record<string, string> = { read: '#4f8a5c', reading: '#3aa6b0', wantToRead: '#e3b04b' }
 
-/** Cloth-bound spine with gold title, language tag and a status bookmark. */
 /** Colour of a book's page edges. */
 export const PAGES_COLOR = '#efe4cc'
 
@@ -315,26 +299,20 @@ export function bookTexture(title: string, color: string, languageCode: string |
   ctx.fillRect(104, 0, 24, 420)
   ctx.fillStyle = color
   ctx.fillRect(0, 0, 80, 420)
-  // Cloth texture and rounded-spine shading.
-  for (let i = 0; i < 500; i += 1) {
-    ctx.fillStyle = `rgb(0 0 0 / ${Math.random() * 0.06})`
-    ctx.fillRect(Math.random() * 80, Math.random() * 420, 2, 1)
-  }
+  // A hint of the rounded back and one quiet band.
   const shade = ctx.createLinearGradient(0, 0, 80, 0)
-  shade.addColorStop(0, 'rgb(0 0 0 / .35)')
-  shade.addColorStop(0.3, 'rgb(255 255 255 / .08)')
-  shade.addColorStop(0.7, 'rgb(0 0 0 / 0)')
-  shade.addColorStop(1, 'rgb(0 0 0 / .35)')
+  shade.addColorStop(0, 'rgb(0 0 0 / .14)')
+  shade.addColorStop(0.25, 'rgb(0 0 0 / 0)')
+  shade.addColorStop(0.75, 'rgb(0 0 0 / 0)')
+  shade.addColorStop(1, 'rgb(0 0 0 / .14)')
   ctx.fillStyle = shade
   ctx.fillRect(0, 0, 80, 420)
-  ctx.fillStyle = '#d8b46a'
-  for (const y of [22, 30, 390, 398]) ctx.fillRect(6, y, 68, 3)
+  ctx.fillStyle = 'rgb(255 255 255 / .35)'
+  ctx.fillRect(0, 24, 80, 3)
 
   if (languageCode) {
-    ctx.fillStyle = '#f4ead3'
-    ctx.fillRect(18, 42, 44, 26)
-    ctx.fillStyle = '#2b2018'
-    ctx.font = `700 18px ${SERIF}`
+    ctx.fillStyle = '#ffffff'
+    ctx.font = `700 18px ${FONT}`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText(languageCode, 40, 56)
@@ -343,10 +321,8 @@ export function bookTexture(title: string, color: string, languageCode: string |
   ctx.save()
   ctx.translate(40, 228)
   ctx.rotate(Math.PI / 2)
-  ctx.fillStyle = '#f1d79a'
-  ctx.shadowColor = 'rgb(0 0 0 / .6)'
-  ctx.shadowBlur = 2
-  ctx.font = `600 28px ${SERIF}`
+  ctx.fillStyle = '#ffffff'
+  ctx.font = `700 29px ${FONT}`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillText(fitText(ctx, title, 300), 0, 0)
@@ -363,23 +339,16 @@ export function bookTexture(title: string, color: string, languageCode: string |
   return toTexture(c)
 }
 
-/** Brass label plate with engraved category name. */
-export function plaqueTexture(label: string): THREE.CanvasTexture {
+/** Label plate with the name of a category. */
+export function plaqueTexture(label: string, theme: RoomTheme): THREE.CanvasTexture {
   const [c, ctx] = canvas(512, 96)
-  const g = ctx.createLinearGradient(0, 0, 0, 96)
-  g.addColorStop(0, '#e8c77a')
-  g.addColorStop(0.5, '#c79a45')
-  g.addColorStop(1, '#9c7330')
-  ctx.fillStyle = g
+  ctx.fillStyle = theme.plate
   ctx.fillRect(0, 0, 512, 96)
-  ctx.strokeStyle = '#6f4f1e'
-  ctx.lineWidth = 4
-  ctx.strokeRect(6, 6, 500, 84)
-  ctx.fillStyle = '#3b2a12'
-  ctx.font = `600 52px ${SERIF}`
+  ctx.fillStyle = theme.lettering
+  ctx.font = `650 50px ${FONT}`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText(fitText(ctx, label, 440), 256, 52)
+  ctx.fillText(fitText(ctx, label, 460), 256, 50)
   return toTexture(c)
 }
 
@@ -388,11 +357,9 @@ export function genericSpine(): THREE.CanvasTexture {
   const [c, ctx] = canvas(32, 128)
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, 32, 128)
-  ctx.fillStyle = 'rgb(0 0 0 / .25)'
+  ctx.fillStyle = 'rgb(0 0 0 / .12)'
   ctx.fillRect(0, 10, 32, 4)
   ctx.fillRect(0, 112, 32, 4)
-  ctx.fillStyle = 'rgb(0 0 0 / .12)'
-  ctx.fillRect(10, 40, 12, 40)
   return toTexture(c)
 }
 
@@ -459,26 +426,17 @@ export function softGlow(): THREE.CanvasTexture {
   return toTexture(c)
 }
 
-/** Hand-written card in the empty shelf: a big plus and the invitation, wrapped onto up to three lines. */
-export function inviteCardTexture(label: string): THREE.CanvasTexture {
-  // A printed place card, like the ones bookshops stand on a shelf: cream paper, a fine gold frame.
+/** Place card in the empty shelf: an open book and the invitation, wrapped onto up to three lines. */
+export function inviteCardTexture(label: string, theme: RoomTheme): THREE.CanvasTexture {
   const [c, ctx] = canvas(416, 544)
-  const paper = ctx.createLinearGradient(0, 0, 0, 544)
-  paper.addColorStop(0, '#fcf5e4')
-  paper.addColorStop(1, '#f1e4c6')
-  ctx.fillStyle = paper
+  ctx.fillStyle = theme.plate
   ctx.fillRect(0, 0, 416, 544)
-  ctx.strokeStyle = '#b48a3c'
-  ctx.lineWidth = 5
-  ctx.strokeRect(22, 22, 372, 500)
-  ctx.lineWidth = 2
-  ctx.strokeRect(34, 34, 348, 476)
   // A small open book as the emblem.
   ctx.save()
   ctx.translate(208, 132)
-  ctx.strokeStyle = '#a4503a'
-  ctx.fillStyle = '#a4503a'
-  ctx.lineWidth = 5
+  ctx.strokeStyle = '#d98b6a'
+  ctx.fillStyle = '#d98b6a'
+  ctx.lineWidth = 8
   ctx.lineJoin = 'round'
   for (const side of [-1, 1]) {
     ctx.beginPath()
@@ -494,9 +452,8 @@ export function inviteCardTexture(label: string): THREE.CanvasTexture {
   ctx.lineTo(0, 34)
   ctx.stroke()
   ctx.restore()
-  // Words, then a little flourish below.
-  ctx.fillStyle = '#3a2a3f'
-  ctx.font = `600 54px ${SERIF}`
+  ctx.fillStyle = theme.lettering
+  ctx.font = `650 54px ${FONT}`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   const lines: string[] = []
@@ -508,23 +465,6 @@ export function inviteCardTexture(label: string): THREE.CanvasTexture {
   const shown = lines.slice(0, 3)
   const top = 300 - (shown.length - 1) * 32
   shown.forEach((line, i) => ctx.fillText(fitText(ctx, line, 340), 208, top + i * 64))
-  const below = top + (shown.length - 1) * 64 + 66
-  ctx.strokeStyle = '#b48a3c'
-  ctx.lineWidth = 2
-  for (const side of [-1, 1]) {
-    ctx.beginPath()
-    ctx.moveTo(208 + side * 16, below)
-    ctx.lineTo(208 + side * 70, below)
-    ctx.stroke()
-  }
-  ctx.fillStyle = '#b48a3c'
-  ctx.beginPath()
-  ctx.moveTo(208, below - 7)
-  ctx.lineTo(215, below)
-  ctx.lineTo(208, below + 7)
-  ctx.lineTo(201, below)
-  ctx.closePath()
-  ctx.fill()
   return toTexture(c)
 }
 

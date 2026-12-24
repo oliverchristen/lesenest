@@ -61,7 +61,7 @@ export function Welcome({ onClose }: Props) {
   )
 }
 
-const BOOK_COLORS = ['#d9643a', '#1f6f78', '#e3b04b', '#5a2e4f', '#4f8a5c', '#7a9e4f', '#b0402a']
+const BOOK_COLORS = ['#c4694a', '#2f5d50', '#e0a86c', '#46606b', '#4f8a5c', '#7fa08c', '#a9705a']
 
 function Demo({ step }: { step: Step }) {
   switch (step) {
@@ -70,46 +70,46 @@ function Demo({ step }: { step: Step }) {
         <svg viewBox="0 0 320 170">
           <circle cx="160" cy="92" r="70" fill="#ffd27a" opacity=".35" />
           {/* open book with pages turning */}
-          <path d="M70 128 q45 -18 90 0 v-78 q-45 -18 -90 0 z" fill="#fffaf0" stroke="#3a2a3f" strokeWidth="3" strokeLinejoin="round" />
-          <path d="M250 128 q-45 -18 -90 0 v-78 q45 -18 90 0 z" fill="#fffaf0" stroke="#3a2a3f" strokeWidth="3" strokeLinejoin="round" />
-          <path className="demo-page" d="M160 50 q35 -14 70 0 v78 q-35 -14 -70 0 z" fill="#f3e6d0" stroke="#3a2a3f" strokeWidth="2" />
-          <path d="M84 70 h56 M84 84 h50 M84 98 h56 M180 70 h56 M180 84 h44 M180 98 h56" stroke="#7b6672" strokeWidth="3" strokeLinecap="round" />
-          <path d="M70 128 q45 -10 90 6 q45 -16 90 -6 v10 q-45 -10 -90 6 q-45 -16 -90 -6 z" fill="#5a2e4f" />
+          <path d="M70 128 q45 -18 90 0 v-78 q-45 -18 -90 0 z" fill="#ffffff" />
+          <path d="M250 128 q-45 -18 -90 0 v-78 q45 -18 90 0 z" fill="#ffffff" />
+          <path className="demo-page" d="M160 50 q35 -14 70 0 v78 q-35 -14 -70 0 z" fill="#eef2ec" />
+          <path d="M84 70 h56 M84 84 h50 M84 98 h56 M180 70 h56 M180 84 h44 M180 98 h56" stroke="#9fb1a8" strokeWidth="3" strokeLinecap="round" />
+          <path d="M70 128 q45 -10 90 6 q45 -16 90 -6 v10 q-45 -10 -90 6 q-45 -16 -90 -6 z" fill="#46606b" />
           <g className="demo-sparkles">
-            <path d="M58 40 l2.4 6.6 l6.6 2.4 l-6.6 2.4 l-2.4 6.6 l-2.4 -6.6 l-6.6 -2.4 l6.6 -2.4 z" fill="#e3b04b" />
-            <path d="M262 30 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 z" fill="#d9643a" />
-            <path d="M280 104 l1.6 4.4 l4.4 1.6 l-4.4 1.6 l-1.6 4.4 l-1.6 -4.4 l-4.4 -1.6 l4.4 -1.6 z" fill="#1f6f78" />
+            <path d="M58 40 l2.4 6.6 l6.6 2.4 l-6.6 2.4 l-2.4 6.6 l-2.4 -6.6 l-6.6 -2.4 l6.6 -2.4 z" fill="#e0a86c" />
+            <path d="M262 30 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 z" fill="#c4694a" />
+            <path d="M280 104 l1.6 4.4 l4.4 1.6 l-4.4 1.6 l-1.6 4.4 l-1.6 -4.4 l-4.4 -1.6 l4.4 -1.6 z" fill="#2f5d50" />
           </g>
         </svg>
       )
     case 'add':
       return (
         <svg viewBox="0 0 320 170">
-          <rect x="105" y="12" width="110" height="148" rx="6" fill="#1f6f78" stroke="#3a2a3f" strokeWidth="3" />
+          <rect x="105" y="12" width="110" height="148" rx="6" fill="#2f5d50" />
           <rect x="120" y="98" width="80" height="48" rx="3" fill="#fff" />
           {Array.from({ length: 18 }, (_, i) => (
-            <rect key={i} x={126 + i * 3.8} y="104" width={i % 3 === 0 ? 2.4 : 1.3} height="32" fill="#2b1d14" />
+            <rect key={i} x={126 + i * 3.8} y="104" width={i % 3 === 0 ? 2.4 : 1.3} height="32" fill="#1b2a25" />
           ))}
-          <path d="M95 88 v-10 h12 M225 88 v-10 h-12 M95 146 v10 h12 M225 146 v10 h-12" fill="none" stroke="#fffaf0" strokeWidth="4" strokeLinecap="round" />
-          <rect className="demo-scanline" x="98" y="96" width="124" height="3" rx="1.5" fill="#d9643a" />
+          <path d="M95 88 v-10 h12 M225 88 v-10 h-12 M95 146 v10 h12 M225 146 v10 h-12" fill="none" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" />
+          <rect className="demo-scanline" x="98" y="96" width="124" height="3" rx="1.5" fill="#c4694a" />
           <g className="demo-found">
-            <circle cx="250" cy="44" r="20" fill="#4f8a5c" stroke="#3a2a3f" strokeWidth="2.5" />
+            <circle cx="250" cy="44" r="20" fill="#4f8a5c" />
             <path d="M240 44 l7 7 l13 -14" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
           </g>
-          <rect x="125" y="30" width="70" height="8" rx="4" fill="#fffaf0" opacity=".85" />
-          <rect x="135" y="46" width="50" height="6" rx="3" fill="#fffaf0" opacity=".6" />
+          <rect x="125" y="30" width="70" height="8" rx="4" fill="#ffffff" opacity=".85" />
+          <rect x="135" y="46" width="50" height="6" rx="3" fill="#ffffff" opacity=".6" />
         </svg>
       )
     case 'room':
       return (
         <svg viewBox="0 0 320 170">
           {/* corridor in perspective, shelves on both sides, a lamp and the reading table */}
-          <rect x="0" y="0" width="320" height="170" rx="14" fill="#34456b" />
-          <path d="M0 0 L130 58 V112 L0 170 Z" fill="#8a5a3b" />
-          <path d="M320 0 L190 58 V112 L320 170 Z" fill="#8a5a3b" />
-          <rect x="130" y="58" width="60" height="54" fill="#1f4f63" />
+          <rect x="0" y="0" width="320" height="170" rx="14" fill="#c9d8ce" />
+          <path d="M0 0 L130 58 V112 L0 170 Z" fill="#d9c4a0" />
+          <path d="M320 0 L190 58 V112 L320 170 Z" fill="#d9c4a0" />
+          <rect x="130" y="58" width="60" height="54" fill="#9fb5ad" />
           <circle cx="160" cy="76" r="7" fill="#fff4d6" />
-          <path d="M0 170 L130 112 H190 L320 170 Z" fill="#b07a4f" />
+          <path d="M0 170 L130 112 H190 L320 170 Z" fill="#e5d6bb" />
           {[0, 1, 2].map((row) => (
             <g key={row}>
               {Array.from({ length: 7 }, (_, i) => {
@@ -125,18 +125,18 @@ function Demo({ step }: { step: Step }) {
             </g>
           ))}
           <circle className="demo-glow" cx="160" cy="30" r="40" fill="#ffd27a" opacity=".3" />
-          <path d="M150 14 h20 l6 14 h-32 z" fill="#d9643a" stroke="#2b1d14" strokeWidth="2" />
-          <ellipse cx="160" cy="146" rx="52" ry="12" fill="#7a4527" stroke="#2b1d14" strokeWidth="2" />
+          <path d="M150 14 h20 l6 14 h-32 z" fill="#c4694a" />
+          <ellipse cx="160" cy="146" rx="52" ry="12" fill="#b9986c" />
           <g className="demo-open-book">
-            <path d="M160 142 q-22 -8 -40 -2 v-20 q18 -6 40 2 z" fill="#fffaf0" stroke="#3a2a3f" strokeWidth="2" />
-            <path d="M160 142 q22 -8 40 -2 v-20 q-18 -6 -40 2 z" fill="#fffaf0" stroke="#3a2a3f" strokeWidth="2" />
+            <path d="M160 142 q-22 -8 -40 -2 v-20 q18 -6 40 2 z" fill="#ffffff" />
+            <path d="M160 142 q22 -8 40 -2 v-20 q-18 -6 -40 2 z" fill="#ffffff" />
           </g>
           <g className="demo-cat">
-            <ellipse cx="274" cy="60" rx="14" ry="8" fill="#2b1d14" />
-            <circle cx="262" cy="52" r="8" fill="#2b1d14" />
-            <path d="M256 46 l1 -8 l5 5 z M266 46 l2 -8 l3 6 z" fill="#2b1d14" />
-            <circle cx="259" cy="52" r="1.6" fill="#e3b04b" />
-            <circle cx="265" cy="52" r="1.6" fill="#e3b04b" />
+            <ellipse cx="274" cy="60" rx="14" ry="8" fill="#1b2a25" />
+            <circle cx="262" cy="52" r="8" fill="#1b2a25" />
+            <path d="M256 46 l1 -8 l5 5 z M266 46 l2 -8 l3 6 z" fill="#1b2a25" />
+            <circle cx="259" cy="52" r="1.6" fill="#e0a86c" />
+            <circle cx="265" cy="52" r="1.6" fill="#e0a86c" />
           </g>
         </svg>
       )

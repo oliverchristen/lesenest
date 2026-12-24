@@ -137,7 +137,6 @@
     "unavailable": "Tes navigatur na po betg mussar la stanza 3D, perquai vesas ti la glista.",
     "tooSlow": "La stanza 3D era memia plauna sin quest apparat, perquai vesas ti la glista. Cun «Stanza 3D» turnas ti cura che ti vuls.",
     "tooSlowLost": "A quest apparat mancava la memoria per la stanza 3D, perquai vesas ti la glista. Cun «Stanza 3D» empruvas ti anc ina giada.",
-    "theme": "Stil",
     "fullscreen": "Maletg entir",
     "exitFullscreen": "Finir il maletg entir",
     "door": "Avrir l'isch: tar Scuvrir",
@@ -158,9 +157,6 @@
     "denied": "Senza tia posiziun na datti nagina aura actuala. Ti pos anc adina tscherner l’aura sez.",
     "failed": "L’aura actuala n’ha betg pudì vegnir chargiada. Lesenest emprova pli tard anc ina giada.",
     "credit": "Datas d’aura: Open-Meteo.com"
-  },
-  "themes": {
-    "comic": "Comic"
   },
   "scanner": {
     "open": "Scannar il code da barras",

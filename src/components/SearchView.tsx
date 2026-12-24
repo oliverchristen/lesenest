@@ -10,7 +10,6 @@ import type { Book } from '../types'
 import { BookRow } from './BookRow'
 import { Cover } from './Cover'
 import { GenreIcon } from './GenreIcon'
-import { Hero } from './Hero'
 import { IsbnScanner } from './IsbnScanner'
 import { recordTriedTwice } from '../achievements/store'
 import { toIsbn13 } from '../scanner/isbn'
@@ -188,7 +187,7 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
 
   return (
     <section className="search">
-      <Hero compact={state.kind !== 'idle'}>
+      <div className="hero">
       <form
         className="search-bar"
         onSubmit={(e) => {
@@ -258,7 +257,7 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
           </select>
         </label>
       </div>
-      </Hero>
+      </div>
 
       <div ref={resultsRef} className="results-anchor" />
       {state.kind === 'idle' && (

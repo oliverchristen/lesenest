@@ -15,17 +15,15 @@ export interface QualitySettings {
   shadows: boolean
   /** Size of each shadow map, when there are shadows. */
   shadowMapSize: number
-  /** Comic contours: they draw every object a second time. */
-  outline: boolean
   /** All the small glowing lamp lights; without them only the main lights and the fire light the room. */
   lampLights: boolean
 }
 
 export const QUALITY: Record<Quality, QualitySettings> = {
-  0: { maxPixelRatio: 1.75, shadows: true, shadowMapSize: 1024, outline: true, lampLights: true },
-  1: { maxPixelRatio: 1.25, shadows: true, shadowMapSize: 512, outline: true, lampLights: true },
-  2: { maxPixelRatio: 1, shadows: false, shadowMapSize: 512, outline: true, lampLights: true },
-  3: { maxPixelRatio: 0.75, shadows: false, shadowMapSize: 512, outline: false, lampLights: false },
+  0: { maxPixelRatio: 2, shadows: true, shadowMapSize: 1024, lampLights: true },
+  1: { maxPixelRatio: 1.75, shadows: true, shadowMapSize: 512, lampLights: true },
+  2: { maxPixelRatio: 1.25, shadows: false, shadowMapSize: 512, lampLights: true },
+  3: { maxPixelRatio: 0.75, shadows: false, shadowMapSize: 512, lampLights: false },
 }
 
 export interface DeviceHints {

@@ -1,14 +1,13 @@
 import * as THREE from 'three'
-import { OutlineEffect } from 'three/examples/jsm/effects/OutlineEffect.js'
 import type { LibraryBook, Shelf } from '../types'
-import { BADGE_BOARD, LAMP_INTENSITY, MAT, SPOT_LAMPS, buildRoom, buildShelves, drawBadgeBoard, type BoardBadge, type RoomParts, type ShelfStructure } from './furniture'
+import { BADGE_BOARD, LAMP_INTENSITY, MAT, SPOT_LAMPS, setRoomMaterials, buildRoom, buildShelves, drawBadgeBoard, type BoardBadge, type RoomParts, type ShelfStructure } from './furniture'
 import { BOARD_THICKNESS, BOARD_Y, CORRIDOR_WIDTH, CRATE, LOOP_PERIOD, LOOP_UNITS, lampWindow, lampZ, loopShift, loopStartUnits, ENTRANCE_DEPTH, ENTRANCE_WIDTH, SHELF_DEPTH, START, TABLE, TABLE_SPOTS, USER_ROWS, bookSize, computeLayout, shelfToWorld, UNIT_WIDTH, type BookTarget, type Layout, type ShelfSlot } from './layout'
 import { daySky, nightSky } from './outdoor'
 import { ENTRY_DURATION, chooseEntry, entryPose, type EntryKind, type EntryStart } from './entry'
 import { buildExterior, type Exterior } from './exterior'
 import { flakeTexture, ghostSpineTexture, inviteCardTexture, plaqueTexture, bookTexture } from './textures'
 import { ROOM_THEMES, type RoomTheme, type RoomThemeId } from './themes'
-import { applyMaterials, applyTheme, forgetToon } from './toon'
+import { applyMatte, applyMatteTo, forgetMatte } from './matte'
 import { ShadowCache } from './shadowCache'
 import { leaningPose, leaningQuaternion } from './leaning'
 import { mergeStatic } from './mergeStatic'
@@ -103,12 +102,11 @@ function angleLerp(a: number, b: number, t: number): number {
 
 export class LibraryScene {
   private renderer: THREE.WebGLRenderer
-  private outline: OutlineEffect
   private scene = new THREE.Scene()
   private camera = new THREE.PerspectiveCamera(62, 1, 0.05, 250)
   private container: HTMLElement
   private callbacks: SceneCallbacks
-  private theme: RoomTheme = ROOM_THEMES.comic
+  private theme: RoomTheme
   private hemi: THREE.HemisphereLight
   private room: RoomParts
   private shelves: ShelfStructure | null = null
@@ -191,25 +189,29 @@ export class LibraryScene {
     this.container = container
     this.callbacks = callbacks
     this.stayAnyway = stayAnyway
+    this.theme = ROOM_THEMES[themeId]
+    setRoomMaterials(this.theme)
     this.quality = storedQuality() ?? initialQuality({
       cores: navigator.hardwareConcurrency || undefined,
       memory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
       touch: matchMedia('(pointer: coarse)').matches,
     })
     // Edge smoothing is set once; weaker devices go without it from the start.
-    this.renderer = new THREE.WebGLRenderer({ antialias: this.quality === 0, powerPreference: 'high-performance' })
+    this.renderer = new THREE.WebGLRenderer({ antialias: this.quality <= 1, powerPreference: 'high-performance' })
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
+    this.renderer.toneMappingExposure = this.theme.exposure
     this.applyRendererQuality()
-    this.outline = new OutlineEffect(this.renderer, { defaultThickness: 0.0028, defaultColor: [0.12, 0.08, 0.06] })
     container.appendChild(this.renderer.domElement)
     this.renderer.domElement.tabIndex = 0
     this.renderer.domElement.addEventListener('webglcontextlost', this.onContextLost)
 
-    this.hemi = new THREE.HemisphereLight('#ffe7c4', '#3a2618', 0.3)
+    this.hemi = new THREE.HemisphereLight(this.theme.sky, this.theme.ground, this.theme.ambient)
     this.scene.add(this.hemi)
+    this.scene.fog = new THREE.FogExp2(this.theme.fogColor, this.theme.fogDensity)
+    this.scene.background = new THREE.Color(this.theme.fogColor)
 
-    this.room = buildRoom()
+    this.room = buildRoom(this.theme)
     this.scene.add(this.room.group)
     this.catNap = new CatNap(this.room.cat)
     // Parts that never stop moving cast no shadow, so the shadow maps can stay as they are (see
@@ -240,7 +242,7 @@ export class LibraryScene {
 
     this.camera.rotation.order = 'YXZ'
     this.camera.position.set(START.x, EYE, START.z)
-    this.setTheme(themeId)
+    applyMatte(this.scene)
 
     this.applyShadowQuality()
     this.applyLightQuality()
@@ -266,7 +268,7 @@ export class LibraryScene {
     this.exterior = buildExterior(this.room.door)
     this.exterior.setWeather(this.weather)
     this.scene.add(this.exterior.group)
-    applyTheme(this.exterior.group, this.theme)
+    applyMatte(this.exterior.group)
     this.entry = { kind, t: 0 }
     this.applyEntryPose()
     return kind
@@ -305,15 +307,6 @@ export class LibraryScene {
     return this.entry ? Math.max(0, ENTRY_DURATION[this.entry.kind] - this.entry.t) : 0
   }
 
-  setTheme(id: RoomThemeId): void {
-    this.theme = ROOM_THEMES[id] ?? ROOM_THEMES.comic
-    this.renderer.toneMappingExposure = this.theme.exposure
-    this.scene.fog = new THREE.FogExp2(this.theme.fogColor, this.theme.fogDensity)
-    this.scene.background = new THREE.Color(this.theme.fogColor)
-    this.applyDaylight()
-    applyTheme(this.scene, this.theme)
-  }
-
   /** Whether the room was too much for this device and stopped drawing. */
   get hasGivenUp(): boolean {
     return this.gaveUp
@@ -330,9 +323,9 @@ export class LibraryScene {
         this.scene.remove(this.shelves.group)
         this.shelves.dispose()
       }
-      this.shelves = buildShelves(layout)
+      this.shelves = buildShelves(layout, this.theme)
       this.scene.add(this.shelves.group)
-      applyTheme(this.shelves.group, this.theme)
+      applyMatte(this.shelves.group)
       this.shelvesKey = key
     }
 
@@ -429,7 +422,7 @@ export class LibraryScene {
 
   /** Draws the badges on the board on the back wall, with the words for hovering over it and the cat. */
   setBadges(title: string, badges: BoardBadge[], labels: { board: string; cat: string }): void {
-    drawBadgeBoard(this.room.badgeBoard, title, badges)
+    drawBadgeBoard(this.room.badgeBoard, title, badges, this.theme)
     this.room.badgeBoard.mesh.userData.label = labels.board
     this.room.catHit.userData.label = labels.cat
   }
@@ -528,7 +521,7 @@ export class LibraryScene {
     const light = this.room.windowLight
     light.color.set(day ? '#ffe7b8' : '#a9bdf0')
     light.intensity = day ? 4.2 : 1.4
-    this.hemi.color.set(day ? '#e8f1ff' : '#ffe7c4')
+    this.hemi.color.set(this.theme.sky)
     // Without the small lamp lights, more ambient light keeps the shelves readable.
     this.hemi.intensity = this.theme.ambient * (day ? 2.2 : 1) * (QUALITY[this.quality].lampLights ? 1 : 1.8)
     this.room.cabinGlow.visible = !day && QUALITY[this.quality].lampLights
@@ -647,7 +640,7 @@ export class LibraryScene {
     for (const g of geometries) g.dispose()
     for (const m of materials) {
       for (const value of Object.values(m)) if (value instanceof THREE.Texture) value.dispose()
-      forgetToon(m)
+      forgetMatte(m)
       m.dispose()
     }
   }
@@ -659,7 +652,7 @@ export class LibraryScene {
     const existing = this.plaques.get(slot.id)
     if (existing?.key === key) return
     if (existing) this.disposePlaque(existing)
-    const material = new THREE.MeshStandardMaterial({ map: plaqueTexture(label), metalness: 0.6, roughness: 0.35 })
+    const material = new THREE.MeshStandardMaterial({ map: plaqueTexture(label, this.theme), metalness: 0.6, roughness: 0.35 })
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.094, 0.008), material)
     // On the board above the user's rows, in the middle of the shelf.
     const y = BOARD_Y[USER_ROWS[USER_ROWS.length - 1] + 1] + 0.065
@@ -668,7 +661,7 @@ export class LibraryScene {
     mesh.rotation.y = slot.rotY
     mesh.castShadow = true
     mesh.userData = { shelfId: slot.id, label, std: material }
-    applyMaterials(mesh, this.theme)
+    applyMatteTo(mesh)
     this.scene.add(mesh)
     this.plaques.set(slot.id, { mesh, key })
   }
@@ -701,21 +694,21 @@ export class LibraryScene {
           at(-UNIT_WIDTH / 2 + 0.08 + i * 0.05, base + height / 2, SHELF_DEPTH / 2 - 0.07, mesh)
         }
         // A printed place card in a small wooden block says what the empty shelf is for.
-        const paper = new THREE.MeshStandardMaterial({ color: '#efe2c4', roughness: 0.9 })
-        const face = new THREE.MeshStandardMaterial({ map: inviteCardTexture(this.inviteLabel), roughness: 0.85, emissive: '#3b2f1d', emissiveIntensity: 0.35 })
+        const paper = new THREE.MeshStandardMaterial({ color: this.theme.plate, roughness: 0.9 })
+        const face = new THREE.MeshStandardMaterial({ map: inviteCardTexture(this.inviteLabel, this.theme), roughness: 0.85 })
         const card = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.3, 0.004), [paper, paper, paper, paper, face, paper])
         card.userData = { invite: true, label: this.inviteLabel }
         at(CARD_X, base + 0.012 + 0.15, 0.03, card)
         card.rotateX(-0.08)
-        const stand = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.026, 0.05), new THREE.MeshStandardMaterial({ color: '#6b3f22', roughness: 0.55 }))
+        const stand = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.026, 0.05), new THREE.MeshStandardMaterial({ color: this.theme.shelfBack, roughness: 0.55 }))
         stand.userData = { invite: true, label: this.inviteLabel }
         at(CARD_X, base + 0.013, 0.03, stand)
         card.castShadow = true
         stand.castShadow = true
-        const plaque = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.094, 0.008), new THREE.MeshStandardMaterial({ map: plaqueTexture(this.invitePlaque), metalness: 0.6, roughness: 0.35 }))
+        const plaque = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.094, 0.008), new THREE.MeshStandardMaterial({ map: plaqueTexture(this.invitePlaque, this.theme), metalness: 0.6, roughness: 0.35 }))
         plaque.userData = { invite: true, label: this.inviteLabel }
         at(0, BOARD_Y[USER_ROWS[USER_ROWS.length - 1] + 1] + 0.065, SHELF_DEPTH / 2 + 0.006, plaque)
-        applyTheme(group, this.theme)
+        applyMatte(group)
         this.scene.add(group)
         this.invite = { group, key, ghosts }
       }
@@ -736,7 +729,7 @@ export class LibraryScene {
     const w = shelfToWorld(slot, pose.x, SHELF_DEPTH / 2 - 0.12)
     mesh.position.set(w.x, base + pose.y, w.z)
     mesh.quaternion.copy(leaningQuaternion(slot.rotY, SUGGESTION.lean))
-    applyMaterials(mesh, this.theme)
+    applyMatteTo(mesh)
     this.scene.add(mesh)
     const entity: BookEntity = {
       mesh, key: suggestionKey, from: mesh.position.clone(), to: mesh.position.clone(), fromRot: mesh.rotation.clone(),
@@ -759,7 +752,7 @@ export class LibraryScene {
     }
     if (!hat) {
       hat = partyHat()
-      applyTheme(hat, this.theme)
+      applyMatte(hat)
       mesh.add(hat)
     }
     const box = (mesh.geometry as THREE.BoxGeometry).parameters
@@ -828,11 +821,11 @@ export class LibraryScene {
     const std = entity.mesh.userData.std as THREE.MeshStandardMaterial[]
     for (const m of new Set(std)) {
       if (m === MAT.pages) continue
-      forgetToon(m)
+      forgetMatte(m)
       m.transparent = item.faded
       m.opacity = item.faded ? 0.18 : 1
     }
-    applyMaterials(entity.mesh, this.theme)
+    applyMatteTo(entity.mesh)
     this.syncPartyHat(entity.mesh, item, target.lying)
 
     const moved = entity.to.distanceTo(new THREE.Vector3(target.x, target.y, target.z)) > 0.002
@@ -1306,8 +1299,7 @@ export class LibraryScene {
       this.scene.updateMatrixWorld()
       if (this.shadowCache.check(this.scene)) this.renderer.shadowMap.needsUpdate = true
     }
-    if (this.theme.outline && QUALITY[this.quality].outline) this.outline.render(this.scene, this.camera)
-    else this.renderer.render(this.scene, this.camera)
+    this.renderer.render(this.scene, this.camera)
   }
 
   /**
@@ -1560,7 +1552,7 @@ export class LibraryScene {
   private disposeBookMaterials(mesh: THREE.Mesh): void {
     for (const m of new Set(mesh.userData.std as THREE.MeshStandardMaterial[])) {
       if (m === MAT.pages) continue
-      forgetToon(m)
+      forgetMatte(m)
       m.map?.dispose()
       m.dispose()
     }
@@ -1581,7 +1573,7 @@ export class LibraryScene {
       o.geometry.dispose()
       for (const m of new Set([o.userData.std ?? o.material].flat() as THREE.Material[])) {
         if (m === MAT.pages) continue
-        forgetToon(m)
+        forgetMatte(m)
         for (const value of Object.values(m)) if (value instanceof THREE.Texture) value.dispose()
         m.dispose()
       }
@@ -1592,7 +1584,7 @@ export class LibraryScene {
     this.scene.remove(plaque.mesh)
     plaque.mesh.geometry.dispose()
     const m = plaque.mesh.userData.std as THREE.MeshStandardMaterial
-    forgetToon(m)
+    forgetMatte(m)
     m.map?.dispose()
     m.dispose()
   }

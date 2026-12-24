@@ -137,7 +137,6 @@
     "unavailable": "Ton navigateur ne peut pas afficher la salle 3D, voici la liste.",
     "tooSlow": "La salle 3D était trop lente sur cet appareil, voici la liste. Touche «Salle 3D» pour y revenir quand tu veux.",
     "tooSlowLost": "Cet appareil manquait de mémoire pour la salle 3D, voici la liste. Touche «Salle 3D» pour réessayer.",
-    "theme": "Style",
     "fullscreen": "Plein écran",
     "exitFullscreen": "Quitter le plein écran",
     "door": "Ouvrir la porte : vers Découvrir",
@@ -158,9 +157,6 @@
     "denied": "Sans ta position, pas de météo actuelle. Tu peux toujours choisir la météo toi-même.",
     "failed": "La météo actuelle n’a pas pu être chargée. Lesenest réessaiera plus tard.",
     "credit": "Données météo : Open-Meteo.com"
-  },
-  "themes": {
-    "comic": "BD"
   },
   "scanner": {
     "open": "Scanner le code-barres",
