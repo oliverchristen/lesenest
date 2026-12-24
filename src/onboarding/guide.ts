@@ -33,7 +33,7 @@ export interface GuideMemory {
   unlockSeen: boolean
   /** Milestones already celebrated. */
   milestonesSeen: number[]
-  /** Day a nudge was last put away; nudges rest for the rest of that day. */
+  /** Day the first-book card or a nudge was last put away; both rest for the rest of that day. */
   nudgeRest: string | null
 }
 
@@ -50,7 +50,7 @@ export function readingCandidates(books: LibraryBook[]): LibraryBook[] {
 /** The single step to show now, or null when the guide stays quiet. */
 export function guideStep(books: LibraryBook[], memory: GuideMemory, day: string, hasSuggestion: boolean): GuideStep | null {
   const count = books.length
-  if (count === 0) return { kind: 'first' }
+  if (count === 0) return memory.nudgeRest === day ? null : { kind: 'first' }
   if (count < TASTE_GOAL) return { kind: 'taste', count, goal: TASTE_GOAL }
   if (!memory.unlockSeen) return { kind: 'unlocked' }
   const due = MILESTONES.map((at, i) => ({ at, decor: DECOR[i] })).filter(({ at }) => count >= at && !memory.milestonesSeen.includes(at))
@@ -69,6 +69,7 @@ export function dismissStep(memory: GuideMemory, step: GuideStep, day: string): 
     case 'milestone':
       // Celebrating the biggest one also covers smaller ones reached at the same time.
       return { ...memory, milestonesSeen: [...new Set([...memory.milestonesSeen, ...MILESTONES.filter((m) => m <= step.at)])] }
+    case 'first':
     case 'nudge':
       return { ...memory, nudgeRest: day }
     default:
