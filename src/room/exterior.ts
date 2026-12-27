@@ -223,6 +223,8 @@ export function buildExterior(door: THREE.Group): Exterior {
   for (const t of [snow.map, snow.bump]) t.repeat.set(70, 70)
   const ground = mesh(new THREE.CircleGeometry(170, 64), standard({ map: snow.map, bumpMap: snow.bump, bumpScale: 0.4, roughness: 0.85 }), 0, GROUND - 0.02, 0)
   ground.rotation.x = -Math.PI / 2
+  // The room's lights cast shadows only within the room; out here they would end in a hard-edged patch.
+  ground.receiveShadow = false
   group.add(ground)
   const logMat = standard({ map: woodGrain([120, 84, 56], true, 74), roughness: 0.9 })
   for (let row = 0; row < 3; row += 1) {
@@ -272,7 +274,8 @@ export function buildExterior(door: THREE.Group): Exterior {
 
   // Mountains all around and the sky above.
   const mountainMap = mountainTexture()
-  mountainMap.wrapS = THREE.RepeatWrapping
+  // Mirrored, so the ranges meet where one copy ends and the next begins.
+  mountainMap.wrapS = THREE.MirroredRepeatWrapping
   mountainMap.repeat.set(4, 1)
   const mountainMaterial = new THREE.MeshBasicMaterial({ map: mountainMap, transparent: true, side: THREE.BackSide, fog: false, depthWrite: false })
   const mountains = mesh(new THREE.CylinderGeometry(150, 150, 46, 64, 1, true), mountainMaterial, 0, GROUND + 20, 0)

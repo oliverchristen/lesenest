@@ -82,6 +82,11 @@ const TIMES: Record<EntryKind, { flight: [number, number]; open: [number, number
   short: { flight: [0, 0], open: [0.2, 1.2], walk: [1.0, 2.8], close: [2.5, 3.3] },
 }
 
+/** Whether the door has not opened yet, `t` seconds into the way in: nothing inside can be seen. */
+export function beforeDoorOpens(kind: EntryKind, t: number): boolean {
+  return t < TIMES[kind].open[0]
+}
+
 /** Where the camera is, where it looks and how far the door is open, `t` seconds into the way in. */
 export function entryPose(kind: EntryKind, t: number): EntryPose {
   const times = TIMES[kind]
