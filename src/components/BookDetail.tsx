@@ -5,6 +5,7 @@ import { shelfLabel } from '../library/labels'
 import { bookLanguageLabel } from '../library/languages'
 import type { Library } from '../library/useLibrary'
 import type { Book, ReadingStatus } from '../types'
+import { BookDescription } from './BookDescription'
 import { Cover } from './Cover'
 import { StarRating } from './StarRating'
 import { bookBirthday } from '../eggs/eggs'
@@ -12,8 +13,6 @@ import { useCloseOnBack, useSwipeDown } from '../ui/useDismiss'
 import { useMediaQuery } from '../ui/useMediaQuery'
 
 const STATUSES: ReadingStatus[] = ['read', 'reading', 'wantToRead']
-/** Longer descriptions start folded in the dialog, so the actions stay in view. */
-const FOLD_AFTER = 360
 
 interface Props {
   book: Book
@@ -40,8 +39,6 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
   // Usually prefetched while the book was on screen, so the text is there when the details open.
   const [loaded, setLoaded] = useState<{ id: string; description: Description | null } | null>(null)
   const description = loaded?.id === book.id ? loaded.description : knownDescription(book)
-  const [expandedId, setExpandedId] = useState<string | null>(null)
-  const expanded = expandedId === book.id
   const entry = library.books.find((b) => b.id === book.id)
   const shops = shopUrls(book)
   const read = readUrl(book)
@@ -112,20 +109,7 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
     </div>
   )
 
-  const foldable = variant === 'dialog' && !!description && description.text.length > FOLD_AFTER
-  const descriptionBlock = (
-    <div className="description">
-      {description === undefined && <p className="muted">{t('book.loadingDescription')}</p>}
-      {description === null && <p className="muted">{t('book.noDescription')}</p>}
-      {description && <p className={foldable && !expanded ? 'folded' : undefined}>{description.text}</p>}
-      {foldable && (
-        <button type="button" className="link more" aria-expanded={expanded} onClick={() => setExpandedId(expanded ? null : book.id)}>
-          {expanded ? t('book.showLess') : t('book.showMore')}
-        </button>
-      )}
-      {description?.fromWork && <p className="muted small">{t('book.descriptionFromWork')}</p>}
-    </div>
-  )
+  const descriptionBlock = <BookDescription key={book.id} book={book} description={description} fold={variant === 'dialog'} />
 
   const shopsBlock = (
     <div className="shops">

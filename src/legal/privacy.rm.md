@@ -1,6 +1,6 @@
 # Decleraziun da protecziun da datas
 
-Stadi: ils 22 da december 2026
+Stadi: ils 27 da december 2026
 
 Lesenest è ina app web per tschertgar cudeschs e manar tia atgna biblioteca. Nus elavurain uschè paucas datas persunalas sco pussaivel: nagina reclama, nagin tracking, nagins instruments d’analisa e nagins cookies per intents da marketing.
 
@@ -53,6 +53,8 @@ Cura che ti tschertgas, trametta tes navigatur ils terms da tschertga directamai
 - Project Gutenberg (Project Gutenberg Literary Archive Foundation, USA), er per cuvertas: [protecziun da datas](https://www.gutenberg.org/policy/privacy_policy.html)
 
 Sch’il dumber da paginas d’in cudesch en tia biblioteca manca, dumonda tes navigatur el en il fund tar ils medems catalogs. Quels retschaivan il numer da catalog, l’ISBN u il titel e l’autur dal cudesch. L’app memorisescha en il localStorage da tes navigatur per tge cudeschs ch’i n’è vegnì chattà nagin dumber da paginas.
+
+Sch’in cudesch tudestg n’ha nagina descripziun tudestga, tschertga tes navigatur in text tudestg tar la Biblioteca naziunala tudestga cun il titel e l’autur, cura che ti avras ils detagls dal cudesch, e mussa in link. Sche ti translateschas ina descripziun en l’app, capita quai sin tes apparat cun la funcziun da translaziun da tes navigatur. L’emprima giada telechargia il navigatur per quai in pachet da lingua da ses producent.
 
 Questas dumondas na passan betg tras noss servers. Nus na vesain betg tes terms da tschertga.
 

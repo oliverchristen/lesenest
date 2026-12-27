@@ -68,7 +68,13 @@
     "remove": "Allontanar da la biblioteca",
     "close": "Serrar",
     "language": "Lingua",
-    "descriptionFromWork": "Descripziun da l'ediziun originala, perquai eventualmain en in'autra lingua."
+    "descriptionFromWork": "Descripziun da l'ediziun originala, perquai eventualmain en in'autra lingua.",
+    "translate": "Translatar en tudestg",
+    "translating": "Vegn translatà …",
+    "showOriginal": "Mussar l'original",
+    "translatedOnDevice": "Translatà automaticamain, directamain sin tes apparat.",
+    "translateFailed": "La translaziun n'è betg reussida.",
+    "germanBlurb": "Text tudestg tar la Biblioteca naziunala"
   },
   "status": {
     "label": "Status",

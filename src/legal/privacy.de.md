@@ -1,6 +1,6 @@
 # Datenschutzerklärung
 
-Stand: 22. Dezember 2026
+Stand: 27. Dezember 2026
 
 Lesenest ist eine Web-App, mit der du Bücher suchst und deine eigene Bibliothek führst. Wir bearbeiten so wenige Personendaten wie möglich: Es gibt keine Werbung, kein Tracking, keine Analyse-Tools und keine Cookies zu Marketingzwecken.
 
@@ -53,6 +53,8 @@ Wenn du suchst, fragt dein Browser die Suchbegriffe direkt bei öffentlichen Buc
 - Project Gutenberg (Project Gutenberg Literary Archive Foundation, USA), auch für Cover: [Datenschutz](https://www.gutenberg.org/policy/privacy_policy.html)
 
 Fehlt bei einem Buch in deiner Bibliothek die Seitenzahl, fragt dein Browser sie im Hintergrund bei denselben Katalogen ab. Dabei erhalten sie die Katalognummer, die ISBN oder Titel und Autor des Buchs. Für welche Bücher keine Seitenzahl gefunden wurde, merkt sich die App im localStorage deines Browsers.
+
+Hat ein deutsches Buch keine deutsche Beschreibung, sucht dein Browser beim Öffnen der Buchdetails mit Titel und Autor bei der Deutschen Nationalbibliothek nach einem deutschen Text und zeigt einen Link dazu an. Übersetzt du eine Beschreibung in der App, geschieht das auf deinem Gerät mit der Übersetzungsfunktion deines Browsers. Der Browser lädt dafür beim ersten Mal ein Sprachpaket von seinem Hersteller herunter.
 
 Diese Anfragen laufen nicht über unsere Server. Wir sehen deine Suchbegriffe nicht.
 

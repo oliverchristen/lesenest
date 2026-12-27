@@ -1,6 +1,6 @@
 # Informativa sulla protezione dei dati
 
-Aggiornata al: 22 dicembre 2026
+Aggiornata al: 27 dicembre 2026
 
 Lesenest è un’app web per cercare libri e gestire la propria biblioteca. Trattiamo il minor numero possibile di dati personali: niente pubblicità, niente tracciamento, nessuno strumento di analisi e nessun cookie a fini di marketing.
 
@@ -53,6 +53,8 @@ Quando cerchi, il tuo browser invia i termini di ricerca direttamente a catalogh
 - Project Gutenberg (Project Gutenberg Literary Archive Foundation, USA), anche per le copertine: [privacy](https://www.gutenberg.org/policy/privacy_policy.html)
 
 Se a un libro della tua biblioteca manca il numero di pagine, il tuo browser lo chiede in background agli stessi cataloghi. Questi ricevono il numero di catalogo, l’ISBN oppure il titolo e l’autore del libro. L’app annota nel localStorage del tuo browser i libri per cui non è stato trovato alcun numero di pagine.
+
+Se un libro tedesco non ha una descrizione in tedesco, quando apri i dettagli del libro il tuo browser cerca un testo tedesco presso la Biblioteca nazionale tedesca, con titolo e autore, e mostra un link. Se traduci una descrizione nell’app, ciò avviene sul tuo dispositivo con la funzione di traduzione del browser. La prima volta il browser scarica a tale scopo un pacchetto linguistico dal suo produttore.
 
 Queste richieste non passano dai nostri server. Non vediamo i tuoi termini di ricerca.
 
