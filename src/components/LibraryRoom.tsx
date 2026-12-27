@@ -8,6 +8,7 @@ import { colorFor } from '../library/colors'
 import { languageCode } from '../library/languages'
 import { shelfLabel } from '../library/labels'
 import type { LibraryScene, Weather } from '../room/LibraryScene'
+import { defaultWeather, seasonOf } from '../room/season'
 import { LocationDenied, fetchLiveWeather } from '../weather/live'
 import { SMALL_TOUCH_SCREEN, TOUCH_SCREEN, useMediaQuery } from '../ui/useMediaQuery'
 import type { BoardBadge } from '../room/furniture'
@@ -24,12 +25,13 @@ const WEATHER_KEY = 'lesenest/room-weather'
 /** How often the live weather is refreshed while the room is open. */
 const LIVE_REFRESH = 30 * 60_000
 
-function loadWeatherMode(): WeatherMode {
+/** The remembered choice; without one the weather goes with the season. */
+function loadWeatherMode(fallback: Weather): WeatherMode {
   try {
     const stored = localStorage.getItem(WEATHER_KEY)
-    return stored === 'live' || WEATHERS.includes(stored as Weather) ? (stored as WeatherMode) : 'snow'
+    return stored === 'live' || WEATHERS.includes(stored as Weather) ? (stored as WeatherMode) : fallback
   } catch {
-    return 'snow'
+    return fallback
   }
 }
 
@@ -103,11 +105,14 @@ export function LibraryRoom({ dark, library, filter, found, search, onSearchClos
   const [entered, setEntered] = useState(() => !entryPending())
   const [fading, setFading] = useState(false)
   const [hover, setHover] = useState<{ label: string; x: number; y: number } | null>(null)
-  const [weatherMode, setWeatherMode] = useState<WeatherMode>(loadWeatherMode)
+  // The day the room was opened, for the season, birthdays and 1 April.
+  const [today] = useState(() => new Date())
+  const usualWeather = defaultWeather(seasonOf(today), dark)
+  const [weatherMode, setWeatherMode] = useState<WeatherMode>(() => loadWeatherMode(usualWeather))
   /** The last fixed weather, shown until the live weather has arrived and when it fails. */
   const [manualWeather, setManualWeather] = useState<Weather>(() => {
-    const mode = loadWeatherMode()
-    return mode === 'live' ? 'snow' : mode
+    const mode = loadWeatherMode(usualWeather)
+    return mode === 'live' ? usualWeather : mode
   })
   const [liveWeather, setLiveWeather] = useState<Weather | null>(null)
   const [weatherNote, setWeatherNote] = useState<'consent' | 'loading' | 'denied' | 'failed' | null>(null)
@@ -115,8 +120,6 @@ export function LibraryRoom({ dark, library, filter, found, search, onSearchClos
   /** The book taken out; a suggestion keeps its own book, since it is not in the library (yet). */
   const [held, setHeld] = useState<{ id: string; open: boolean; book?: Book } | null>(null)
   const [readLink, setReadLink] = useState<string | null>(null)
-  // The day the room was opened, for birthdays and 1 April.
-  const [today] = useState(() => new Date())
   const callbacks = useRef({ onEditShelf, onLeave, onInvite, onBadges, onTooSlow, books: library.books, suggestion })
   useEffect(() => {
     callbacks.current = { onEditShelf, onLeave, onInvite, onBadges, onTooSlow, books: library.books, suggestion }
@@ -171,7 +174,7 @@ export function LibraryRoom({ dark, library, filter, found, search, onSearchClos
             finishEntry()
             callbacks.current.onTooSlow(reason)
           },
-        }, dark ? 'dark' : 'light', stayAnyway)
+        }, dark ? 'dark' : 'light', stayAnyway, seasonOf(today), weather)
         scene.current = instance
         setReady(true)
         if (entryPending()) {
