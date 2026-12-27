@@ -233,6 +233,7 @@ button:focus-visible, .button:focus-visible, input:focus-visible, select:focus-v
 @media (prefers-reduced-motion: reduce) { .star svg { transition: none; } }
 .shelf-select { display: flex; align-items: center; gap: 10px; font-weight: 700; }
 .shelf-select select { flex: 1; }
+.detail-primary > .detail-dismiss { flex-basis: 100%; min-height: 44px; font-size: 15px; font-weight: 600; }
 .detail-remove { display: block; margin: 12px auto 0; font-size: 14px; font-weight: 600; }
 /* The main action stays at the bottom edge of the dialog while the text scrolls. */
 .detail > .detail-primary { position: sticky; bottom: 0; z-index: 2; margin: 20px -26px 0; padding: 14px 26px 20px; background: var(--paper); border-top: 1px solid var(--hairline); }
@@ -740,8 +741,9 @@ button.danger { background: var(--danger); color: var(--paper); }
 .guide-picks { display: flex; gap: 12px; overflow-x: auto; margin-bottom: 4px; padding: 2px 2px 8px; scroll-snap-type: x mandatory; }
 .guide-pick {
   flex: none; width: 84px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; padding: 0; border-radius: 8px;
-  background: none; font-size: 12px; line-height: 1.2; scroll-snap-align: start;
+  background: none; font-size: 12px; line-height: 1.2;
 }
+.guide-pick-item { position: relative; flex: none; scroll-snap-align: start; }
 .guide-pick .cover { width: 64px; }
 .guide-pick span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-align: center; }
 .guide-bar { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; }
@@ -875,8 +877,8 @@ html:has(.room-immersive .room-menu, .room-immersive .room-search, .open-book-ov
 }
 .for-you-dismiss:hover { background: rgb(42 28 46 / .85); }
 /* A toast over the page, so the row below does not jump when it comes and goes. */
-.for-you-undo { display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 32px); font-weight: 400; font-size: 15px; }
-.for-you-undo .link { padding: 0 2px; min-height: 0; font-size: inherit; font-weight: 700; color: inherit; white-space: nowrap; }
+.toast-undo { display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 32px); font-weight: 400; font-size: 15px; }
+.toast-undo .link { padding: 0 2px; min-height: 0; font-size: inherit; font-weight: 700; color: inherit; white-space: nowrap; }
 
 /* ---------- Easter eggs ---------- */
 

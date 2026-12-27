@@ -42,6 +42,8 @@ interface Props {
   onLeave: () => void
   /** «For you»: classics while the library is small, the reader's own suggestions later. */
   suggestions: SuggestionsState
+  /** Dismisses a suggestion for good; the next one takes its place. */
+  onDismissSuggestion: (book: Book) => void
   /** Tells the reader where a new book went. */
   onAdded: (message: string) => void
   /** Opens the search, with a query to run or with the cursor in the empty field. */
@@ -54,7 +56,7 @@ interface Props {
   introOpen?: boolean
 }
 
-export function LibraryView({ library, mode, onMode, onOpen, onLeave, suggestions, onAdded, onSearch, onShowForYou, readCoverWithAi, introOpen = false }: Props) {
+export function LibraryView({ library, mode, onMode, onOpen, onLeave, suggestions, onDismissSuggestion, onAdded, onSearch, onShowForYou, readCoverWithAi, introOpen = false }: Props) {
   const { t } = useTranslation()
   const [filter, setFilter] = useState<ReadingStatus | 'all'>('all')
   const [editing, setEditing] = useState<string | 'new' | null>(null)
@@ -202,6 +204,7 @@ export function LibraryView({ library, mode, onMode, onOpen, onLeave, suggestion
       onAdd={add}
       onMore={() => setSheetOpen(true)}
       onOpen={onOpen}
+      onDismissSuggestion={onDismissSuggestion}
       onStartReading={(book) => {
         library.setStatus(book.id, 'reading')
         dismiss(step)
@@ -343,6 +346,7 @@ export function LibraryView({ library, mode, onMode, onOpen, onLeave, suggestion
             inviteLabel={t(count ? 'guide.invite.next' : 'guide.invite.first')}
             onInvite={() => setSheetOpen(true)}
             suggestion={suggestion}
+            onDismissSuggestion={onDismissSuggestion}
             onAdded={onAdded}
             decorLevel={decorLevel(count)}
             overlay={guide || undefined}
@@ -451,6 +455,7 @@ export function LibraryView({ library, mode, onMode, onOpen, onLeave, suggestion
           onScan={scan}
           onSearch={() => search()}
           onAdd={add}
+          onDismissSuggestion={onDismissSuggestion}
           onImport={() => { setSheetOpen(false); setImportOpen(true) }}
           onClose={() => setSheetOpen(false)}
         />

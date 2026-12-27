@@ -24,6 +24,8 @@ interface Props {
   variant?: 'dialog' | 'book'
   /** Called instead of following the link, so the room can animate first. */
   onRead?: (url: string) => void
+  /** The book is a suggestion: the reader can dismiss it for good. */
+  onDismiss?: () => void
 }
 
 const External = () => (
@@ -32,7 +34,7 @@ const External = () => (
   </svg>
 )
 
-export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog', onRead }: Props) {
+export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog', onRead, onDismiss }: Props) {
   const { t, i18n } = useTranslation()
   const languageLabel = bookLanguageLabel(book.language, book.languages, i18n.language)
   // Usually prefetched while the book was on screen, so the text is there when the details open.
@@ -106,6 +108,7 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
     <div className="detail-primary">
       {!entry && <button type="button" className="primary" onClick={add}>{t('book.add')}</button>}
       {readButton}
+      {!entry && onDismiss && <button type="button" className="link detail-dismiss" onClick={onDismiss}>{t('forYou.dismissShort')}</button>}
     </div>
   )
 

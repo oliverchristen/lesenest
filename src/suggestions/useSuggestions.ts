@@ -96,6 +96,8 @@ export interface Excluded {
 const NO_EXCLUSIONS: Excluded = { keys: new Set(), list: [] }
 /** Dismissed books named to the AI, newest first; enough to steer it without a long prompt. */
 const AI_EXCLUDE = 100
+/** With fewer suggestions left after dismissals, the catalogue is asked for more. */
+export const REFILL_BELOW = 4
 
 export function useSuggestions(books: LibraryBook[], uiLanguage: string, ai: AiSource | null, excluded: Excluded = NO_EXCLUSIONS): SuggestionsState {
   const fingerprint = libraryFingerprint(books)
@@ -115,7 +117,7 @@ export function useSuggestions(books: LibraryBook[], uiLanguage: string, ai: AiS
   useEffect(() => {
     if (cachedCatalogue.fresh) return
     const controller = new AbortController()
-    suggestFromOpenLibrary(snapshot, uiLanguage, controller.signal)
+    suggestFromOpenLibrary(snapshot, uiLanguage, controller.signal, excluded.keys)
       .then((result) => {
         write(CATALOGUE_KEY, { day, fingerprint, uiLanguage, result } satisfies CatalogueCache)
         setCatalogueDone({ key: catalogueKey, result })
@@ -196,10 +198,38 @@ export function useSuggestions(books: LibraryBook[], uiLanguage: string, ai: AiS
   const shown = <T extends { book: Book }>(items: T[]) => items.filter((i) => !excluded.keys.has(workKey(i.book)))
   const aiShown = shown(aiItems)
   const useAi = aiShown.length >= 4
+  const catalogueShown = shown((catalogueResult?.books ?? []).map((book) => ({ book })))
+
+  // Dismissals used up the round: look for more, once per dismissal. The finds go to the end, so the books
+  // still shown keep their places and «Undo» finds the dismissed one where it was.
+  const [refillTried, setRefillTried] = useState<string | null>(null)
+  const usedUp = !useAi && catalogueStatus === 'ready' && catalogueResult !== null
+    && catalogueShown.length < REFILL_BELOW && catalogueShown.length < catalogueResult.books.length
+  const refillKey = usedUp ? `${catalogueKey}|${excluded.list.length}` : null
+  useEffect(() => {
+    if (!refillKey || !catalogueResult) return
+    const controller = new AbortController()
+    const skip = new Set([...excluded.keys, ...catalogueResult.books.map(workKey)])
+    suggestFromOpenLibrary(snapshot, uiLanguage, controller.signal, skip)
+      .then((more) => {
+        if (controller.signal.aborted) return
+        const result = { kind: catalogueResult.kind, books: [...catalogueResult.books, ...more.books] }
+        write(CATALOGUE_KEY, { day, fingerprint, uiLanguage, result } satisfies CatalogueCache)
+        setCatalogueDone({ key: catalogueKey, result })
+        setRefillTried(refillKey)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setRefillTried(refillKey)
+      })
+    return () => controller.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refillKey])
+  const refilling = refillKey !== null && refillTried !== refillKey && !catalogueShown.length
+
   return {
-    status: useAi ? 'ready' : catalogueStatus === 'error' && catalogueResult ? 'ready' : catalogueStatus,
+    status: useAi ? 'ready' : refilling ? 'loading' : catalogueStatus === 'error' && catalogueResult ? 'ready' : catalogueStatus,
     kind: useAi ? 'ai' : catalogueResult?.kind ?? (enoughBooks ? 'personal' : 'classics'),
-    items: useAi ? aiShown : shown((catalogueResult?.books ?? []).map((book) => ({ book }))),
+    items: useAi ? aiShown : catalogueShown,
     ai: aiStatus,
   }
 }

@@ -69,6 +69,8 @@ interface Props {
   onInvite: () => void
   /** A suggestion to lean into the empty shelf; tapped, it opens like the shelved books. */
   suggestion: Book | null
+  /** Dismisses the opened suggestion for good; the next one leans in its place. */
+  onDismissSuggestion: (book: Book) => void
   /** A book was added from the opened suggestion. */
   onAdded: (message: string) => void
   /** Pieces of decoration earned. */
@@ -90,7 +92,7 @@ export type RoomWalk = { to: 'invite' } | { to: 'decor'; index: number } | { to:
 /** Rooms on screen; one at a time in practice. */
 let mountedRooms = 0
 
-export function LibraryRoom({ dark, library, filter, found, search, onSearchClosed, onEditShelf, onAddShelf, onUnavailable, onTooSlow, stayAnyway, onLeave, extras, arrivals, inviteLabel, onInvite, suggestion, onAdded, decorLevel, overlay, walkTo, badges, onBadges, earnedBadges }: Props) {
+export function LibraryRoom({ dark, library, filter, found, search, onSearchClosed, onEditShelf, onAddShelf, onUnavailable, onTooSlow, stayAnyway, onLeave, extras, arrivals, inviteLabel, onInvite, suggestion, onDismissSuggestion, onAdded, decorLevel, overlay, walkTo, badges, onBadges, earnedBadges }: Props) {
   const { t } = useTranslation()
   // On phones the room fills the whole screen, so wiping never has to scroll the page past it.
   const immersive = useMediaQuery(SMALL_TOUCH_SCREEN)
@@ -479,6 +481,10 @@ export function LibraryRoom({ dark, library, filter, found, search, onSearchClos
           onClose={closeBook}
           onAdded={onAdded}
           onRead={(url) => readBook(heldBook.id, url)}
+          onDismiss={() => {
+            closeBook()
+            onDismissSuggestion(heldBook)
+          }}
         />
       )}
       {readLink && (
