@@ -36,7 +36,7 @@ export function partyHat(): THREE.Group {
 }
 
 /**
- * Mist on the window when it snows. Drawing on it with a finger or the mouse wipes it away, so a heart
+ * Mist on the window when it snows in winter. Drawing on it with a finger or the mouse wipes it away, so a heart
  * (or anything else) shows the snowy night behind it. The mist creeps back after a while.
  */
 export class FrostedPane {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { defaultWeather, landscapeFor, seasonOf } from './season'
+import { defaultWeather, landscapeFor, seasonOf, windowMistsOver } from './season'
 
 describe('seasonOf', () => {
   it('changes with the first day of March, June, September and December', () => {
@@ -19,6 +19,14 @@ describe('landscapeFor', () => {
     expect(landscapeFor('autumn', 'rain')).toBe('autumn')
     expect(landscapeFor('autumn', 'snow')).toBe('winter')
     expect(landscapeFor('winter', 'sunny')).toBe('winter')
+  })
+})
+
+describe('windowMistsOver', () => {
+  it('needs both winter and snow', () => {
+    expect(windowMistsOver('winter', 'snow')).toBe(true)
+    expect(windowMistsOver('winter', 'sunny')).toBe(false)
+    expect(windowMistsOver('summer', 'snow')).toBe(false)
   })
 })
 

@@ -16,6 +16,11 @@ export function landscapeFor(season: Season, weather: Weather): Season {
   return weather === 'snow' ? 'winter' : season
 }
 
+/** Whether the window mists over, to be drawn on: only when it snows in winter, not when snow is chosen in another season. */
+export function windowMistsOver(season: Season, weather: Weather): boolean {
+  return season === 'winter' && weather === 'snow'
+}
+
 /** The weather until the visitor chooses one: snow in winter, otherwise dry, by day or by night like the room. */
 export function defaultWeather(season: Season, dark: boolean): Weather {
   if (season === 'winter') return 'snow'
