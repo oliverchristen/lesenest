@@ -13,6 +13,12 @@ export const BOARD_Y = [0.1, 0.52, 0.94, 1.36, 1.78, 2.2, 2.62, 3.04]
 export const USER_ROWS = [3, 2, 4]
 export const DECOR_ROWS = [0, 1, 5, 6]
 const UNIT_PADDING = 0.04
+/**
+ * Render layer of everything that can be seen from outside during the flight to the chalet. The corridor is far
+ * longer than the chalet, and the landscape behind the window ends in flat backdrops, so while the door is
+ * closed the camera draws only this layer.
+ */
+export const OUTSIDE_LAYER = 1
 
 // ---------- endless corridor ----------
 // Beyond the user's shelves the corridor repeats every LOOP_UNITS shelf units. Walking a period too deep

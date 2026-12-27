@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DOOR_OPEN, DOORWAY, ENTRY_DURATION, ENTRY_END, chooseEntry, entryPose, type EntryKind } from './entry'
+import { DOOR_OPEN, DOORWAY, ENTRY_DURATION, ENTRY_END, beforeDoorOpens, chooseEntry, entryPose, type EntryKind } from './entry'
 import { ENTRANCE_DEPTH } from './layout'
 
 const DOOR_HINGE = { x: DOORWAY.x + DOORWAY.width / 2, z: ENTRANCE_DEPTH }
@@ -18,6 +18,19 @@ describe('chooseEntry', () => {
 
 describe('entryPose', () => {
   const kinds: EntryKind[] = ['full', 'short']
+
+  it('keeps the door closed and the visitor in front of it as long as only the outside is drawn', () => {
+    for (const kind of kinds) {
+      for (let t = 0; t <= ENTRY_DURATION[kind]; t += 0.05) {
+        const pose = entryPose(kind, t)
+        if (beforeDoorOpens(kind, t)) {
+          expect(pose.door).toBeCloseTo(0)
+          expect(pose.z).toBeGreaterThan(ENTRANCE_DEPTH)
+        }
+        if (pose.door < 0) expect(beforeDoorOpens(kind, t)).toBe(false)
+      }
+    }
+  })
 
   it('ends inside, looking down the corridor, with the door closed', () => {
     for (const kind of kinds) {
