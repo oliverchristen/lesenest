@@ -2,9 +2,9 @@ import * as THREE from 'three'
 import type { LibraryBook, Shelf } from '../types'
 import { spineDirection } from '../library/languages'
 import { BADGE_BOARD, LAMP_INTENSITY, MAT, SPOT_LAMPS, setRoomMaterials, buildRoom, buildShelves, drawBadgeBoard, type BoardBadge, type RoomParts, type ShelfStructure } from './furniture'
-import { BOARD_THICKNESS, BOARD_Y, CORRIDOR_WIDTH, CRATE, LOOP_PERIOD, LOOP_UNITS, lampWindow, lampZ, loopShift, loopStartUnits, ENTRANCE_DEPTH, ENTRANCE_WIDTH, SHELF_DEPTH, START, TABLE, TABLE_SPOTS, USER_ROWS, bookSize, computeLayout, shelfToWorld, UNIT_WIDTH, type BookTarget, type Layout, type ShelfSlot } from './layout'
+import { BOARD_THICKNESS, BOARD_Y, CORRIDOR_WIDTH, CRATE, LOOP_PERIOD, LOOP_UNITS, lampWindow, lampZ, loopShift, loopStartUnits, ENTRANCE_DEPTH, ENTRANCE_WIDTH, OUTSIDE_LAYER, SHELF_DEPTH, START, TABLE, TABLE_SPOTS, USER_ROWS, bookSize, computeLayout, shelfToWorld, UNIT_WIDTH, type BookTarget, type Layout, type ShelfSlot } from './layout'
 import { daySky, nightSky } from './outdoor'
-import { ENTRY_DURATION, chooseEntry, entryPose, type EntryKind, type EntryStart } from './entry'
+import { ENTRY_DURATION, beforeDoorOpens, chooseEntry, entryPose, type EntryKind, type EntryStart } from './entry'
 import { buildExterior, type Exterior } from './exterior'
 import { flakeTexture, ghostSpineTexture, inviteCardTexture, plaqueTexture, bookTexture } from './textures'
 import { LANDSCAPES, landscapeFor, type Season } from './season'
@@ -86,6 +86,8 @@ const EYE = 1.6
 const IDLE_AFTER = 2
 /** Shortest time between two frames in a quiet room: 30 frames a second, a little early to catch the display's beat. */
 const IDLE_FRAME = 1 / 30 - 0.004
+/** Seconds at the start of the way in during which the room is loaded behind the view from outside. */
+const WARM_UP = 0.3
 /** Thickness of the side panels between shelf units (see furniture.ts). */
 const SIDE_PANEL = 0.035
 /** Where the place card stands in the empty unit, from its middle. */
@@ -280,6 +282,10 @@ export class LibraryScene {
     this.exterior.setWeather(this.weather)
     this.scene.add(this.exterior.group)
     applyMatte(this.exterior.group)
+    this.exterior.group.traverse((o) => o.layers.enable(OUTSIDE_LAYER))
+    // The knob outside belongs to the room's door. Every light stays on: another number of lights would compile the shaders again.
+    this.room.door.traverse((o) => o.layers.enable(OUTSIDE_LAYER))
+    this.scene.traverse((o) => { if (o instanceof THREE.Light) o.layers.enable(OUTSIDE_LAYER) })
     this.entry = { kind, t: 0 }
     this.applyEntryPose()
     return kind
@@ -1328,6 +1334,21 @@ export class LibraryScene {
     // The way in keeps to the clock even on slow devices, so it never drags on.
     if (this.entry) this.entry.t += Math.min(passed, 0.25) - dt
     this.step(dt, this.timer.getElapsed())
+    const entry = this.entry
+    const outside = entry !== null && beforeDoorOpens(entry.kind, entry.t)
+    // At first the room is drawn too and covered at once by the view from outside. That loads its shaders,
+    // textures and shadows now instead of when the door opens.
+    if (!outside || entry.t < WARM_UP) this.renderRoom()
+    if (outside && entry.t < WARM_UP) this.renderer.compile(this.scene, this.camera)
+    if (outside) {
+      // The shadows stay as the whole room cast them: drawn now, those of everything inside would be missing.
+      this.camera.layers.set(OUTSIDE_LAYER)
+      this.renderer.render(this.scene, this.camera)
+      this.camera.layers.set(0)
+    }
+  }
+
+  private renderRoom(): void {
     if (this.renderer.shadowMap.enabled) {
       this.scene.updateMatrixWorld()
       if (this.shadowCache.check(this.scene)) this.renderer.shadowMap.needsUpdate = true

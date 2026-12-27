@@ -74,6 +74,7 @@ export function mergeStatic(root: THREE.Object3D, live: Set<THREE.Object3D>, cha
     merged.castShadow = first.castShadow
     merged.receiveShadow = first.receiveShadow
     merged.renderOrder = first.renderOrder
+    merged.layers.mask = first.layers.mask
     if (first.userData.keep) merged.userData.keep = true
     root.add(merged)
     for (const piece of usable) joinedMeshes.add(piece.mesh)
@@ -119,7 +120,7 @@ function joinKey(mesh: THREE.Mesh, piece: Piece, changing: Set<THREE.Material>):
   return [
     changing.has(material) ? material.uuid : looks(material),
     mesh.userData.keep ? 'keep' : '',
-    mesh.castShadow, mesh.receiveShadow, mesh.renderOrder,
+    mesh.castShadow, mesh.receiveShadow, mesh.renderOrder, mesh.layers.mask,
     attributes,
     g.index ? 'indexed' : 'flat',
   ].join('|')

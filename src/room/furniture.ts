@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {
-  BOARD_THICKNESS, BOARD_Y, CEILING, CORRIDOR_END, CORRIDOR_WIDTH, CRATE, DECOR_ROWS, ENTRANCE_DEPTH, ENTRANCE_WIDTH, SHELF_DEPTH,
+  BOARD_THICKNESS, BOARD_Y, CEILING, CORRIDOR_END, CORRIDOR_WIDTH, CRATE, DECOR_ROWS, ENTRANCE_DEPTH, ENTRANCE_WIDTH, OUTSIDE_LAYER, SHELF_DEPTH,
   BEAM_SPACING, LAMP_COUNT, LAMP_SPACING, LAMP_START, TABLE, TABLE_ROT_Y, TABLE_SPOTS, UNIT_WIDTH, WINDOW,
   decorUnit, loopStartUnits, shelfToWorld, unitsPerWall, wallX, type Layout, type Wall,
 } from './layout'
@@ -193,7 +193,11 @@ export function buildRoom(theme: RoomTheme): RoomParts {
   // Entrance walls clad in weathered boards, a window in the right wall and a log niche in the left one.
   const wallMat = surfaceMaterial(chaletBoards(21, theme.boards), 1.6, 0.85)
   const wallT = WINDOW.depth
-  const wall = (w: number, h: number, d: number, x: number, y: number, z: number) => group.add(tiled(box(w, h, d, wallMat, x, y, z)))
+  const wall = (w: number, h: number, d: number, x: number, y: number, z: number) => {
+    const part = tiled(box(w, h, d, wallMat, x, y, z))
+    group.add(part)
+    return part
+  }
   const wallWithOpening = (x: number, hole: { z: number; width: number; bottom: number; top: number }) => {
     const z0 = hole.z - hole.width / 2
     const z1 = hole.z + hole.width / 2
@@ -211,9 +215,13 @@ export function buildRoom(theme: RoomTheme): RoomParts {
   const doorLeft = DOOR.hingeX - DOOR.width
   const leftWidth = doorLeft + backWidth / 2
   const rightWidth = backWidth / 2 - DOOR.hingeX
-  wall(leftWidth, CEILING, 0.2, -backWidth / 2 + leftWidth / 2, CEILING / 2, ENTRANCE_DEPTH + 0.1)
-  wall(rightWidth, CEILING, 0.2, backWidth / 2 - rightWidth / 2, CEILING / 2, ENTRANCE_DEPTH + 0.1)
-  wall(DOOR.width, CEILING - DOOR.height, 0.2, DOOR.hingeX - DOOR.width / 2, (CEILING + DOOR.height) / 2, ENTRANCE_DEPTH + 0.1)
+  const backWall = [
+    wall(leftWidth, CEILING, 0.2, -backWidth / 2 + leftWidth / 2, CEILING / 2, ENTRANCE_DEPTH + 0.1),
+    wall(rightWidth, CEILING, 0.2, backWidth / 2 - rightWidth / 2, CEILING / 2, ENTRANCE_DEPTH + 0.1),
+    wall(DOOR.width, CEILING - DOOR.height, 0.2, DOOR.hingeX - DOOR.width / 2, (CEILING + DOOR.height) / 2, ENTRANCE_DEPTH + 0.1),
+  ]
+  // Seen from the porch, around the closed door.
+  for (const part of backWall) part.layers.enable(OUTSIDE_LAYER)
   // Front wall where the corridor begins.
   const front = EHALF - HALF
   for (const side of [-1, 1]) wall(front, CEILING, 0.24, side * (HALF + front / 2), CEILING / 2, 0.12)
@@ -232,6 +240,7 @@ export function buildRoom(theme: RoomTheme): RoomParts {
   daylight.rotation.y = Math.PI
   daylight.position.set(DOOR.hingeX - DOOR.width / 2, DOOR.height / 2, ENTRANCE_DEPTH - 0.001)
   group.add(daylight)
+  for (const part of [door, daylight]) part.traverse((o) => o.layers.enable(OUTSIDE_LAYER))
 
   // Window: deep recess, frame with muntins, inner sill.
   const frameMat = new THREE.MeshStandardMaterial({ color: '#efe6d6', roughness: 0.5 })

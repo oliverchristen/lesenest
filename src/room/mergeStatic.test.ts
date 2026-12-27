@@ -80,4 +80,13 @@ describe('mergeStatic', () => {
       expect(face.dot(n)).toBeGreaterThan(0)
     }
   })
+
+  it('joins only parts on the same layers and keeps them', () => {
+    const root = new THREE.Group()
+    const parts = [box(wood()), box(wood(), 1), box(wood(), 2), box(wood(), 3)]
+    for (const part of parts.slice(2)) part.layers.enable(1)
+    root.add(...parts)
+    mergeStatic(root, new Set())
+    expect(meshes(root).map((m) => m.layers.mask)).toEqual([1, 3])
+  })
 })

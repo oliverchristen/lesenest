@@ -249,6 +249,8 @@ export function buildExterior(door: THREE.Group, season: Season): Exterior {
   const groundMat = standard({ bumpScale: 0.4, roughness: 0.85 })
   const ground = mesh(new THREE.CircleGeometry(170, 64), groundMat, 0, GROUND - 0.02, 0)
   ground.rotation.x = -Math.PI / 2
+  // The room's lights cast shadows only within the room; out here they would end in a hard-edged patch.
+  ground.receiveShadow = false
   group.add(ground)
   const logMat = standard({ map: woodGrain([120, 84, 56], true, 74), roughness: 0.9 })
   for (let row = 0; row < 3; row += 1) {
@@ -376,7 +378,8 @@ export function buildExterior(door: THREE.Group, season: Season): Exterior {
     for (const o of wintry) o.visible = winter
     mountainMaterial.map?.dispose()
     mountainMaterial.map = mountainTexture(landscape)
-    mountainMaterial.map.wrapS = THREE.RepeatWrapping
+    // Mirrored, so the ranges meet where one copy ends and the next begins.
+    mountainMaterial.map.wrapS = THREE.MirroredRepeatWrapping
     mountainMaterial.map.repeat.set(4, 1)
     mountainMaterial.needsUpdate = true
   }

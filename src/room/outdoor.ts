@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { ENTRANCE_WIDTH, WINDOW } from './layout'
+import { ENTRANCE_WIDTH, OUTSIDE_LAYER, WINDOW } from './layout'
 import { restyle } from './matte'
 import { LANDSCAPES, type Landscape, type Season } from './season'
 import { random } from './textures'
@@ -330,7 +330,10 @@ export function buildOutdoor(): Outdoor {
   cabin.rotation.y = 0.3
   group.add(cabin)
 
-  // Mountains and sky far away.
+  // Everything so far is also seen from the flight to the chalet; the backdrops below are flat and are not.
+  group.traverse((o) => o.layers.enable(OUTSIDE_LAYER))
+
+  // Mountains and sky far away, only for the view through the window.
   const mountainMat = new THREE.MeshBasicMaterial({ transparent: true, fog: false })
   const mountains = new THREE.Mesh(new THREE.PlaneGeometry(220, 55), mountainMat)
   mountains.rotation.y = -Math.PI / 2
