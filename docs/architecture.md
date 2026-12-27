@@ -14,6 +14,11 @@ go straight from the browser to public APIs that allow cross-origin requests.
 | Helveticat (SRU, MARC21-XML) | Romansh books only | Swiss National Library; journal articles are dropped |
 | Project Gutenberg (OPDS) | Free public-domain books | Read link points to the Gutenberg HTML edition |
 
+Open Library's descriptions are often English, even for German editions. The app then offers two free ways out
+(`src/components/BookDescription.tsx`): a translation on the device where the browser has the Translator API
+(`src/library/translate.ts`), and for German books a link to the publisher's blurb at the DNB (`src/api/blurb.ts`).
+The blurbs are only linked, not shown: they belong to the publishers, and their page sends no CORS headers.
+
 Results are scored by how well title or author match, plus a popularity signal per source (Open Library's
 rank, number of DNB editions), then merged by normalised title + author surname or ISBN.
 

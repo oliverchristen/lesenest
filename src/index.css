@@ -211,6 +211,8 @@ button:focus-visible, .button:focus-visible, input:focus-visible, select:focus-v
 .description p { white-space: pre-line; margin: 0 0 8px; line-height: 1.6; }
 .description p.folded { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 .description .more { min-height: 36px; padding: 4px 0; color: var(--accent); font-weight: 700; }
+.description-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.description-links .more { display: inline-flex; align-items: center; min-height: 44px; text-align: left; }
 .shops { margin: 20px 0 0; padding: 14px; border-radius: 18px; background: var(--soft); }
 .shops-label { margin: 0 0 8px; font-weight: 700; font-size: 14px; }
 .shop-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

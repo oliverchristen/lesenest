@@ -68,7 +68,13 @@
     "remove": "Remove from library",
     "close": "Close",
     "language": "Language",
-    "descriptionFromWork": "Description of the original edition, so it may be in another language."
+    "descriptionFromWork": "Description of the original edition, so it may be in another language.",
+    "translate": "Translate into English",
+    "translating": "Translating …",
+    "showOriginal": "Show original",
+    "translatedOnDevice": "Translated automatically, right on your device.",
+    "translateFailed": "The translation did not work.",
+    "germanBlurb": "German text at the National Library"
   },
   "status": {
     "label": "Status",

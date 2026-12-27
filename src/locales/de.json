@@ -68,7 +68,13 @@
     "remove": "Aus der Bibliothek entfernen",
     "close": "Schliessen",
     "language": "Sprache",
-    "descriptionFromWork": "Beschreibung der Originalausgabe, darum eventuell in einer anderen Sprache."
+    "descriptionFromWork": "Beschreibung der Originalausgabe, darum eventuell in einer anderen Sprache.",
+    "translate": "Auf Deutsch übersetzen",
+    "translating": "Wird übersetzt …",
+    "showOriginal": "Original anzeigen",
+    "translatedOnDevice": "Automatisch übersetzt, direkt auf deinem Gerät.",
+    "translateFailed": "Die Übersetzung hat nicht geklappt.",
+    "germanBlurb": "Deutscher Text bei der Nationalbibliothek"
   },
   "status": {
     "label": "Status",

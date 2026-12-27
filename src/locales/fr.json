@@ -68,7 +68,13 @@
     "remove": "Retirer de la bibliothèque",
     "close": "Fermer",
     "language": "Langue",
-    "descriptionFromWork": "Description de l'édition originale, elle peut donc être dans une autre langue."
+    "descriptionFromWork": "Description de l'édition originale, elle peut donc être dans une autre langue.",
+    "translate": "Traduire en français",
+    "translating": "Traduction en cours …",
+    "showOriginal": "Afficher l'original",
+    "translatedOnDevice": "Traduit automatiquement, directement sur ton appareil.",
+    "translateFailed": "La traduction n'a pas fonctionné.",
+    "germanBlurb": "Texte allemand à la Bibliothèque nationale"
   },
   "status": {
     "label": "Statut",
