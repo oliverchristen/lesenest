@@ -407,6 +407,34 @@ export function skyTexture(weather: string): THREE.CanvasTexture {
   return toTexture(c)
 }
 
+/**
+ * Wooden roof shingles in staggered rows. The rows follow the texture's v axis ('across', for slopes that
+ * fall along u) or its u axis ('down', for slopes that fall along v).
+ */
+export function shingles(rows: 'across' | 'down', repeatU: number, repeatV: number): THREE.CanvasTexture {
+  const [c, ctx] = canvas(256, 256)
+  const rnd = random(47)
+  if (rows === 'across') ctx.setTransform(0, 1, 1, 0, 0, 0)
+  for (let row = 0; row < 8; row += 1) {
+    const y = row * 32
+    for (let i = -1; i < 8; i += 1) {
+      const x = i * 32 + (row % 2) * 16
+      // The one cut by the right edge goes on at the left edge, in the same shade.
+      const shade = i === -1 || i === 7 ? 0.95 : 0.8 + rnd() * 0.35
+      ctx.fillStyle = `rgb(${134 * shade} ${92 * shade} ${70 * shade})`
+      ctx.fillRect(x, y, 32, 32)
+      ctx.fillStyle = 'rgb(40 24 16 / .55)'
+      ctx.fillRect(x, y, 2, 32)
+    }
+    ctx.fillStyle = 'rgb(40 24 16 / .6)'
+    ctx.fillRect(0, y, 256, 4)
+  }
+  const t = toTexture(c)
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.repeat.set(repeatU, repeatV)
+  return t
+}
+
 export function flakeTexture(): THREE.CanvasTexture {
   const [c, ctx] = canvas(32, 32)
   const g = ctx.createRadialGradient(16, 16, 0, 16, 16, 16)

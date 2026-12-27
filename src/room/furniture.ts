@@ -5,7 +5,7 @@ import {
   BEAM_SPACING, LAMP_COUNT, LAMP_SPACING, LAMP_START, TABLE, TABLE_ROT_Y, TABLE_SPOTS, UNIT_WIDTH, WINDOW,
   decorUnit, loopStartUnits, shelfToWorld, unitsPerWall, wallX, type Layout, type Wall,
 } from './layout'
-import { buildOutdoor } from './outdoor'
+import { buildOutdoor, type Outdoor } from './outdoor'
 import { DOORWAY } from './entry'
 import { ROOM_THEMES, type RoomTheme, type RoomThemeId } from './themes'
 import { FONT, PAGES_COLOR, chaletBoards, flameTexture, genericSpine, granite, softGlow, oakParquet, random, stackedStone, woodGrain, type Surface } from './textures'
@@ -115,6 +115,8 @@ export interface RoomParts {
   windowLight: THREE.DirectionalLight
   cabinGlow: THREE.PointLight
   cabinWindows: THREE.MeshBasicMaterial
+  /** The landscape outside the window. */
+  outdoor: Outdoor
   cat: THREE.Group
   steam: THREE.Mesh[]
   /** The entrance door, pivoting on its hinge; its parts carry userData.door for picking. */
@@ -438,6 +440,7 @@ export function buildRoom(theme: RoomTheme): RoomParts {
     windowLight: moon,
     cabinGlow: outdoor.cabinGlow,
     cabinWindows: outdoor.cabinWindows,
+    outdoor,
     cat,
     steam,
     decor: decor.groups,

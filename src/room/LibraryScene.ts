@@ -7,6 +7,7 @@ import { daySky, nightSky } from './outdoor'
 import { ENTRY_DURATION, beforeDoorOpens, chooseEntry, entryPose, type EntryKind, type EntryStart } from './entry'
 import { buildExterior, type Exterior } from './exterior'
 import { flakeTexture, ghostSpineTexture, inviteCardTexture, plaqueTexture, bookTexture } from './textures'
+import { LANDSCAPES, landscapeFor, type Season } from './season'
 import { ROOM_THEMES, type RoomTheme, type RoomThemeId } from './themes'
 import { applyMatte, applyMatteTo, forgetMatte } from './matte'
 import { ShadowCache } from './shadowCache'
@@ -190,8 +191,14 @@ export class LibraryScene {
   private righting: number | null = null
   private rightingDelay = new WeakMap<BookEntity, number>()
 
-  /** stayAnyway: the visitor asked for the room again after it gave up earlier in this visit. */
-  constructor(container: HTMLElement, callbacks: SceneCallbacks, themeId: RoomThemeId, stayAnyway = false) {
+  private season: Season
+
+  /**
+   * stayAnyway: the visitor asked for the room again after it gave up earlier in this visit.
+   * season and weather: what it looks like outside from the first frame on.
+   */
+  constructor(container: HTMLElement, callbacks: SceneCallbacks, themeId: RoomThemeId, stayAnyway: boolean, season: Season, weather: Weather) {
+    this.season = season
     this.container = container
     this.callbacks = callbacks
     this.stayAnyway = stayAnyway
@@ -240,7 +247,7 @@ export class LibraryScene {
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
     this.particles = new THREE.Points(geometry, new THREE.PointsMaterial({ size: 0.03, map: flakeTexture(), transparent: true, depthWrite: false, fog: false }))
     this.scene.add(this.particles)
-    this.setWeather('snow')
+    this.setWeather(weather)
 
     this.camera.rotation.order = 'YXZ'
     this.camera.position.set(START.x, EYE, START.z)
@@ -271,7 +278,7 @@ export class LibraryScene {
   enter(seenThisSession: boolean): EntryStart {
     const kind = chooseEntry({ reducedMotion, quality: this.quality, seenThisSession })
     if (kind === 'fade') return kind
-    this.exterior = buildExterior(this.room.door)
+    this.exterior = buildExterior(this.room.door, this.season)
     this.exterior.setWeather(this.weather)
     this.scene.add(this.exterior.group)
     applyMatte(this.exterior.group)
@@ -518,11 +525,17 @@ export class LibraryScene {
     this.room.moon.visible = weather === 'snow' || weather === 'clear'
     this.room.sun.visible = weather === 'sunny'
     this.exterior?.setWeather(weather)
-    this.particles.visible = weather === 'snow' || weather === 'rain'
+    const landscape = landscapeFor(this.season, weather)
+    this.room.outdoor.setLandscape(landscape)
+    const falling = weather === 'snow' || weather === 'rain'
+    const { drift } = LANDSCAPES[landscape]
+    this.particles.visible = falling || drift !== null
+    // Far fewer petals or leaves than snowflakes.
+    this.particles.geometry.setDrawRange(0, falling ? Infinity : 24)
     this.frost.mesh.visible = weather === 'snow'
     const pm = this.particles.material as THREE.PointsMaterial
-    pm.size = weather === 'rain' ? 0.018 : 0.03
-    pm.color.set(weather === 'rain' ? '#9fb6cc' : '#ffffff')
+    pm.size = weather === 'rain' ? 0.018 : falling ? 0.03 : 0.045
+    pm.color.set(weather === 'rain' ? '#9fb6cc' : falling ? '#ffffff' : drift ?? '#ffffff')
     this.applyDaylight()
   }
 
@@ -1357,7 +1370,7 @@ export class LibraryScene {
       ...rewards,
     ])
     // Materials the scene changes later must not stand in for other parts.
-    const changing = new Set<THREE.Material>([room.cabinWindows, room.fire.embers])
+    const changing = new Set<THREE.Material>([room.cabinWindows, room.fire.embers, ...room.outdoor.seasonal])
     mergeStatic(room.group, live, changing)
     for (const reward of rewards) mergeStatic(reward, new Set([room.pendulum, ...room.crystals]), changing)
   }
@@ -1532,7 +1545,7 @@ export class LibraryScene {
       const speed = this.weather === 'rain' ? 3 : 0.3
       for (let i = 0; i < positions.count; i += 1) {
         let y = positions.getY(i) - speed * dt
-        let z = positions.getZ(i) + (this.weather === 'snow' ? Math.sin(time * 0.8 + i) * 0.0015 : 0)
+        let z = positions.getZ(i) + (this.weather === 'rain' ? 0 : Math.sin(time * 0.8 + i) * 0.0015)
         if (y < b.minY) { y = b.maxY; z = b.minZ + Math.random() * (b.maxZ - b.minZ) }
         positions.setY(i, y)
         positions.setZ(i, z)

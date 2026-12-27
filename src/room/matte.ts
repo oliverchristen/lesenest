@@ -28,6 +28,20 @@ function toMatte(material: THREE.Material): THREE.Material {
   return matte
 }
 
+/** Changes colour and texture of a material that may already be on screen, in both its styles. A replaced texture is freed. */
+export function restyle(material: THREE.MeshStandardMaterial, look: { color: THREE.ColorRepresentation; map?: THREE.Texture | null; bumpMap?: THREE.Texture | null }): void {
+  const { color, map = null, bumpMap = null } = look
+  if (material.map !== map) material.map?.dispose()
+  if (material.bumpMap !== bumpMap) material.bumpMap?.dispose()
+  material.bumpMap = bumpMap
+  for (const m of [material, cache.get(material)]) {
+    if (!m) continue
+    m.color.set(color)
+    m.map = map
+    m.needsUpdate = true
+  }
+}
+
 /** Drops the matte variant of a material that changes or goes away. */
 export function forgetMatte(material: THREE.Material): void {
   cache.get(material)?.dispose()

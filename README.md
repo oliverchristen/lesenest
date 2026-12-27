@@ -19,7 +19,7 @@ The UI speaks German (default), English, French, Italian and Romansh.
 - **3D library** (three.js): shelves per genre on both sides of a corridor, created automatically for the genres
   you own. Tap a book and it slides out of the shelf and opens; "read now" sends it flying onto the table by the
   armchair.
-- **Way in**: at the start the camera flies down to the snowy chalet, the door opens and the visitor steps inside
+- **Way in**: at the start the camera flies down to the chalet, the door opens and the visitor steps inside
   (about 6 s, the first time in a browser session; later starts only open the door). A tap, a key or «Skip» ends it;
   reduced motion and weak devices just fade the room in. The welcome tour and the guide wait until the visitor is inside.
 - **Search in your own library**: by title, author, series or ISBN, in the 3D room and the list. Other books fade;
@@ -30,6 +30,8 @@ The UI speaks German (default), English, French, Italian and Romansh.
   gallery). A board of badges on the back wall rewards reading, sorting and discovering, plus seven hidden silly
   ones shown as «?» until found. Badges are kept in the browser.
 - **Light and dark**: the interface and the 3D room follow the system setting; weather: snow, sunny, rain, clear night.
+- **Seasons**: the landscape around the chalet and outside the window follows the calendar: blossom in spring, green
+  meadows in summer, coloured leaves in autumn, snow in winter. When it snows, it is white in any season.
 - **Accounts** (optional): sign in with an emailed link, the library syncs across devices.
   Hosting: Cloudflare Pages and Supabase in Zurich, see [docs/hosting.md](docs/hosting.md).
 - **New volumes of your series**: with an account, a daily check reports new or announced volumes of series you

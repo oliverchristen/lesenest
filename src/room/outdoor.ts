@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { ENTRANCE_WIDTH, OUTSIDE_LAYER, WINDOW } from './layout'
+import { restyle } from './matte'
+import { LANDSCAPES, type Landscape, type Season } from './season'
 import { random } from './textures'
 
 const HALF = ENTRANCE_WIDTH / 2
@@ -73,7 +75,7 @@ export function nightSky(weather: string): THREE.CanvasTexture {
   return texture(c)
 }
 
-/** A clear winter day: deep blue overhead, pale near the horizon, a few soft clouds. */
+/** A clear day: deep blue overhead, pale near the horizon, a few soft clouds. */
 export function daySky(): THREE.CanvasTexture {
   const [c, ctx] = canvas(1024, 512)
   const g = ctx.createLinearGradient(0, 0, 0, 512)
@@ -94,15 +96,15 @@ export function daySky(): THREE.CanvasTexture {
   return texture(c)
 }
 
-/** Layered mountain ranges with snowy slopes, transparent above. */
-export function mountainTexture(): THREE.CanvasTexture {
+/** Layered mountain ranges in the colours of the season, transparent above. */
+export function mountainTexture(landscape: Landscape): THREE.CanvasTexture {
   const [c, ctx] = canvas(2048, 512)
   const n = noise2(9)
   const ranges = [
-    { base: 300, amp: 170, freq: 1 / 260, color: [92, 108, 140], snow: 0.55, seed: 0 },
-    { base: 360, amp: 120, freq: 1 / 180, color: [62, 76, 104], snow: 0.45, seed: 40 },
-    { base: 430, amp: 60, freq: 1 / 120, color: [36, 46, 64], snow: 0.2, seed: 90 },
-  ]
+    { base: 300, amp: 170, freq: 1 / 260, seed: 0 },
+    { base: 360, amp: 120, freq: 1 / 180, seed: 40 },
+    { base: 430, amp: 60, freq: 1 / 120, seed: 90 },
+  ].map((shape, i) => ({ ...shape, ...landscape.ranges[i] }))
   for (const r of ranges) {
     const heights: number[] = []
     for (let x = 0; x < 2048; x += 1) {
@@ -114,9 +116,8 @@ export function mountainTexture(): THREE.CanvasTexture {
       const slope = (heights[Math.min(2047, x + 1)] - heights[Math.max(0, x - 1)]) / 2
       const grad = ctx.createLinearGradient(0, top, 0, 512)
       const lit = slope < 0 ? 1 : 0.75
-      const snow = `rgb(${215 * lit} ${225 * lit} ${240 * lit})`
-      grad.addColorStop(0, snow)
-      grad.addColorStop(r.snow, `rgb(${r.color[0]} ${r.color[1]} ${r.color[2]})`)
+      grad.addColorStop(0, `rgb(${r.top[0] * lit} ${r.top[1] * lit} ${r.top[2] * lit})`)
+      grad.addColorStop(r.reach, `rgb(${r.color[0]} ${r.color[1]} ${r.color[2]})`)
       grad.addColorStop(1, `rgb(${r.color[0] * 0.8} ${r.color[1] * 0.8} ${r.color[2] * 0.8})`)
       ctx.fillStyle = grad
       ctx.fillRect(x, top, 1, 512 - top)
@@ -125,7 +126,42 @@ export function mountainTexture(): THREE.CanvasTexture {
   return texture(c)
 }
 
-export function snowTexture(): { map: THREE.CanvasTexture; bump: THREE.CanvasTexture } {
+/** The ground of a season: snow, or grass with flowers or fallen leaves. One tile is about 4.5 m wide. */
+export function groundTexture(landscape: Landscape): { map: THREE.CanvasTexture; bump: THREE.CanvasTexture } {
+  return landscape.meadow ? meadowTexture(landscape.meadow) : snowTexture()
+}
+
+function meadowTexture({ base, specks }: NonNullable<Landscape['meadow']>): { map: THREE.CanvasTexture; bump: THREE.CanvasTexture } {
+  const size = 512
+  const [c, ctx] = canvas(size, size)
+  const [bc, bctx] = canvas(size, size)
+  ctx.fillStyle = `rgb(${base.join(' ')})`
+  ctx.fillRect(0, 0, size, size)
+  bctx.fillStyle = '#808080'
+  bctx.fillRect(0, 0, size, size)
+  const rnd = random(29)
+  // Tufts of grass, some lighter and some darker than the rest.
+  for (let i = 0; i < 9000; i += 1) {
+    const x = rnd() * size, y = rnd() * size, shade = 0.82 + rnd() * 0.36
+    ctx.fillStyle = `rgb(${base.map((v) => v * shade).join(' ')} / .5)`
+    ctx.fillRect(x, y, 2, 4 + rnd() * 6)
+    const grey = Math.round(80 + rnd() * 100)
+    bctx.fillStyle = `rgb(${grey} ${grey} ${grey} / .5)`
+    bctx.fillRect(x, y, 2, 6)
+  }
+  for (let i = 0; i < 110; i += 1) {
+    ctx.fillStyle = specks[Math.floor(rnd() * specks.length)]
+    ctx.beginPath()
+    ctx.arc(6 + rnd() * (size - 12), 6 + rnd() * (size - 12), 2 + rnd() * 2.5, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  const map = texture(c)
+  const bump = texture(bc, false)
+  for (const t of [map, bump]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(20, 20) }
+  return { map, bump }
+}
+
+function snowTexture(): { map: THREE.CanvasTexture; bump: THREE.CanvasTexture } {
   const size = 512
   const [c, ctx] = canvas(size, size)
   const [bc, bctx] = canvas(size, size)
@@ -171,6 +207,24 @@ export function firGeometry(): THREE.BufferGeometry {
   return mergeGeometries([trunk, mergeGeometries(needles), mergeGeometries(snow)], true)!
 }
 
+/** One broad-leaved tree with two material groups: bark and a round crown. */
+export function leafyGeometry(): THREE.BufferGeometry {
+  const trunk = new THREE.CylinderGeometry(0.1, 0.16, 1.9, 8).translate(0, 0.95, 0).toNonIndexed()
+  const blobs: [number, number, number, number][] = [[0, 2.7, 0, 1.15], [0.75, 2.3, 0.2, 0.8], [-0.7, 2.35, 0.3, 0.8], [0.1, 2.25, -0.75, 0.8], [0.1, 3.5, 0.1, 0.75]]
+  const crown = blobs.map(([x, y, z, r]) => new THREE.IcosahedronGeometry(r, 1).translate(x, y, z))
+  return mergeGeometries([trunk, mergeGeometries(crown)], true)!
+}
+
+/** Gives the broad-leaved trees the crowns of a season; without any they are not shown. */
+export function colorCrowns(trees: THREE.InstancedMesh, crowns: string[]): void {
+  trees.visible = crowns.length > 0
+  if (!crowns.length) return
+  const rnd = random(57)
+  const color = new THREE.Color()
+  for (let i = 0; i < trees.count; i += 1) trees.setColorAt(i, color.set(crowns[Math.floor(rnd() * crowns.length)]))
+  if (trees.instanceColor) trees.instanceColor.needsUpdate = true
+}
+
 export interface Outdoor {
   group: THREE.Group
   sky: THREE.Mesh
@@ -178,13 +232,16 @@ export interface Outdoor {
   sun: THREE.Object3D
   cabinGlow: THREE.PointLight
   cabinWindows: THREE.MeshBasicMaterial
+  /** Materials that change with the season. */
+  seasonal: THREE.Material[]
+  setLandscape(season: Season): void
 }
 
 export function buildOutdoor(): Outdoor {
   const group = new THREE.Group()
   const ox = HALF + WINDOW.depth
 
-  // Rolling snowy ground.
+  // Rolling ground.
   const ground = new THREE.PlaneGeometry(90, 90, 90, 90)
   const n = noise2(23)
   const pos = ground.getAttribute('position') as THREE.BufferAttribute
@@ -194,8 +251,8 @@ export function buildOutdoor(): Outdoor {
     pos.setZ(i, (n(x / 9 + 50, y / 9 + 50) - 0.5) * 2.2 * Math.min(1, dist / 12))
   }
   ground.computeVertexNormals()
-  const snow = snowTexture()
-  const groundMesh = new THREE.Mesh(ground, new THREE.MeshStandardMaterial({ map: snow.map, bumpMap: snow.bump, bumpScale: 0.4, roughness: 0.85, fog: false }))
+  const groundMat = new THREE.MeshStandardMaterial({ bumpScale: 0.4, roughness: 0.85, fog: false })
+  const groundMesh = new THREE.Mesh(ground, groundMat)
   groundMesh.rotation.x = -Math.PI / 2
   groundMesh.position.set(ox + 45, GROUND_Y, WINDOW.z)
   groundMesh.receiveShadow = true
@@ -204,13 +261,14 @@ export function buildOutdoor(): Outdoor {
   // Firs scattered at different distances.
   const fir = firGeometry()
   const bark = new THREE.MeshStandardMaterial({ color: '#3b2a1e', roughness: 1, fog: false })
-  const needles = new THREE.MeshStandardMaterial({ color: '#1f3a2b', roughness: 0.95, side: THREE.DoubleSide, fog: false })
-  const snowCap = new THREE.MeshStandardMaterial({ color: '#e8eef8', roughness: 0.8, side: THREE.DoubleSide, fog: false })
+  const needles = new THREE.MeshStandardMaterial({ roughness: 0.95, side: THREE.DoubleSide, fog: false })
+  const needleTips = new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide, fog: false })
   const rnd = random(77)
   const count = 70
-  const trees = new THREE.InstancedMesh(fir, [bark, needles, snowCap], count)
+  const trees = new THREE.InstancedMesh(fir, [bark, needles, needleTips], count)
   const m = new THREE.Matrix4()
   const q = new THREE.Quaternion()
+  const groundAt = (x: number, z: number) => GROUND_Y + (n((x - ox - 45) / 9 + 50, -(z - WINDOW.z) / 9 + 50) - 0.5) * 2.2 * Math.min(1, Math.hypot(x - ox, z - WINDOW.z) / 12)
   let placed = 0
   for (let i = 0; i < 400 && placed < count; i += 1) {
     const x = 3 + rnd() * 40
@@ -218,7 +276,7 @@ export function buildOutdoor(): Outdoor {
     // Keep a clearing right in front of the window.
     if (x < 9 && Math.abs(z - WINDOW.z) < 3) continue
     const s = 0.7 + rnd() * 0.9
-    const groundY = GROUND_Y + (n((x - ox - 45) / 9 + 50, -(z - WINDOW.z) / 9 + 50) - 0.5) * 2.2 * Math.min(1, Math.hypot(x - ox, z - WINDOW.z) / 12)
+    const groundY = groundAt(x, z)
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rnd() * Math.PI * 2)
     m.compose(new THREE.Vector3(x + ox, groundY - 0.1, z), q, new THREE.Vector3(s, s * (0.9 + rnd() * 0.3), s))
     trees.setMatrixAt(placed, m)
@@ -229,14 +287,30 @@ export function buildOutdoor(): Outdoor {
   trees.receiveShadow = true
   group.add(trees)
 
+  // Broad-leaved trees between them, except in winter.
+  const leafy = new THREE.InstancedMesh(leafyGeometry(), [bark, new THREE.MeshStandardMaterial({ roughness: 0.95, fog: false })], 26)
+  const leafyRnd = random(78)
+  for (let i = 0; i < leafy.count; i += 1) {
+    const x = 7 + leafyRnd() * 32
+    // To the left and right near the window, so the view into the distance stays open.
+    const side = leafyRnd() < 0.5 ? -1 : 1
+    const z = WINDOW.z + side * (Math.max(0, 4.5 - x * 0.1) + leafyRnd() * (4 + x * 0.6))
+    const s = 0.7 + leafyRnd() * 0.6
+    q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), leafyRnd() * Math.PI * 2)
+    m.compose(new THREE.Vector3(x + ox, groundAt(x, z) - 0.1, z), q, new THREE.Vector3(s, s, s))
+    leafy.setMatrixAt(i, m)
+  }
+  leafy.receiveShadow = true
+  group.add(leafy)
+
   // A cabin with a warm window in the distance.
   const cabin = new THREE.Group()
   const wood = new THREE.MeshStandardMaterial({ color: '#4a3324', roughness: 0.9, fog: false })
-  const roofSnow = new THREE.MeshStandardMaterial({ color: '#e9eff8', roughness: 0.8, fog: false })
+  const roofMat = new THREE.MeshStandardMaterial({ roughness: 0.8, fog: false })
   const body = new THREE.Mesh(new THREE.BoxGeometry(3, 2, 4), wood)
   body.position.y = 1
   cabin.add(body)
-  const roof = new THREE.Mesh(new THREE.CylinderGeometry(0, 2.6, 1.6, 4, 1), roofSnow)
+  const roof = new THREE.Mesh(new THREE.CylinderGeometry(0, 2.6, 1.6, 4, 1), roofMat)
   roof.rotation.y = Math.PI / 4
   roof.scale.set(1, 1, 1.4)
   roof.position.y = 2.8
@@ -260,7 +334,8 @@ export function buildOutdoor(): Outdoor {
   group.traverse((o) => o.layers.enable(OUTSIDE_LAYER))
 
   // Mountains and sky far away, only for the view through the window.
-  const mountains = new THREE.Mesh(new THREE.PlaneGeometry(220, 55), new THREE.MeshBasicMaterial({ map: mountainTexture(), transparent: true, fog: false }))
+  const mountainMat = new THREE.MeshBasicMaterial({ transparent: true, fog: false })
+  const mountains = new THREE.Mesh(new THREE.PlaneGeometry(220, 55), mountainMat)
   mountains.rotation.y = -Math.PI / 2
   mountains.position.set(ox + 70, GROUND_Y + 18, WINDOW.z)
   mountains.userData.keep = true
@@ -306,5 +381,21 @@ export function buildOutdoor(): Outdoor {
   sun.visible = false
   group.add(sun)
 
-  return { group, sky, moon, sun, cabinGlow: glow, cabinWindows: light }
+  let shown: Season | null = null
+  const setLandscape = (season: Season) => {
+    if (season === shown) return
+    shown = season
+    const landscape = LANDSCAPES[season]
+    const { map, bump } = groundTexture(landscape)
+    restyle(groundMat, { color: '#ffffff', map, bumpMap: bump })
+    restyle(needles, { color: landscape.needles })
+    restyle(needleTips, { color: landscape.needleTips })
+    restyle(roofMat, { color: landscape.cabinRoof })
+    colorCrowns(leafy, landscape.crowns)
+    mountainMat.map?.dispose()
+    mountainMat.map = mountainTexture(landscape)
+    mountainMat.needsUpdate = true
+  }
+
+  return { group, sky, moon, sun, cabinGlow: glow, cabinWindows: light, seasonal: [groundMat, roofMat], setLandscape }
 }
