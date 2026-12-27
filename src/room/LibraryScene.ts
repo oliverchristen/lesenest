@@ -7,7 +7,7 @@ import { daySky, nightSky } from './outdoor'
 import { ENTRY_DURATION, beforeDoorOpens, chooseEntry, entryPose, type EntryKind, type EntryStart } from './entry'
 import { buildExterior, type Exterior } from './exterior'
 import { flakeTexture, ghostSpineTexture, inviteCardTexture, plaqueTexture, bookTexture } from './textures'
-import { LANDSCAPES, landscapeFor, type Season } from './season'
+import { LANDSCAPES, landscapeFor, windowMistsOver, type Season } from './season'
 import { ROOM_THEMES, type RoomTheme, type RoomThemeId } from './themes'
 import { applyMatte, applyMatteTo, forgetMatte } from './matte'
 import { ShadowCache } from './shadowCache'
@@ -532,7 +532,7 @@ export class LibraryScene {
     this.particles.visible = falling || drift !== null
     // Far fewer petals or leaves than snowflakes.
     this.particles.geometry.setDrawRange(0, falling ? Infinity : 24)
-    this.frost.mesh.visible = weather === 'snow'
+    this.frost.mesh.visible = windowMistsOver(this.season, weather)
     const pm = this.particles.material as THREE.PointsMaterial
     pm.size = weather === 'rain' ? 0.018 : falling ? 0.03 : 0.045
     pm.color.set(weather === 'rain' ? '#9fb6cc' : falling ? '#ffffff' : drift ?? '#ffffff')
