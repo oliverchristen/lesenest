@@ -22,7 +22,7 @@ import { NewVersion } from './components/NewVersion'
 import { useNewVersion } from './pwa/newVersion'
 import { hashFor, libraryModeFromHash, routeFromHash, type LibraryMode, type Route, type View } from './navigation/routes'
 import type { Book } from './types'
-import { PERSONAL_FROM } from './suggestions/taste'
+import { PERSONAL_FROM, workKey } from './suggestions/taste'
 import { clearAiSuggestions, useSuggestions } from './suggestions/useSuggestions'
 import { useDismissals } from './suggestions/useDismissals'
 import { useSeriesNews } from './series/useSeriesNews'
@@ -33,6 +33,10 @@ function currentRoute(): Route {
   if (canonical) history.replaceState(null, '', canonical)
   return route
 }
+
+/** How long a note stays, and one that offers «Undo». */
+const TOAST_MS = 2600
+const UNDO_MS = 6000
 
 export default function App() {
   const { t, i18n } = useTranslation()
@@ -81,7 +85,13 @@ export default function App() {
   // The library view last shown: coming back from another page opens it again.
   const [libraryMode, setLibraryMode] = useState<LibraryMode>(() => libraryModeFromHash(window.location.hash) ?? 'room')
   const [openBook, setOpenBook] = useState<Book | null>(null)
-  const [toast, setToast] = useState<string | null>(null)
+  // A short note; after a dismissal it names the work, so that can be taken back.
+  const [note, setNote] = useState<{ text: string; undoKey?: string } | null>(null)
+  const setToast = useCallback((text: string) => setNote({ text }), [])
+  const dismissSuggestion = (book: Book) => {
+    dismissals.dismiss(book)
+    setNote({ text: t('forYou.dismissed', { title: book.title }), undoKey: workKey(book) })
+  }
   // The welcome tour opens by itself on the first visit, and from the footer at any time.
   const [introOpen, setIntroOpen] = useState(() => route !== 'privacy' && shouldShowIntro())
   // It waits until the visitor has come into the library at the start.
@@ -152,10 +162,10 @@ export default function App() {
   }
 
   useEffect(() => {
-    if (!toast) return
-    const id = setTimeout(() => setToast(null), 2600)
+    if (!note) return
+    const id = setTimeout(() => setNote(null), note.undoKey ? UNDO_MS : TOAST_MS)
     return () => clearTimeout(id)
-  }, [toast])
+  }, [note])
 
   return (
     <div className="app">
@@ -203,7 +213,7 @@ export default function App() {
         {route === 'privacy'
           ? <PrivacyPolicy onClose={() => navigate(lastView)} />
           : view === 'discover'
-            ? <SearchView key={searchVisits} initialQuery={searchRequest?.query} focusSearch={searchRequest !== null && !searchRequest.query} library={library} onOpen={setOpenBook} onAdded={setToast} readCoverWithAi={backend && account ? (image) => backend.readCover(image) : undefined} suggestions={suggestions} onDismiss={dismissals.dismiss} onUndoDismiss={dismissals.undo} onOfferAi={offerAi ? () => setAiConsentOpen(true) : undefined} />
+            ? <SearchView key={searchVisits} initialQuery={searchRequest?.query} focusSearch={searchRequest !== null && !searchRequest.query} library={library} onOpen={setOpenBook} onAdded={setToast} readCoverWithAi={backend && account ? (image) => backend.readCover(image) : undefined} suggestions={suggestions} onDismiss={dismissSuggestion} onOfferAi={offerAi ? () => setAiConsentOpen(true) : undefined} />
             : (
               <>
                 <SeriesNewsPanel news={seriesNews} onOpen={setOpenBook} />
@@ -214,6 +224,7 @@ export default function App() {
                   onOpen={setOpenBook}
                   onLeave={() => navigate('discover')}
                   suggestions={suggestions}
+                  onDismissSuggestion={dismissSuggestion}
                   onAdded={setToast}
                   onSearch={openSearch}
                   onShowForYou={showForYou}
@@ -242,7 +253,15 @@ export default function App() {
         ))}
       </nav>
 
-      {openBook && <BookDetail book={openBook} library={library} onClose={() => setOpenBook(null)} onAdded={setToast} />}
+      {openBook && (
+        <BookDetail
+          book={openBook}
+          library={library}
+          onClose={() => setOpenBook(null)}
+          onAdded={setToast}
+          onDismiss={suggestedIds.includes(openBook.id) ? () => { setOpenBook(null); dismissSuggestion(openBook) } : undefined}
+        />
+      )}
       {aiConsentOpen && backend && account && (
         <AiConsentDialog
           onAccept={async () => {
@@ -257,7 +276,14 @@ export default function App() {
       {introOpen && !entering && <Welcome onClose={closeIntro} />}
       {/* The region is always there: screen readers only announce changes inside a region they know. */}
       <div role="status">{newVersion && !entering && <NewVersion />}</div>
-      {toast && <div className="toast" role="status">{toast}</div>}
+      {note && (
+        <div className={note.undoKey ? 'toast toast-undo' : 'toast'} role="status">
+          {note.text}
+          {note.undoKey && (
+            <button type="button" className="link" onClick={() => { dismissals.undo(note.undoKey!); setNote(null) }}>{t('forYou.undo')}</button>
+          )}
+        </div>
+      )}
     </div>
   )
 }

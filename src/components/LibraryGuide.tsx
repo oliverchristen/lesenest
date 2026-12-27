@@ -26,14 +26,20 @@ const SearchIcon = () => (
 )
 
 /** Books to tap: a cover each, adding (or choosing) the book with one tap. */
-function CoverPicks({ books, onPick, label }: { books: Book[]; onPick: (book: Book) => void; label: (book: Book) => string }) {
+function CoverPicks({ books, onPick, label, onDismiss }: { books: Book[]; onPick: (book: Book) => void; label: (book: Book) => string; onDismiss?: (book: Book) => void }) {
+  const { t } = useTranslation()
   return (
     <div className="guide-picks">
       {books.map((book) => (
-        <button key={book.id} type="button" className="guide-pick" onClick={() => onPick(book)} aria-label={label(book)} title={label(book)}>
-          <Cover book={book} size="M" />
-          <span>{book.title}</span>
-        </button>
+        <div key={book.id} className="guide-pick-item">
+          <button type="button" className="guide-pick" onClick={() => onPick(book)} aria-label={label(book)} title={label(book)}>
+            <Cover book={book} size="M" />
+            <span>{book.title}</span>
+          </button>
+          {onDismiss && (
+            <button type="button" className="for-you-dismiss" onClick={() => onDismiss(book)} aria-label={t('forYou.dismiss', { title: book.title })} title={t('forYou.dismissShort')}>×</button>
+          )}
+        </div>
       ))}
     </div>
   )
@@ -52,6 +58,8 @@ interface GuideProps extends Actions {
   onMore: () => void
   onOpen: (book: Book) => void
   onStartReading: (book: LibraryBook) => void
+  /** Dismisses a suggestion for good; the next one takes its place. */
+  onDismissSuggestion: (book: Book) => void
   onShowForYou: () => void
   onShowDecor: (index: number) => void
   onDismiss: () => void
@@ -76,7 +84,7 @@ export function LibraryGuide(props: GuideProps) {
         {props.suggestions.length > 0 && (
           <>
             <p className="guide-small">{t('guide.classics')}</p>
-            <CoverPicks books={props.suggestions.slice(0, 3)} onPick={props.onAdd} label={(b) => t('guide.addTitle', { title: b.title })} />
+            <CoverPicks books={props.suggestions.slice(0, 3)} onPick={props.onAdd} onDismiss={props.onDismissSuggestion} label={(b) => t('guide.addTitle', { title: b.title })} />
           </>
         )}
       </div>
@@ -150,7 +158,7 @@ export function LibraryGuide(props: GuideProps) {
         <p>{t(props.inRoom ? 'guide.suggestion.inRoom' : 'guide.suggestion.text', { title: book.title, author: book.authors[0] ?? t('book.unknownAuthor') })}</p>
         <div className="guide-actions">
           <button type="button" className="primary" onClick={() => props.onOpen(book)}>{t('guide.suggestion.open')}</button>
-          <button type="button" onClick={props.onDismiss}>{t('guide.later')}</button>
+          <button type="button" onClick={() => props.onDismissSuggestion(book)}>{t('forYou.dismissShort')}</button>
         </div>
       </div>
     </div>
@@ -161,13 +169,15 @@ interface SheetProps extends Actions {
   suggestions: Book[]
   /** True below the taste goal: the suggestions are classics, not personal yet. */
   classics: boolean
+  /** Dismisses a suggestion for good; the next one takes its place. */
+  onDismissSuggestion: (book: Book) => void
   /** Opens the Goodreads import. */
   onImport: () => void
   onClose: () => void
 }
 
 /** Three ways to the next book, opened from the empty shelf or the guide. */
-export function AddBookSheet({ suggestions, classics, onScan, onSearch, onAdd, onImport, onClose }: SheetProps) {
+export function AddBookSheet({ suggestions, classics, onScan, onSearch, onAdd, onDismissSuggestion, onImport, onClose }: SheetProps) {
   const { t } = useTranslation()
   const [showSuggestions, setShowSuggestions] = useState(false)
   const titleRef = useRef<HTMLHeadingElement>(null)
@@ -201,7 +211,7 @@ export function AddBookSheet({ suggestions, classics, onScan, onSearch, onAdd, o
           </button>
         </div>
         {showSuggestions && (
-          <CoverPicks books={suggestions.slice(0, 9)} onPick={onAdd} label={(b) => t('guide.addTitle', { title: b.title })} />
+          <CoverPicks books={suggestions.slice(0, 9)} onPick={onAdd} onDismiss={onDismissSuggestion} label={(b) => t('guide.addTitle', { title: b.title })} />
         )}
         <button type="button" className="import-way" onClick={onImport}>
           <span aria-hidden="true">📚</span> {t('import.open')}
