@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { detectTextLanguage } from './textLanguage'
+import { detectTextLanguage, isInBookLanguage } from './textLanguage'
 
 describe('detectTextLanguage', () => {
   it('tells the four languages apart', () => {
@@ -12,5 +12,21 @@ describe('detectTextLanguage', () => {
   it('does not guess from too little text', () => {
     expect(detectTextLanguage('Roman.')).toBeUndefined()
     expect(detectTextLanguage('')).toBeUndefined()
+  })
+})
+
+describe('isInBookLanguage', () => {
+  const english = 'The story of a boy and his dog who live by the sea with their family.'
+  it('compares the text with the book', () => {
+    expect(isInBookLanguage(english, 'eng')).toBe(true)
+    expect(isInBookLanguage(english, 'ger')).toBe(false)
+    expect(isInBookLanguage(english, 'spa')).toBe(false)
+    expect(isInBookLanguage(english, undefined)).toBe(true)
+  })
+
+  it('judges short texts by the few words there are', () => {
+    expect(isInBookLanguage('first edition by Max Brod, first publication at all', 'ger')).toBe(false)
+    expect(isInBookLanguage('Gedichtübertragungen von E.-M. von Freymann', 'ger')).toBe(true)
+    expect(isInBookLanguage('Hardcover', 'ger')).toBe(false)
   })
 })

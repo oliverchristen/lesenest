@@ -1,4 +1,5 @@
 import { normalize, searchBooks } from '../api/search'
+import { latinName, toLatin } from '../library/script'
 import type { Book, LibraryBook } from '../types'
 import type { GoodreadsEntry } from './goodreads'
 
@@ -7,11 +8,11 @@ export function goodreadsTitle(title: string): string {
   return title.replace(/\s*\([^()]*#\s*[\d.]+[^()]*\)\s*$/, '').trim() || title
 }
 
-const surname = (author: string | undefined) => normalize(author ?? '').split(' ').pop() ?? ''
+const surname = (author: string | undefined) => normalize(latinName(author ?? '')).split(' ').pop() ?? ''
 
 /** Same work: the title without subtitle matches and the first author's surname does too. */
 export function sameWork(a: { title: string; authors: string[] }, b: { title: string; authors: string[] }): boolean {
-  const main = (title: string) => normalize(goodreadsTitle(title).replace(/\s*[:(].*$/, ''))
+  const main = (title: string) => normalize(toLatin(goodreadsTitle(title)).replace(/\s*[:(].*$/, ''))
   return main(a.title) === main(b.title) && surname(a.authors[0]) === surname(b.authors[0])
 }
 

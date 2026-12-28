@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { AiSuggestion } from '../backend/types'
+import { hasCyrillic, latinBook } from '../library/script'
 import type { Book, LibraryBook } from '../types'
-import { findSuggestedBook, suggestFromOpenLibrary, type Suggestions } from './openLibrary'
+import { findSuggestedBook, hasOwnText, suggestFromOpenLibrary, type Suggestions } from './openLibrary'
 import { PERSONAL_FROM, isUnsuitable, libraryFingerprint, tasteProfile, workKey } from './taste'
 
 export interface Suggestion {
@@ -23,7 +24,8 @@ export interface AiSource {
   suggest: (books: { title: string; author: string }[], language: string, exclude?: { title: string; author: string }[]) => Promise<AiSuggestion[]>
 }
 
-const CATALOGUE_KEY = 'lesenest/suggestions'
+/** A new number drops rounds worked out by older rules. */
+const CATALOGUE_KEY = 'lesenest/suggestions/2'
 const aiKey = (accountId: string) => `lesenest/suggestions-ai/${accountId}`
 /** Titles and authors sent to the AI: the newest books say most about current taste. */
 const AI_BOOKS = 150
@@ -150,10 +152,11 @@ export function useSuggestions(books: LibraryBook[], uiLanguage: string, ai: AiS
     const exclude = excluded.list.slice(-AI_EXCLUDE).map((d) => ({ title: d.title.slice(0, 200), author: d.author.slice(0, 200) }))
     suggest(newest.map((b) => ({ title: b.title.slice(0, 200), author: (b.authors[0] ?? '').slice(0, 200) })), uiLanguage, exclude)
       .then(async (suggestions) => {
-        // Each suggestion is looked up in the catalogue for its cover; ones not found are left out.
+        // Each suggestion is looked up in the catalogue for its cover; ones not found or without a text in their language are left out.
         const found = await Promise.all(suggestions.map(async (s) => {
           const book = await findSuggestedBook(s.title, s.author, language, controller.signal).catch(() => null)
-          return book && !isUnsuitable(book) ? { book, reason: s.reason } : null
+          if (!book || isUnsuitable(book)) return null
+          return (await hasOwnText(book, controller.signal).catch(() => false)) ? { book, reason: s.reason } : null
         }))
         const seen = new Set(snapshot.map(workKey))
         const items = found.filter((f): f is { book: Book; reason: string } => {
@@ -194,8 +197,11 @@ export function useSuggestions(books: LibraryBook[], uiLanguage: string, ai: AiS
     }
   }
 
-  // Dismissed books leave the row at once, whichever round found them.
-  const shown = <T extends { book: Book }>(items: T[]) => items.filter((i) => !excluded.keys.has(workKey(i.book)))
+  // Dismissed books leave the row at once, whichever round found them. Rounds kept from an older version can hold Cyrillic.
+  const shown = <T extends { book: Book }>(items: T[]) => items
+    .filter((i) => !hasCyrillic(i.book.title))
+    .map((i) => ({ ...i, book: latinBook(i.book) }))
+    .filter((i) => !excluded.keys.has(workKey(i.book)))
   const aiShown = shown(aiItems)
   const useAi = aiShown.length >= 4
   const catalogueShown = shown((catalogueResult?.books ?? []).map((book) => ({ book })))

@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Book, LibraryBook, ReadingStatus, Shelf } from '../types'
 import { applyChanges, diffLibrary, hasChanges, mergeLibraries } from '../storage/diff'
 import { accountKey, clearLocal, GUEST_KEY, loadLocal, loadStored, saveLocal, syncedKey } from '../storage/localStore'
 import type { LibraryState, RemoteLibrary } from '../storage/types'
+import { latinBook } from './script'
 import { matchCategory, matchShelf, pruneShelves, resortBooks, tidyShelves } from './sorting'
 
 /** A signed-in account's server library. */
@@ -254,8 +255,11 @@ export function useLibrary(remote: Remote | null = null) {
     })
   }, [])
 
+  // Books saved with Cyrillic names are shown in Latin letters; what is stored stays as it was.
+  const books = useMemo(() => state.books.map(latinBook), [state.books])
+
   // Which library this is (guest or an account), for what is remembered about it.
-  return { ...state, key: loadedKey, syncStatus, retrySync, has, addBook, removeBook, setStatus, setRating, setPages, importBooks, moveBook, changeShelfCategory, addShelf, removeShelf }
+  return { ...state, books, key: loadedKey, syncStatus, retrySync, has, addBook, removeBook, setStatus, setRating, setPages, importBooks, moveBook, changeShelfCategory, addShelf, removeShelf }
 }
 
 export type Library = ReturnType<typeof useLibrary>

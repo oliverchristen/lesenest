@@ -59,6 +59,7 @@
     "pages": "{{count}} pagine",
     "loadingDescription": "Caricamento della descrizione …",
     "noDescription": "Nessuna descrizione disponibile.",
+    "noDescriptionInLanguage": "Nessuna descrizione nella lingua del libro.",
     "buy": "Compra da",
     "read": "Leggi ora",
     "notFree": "Non in lettura gratuita",
@@ -272,7 +273,7 @@
   "forYou": {
     "title": "Per te",
     "loading": "Cerco suggerimenti …",
-    "classicsHint": "Classici amati, da leggere gratis. Aggiungi libri e i suggerimenti diventeranno personali.",
+    "classicsHint": "Libri amati, alcuni da leggere gratis. Aggiungi libri e i suggerimenti diventeranno personali.",
     "aiLimit": "I suggerimenti IA per oggi sono esauriti. Ecco suggerimenti dal catalogo.",
     "offer": {
       "title": "Suggerimenti più personali con l’IA?",
@@ -298,8 +299,8 @@
     },
     "aiLoading": "L’IA cerca suggerimenti per te …",
     "aiError": "I suggerimenti IA non sono disponibili al momento. Ecco suggerimenti dal catalogo.",
-    "lockedHint_one": "Classici amati, da leggere gratis. Ancora un libro e Lesenest impara i tuoi gusti.",
-    "lockedHint_other": "Classici amati, da leggere gratis. Ancora {{count}} libri e Lesenest impara i tuoi gusti.",
+    "lockedHint_one": "Libri amati, alcuni da leggere gratis. Ancora un libro e Lesenest impara i tuoi gusti.",
+    "lockedHint_other": "Libri amati, alcuni da leggere gratis. Ancora {{count}} libri e Lesenest impara i tuoi gusti.",
     "dismiss": "Non suggerire più {{title}}",
     "dismissShort": "Non suggerire più",
     "dismissed": "«{{title}}» non verrà più suggerito.",
@@ -313,7 +314,7 @@
     "scan": "Scansiona un libro",
     "search": "Cerca",
     "suggestions": "Vedi suggerimenti",
-    "classics": "Nessuno a portata di mano? Inizia con un classico:",
+    "classics": "Nessuno a portata di mano? Inizia con un libro amato:",
     "addTitle": "Metti «{{title}}» sullo scaffale",
     "looking": "Ricerca del libro …",
     "progressLabel": "Progresso",
@@ -361,7 +362,7 @@
       "scanHint": "Codice a barre sul retro",
       "searchHint": "Titolo, autrice o genere",
       "suggestionsHint": "Idee da «Per te»",
-      "classicsHint": "Classici amati, gratis"
+      "classicsHint": "Libri amati"
     }
   },
   "series": {

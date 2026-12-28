@@ -1,4 +1,5 @@
 import type { LibraryBook } from '../types'
+import { toLatin } from './script'
 
 /** Lower case, without accents and punctuation, so «Zoë» is found by «zoe» and «Strasse» by «Straße». */
 export function fold(text: string): string {
@@ -26,7 +27,7 @@ function score(book: LibraryBook, query: string, words: string[]): number {
 
 /** The reader's own books that match by title, author, series or ISBN, best match first. */
 export function searchLibrary(books: LibraryBook[], text: string): LibraryBook[] {
-  const query = fold(text)
+  const query = fold(toLatin(text))
   if (!query) return []
   const isbn = text.replace(/[\s-]/g, '').toUpperCase()
   if (/^(\d{9}[\dX]|\d{13})$/.test(isbn)) {

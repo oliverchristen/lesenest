@@ -19,14 +19,14 @@ async function render(text: string | null) {
   findGermanBlurb.mockReset().mockResolvedValue(LINK)
   const host = document.createElement('div')
   document.body.append(host)
-  await act(async () => createRoot(host).render(<BookDescription book={book} description={text === null ? null : { text, fromWork: true }} fold />))
+  await act(async () => createRoot(host).render(<BookDescription book={book} description={text === null ? null : { text, fromWork: true, foreign: text === ENGLISH }} fold />))
   return host
 }
 
 afterEach(() => vi.unstubAllGlobals())
 
 describe('BookDescription', () => {
-  it('translates an English text on the device and back again', async () => {
+  it('shows an English text about a German book only in translation', async () => {
     vi.stubGlobal('Translator', {
       availability: async () => 'downloadable',
       create: async () => ({ translate: async (text: string) => `[de] ${text}`, destroy: () => {} }),
@@ -34,11 +34,19 @@ describe('BookDescription', () => {
     const host = await render(ENGLISH)
     const button = () => host.querySelector<HTMLButtonElement>('.description-links button')!
     expect(button().textContent).toBe('Auf Deutsch übersetzen')
+    expect(host.textContent).not.toContain(ENGLISH)
+    expect(host.textContent).toContain('Keine Beschreibung in der Sprache des Buchs')
     await act(async () => button().click())
     expect(host.textContent).toContain(`[de] ${ENGLISH}`)
     expect(host.textContent).toContain('Automatisch übersetzt')
-    await act(async () => button().click())
-    expect(host.textContent).not.toContain('[de]')
+    expect(button()).toBeNull()
+  })
+
+  it('shows the English text of an English book', async () => {
+    const host = document.createElement('div')
+    const english = libraryBook({ title: 'Mort', language: 'eng' })
+    await act(async () => createRoot(host).render(<BookDescription book={english} description={{ text: ENGLISH, fromWork: false }} fold />))
+    expect(host.textContent).toContain(ENGLISH)
   })
 
   it('links the German text, also without a translator or a description', async () => {

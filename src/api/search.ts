@@ -1,3 +1,4 @@
+import { hasCyrillic, latinBook, toLatin } from '../library/script'
 import type { Book } from '../types'
 import { searchDnb } from './dnb'
 import { searchGutenberg } from './gutenberg'
@@ -14,7 +15,7 @@ export function normalize(text: string): string {
 function textScore(book: Book, params: SearchParams): number {
   if (params.field === 'genre') return 0
   if (params.field === 'isbn') return book.isbn === params.text ? 30 : 0
-  const query = normalize(params.text)
+  const query = normalize(toLatin(params.text))
   const title = normalize(book.title)
   const authors = normalize(book.authors.join(' '))
   const words = query.split(' ')
@@ -123,6 +124,6 @@ export async function searchBooks(params: SearchParams, signal?: AbortSignal): P
       if (keys.main !== keys.full) byMainTitle.set(keys.main, byMainTitle.has(keys.main) ? -1 : index)
     }
   }
-  const filtered = params.freeOnly ? result.filter((b) => b.freeToRead) : result
-  return filtered.slice(0, 60)
+  const filtered = result.filter((b) => (!params.freeOnly || b.freeToRead) && (params.field === 'isbn' || !hasCyrillic(b.title)))
+  return filtered.slice(0, 60).map(latinBook)
 }
