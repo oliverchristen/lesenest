@@ -229,7 +229,9 @@ export async function findPicks(book: Book, picks: SimilarPick[], language: Lang
     if (work) return loaded.get(work.id)
     if (language !== 'ger') return undefined
     const records = await searchDnb({ text: `${titles[0]} ${name}`, field: 'all', freeOnly: false, language }, signal).catch(() => [])
-    return records.map((r) => r.book).find((b) => usable(b) && sameAuthor(b.authors, name) && sameTitle(b.title, titles[0]))
+    // The shortest title is the plain edition, not «Limited Edition 16».
+    return records.map((r) => r.book).filter((b) => usable(b) && sameAuthor(b.authors, name) && sameTitle(b.title, titles[0]))
+      .sort((a, b) => a.title.length - b.title.length)[0]
   }))
   const books = found.filter((b) => b !== undefined && b.id !== book.id && !skip.has(workKey(b))) as Book[]
   return withText(withoutDoubles(book, books), signal)
