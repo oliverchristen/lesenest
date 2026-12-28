@@ -7,6 +7,8 @@ const candidate = (title: string, author: string, subjects: string[], readers = 
 const INK = { title: 'Tintenherz', authors: ['Cornelia Funke'] }
 const SUBJECTS = ['Fantasy', 'Bookbinding', 'Books and reading', 'Magic', "Children's fiction"]
 const KEYS = ['fantasy', 'bookbinding', 'books_and_reading', 'magic', 'juvenile_fiction']
+/** Books about something else, so that the subjects of the others count as rare. */
+const OTHERS = Array.from({ length: 30 }, (_, i) => candidate(`Anderes ${i}`, `Z${i}`, ['gardening']))
 const titles = (books: { title: string }[]) => books.map((b) => b.title)
 
 afterEach(() => vi.unstubAllGlobals())
@@ -21,17 +23,36 @@ describe('tellingSubjects', () => {
 describe('rankSimilar', () => {
   it('puts books with more and rarer common subjects first', () => {
     const ranked = rankSimilar(INK, SUBJECTS, [
-      candidate('Nur Magie', 'A', ['fantasy', 'magic', 'juvenile_fiction']),
+      candidate('Nur Magie', 'A', ['fantasy', 'magic', 'books_and_reading', 'juvenile_fiction']),
       candidate('Das Buch der Bücher', 'B', KEYS),
-      candidate('Noch mehr Magie', 'C', ['fantasy', 'magic', 'juvenile_fiction'], 20),
-      ...Array.from({ length: 10 }, (_, i) => candidate(`Anderes ${i}`, `Z${i}`, ['gardening'])),
+      candidate('Noch mehr Magie', 'C', ['fantasy', 'magic', 'books_and_reading', 'juvenile_fiction'], 20),
+      ...OTHERS,
     ])
     expect(titles(ranked)).toEqual(['Das Buch der Bücher', 'Nur Magie', 'Noch mehr Magie'])
   })
 
   it('leaves out books hardly anyone knows, except the author\'s own', () => {
-    const ranked = rankSimilar(INK, SUBJECTS, [candidate('Kaum bekannt', 'E', KEYS, 2), candidate('Eins', 'Funke, Cornelia', KEYS, 0)])
+    const ranked = rankSimilar(INK, SUBJECTS, [candidate('Kaum bekannt', 'E', KEYS, 2), candidate('Eins', 'Funke, Cornelia', KEYS, 0), ...OTHERS])
     expect(titles(ranked)).toEqual(['Eins'])
+  })
+
+  it('takes neither a common format nor a common genre for a likeness', () => {
+    const comics = ['Comic books, strips, etc.', 'Graphic novels', 'Comics & graphic novels, general']
+    const other = ['comic_books_strips_etc.', 'graphic_novels', 'comics__graphic_novels_general', 'authors_austrian']
+    expect(rankSimilar({ authors: ['Míriam Bonastre Tur'] }, comics, [candidate('Kafka kurz und knapp', 'A', other), candidate('Fun Home', 'B', other), ...OTHERS])).toEqual([])
+    const crime = ['Detective and mystery stories', 'Crime fiction', 'Cheese']
+    expect(titles(rankSimilar({ authors: ['X'] }, crime, [
+      candidate('Irgendein Krimi', 'A', ['detective_and_mystery_stories', 'crime_fiction']),
+      candidate('Mord in der Käserei', 'B', ['detective_and_mystery_stories', 'crime_fiction', 'cheese']),
+      ...OTHERS,
+    ]))).toEqual(['Mord in der Käserei'])
+  })
+
+  it('needs more than one common subject outside of a genre', () => {
+    const ranked = rankSimilar({ authors: ['X'] }, ['Popes', 'Popes, fiction', 'Freemasons'], [
+      candidate('Nur Päpste', 'A', ['popes', 'popes_fiction'], 5000), candidate('Päpste und Freimaurer', 'B', ['popes', 'freemasons'], 5000), ...OTHERS,
+    ])
+    expect(titles(ranked)).toEqual(['Päpste und Freimaurer'])
   })
 
   it('leads from a children\'s book to no horror, romance or books for adults', () => {
@@ -41,8 +62,10 @@ describe('rankSimilar', () => {
       candidate('Liebe und Feen, Band 2', 'I', KEYS),
       candidate('Für Grosse', 'G', KEYS.filter((k) => k !== 'juvenile_fiction')),
       candidate('Erotik', 'H', [...KEYS, 'erotic_fiction']),
+      candidate('Für Kinder', 'J', KEYS),
+      ...OTHERS,
     ])
-    expect(ranked).toEqual([])
+    expect(titles(ranked)).toEqual(['Für Kinder'])
   })
 })
 
@@ -64,10 +87,11 @@ describe('findSimilarBooks', () => {
       key: `/works/${i + 1}`, title, author_name: [title.startsWith('Von A') ? 'Autor A' : `Autor ${i}`], subject: KEYS, subject_key: KEYS, readinglog_count: 100 - i,
       editions: { docs: [{ key: `/books/${i + 1}`, title, language: [title === 'English' ? 'eng' : 'ger'] }] },
     }))
+    const others = OTHERS.map((o) => ({ key: `/works/${o.id}`, title: o.title, author_name: o.authors, subject: o.subjects, subject_key: o.subjects, readinglog_count: 100, editions: { docs: [] } }))
     const result = Object.fromEntries(docs.map((d) => [d.key, d.title.includes('Ohne Text') ? {} : { description: text }]))
     vi.stubGlobal('fetch', vi.fn(async (url: string) => {
       if (url.includes('dnb.de') || (url.includes('search.json') && failing-- > 0)) return new Response('', { status: 503 })
-      return new Response(JSON.stringify(url.includes('get_many') ? { result } : { docs }))
+      return new Response(JSON.stringify(url.includes('get_many') ? { result } : { docs: [...docs, ...others] }))
     }))
   }
 

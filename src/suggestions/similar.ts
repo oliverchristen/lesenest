@@ -24,8 +24,8 @@ const CHECK_AT_ONCE = 10
 const CHECK_MS = 6000
 /** Below this score books have too little in common. */
 const MIN_SCORE = 5
-/** What the common subjects must weigh together: one rare one, or several common ones. */
-const MIN_WEIGHT = 2
+/** What the common subjects must weigh together, without names of genres. */
+const MIN_WEIGHT = 3
 /** Books few readers know are mostly odd records: reprints, school editions, single parts. */
 const MIN_READERS = 10
 
@@ -38,7 +38,13 @@ const VAGUE = new RegExp(`^(${[
   '.*translat.*', '.*traduc.*', '.*criticism.*', '.*critique.*', '.*interpreta.*', '.*readers.*', '.*textbook.*', '.*study_guide.*', 'lectures_et.*',
   '.*new_york_times.*', 'nyt.*', '.*bestseller.*', '.*award.*', '.*reviewed', '.*prize.*', 'open_syllabus.*', 'open_library.*', 'long_now.*', '.*wishlist.*', '.*staff_picks', '.*book_club.*', 'series.*', 'collection.*', '.*collections.*',
   'accessible_book', 'protected_daisy', 'in_library', 'lending_library', 'large_(type|print).*', 'e-?books?', 'books?', 'buch', 'hardcover', 'paperback', 'audio.*', 'braille', 'textual', 'manuscripts', '.*facsimiles', '.*specimens', '.*brockhaus.*', 'emoticons', 'coloring_books', 'anthology',
-  'chapter_books', 'grades?_.*', '.*_year_old', 'reading_level.*', '.*_reading_program.*', 'activit.*', 'duan_pian.*', 'chang_pian.*', '.*short_stories.*', 'drama.*', '.*_plays', '.*motion_picture.*', '.*adaptations.*', 'comic_books_strips', 'comics__graphic_novels.*',
+  'chapter_books', 'grades?_.*', '.*_year_old', 'reading_level.*', '.*_reading_program.*', 'activit.*', 'duan_pian.*', 'chang_pian.*', '.*short_stories.*', 'drama.*', '.*_plays', '.*motion_picture.*', '.*adaptations.*', 'comics?', '.*comic_(books|strips).*', 'comics_.*', '.*graphic_novels?.*', 'graphic_books', 'manga', 'cartoons.*', '.*caricatures.*', 'bandes_dessin.*',
+  'novelas?_.*', 'ficci.n_.*', 'literatura_.*', 'romance_alem.o', 'powie.._.*', 't.umaczenia.*', "child(ren('s)?)?_(and_youth_)?(fiction|stories|literature).*", 'juvenile_audience', "youths'_writings", '(toy_and_movable|picture)_books', 'dictionaries', 'poetry',
+  '(german|swiss|austrian|american|english)_(drama|fantasy_fiction|science_fiction).*', '(swiss|austrian|german|portuguese|english|american)_(fiction|authors).*', '(women|male)_authors', 'historical_fiction', 'political_fiction', 'action__?(and_)?adventure.*', 'suspense__thriller', 'science_fiction_fantasy__magic', 'love__romance', 'europe(_fiction)?', 'great_britain_fiction',
+  'social_life_and_customs', 'manners_and_customs', 'conditions_sociales', 'social_(aspects|conditions)', 'description_and_travel', 'voyages_and_travels', 'politics(_and_government)?', 'political_science', 'diaries', 'personal_narratives', 'investigation', 'religion', 'philosophy', 'mythology', 'nature', 'technology', 'courage', 'design_and_construction',
+  'schools?(_fiction)?', 'high_schools', 'boys', 'girls(_fiction)?', 'sisters', 'brothers(_and_sisters)?', 'adolescence', 'friendship_fiction', 'love_fiction', 'humou?r(ous)?', 'lustig', 'witzig', 'fiction_(humorous|coming_of_age)', 'city_and_town_life', 'dorf', 'widerstand', 'schriftsteller', 'man-woman_relationships(_fiction)?',
+  'travel_fiction', 'employees', 'influence.*', 'modern__contemporary_fiction', '(fathers|mothers|parents)_and_.*', 'padres_e_.*', 'safe_deposit_boxes', 'escuelas.*', 'school_stories', 'high_school_students', 'teenagers', 'good_and_evil', 'bien_y_mal', 'heroes', 'stories', 'humorous_stories', 'mystery__suspense', 'biography__.*', 'women_biography', 'non-?fiction', 'cartoonists', 'tecknade_serier', '.*_\\(state\\)_fiction',
+  'england(_in)?_fiction', 'interpersonal_relations', 'psychological_aspects', 'future', 'friends', 'self-actualization_\\(psychology\\)', 'magic_fiction', 'magia',
   'fiktionale_darstellung', 'erzählende_literatur.*', 'erlebnisbericht', 'mann', 'women', 'men', 'psychology', 'biography', 'life', 'love', 'death', 'famil.*', 'frau', 'mord', 'murder', 'homicide', 'asesinato', 'travel', 'voyage', 'friendship', 'freundschaft', 'abenteuer', 'conduct_of_life', '[\\d.]+e?_?s?\\.?', '.*\\d{4}',
 ].join('|')})$`)
 
@@ -52,10 +58,10 @@ export function tellingSubjects(subjects: string[]): string[] {
   return [...new Set(subjects.map(subjectKey))].filter(isTelling).slice(0, MAX_SUBJECTS)
 }
 
-/** Too broad to compare by. */
-const BROAD = new Set(['novel', 'nonfiction'])
-/** Readers of these like more of the same, whatever the single book is about. */
-const GENRE_FICTION = new Set(['crime', 'thriller', 'horror', 'fantasy', 'scienceFiction', 'comic'])
+/** Too broad to compare by, or only a format: a comic for children and one about Kafka have nothing in common. */
+const BROAD = new Set(['novel', 'nonfiction', 'comic'])
+/** Subjects that only name a genre. They help to order books, but do not make two of them alike. */
+const GENRE_NAME = /^((fiction_)?(crime|mystery|detective|fantasy|horror|thrillers?|suspense|science_fiction|romance|adventure)(_(fiction|stories|tales|and|general|suspense|mystery|detective|thrillers?|contemporary|epic|action|adventure))*|fiction_(mystery|science_fiction|action|romance|fantasy|thrillers)_.*|detective_and_mystery_stories.*|love_stories|adventure_(stories|and_adventurers).*|kriminal(fall|roman|romane)|krimi|thrillers?)(_fiction)?$/
 /** Young-adult romances are often tagged as juvenile fiction, too. */
 const NOT_FOR_CHILDREN = ['horror', 'thriller', 'romance']
 
@@ -64,18 +70,13 @@ function genresOf(subjects: string[]): Set<string> {
   return new Set(CATEGORIES.filter((c) => !BROAD.has(c.key) && c.keywords.some((k) => text.includes(k))).map((c) => c.key))
 }
 
+const isComic = (subjects: string[]) => subjects.some((s) => /comic|graphic[ _]novel|manga/i.test(s))
+
 /** The last name, also of authors a catalogue lists as «Spyri, Johanna». */
 const surname = (name: string | undefined) => normalize(latinName(name ?? '').replace(/^([^,]+),.*$/, '$1')).split(' ').pop() ?? ''
 
-/** The catalogue's usual subjects for books of a genre, to fill the row with well-known books of the same kind. */
-const GENRE_SUBJECTS: Record<string, string[]> = {
-  crime: ['detective_and_mystery_stories', 'mystery_fiction', 'crime_fiction', 'fiction_mystery__detective_general', 'kriminalfall'],
-  thriller: ['thrillers', 'thriller', 'fiction_thrillers_suspense', 'suspense_fiction', 'fiction_suspense'],
-  horror: ['horror_fiction', 'horror_tales', 'fiction_horror'],
-  fantasy: ['fantasy_fiction', 'fantasy', 'fiction_fantasy_general'],
-  scienceFiction: ['science_fiction', 'fiction_science_fiction_general'],
-  comic: ['graphic_novels', 'comic_books_strips_etc.'],
-}
+/** «orphan», «orphans» and «orphans_fiction» are one subject. */
+const plainSubject = (key: string) => key.replace(/^fiction_+|(_in)?_fiction$/g, '').replace(/s$/, '')
 
 const isFiction = (subjects: string[]) => subjects.some((s) => /(^|[ _])(fiction|novels?|romans?|fiktionale|erzählende|belletristi)/i.test(s) && !/non-?fiction/i.test(s))
 
@@ -113,6 +114,7 @@ export function rankSimilar(book: Pick<Book, 'authors'>, subjects: string[], can
     const own = genresOf(work.subjects)
     const others = byAuthor.get(surname(work.authors[0]))!
     if (genres.has('children') && !genres.has('romance') && !sameAuthor && others.romances * 5 >= others.all * 2) return []
+    if (isComic(work.subjects) && !isComic(subjects) && !sameAuthor) return []
     const common = [...genres].filter((g) => own.has(g))
     // A children's book leads to other children's books or the author's, and never to a genre for older readers it is not one of itself.
     if (genres.has('children') && !own.has('children') && !sameAuthor) return []
@@ -127,8 +129,14 @@ export function rankSimilar(book: Pick<Book, 'authors'>, subjects: string[], can
       - (own.has('children') && !genres.has('children') ? 1.5 : 0)
       - (kindKnown && fiction !== isFiction(work.subjects) ? 2 : 0)
       - NOT_FOR_CHILDREN.filter((g) => own.has(g) && !genres.has(g)).length
-    const sameGenre = overlap >= 0.5 && common.some((g) => GENRE_FICTION.has(g))
-    return sameAuthor || sameGenre || (weight >= MIN_WEIGHT && score >= MIN_SCORE) ? [{ work, score }] : []
+    // The same genre alone is no likeness: the books must share what they are about. A single common subject
+    // is mostly a side issue, so it counts only between books of one genre.
+    const shared = telling.filter((s) => keys.has(s))
+    const topics = new Map<string, number>()
+    for (const s of shared) if (!GENRE_NAME.test(s)) topics.set(plainSubject(s), Math.max(rarity.get(s)!, topics.get(plainSubject(s)) ?? 0))
+    const topic = [...topics.values()].reduce((sum, w) => sum + w, 0)
+    const alike = topic >= MIN_WEIGHT && (topics.size > 1 || shared.some((s) => GENRE_NAME.test(s)))
+    return sameAuthor || (alike && score >= MIN_SCORE) ? [{ work, score }] : []
   }).sort((a, b) => b.score - a.score).map((s) => s.work)
 }
 
@@ -175,11 +183,9 @@ export async function findSimilarBooks(book: Book, uiLanguage: string, skip: Set
   if (tellingSubjects(subjects).length < ENOUGH_SUBJECTS) subjects.push(...usualSubjects(byAuthor))
 
   const telling = tellingSubjects(subjects)
-  const ofGenre = [...genresOf(subjects)].flatMap((g) => GENRE_SUBJECTS[g] ?? [])
-  const searches = await Promise.allSettled([
-    ...(telling.length ? [searchBySubjects(telling, language, undefined, signal), searchBySubjects(telling, language, 'readinglog', signal)] : []),
-    ...(ofGenre.length ? [searchBySubjects(ofGenre, language, 'readinglog', signal)] : []),
-  ])
+  const searches = await Promise.allSettled(
+    telling.length ? [searchBySubjects(telling, language, undefined, signal), searchBySubjects(telling, language, 'readinglog', signal)] : [],
+  )
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
   if (searches.length && searches.every((r) => r.status === 'rejected')) throw (searches[0] as PromiseRejectedResult).reason
   const candidates = [...byAuthor, ...searches.flatMap((r) => (r.status === 'fulfilled' ? r.value : []))].filter((c) => c.id !== book.id)
@@ -206,7 +212,7 @@ async function withText(ranked: Book[], signal?: AbortSignal): Promise<Book[]> {
 }
 
 /** Finds kept on the device, so a book opened again shows its row at once. The number drops finds of older rules. */
-const STORAGE_KEY = 'lesenest/similar/1'
+const STORAGE_KEY = 'lesenest/similar/2'
 const KEEP_FOUND = 60
 const DAY_MS = 24 * 60 * 60 * 1000
 
