@@ -55,6 +55,13 @@ describe('loadBookText', () => {
     expect(bookText).toHaveBeenCalledTimes(2)
   })
 
+  it('asks once for a book opened twice in a row', async () => {
+    bookText.mockResolvedValue(null)
+    const book = libraryBook({ title: 'Sand' })
+    await Promise.all([loadBookText(book), loadBookText(book)])
+    expect(bookText).toHaveBeenCalledTimes(1)
+  })
+
   it('does not ask for a book without an author', async () => {
     expect(await loadBookText(libraryBook({ authors: [] }))).toBeNull()
     expect(bookText).not.toHaveBeenCalled()

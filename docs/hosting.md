@@ -148,7 +148,8 @@ stored in `book_texts`, which everyone may read (`supabase/migrations/2026122809
 model does not know are stored without a text. To have a text written again, delete its row.
 
 New texts are only written for signed-in readers: at most 30 a day per account and 100 a day for all accounts
-together, which caps the bill. Both limits are constants in the function. It is deployed by CI with `read-cover` and
+together, which caps the bill. A new text costs about 0.7 US cents, a book without one 0.3 (Claude Opus 5.6, measured in
+December 2026), so at most about 22 US dollars a month. Both limits are constants in the function. It is deployed by CI with `read-cover` and
 uses the same `ANTHROPIC_API_KEY`.
 
 The workflow *Check the AI book texts* (`.github/workflows/book-texts-eval.yml`) runs on pull requests that change the
