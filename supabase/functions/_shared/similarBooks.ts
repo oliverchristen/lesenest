@@ -6,7 +6,7 @@ import type { TextRequest } from './bookText.ts'
 export const SIMILAR_MODEL = 'claude-opus-5-6'
 
 /** More than the row shows: some are not in the catalogues or have no text in their language. */
-const PICKS = 14
+const PICKS = 10
 
 const LANGUAGES: Record<string, string> = { ger: 'German', eng: 'English', fre: 'French', ita: 'Italian' }
 
@@ -29,7 +29,7 @@ const SCHEMA = {
         type: 'object',
         properties: {
           title: { type: 'string', description: 'The title of the published edition in the requested language, without subtitle' },
-          original: { type: 'string', description: 'The original title, without subtitle; the same as title if it was written in that language' },
+          original: { type: 'string', description: 'The original title of a translated book, without subtitle; empty if the book is not a translation' },
           author: { type: 'string', description: 'The main author, full name' },
         },
         required: ['title', 'original', 'author'],
@@ -47,7 +47,7 @@ export function similarMessage({ title, author, language }: TextRequest, model: 
   const data = (text: string) => text.replace(/[<>]/g, ' ')
   return {
     model,
-    // Includes the model's thinking; the list itself takes about 500 tokens.
+    // Includes the model's thinking; the list itself takes about 300 tokens.
     max_tokens: 6000,
     output_config: { effort: 'low' as const, format: { type: 'json_schema' as const, schema: SCHEMA } },
     messages: [{
@@ -66,7 +66,7 @@ If you know it, name ${PICKS} books that someone who liked it is likely to enjoy
 - At most 2 by the author of the book, at most 2 by any other author, and only one volume of a series: the first.
 - Not the book itself, no other edition or volume of it, no books about it and no study guides.
 - No erotic or sexually explicit books.
-- Only real books whose title and author you are sure of. Name fewer rather than doubtful ones.`,
+- Only real books whose title and author you are sure of. Name fewer rather than doubtful ones, and do not deliberate at length: the app checks every title in library catalogues.`,
     }],
   }
 }
