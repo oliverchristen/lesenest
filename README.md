@@ -40,6 +40,8 @@ The UI speaks German (default), English, French, Italian and Romansh.
   the 3D room, and can start an example search. The footer link "Introduction" opens it again.
 - **Similar books**: the details of a book show others like it, found by shared subjects at Open Library, in the same
   language and without what the reader already has or dismissed.
+- **Short texts**: books no catalogue describes in their own language get a few sentences written by Claude, marked as AI
+  text; books it does not know get none.
 - **Buy links** to Galaxus and Orell Füssli.
 
 ## Getting started

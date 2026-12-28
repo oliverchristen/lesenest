@@ -18,6 +18,9 @@ Texts are only shown in the language of the book. Open Library's descriptions ar
 editions: such a text stays hidden (`foreign`), and the app offers two free ways out
 (`src/components/BookDescription.tsx`): a translation on the device where the browser has the Translator API
 (`src/library/translate.ts`), and for German books a link to the publisher's blurb at the DNB (`src/api/blurb.ts`).
+Where there is no text in the book's language, a short one written by Claude is shown and marked as such
+(`src/api/bookText.ts`, see [hosting.md](hosting.md#short-texts-about-books)); it is asked for when the details
+open, not while prefetching. The DNB blurbs are never sent to the model.
 The blurbs are only linked, not shown: they belong to the publishers, and their page sends no CORS headers.
 
 Results are scored by how well title or author match, plus a popularity signal per source (Open Library's

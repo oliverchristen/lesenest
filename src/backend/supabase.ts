@@ -1,4 +1,5 @@
 import { FunctionsHttpError, createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
+import { textKey } from '../../supabase/functions/_shared/bookText'
 import type { Book, LibraryBook, ReadingStatus, Shelf } from '../types'
 import type { LibraryChanges, LibraryState, RemoteLibrary } from '../storage/types'
 import { CoverError, SuggestionError, type Account, type AiSuggestion, type AiSuggestionChoice, type Backend, type Dismissal, type CoverResult, type SeriesNews } from './types'
@@ -176,6 +177,19 @@ export function createSupabaseBackend(url: string, key: string): Backend {
         throw new SuggestionError(status === 401 ? 'signin' : status === 403 ? 'consent' : status === 429 ? 'limit' : 'unavailable')
       }
       return data?.suggestions ?? []
+    },
+    async bookText(book) {
+      const stored = await client.from('book_texts').select('text').eq('key', textKey(book)).maybeSingle<{ text: string | null }>()
+      if (stored.error) throw new Error(stored.error.message)
+      if (stored.data) return stored.data.text
+      const { data: { session } } = await client.auth.getSession()
+      if (!session) return null
+      const { data, error } = await client.functions.invoke<{ text: string | null }>('book-text', { body: book })
+      if (error) {
+        if (error instanceof FunctionsHttpError && (error.context as Response).status === 429) return null
+        throw new Error(error.message)
+      }
+      return data?.text ?? null
     },
     async dismissals() {
       const { data, error } = await client.from('dismissed_suggestions').select('key, title, author, dismissed_at').order('dismissed_at')

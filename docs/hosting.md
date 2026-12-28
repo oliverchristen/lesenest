@@ -140,6 +140,21 @@ authors are sent; the function checks the consent itself.
 A round costs about half a Rappen. Until the migration has run, the AI round fails quietly and the row shows
 the catalogue suggestions.
 
+## Short texts about books
+
+Books without a description in their own language get a short text written by Claude (Edge Function
+`supabase/functions/book-text`, prompt in `supabase/functions/_shared/bookText.ts`). Each text is written once and
+stored in `book_texts`, which everyone may read (`supabase/migrations/20261228090000_book_texts.sql`). Books the
+model does not know are stored without a text. To have a text written again, delete its row.
+
+New texts are only written for signed-in readers: at most 30 a day per account and 100 a day for all accounts
+together, which caps the bill. A new text costs about 0.7 US cents, a book without one 0.3 (Claude Opus 5.6, measured in
+December 2026), so at most about 22 US dollars a month. Both limits are constants in the function. It is deployed by CI with `read-cover` and
+uses the same `ANTHROPIC_API_KEY`.
+
+The workflow *Check the AI book texts* (`.github/workflows/book-texts-eval.yml`) runs on pull requests that change the
+prompt. It writes texts for sample books, fails when an invented book gets one, and logs the cost per book.
+
 ## New volumes of a series
 
 Signed-in readers see new volumes of the series they collect (two or more books of one author in one series) above

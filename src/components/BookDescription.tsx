@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { findGermanBlurb } from '../api/blurb'
+import { loadBookText } from '../api/bookText'
 import type { Description } from '../api/openLibrary'
 import { TEXT_LANGUAGE, detectTextLanguage } from '../library/textLanguage'
 import { canTranslate, translate } from '../library/translate'
@@ -20,7 +21,8 @@ interface Props {
 /**
  * The text about a book, only ever in the book's language. Open Library often only has an English one for a German
  * book; it is not shown, but the reader can have it translated by the browser, and for German books follow a link
- * to the publisher's German text.
+ * to the publisher's German text. Where no catalogue has a text in the book's language, a short one written by an AI
+ * stands in, marked as such.
  * Mount it with the book's id as key.
  */
 export function BookDescription({ book, description, fold }: Props) {
@@ -30,6 +32,9 @@ export function BookDescription({ book, description, fold }: Props) {
   const [translatable, setTranslatable] = useState(false)
   const [translation, setTranslation] = useState<string | null>(null)
   const [state, setState] = useState<'idle' | 'working' | 'failed'>('idle')
+
+  // undefined while loading, null when there is none.
+  const [aiText, setAiText] = useState<string | null | undefined>(undefined)
 
   const text = description?.text
   const source = text ? detectTextLanguage(text) : undefined
@@ -48,6 +53,19 @@ export function BookDescription({ book, description, fold }: Props) {
   }, [book.id, wantsGerman])
 
   const foreign = Boolean(description?.foreign)
+  const missing = description === null || foreign
+
+  useEffect(() => {
+    if (!missing) return
+    let current = true
+    loadBookText(book)
+      .catch(() => null)
+      .then((found) => current && setAiText(found))
+    return () => {
+      current = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [book.id, missing])
   const bookLanguage = TEXT_LANGUAGE[book.language ?? '']
   // A foreign text is only offered in translation when that makes it one in the book's language.
   const canOffer = !!source && source !== target && (!foreign || target === bookLanguage)
@@ -75,21 +93,24 @@ export function BookDescription({ book, description, fold }: Props) {
     }
   }
 
-  const shown = translation ?? (foreign ? undefined : text)
+  const shown = translation ?? (missing ? aiText : text)
   const foldable = fold && !!shown && shown.length > FOLD_AFTER
+  const byAi = missing && !translation && !!aiText
+  const loading = description === undefined || (missing && !translation && aiText === undefined)
   const inBookLanguage = !!source && source === bookLanguage
 
   return (
     <div className="description">
-      {description === undefined && <p className="muted">{t('book.loadingDescription')}</p>}
-      {description === null && <p className="muted">{t('book.noDescription')}</p>}
-      {foreign && !translation && <p className="muted">{t('book.noDescriptionInLanguage')}</p>}
-      {shown && <p lang={translation ? target : source} className={foldable && !expanded ? 'folded' : undefined}>{shown}</p>}
+      {loading && <p className="muted">{t('book.loadingDescription')}</p>}
+      {description === null && aiText === null && <p className="muted">{t('book.noDescription')}</p>}
+      {foreign && !translation && aiText === null && <p className="muted">{t('book.noDescriptionInLanguage')}</p>}
+      {shown && <p lang={translation ? target : byAi ? bookLanguage : source} className={foldable && !expanded ? 'folded' : undefined}>{shown}</p>}
       {foldable && (
         <button type="button" className="link more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
           {expanded ? t('book.showLess') : t('book.showMore')}
         </button>
       )}
+      {byAi && <p className="muted small">{t('book.textByAi')}</p>}
       {translation && <p className="muted small">{t('book.translatedOnDevice')}</p>}
       {!translation && description?.fromWork && !foreign && !inBookLanguage && <p className="muted small">{t('book.descriptionFromWork')}</p>}
       {state === 'failed' && <p className="muted small" role="alert">{t('book.translateFailed')}</p>}

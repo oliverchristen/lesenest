@@ -58,6 +58,8 @@ Se un libro tedesco non ha una descrizione in tedesco, quando apri i dettagli de
 
 Queste richieste non passano dai nostri server. Non vediamo i tuoi termini di ricerca.
 
+**Brevi testi scritti da un’IA.** Se un libro non ha una descrizione nella sua lingua, l’app mostra un breve testo scritto da un’IA e indicato come tale. A tal fine, quando apri i dettagli del libro, il tuo browser chiede alla nostra banca dati (Supabase, punto 4) un testo salvato, con titolo, autore e lingua del libro. Se non esiste ancora e hai effettuato l’accesso, la nostra funzione Supabase invia titolo, autore e lingua di quel solo libro all’API di Anthropic (Anthropic PBC, USA), che scrive il testo. Il tuo nome, il tuo indirizzo e-mail e l’ID del tuo account non vengono trasmessi ad Anthropic. Salviamo il testo per tutti, senza alcun collegamento con te. Con il tuo account salviamo solo l’ora della richiesta, non il libro, per applicare un limite giornaliero (cancellata al più tardi con la prima richiesta dopo due giorni). Anthropic non usa i dati dell’API per l’addestramento e cancella input e output entro 30 giorni, salvo violazioni delle sue regole d’uso: [protezione dei dati presso Anthropic](https://privacy.claude.com).
+
 ## 6. Fotocamera (scanner ISBN e riconoscimento della copertina)
 
 Se usi lo scanner di codici a barre, il browser chiede il permesso di usare la fotocamera. L’immagine viene analizzata solo sul tuo dispositivo. Nessuna immagine viene salvata o trasmessa. Solo l’ISBN riconosciuto viene inviato ai cataloghi, come una normale ricerca (punto 5).
@@ -100,7 +102,7 @@ Cloudflare, Supabase, Anthropic, Internet Archive e Project Gutenberg hanno sede
 
 ## 12. Basi giuridiche (RGPD)
 
-Per gli utenti dell’UE il trattamento si basa su: il contratto di utilizzo dell’app per account e sincronizzazione (art. 6 par. 1 lett. b RGPD) e il nostro legittimo interesse a un servizio sicuro e funzionante per hosting, log di sicurezza e richieste ai cataloghi (art. 6 par. 1 lett. f RGPD). Per la fotocamera, la posizione e il riconoscimento con IA vale il tuo consenso nel browser (art. 6 par. 1 lett. a RGPD), revocabile in qualsiasi momento. Per i suggerimenti IA vale il tuo consenso esplicito nella finestra informativa (art. 6 par. 1 lett. a e art. 9 par. 2 lett. a RGPD), che puoi revocare in qualsiasi momento nel menu dell’account. L’avviso sui nuovi volumi si basa sul contratto d’uso dell’app (lett. b), le notifiche push sul tuo consenso (lett. a), che puoi revocare in qualsiasi momento nel menu dell’account o nel browser.
+Per gli utenti dell’UE il trattamento si basa su: il contratto di utilizzo dell’app per account e sincronizzazione (art. 6 par. 1 lett. b RGPD) e il nostro legittimo interesse a un servizio sicuro e funzionante per hosting, log di sicurezza e richieste ai cataloghi (art. 6 par. 1 lett. f RGPD). Per la fotocamera, la posizione e il riconoscimento con IA vale il tuo consenso nel browser (art. 6 par. 1 lett. a RGPD), revocabile in qualsiasi momento. Per i suggerimenti IA vale il tuo consenso esplicito nella finestra informativa (art. 6 par. 1 lett. a e art. 9 par. 2 lett. a RGPD), che puoi revocare in qualsiasi momento nel menu dell’account. I brevi testi scritti da un’IA si basano sul nostro legittimo interesse a offrire una descrizione di ogni libro (lett. f). L’avviso sui nuovi volumi si basa sul contratto d’uso dell’app (lett. b), le notifiche push sul tuo consenso (lett. a), che puoi revocare in qualsiasi momento nel menu dell’account o nel browser.
 
 ## 13. Durata di conservazione
 
