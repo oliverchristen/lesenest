@@ -119,14 +119,18 @@ never suggested and are hidden from search results unless the reader shows them 
 Only books with an edition in the reader's language or in English and with title and author in Latin letters are suggested, and only
 when there is a text about them in the book's own language. `withOwnText` checks that for up to 50 books per request.
 
-`similar.ts` fills the row «Similar books» in the details of a book. Open Library has no ready-made
-recommendations, so it searches for books that share the book's telling subjects and ranks them: a rare shared
+`similar.ts` fills the row «Similar books» in the details of a book. Claude picks the books, once per book for all
+readers (see [hosting.md](hosting.md#similar-books)). A pick is only shown when a catalogue lists it with the same title
+and author in the book's language, so an invented one never appears; the rules for language and texts apply as well.
+Without picks (book unknown to the model, nobody signed in, daily limit, failure) or when fewer than two of them pass,
+the subjects decide. Open Library has no ready-made recommendations, so the app searches for books that share the book's telling subjects and ranks them: a rare shared
 subject counts more than a common one, the same genre and well-known books count extra. A shared format (comic) or
 genre alone is no likeness, and neither is a single other subject: a missing row is better than a wrong one. Books by
 the same author always pass. At most two books per author.
 The same rules for language and texts apply, German texts at the DNB included. The first searches
 ask only for light fields, because editions make Open Library's answers several times slower; only the best 40 works
-are loaded in full. Books with hardly any subjects borrow those of the author's other books. Requests that fail or hang are sent again, and finds are kept in localStorage for 30 days.
+are loaded in full. Books with hardly any subjects borrow those of the author's other books. Requests that fail or hang are sent again, and finds are kept in localStorage for a day,
+Claude's picks for 30.
 With fewer than two good matches the row stays away. A similar book opens on top of the first one
 (`App.tsx`); `useCloseOnBack` keeps one history entry per open overlay.
 

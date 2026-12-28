@@ -70,6 +70,7 @@
     "buy": "Buy at",
     "similar": "Similar books",
     "similarLoading": "Looking for similar books …",
+    "similarByAi": "Picked by an AI (Claude).",
     "similarFailed": "Open Library is not answering right now.",
     "similarRetry": "Try again",
     "read": "Read now",

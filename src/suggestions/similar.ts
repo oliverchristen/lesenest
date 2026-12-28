@@ -1,6 +1,10 @@
+import { textRequest } from '../../supabase/functions/_shared/bookText'
+import type { SimilarPick } from '../../supabase/functions/_shared/similarBooks'
 import { findGermanBlurb } from '../api/blurb'
-import { loadWorks, searchByAuthor, searchBySubjects, searchWorks, subjectKey, withOwnText, type ComparableWork, type LanguageFilter } from '../api/openLibrary'
+import { searchDnb } from '../api/dnb'
+import { loadWorks, searchByAuthor, searchBySubjects, searchTitles, searchWorks, subjectKey, withOwnText, type ComparableWork, type LanguageFilter } from '../api/openLibrary'
 import { STUDY_GUIDE, normalize } from '../api/search'
+import { loadBackend } from '../backend'
 import { CATEGORIES } from '../library/categories'
 import { latinName } from '../library/script'
 import type { Book } from '../types'
@@ -195,6 +199,66 @@ export async function findSimilarBooks(book: Book, uiLanguage: string, skip: Set
   return withText(withoutDoubles(book, books), signal)
 }
 
+/** Without the subtitle, or the volume of a series: «Tom Gates: Wo ich bin, ist Chaos», «Dork Diaries. Band 1». */
+const mainTitle = (title: string) => title.replace(/\s*([:(]|\. | [-–] ).*$/, '')
+
+/** Catalogues shorten and lengthen titles, so one may start with the other. Only for books by the same author. */
+function sameTitle(a: string, b: string): boolean {
+  const [short, long] = [normalize(a), normalize(b)].sort((x, y) => x.length - y.length)
+  return short.length > 0 && (long === short || (short.length > 3 && long.startsWith(`${short} `)) || normalize(mainTitle(a)) === normalize(mainTitle(b)))
+}
+
+/**
+ * The catalogue books for titles an AI picked, in its order. An AI can invent a book, so only those a catalogue lists
+ * with the same title and author, in the language, get through. Books Open Library lacks may be in the DNB.
+ */
+export async function findPicks(book: Book, picks: SimilarPick[], language: LanguageFilter, skip: Set<string>, signal?: AbortSignal): Promise<Book[]> {
+  const wanted = picks.map((p) => ({ titles: [p.title, p.original], surname: surname(p.author) })).filter((p) => p.surname && p.titles.every((t) => normalize(t)))
+  if (!wanted.length) return []
+  const sameAuthor = (authors: string[], name: string) => authors.some((a) => surname(a) === name)
+  const works = await searchTitles(wanted.map((w) => ({ ...w, titles: [...w.titles, ...w.titles.map(mainTitle)] })), language, signal)
+  const loaded = new Map((await loadWorks(works.slice(0, MAX_LOADED).map((w) => w.id), language, signal)).map((b) => [b.id, b]))
+  const usable = (b: Book) => b.language === language && isReadable(b, language)
+  const found = await Promise.all(wanted.map(async ({ titles, surname: name }) => {
+    const candidates = works.filter((w) => sameAuthor(w.authors, name) && loaded.has(w.id) && usable(loaded.get(w.id)!))
+    const listedAs = (w: ComparableWork) => [w.title, loaded.get(w.id)!.title]
+    // The exact title first: another volume of the series may start the same.
+    const work = candidates.find((w) => listedAs(w).some((l) => titles.some((t) => normalize(l) === normalize(t))))
+      ?? candidates.filter((w) => listedAs(w).some((l) => titles.some((t) => sameTitle(l, t))))
+        .sort((a, b) => loaded.get(a.id)!.title.length - loaded.get(b.id)!.title.length)[0]
+    if (work) return loaded.get(work.id)
+    if (language !== 'ger') return undefined
+    const records = await searchDnb({ text: `${titles[0]} ${name}`, field: 'all', freeOnly: false, language }, signal).catch(() => [])
+    // The shortest title is the plain edition, not «Limited Edition 16».
+    return records.map((r) => r.book).filter((b) => usable(b) && sameAuthor(b.authors, name) && sameTitle(b.title, titles[0]))
+      .sort((a, b) => a.title.length - b.title.length)[0]
+  }))
+  const books = found.filter((b) => b !== undefined && b.id !== book.id && !skip.has(workKey(b))) as Book[]
+  return withText(withoutDoubles(book, books), signal)
+}
+
+/** What the row shows. */
+export interface Similar {
+  books: Book[]
+  /** Picked by an AI, which the row says. */
+  byAi: boolean
+}
+
+/**
+ * Books picked by the AI, or where it has none (it does not know the book, nobody is signed in, the daily limit is
+ * reached or it fails) those the catalogue's subjects lead to.
+ */
+export async function pickSimilarBooks(book: Book, uiLanguage: string, skip: Set<string>): Promise<Similar> {
+  const request = textRequest({ title: book.title, author: book.authors[0] ?? '', language: book.language ?? languageForUi(uiLanguage) })
+  const backend = request && (await loadBackend())
+  const picks = backend ? await backend.similarBooks(request).catch(() => null) : null
+  if (request && picks?.length) {
+    const books = await findPicks(book, picks, request.language as LanguageFilter, skip).catch(() => [])
+    if (books.length) return { books, byAi: true }
+  }
+  return { books: await findSimilarBooks(book, uiLanguage, skip), byAi: false }
+}
+
 /** The first books that have a text in their own language, in the given order and at most two per author. */
 async function withText(ranked: Book[], signal?: AbortSignal): Promise<Book[]> {
   const known = withOwnText(ranked, signal ?? AbortSignal.timeout(CHECK_MS)).catch(() => []).then((books) => new Set(books.map((b) => b.id)))
@@ -212,14 +276,13 @@ async function withText(ranked: Book[], signal?: AbortSignal): Promise<Book[]> {
 }
 
 /** Finds kept on the device, so a book opened again shows its row at once. The number drops finds of older rules. */
-const STORAGE_KEY = 'lesenest/similar/2'
+const STORAGE_KEY = 'lesenest/similar/3'
 const KEEP_FOUND = 60
 const DAY_MS = 24 * 60 * 60 * 1000
 
-interface Kept {
+interface Kept extends Similar {
   key: string
   at: number
-  books: Book[]
 }
 
 function readKept(): Kept[] {
@@ -240,23 +303,23 @@ function keep(entry: Kept) {
 
 const keyOf = (book: Book, uiLanguage: string) => `${book.id}|${book.language ?? uiLanguage}`
 
-/** The books found earlier: finds stand for 30 days, an empty search only for one. */
-export function knownSimilarBooks(book: Book, uiLanguage: string, now = Date.now()): Book[] | undefined {
+/** The books found earlier: the AI's picks stand for 30 days, others only for one, as there may be picks by then. */
+export function knownSimilarBooks(book: Book, uiLanguage: string, now = Date.now()): Similar | undefined {
   const kept = readKept().find((k) => k.key === keyOf(book, uiLanguage))
-  return kept && now - kept.at < (kept.books.length ? 30 : 1) * DAY_MS ? kept.books : undefined
+  return kept && now - kept.at < (kept.byAi ? 30 : 1) * DAY_MS ? kept : undefined
 }
 
-const pending = new Map<string, Promise<Book[]>>()
+const pending = new Map<string, Promise<Similar>>()
 
-/** Like findSimilarBooks, but keeps what it finds, and searches only once at a time for a book. */
-export function loadSimilarBooks(book: Book, uiLanguage: string, skip: Set<string>): Promise<Book[]> {
+/** Like pickSimilarBooks, but keeps what it finds, and searches only once at a time for a book. */
+export function loadSimilarBooks(book: Book, uiLanguage: string, skip: Set<string>): Promise<Similar> {
   const key = keyOf(book, uiLanguage)
   let search = pending.get(key)
   if (!search) {
-    search = findSimilarBooks(book, uiLanguage, skip)
-      .then((books) => {
-        keep({ key, at: Date.now(), books: books.map((b) => ({ ...b, languages: [] })) })
-        return books
+    search = pickSimilarBooks(book, uiLanguage, skip)
+      .then((similar) => {
+        keep({ key, at: Date.now(), byAi: similar.byAi, books: similar.books.map((b) => ({ ...b, languages: [] })) })
+        return similar
       })
       .finally(() => pending.delete(key))
     pending.set(key, search)

@@ -1,4 +1,5 @@
 import type { TextRequest } from '../../supabase/functions/_shared/bookText'
+import type { SimilarPick } from '../../supabase/functions/_shared/similarBooks'
 import type { RemoteLibrary } from '../storage/types'
 import type { Book } from '../types'
 
@@ -111,6 +112,11 @@ export interface Backend {
    * null when there is none, because the AI does not know the book, nobody is signed in or the daily limit is reached.
    */
   bookText(book: TextRequest): Promise<string | null>
+  /**
+   * Books like the given one, picked by an AI service: the stored picks, or for signed-in users new ones.
+   * null when there are none, for the same reasons as with bookText.
+   */
+  similarBooks(book: TextRequest): Promise<SimilarPick[] | null>
   /** The texts already stored under these keys (see textKey). Never writes a new one. */
   storedBookTexts(keys: string[]): Promise<[key: string, text: string][]>
   /** Suggestions the reader dismissed. */

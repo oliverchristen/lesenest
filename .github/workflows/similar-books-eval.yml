@@ -1,0 +1,38 @@
+name: Check the AI picks of similar books
+
+# Picks similar books for a fixed list of books whenever the prompt changes: books the model cannot know must get no
+# picks. The log shows the picks and the cost per book (a run costs some 20 Rappen). Needs ANTHROPIC_API_KEY; pull requests from forks have no secrets and skip it.
+
+on:
+  pull_request:
+    paths:
+      - supabase/functions/_shared/similarBooks.ts
+      - scripts/eval-similar-books.ts
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    name: Pick sample books
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Pick and check the books
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::notice::ANTHROPIC_API_KEY is not available, skipping the check."
+            exit 0
+          fi
+          npm install --no-save --ignore-scripts @anthropic-ai/sdk@1.20.0
+          set -o pipefail
+          node scripts/eval-similar-books.ts | tee picks.txt
+          { echo '```'; cat picks.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

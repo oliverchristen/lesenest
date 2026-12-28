@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ComparableWork } from '../api/openLibrary'
 import type { Book } from '../types'
-import { findSimilarBooks, rankSimilar, tellingSubjects, withoutDoubles } from './similar'
+import { findPicks, findSimilarBooks, pickSimilarBooks, rankSimilar, tellingSubjects, withoutDoubles } from './similar'
+
+const { similarBooks } = vi.hoisted(() => ({ similarBooks: vi.fn() }))
+vi.mock('../backend', () => ({ loadBackend: () => Promise.resolve({ similarBooks }) }))
 
 const candidate = (title: string, author: string, subjects: string[], readers = 100): ComparableWork => ({ id: title, title, authors: [author], subjects, readers })
 const INK = { title: 'Tintenherz', authors: ['Cornelia Funke'] }
@@ -123,6 +126,32 @@ describe('findSimilarBooks', () => {
       await failed
     } finally {
       vi.useRealTimers()
+    }
+  })
+
+  const pick = (title: string, author: string, original = title) => ({ title, original, author })
+
+  it('shows picks of the AI only when the catalogue has them with the same title and author', async () => {
+    stub(['Gut', 'Auch gut', 'Ohne Text', 'English'])
+    const picks = [pick('Auch gut', 'Autor 1'), pick('Erfunden', 'Autor 0'), pick('Gut', 'Fremde Autorin'), pick('Übersetzt', 'Autor 0', 'Gut'), pick('Ohne Text', 'Autor 2'), pick('English', 'Autor 3')]
+    expect(titles(await findPicks(book, picks, 'ger', new Set()))).toEqual(['Auch gut', 'Gut'])
+    expect(await findPicks(book, picks, 'ger', new Set(['gut|0']))).toEqual([])
+  })
+
+  it('finds picks the catalogue lists with another subtitle, the shortest title first', async () => {
+    stub(['Von A: Limitierte Ausgabe mit Karten', 'Von A: Band 1', 'Zweites Buch'])
+    expect(titles(await findPicks(book, [pick('Von A: Wie alles begann', 'Autor A'), pick('Zweites Buch. Roman', 'Autor 2')], 'ger', new Set()))).toEqual(['Von A: Band 1', 'Zweites Buch'])
+  })
+
+  it('prefers the picks of the AI and falls back to the subjects', async () => {
+    stub(['Gut', 'Auch gut', 'Drittes'])
+    similarBooks.mockResolvedValueOnce([pick('Drittes', 'Autor 2'), pick('Gut', 'Autor 0')])
+    const picked = await pickSimilarBooks(book, 'de', new Set())
+    expect([picked.byAi, titles(picked.books)]).toEqual([true, ['Drittes', 'Gut']])
+    for (const answer of [() => Promise.resolve(null), () => Promise.resolve([pick('Drittes', 'Autor 2')]), () => Promise.reject(new Error('down'))]) {
+      similarBooks.mockImplementationOnce(answer)
+      const found = await pickSimilarBooks(book, 'de', new Set())
+      expect([found.byAi, titles(found.books)]).toEqual([false, ['Gut', 'Auch gut', 'Drittes']])
     }
   })
 })
