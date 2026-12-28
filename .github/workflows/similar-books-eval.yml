@@ -34,5 +34,5 @@ jobs:
           fi
           npm install --no-save --ignore-scripts @anthropic-ai/sdk@1.20.0
           set -o pipefail
-          { node scripts/eval-similar-books.ts; node scripts/eval-similar-books.ts claude-sonnet-5-6; } | tee picks.txt
+          node scripts/eval-similar-books.ts | tee picks.txt
           { echo '```'; cat picks.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

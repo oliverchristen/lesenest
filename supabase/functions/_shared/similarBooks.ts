@@ -3,7 +3,8 @@
 
 import type { TextRequest } from './bookText.ts'
 
-export const SIMILAR_MODEL = 'claude-opus-5-6'
+/** In December 2026 its picks were as good as those of Claude Opus 5.6, at two thirds of the cost. */
+export const SIMILAR_MODEL = 'claude-sonnet-5-6'
 
 /** More than the row shows: some are not in the catalogues or have no text in their language. */
 const PICKS = 10

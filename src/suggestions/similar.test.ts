@@ -138,6 +138,11 @@ describe('findSimilarBooks', () => {
     expect(await findPicks(book, picks, 'ger', new Set(['gut|0']))).toEqual([])
   })
 
+  it('finds picks the catalogue lists with another subtitle, the shortest title first', async () => {
+    stub(['Von A: Limitierte Ausgabe mit Karten', 'Von A: Band 1', 'Zweites Buch'])
+    expect(titles(await findPicks(book, [pick('Von A: Wie alles begann', 'Autor A'), pick('Zweites Buch. Roman', 'Autor 2')], 'ger', new Set()))).toEqual(['Von A: Band 1', 'Zweites Buch'])
+  })
+
   it('prefers the picks of the AI and falls back to the subjects', async () => {
     stub(['Gut', 'Auch gut', 'Drittes'])
     similarBooks.mockResolvedValueOnce([pick('Drittes', 'Autor 2'), pick('Gut', 'Autor 0')])

@@ -199,29 +199,37 @@ export async function findSimilarBooks(book: Book, uiLanguage: string, skip: Set
   return withText(withoutDoubles(book, books), signal)
 }
 
-const mainTitle = (title: string) => normalize(title.replace(/\s*[:(].*$/, ''))
+/** Without the subtitle, or the volume of a series: «Tom Gates: Wo ich bin, ist Chaos», «Dork Diaries. Band 1». */
+const mainTitle = (title: string) => title.replace(/\s*([:(]|\. | [-–] ).*$/, '')
+
+/** Catalogues shorten and lengthen titles, so one may start with the other. Only for books by the same author. */
+function sameTitle(a: string, b: string): boolean {
+  const [short, long] = [normalize(a), normalize(b)].sort((x, y) => x.length - y.length)
+  return short.length > 0 && (long === short || (short.length > 3 && long.startsWith(`${short} `)) || normalize(mainTitle(a)) === normalize(mainTitle(b)))
+}
 
 /**
  * The catalogue books for titles an AI picked, in its order. An AI can invent a book, so only those a catalogue lists
  * with the same title and author, in the language, get through. Books Open Library lacks may be in the DNB.
  */
 export async function findPicks(book: Book, picks: SimilarPick[], language: LanguageFilter, skip: Set<string>, signal?: AbortSignal): Promise<Book[]> {
-  const wanted = picks.map((p) => ({ titles: [p.title, p.original], surname: surname(p.author) })).filter((p) => p.surname && p.titles.every(mainTitle))
+  const wanted = picks.map((p) => ({ titles: [p.title, p.original], surname: surname(p.author) })).filter((p) => p.surname && p.titles.every((t) => normalize(t)))
   if (!wanted.length) return []
   const sameAuthor = (authors: string[], name: string) => authors.some((a) => surname(a) === name)
-  const works = await searchTitles(wanted, language, signal)
+  const works = await searchTitles(wanted.map((w) => ({ ...w, titles: [...w.titles, ...w.titles.map(mainTitle)] })), language, signal)
   const loaded = new Map((await loadWorks(works.slice(0, MAX_LOADED).map((w) => w.id), language, signal)).map((b) => [b.id, b]))
   const usable = (b: Book) => b.language === language && isReadable(b, language)
   const found = await Promise.all(wanted.map(async ({ titles, surname: name }) => {
-    const names = titles.map(mainTitle)
-    const work = works.find((w) => {
-      const edition = loaded.get(w.id)
-      return edition && usable(edition) && sameAuthor(w.authors, name) && (names.includes(mainTitle(edition.title)) || names.includes(mainTitle(w.title)))
-    })
+    const candidates = works.filter((w) => sameAuthor(w.authors, name) && loaded.has(w.id) && usable(loaded.get(w.id)!))
+    const listedAs = (w: ComparableWork) => [w.title, loaded.get(w.id)!.title]
+    // The exact title first: another volume of the series may start the same.
+    const work = candidates.find((w) => listedAs(w).some((l) => titles.some((t) => normalize(l) === normalize(t))))
+      ?? candidates.filter((w) => listedAs(w).some((l) => titles.some((t) => sameTitle(l, t))))
+        .sort((a, b) => loaded.get(a.id)!.title.length - loaded.get(b.id)!.title.length)[0]
     if (work) return loaded.get(work.id)
     if (language !== 'ger') return undefined
     const records = await searchDnb({ text: `${titles[0]} ${name}`, field: 'all', freeOnly: false, language }, signal).catch(() => [])
-    return records.map((r) => r.book).find((b) => usable(b) && sameAuthor(b.authors, name) && mainTitle(b.title) === names[0])
+    return records.map((r) => r.book).find((b) => usable(b) && sameAuthor(b.authors, name) && sameTitle(b.title, titles[0]))
   }))
   const books = found.filter((b) => b !== undefined && b.id !== book.id && !skip.has(workKey(b))) as Book[]
   return withText(withoutDoubles(book, books), signal)

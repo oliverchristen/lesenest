@@ -163,7 +163,8 @@ prompt in `supabase/functions/_shared/similarBooks.ts`). The picks for a book ar
 not know are stored without picks. To have a book picked for again, delete its row.
 
 As with the short texts, new picks are only made for signed-in readers, at most 30 a day per account and 100 a day for
-all accounts together. A book costs about COST (Claude Opus 5.6, measured in December 2026).
+all accounts together. A book costs about 0.9 US cents (Claude Sonnet 5.6, measured
+in December 2026; Opus 5.6 took 1.4 for picks no better), so at most about 28 US dollars a month.
 CI deploys the function with the others, with the same `ANTHROPIC_API_KEY`.
 
 The workflow *Check the AI picks of similar books* (`.github/workflows/similar-books-eval.yml`) runs on pull requests that
