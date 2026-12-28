@@ -126,6 +126,42 @@ export async function searchOpenLibrary(params: SearchParams, signal?: AbortSign
   return params.freeOnly ? books.filter((b) => b.freeToRead) : books
 }
 
+/** A subject the way Open Library indexes it: «Fiction, fantasy, general» is 'fiction_fantasy_general'. */
+export function subjectKey(subject: string): string {
+  return subject.toLowerCase().replace(/[;/?:@&=+$,"\\]/g, '').trim().replace(/\s/g, '_')
+}
+
+/** A catalogue book with what is needed to compare it with others. */
+export interface RatedBook {
+  book: Book
+  /** All its subjects, as subjectKey writes them. */
+  subjects: string[]
+  /** How many Open Library readers have it on a list: a sign of how well known it is. */
+  readers: number
+}
+
+type ComparableDoc = SearchDoc & { subject_key?: string[]; readinglog_count?: number }
+
+async function searchRated(query: string, language: LanguageFilter, limit: number, sort?: 'readinglog', signal?: AbortSignal): Promise<RatedBook[]> {
+  const params = new URLSearchParams({ q: query, fields: `${FIELDS},subject_key,readinglog_count`, limit: String(limit) })
+  if (EDITION_LANG[language]) params.set('lang', EDITION_LANG[language])
+  if (sort) params.set('sort', sort)
+  const response = await fetch(`${BASE}/search.json?${params}`, { signal })
+  if (!response.ok) throw new Error(`Search failed: ${response.status}`)
+  const { docs } = (await response.json()) as { docs: ComparableDoc[] }
+  return docs.map((doc) => ({ book: toBook(doc, language), subjects: doc.subject_key ?? [], readers: doc.readinglog_count ?? 0 }))
+}
+
+/** Books in a language that share at least one of the subjects (see subjectKey): the closest or the best known first. */
+export function searchBySubjects(subjects: string[], language: LanguageFilter, sort?: 'readinglog', signal?: AbortSignal): Promise<RatedBook[]> {
+  return searchRated(`subject_key:(${subjects.map((s) => `"${s}"`).join(' OR ')}) AND language:${language}`, language, 100, sort, signal)
+}
+
+/** The works a title and an author's name lead to, for a book that comes with few subjects of its own. */
+export function searchWorks(title: string, author: string, language: LanguageFilter, signal?: AbortSignal): Promise<RatedBook[]> {
+  return searchRated(`${title} ${author}`.replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), language, 5, undefined, signal)
+}
+
 /** The median page count over a work's editions. */
 export async function openLibraryPageCount(workKey: string, signal?: AbortSignal): Promise<number | undefined> {
   const query = new URLSearchParams({ q: `key:"${workKey}"`, fields: 'key,number_of_pages_median', limit: '1' })

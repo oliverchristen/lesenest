@@ -1,6 +1,6 @@
 # Datenschutzerklärung
 
-Stand: 27. Dezember 2026
+Stand: 28. Dezember 2026
 
 Lesenest ist eine Web-App, mit der du Bücher suchst und deine eigene Bibliothek führst. Wir bearbeiten so wenige Personendaten wie möglich: Es gibt keine Werbung, kein Tracking, keine Analyse-Tools und keine Cookies zu Marketingzwecken.
 
@@ -68,7 +68,7 @@ Angemeldet kannst du stattdessen die KI-Erkennung nutzen. Beim ersten Foto fragt
 
 ## 7. Buchvorschläge
 
-**Vorschläge aus dem Katalog.** Auf der Startseite zeigt Lesenest unter «Für dich» Bücher, die zu deiner Bibliothek passen. Dafür wertet die App deine Bibliothek in deinem Browser aus und schickt nur einige Autorennamen und Themen als gewöhnliche Suchanfragen direkt an Open Library (Internet Archive, USA), wie bei einer Suche (Ziffer 5). Dabei werden kein Konto, keine Kennung und keine Angaben zu deiner Person übermittelt. Hast du noch weniger als drei Bücher, zeigt die Reihe beliebte, frei lesbare Klassiker. Die Vorschläge werden im localStorage deines Browsers zwischengespeichert.
+**Vorschläge aus dem Katalog.** Auf der Startseite zeigt Lesenest unter «Für dich» Bücher, die zu deiner Bibliothek passen. Dafür wertet die App deine Bibliothek in deinem Browser aus und schickt nur einige Autorennamen und Themen als gewöhnliche Suchanfragen direkt an Open Library (Internet Archive, USA), wie bei einer Suche (Ziffer 5). Dabei werden kein Konto, keine Kennung und keine Angaben zu deiner Person übermittelt. Hast du noch weniger als drei Bücher, zeigt die Reihe beliebte, frei lesbare Klassiker. Öffnest du ein Buch, sucht die App auf dieselbe Weise ähnliche Bücher: mit Titel, Autor und Themen dieses Buchs bei Open Library, und bei deutschen Büchern mit Titel und Autor der Treffer bei der Deutschen Nationalbibliothek. Die Vorschläge werden im localStorage deines Browsers zwischengespeichert.
 
 **KI-Vorschläge (optional).** Angemeldet kannst du persönlichere Vorschläge mit einer kurzen Begründung einschalten. Sie bleiben aus, bis du im Hinweisfenster ausdrücklich zustimmst und bestätigst, dass du mindestens 18 Jahre alt bist. Dann schickt die App höchstens einmal am Tag die Titel und Autoren deiner Bibliothek (die 150 neusten Bücher) über unsere Supabase-Funktion an die API von Anthropic (Anthropic PBC, USA), die Vorschläge mit Begründung zurückgibt. Dein Name, deine E-Mail-Adresse und deine Konto-ID werden nicht an Anthropic übermittelt. Die vorgeschlagenen Titel sucht dein Browser danach bei Open Library, um die Umschläge anzuzeigen (Ziffer 5). Wir speichern weder deine Titel noch die Vorschläge auf unserem Server, nur den Zeitpunkt der Anfrage, um ein Tageslimit durchzusetzen (gelöscht nach zwei Tagen), und deine Zustimmung mit Datum in deinem Konto. Die Vorschläge des Tages liegen im localStorage deines Browsers. Anthropic verwendet API-Daten nicht zum Training und löscht Ein- und Ausgaben innerhalb von 30 Tagen, ausser bei Verstössen gegen seine Nutzungsrichtlinien: [Datenschutz bei Anthropic](https://privacy.claude.com).
 

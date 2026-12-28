@@ -26,7 +26,7 @@ describe('useCloseOnBack', () => {
     mount(() => {})
     await tick()
     expect(history.length).toBe(before + 1)
-    expect(history.state).toMatchObject({ lesenestOverlay: true })
+    expect(history.state).toMatchObject({ lesenestOverlay: 1 })
   })
 
   it('closes on the back button', async () => {
@@ -36,6 +36,27 @@ describe('useCloseOnBack', () => {
     history.back()
     await tick()
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('closes only the topmost of two overlays, by the back button or another way', async () => {
+    const [below, above] = [vi.fn(), vi.fn()]
+    root = createRoot(document.createElement('div'))
+    const show = (second: boolean) => act(() => root!.render(<StrictMode><Overlay onClose={below} />{second && <Overlay onClose={above} />}</StrictMode>))
+    show(false)
+    show(true)
+    await tick()
+    expect(history.state).toMatchObject({ lesenestOverlay: 2 })
+    history.back()
+    await tick()
+    expect(above).toHaveBeenCalledTimes(1)
+    show(false)
+    show(true)
+    await tick()
+    show(false)
+    await tick()
+    await tick()
+    expect(history.state).toMatchObject({ lesenestOverlay: 1 })
+    expect(below).not.toHaveBeenCalled()
   })
 
   it('takes its entry away when closed another way', async () => {

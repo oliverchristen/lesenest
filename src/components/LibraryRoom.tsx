@@ -4,6 +4,7 @@ import type { Library } from '../library/useLibrary'
 import type { Book, ReadingStatus } from '../types'
 import type { Arrivals } from '../library/useArrivals'
 import { BookDetail } from './BookDetail'
+import type { SimilarAccess } from './SimilarBooks'
 import { colorFor } from '../library/colors'
 import { languageCode } from '../library/languages'
 import { shelfLabel } from '../library/labels'
@@ -71,6 +72,8 @@ interface Props {
   suggestion: Book | null
   /** Dismisses the opened suggestion for good; the next one leans in its place. */
   onDismissSuggestion: (book: Book) => void
+  /** For the row of similar books in the details. */
+  similar: SimilarAccess
   /** A book was added from the opened suggestion. */
   onAdded: (message: string) => void
   /** Pieces of decoration earned. */
@@ -92,7 +95,7 @@ export type RoomWalk = { to: 'invite' } | { to: 'decor'; index: number } | { to:
 /** Rooms on screen; one at a time in practice. */
 let mountedRooms = 0
 
-export function LibraryRoom({ dark, library, filter, found, search, onSearchClosed, onEditShelf, onAddShelf, onUnavailable, onTooSlow, stayAnyway, onLeave, extras, arrivals, inviteLabel, onInvite, suggestion, onDismissSuggestion, onAdded, decorLevel, overlay, walkTo, badges, onBadges, earnedBadges }: Props) {
+export function LibraryRoom({ dark, library, filter, found, search, onSearchClosed, onEditShelf, onAddShelf, onUnavailable, onTooSlow, stayAnyway, onLeave, extras, arrivals, inviteLabel, onInvite, suggestion, onDismissSuggestion, similar, onAdded, decorLevel, overlay, walkTo, badges, onBadges, earnedBadges }: Props) {
   const { t } = useTranslation()
   // On phones the room fills the whole screen, so wiping never has to scroll the page past it.
   const immersive = useMediaQuery(SMALL_TOUCH_SCREEN)
@@ -484,6 +487,14 @@ export function LibraryRoom({ dark, library, filter, found, search, onSearchClos
           onDismiss={() => {
             closeBook()
             onDismissSuggestion(heldBook)
+          }}
+          similar={{
+            ...similar,
+            onOpen: (book) => {
+              // The similar book opens outside the room, which a full screen would hide.
+              if (document.fullscreenElement) void document.exitFullscreen()
+              similar.onOpen(book)
+            },
           }}
         />
       )}

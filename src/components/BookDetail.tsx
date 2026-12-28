@@ -7,6 +7,7 @@ import type { Library } from '../library/useLibrary'
 import type { Book, ReadingStatus } from '../types'
 import { BookDescription } from './BookDescription'
 import { Cover } from './Cover'
+import { SimilarBooks, type SimilarAccess } from './SimilarBooks'
 import { StarRating } from './StarRating'
 import { bookBirthday } from '../eggs/eggs'
 import { useCloseOnBack, useSwipeDown } from '../ui/useDismiss'
@@ -25,6 +26,8 @@ interface Props {
   onRead?: (url: string) => void
   /** The book is a suggestion: the reader can dismiss it for good. */
   onDismiss?: () => void
+  /** Shows the row of similar books. */
+  similar?: SimilarAccess
 }
 
 const External = () => (
@@ -33,7 +36,7 @@ const External = () => (
   </svg>
 )
 
-export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog', onRead, onDismiss }: Props) {
+export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog', onRead, onDismiss, similar }: Props) {
   const { t, i18n } = useTranslation()
   const languageLabel = bookLanguageLabel(book.language, book.languages, i18n.language)
   // Usually prefetched while the book was on screen, so the text is there when the details open.
@@ -46,7 +49,7 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
   const spread = useRef<HTMLDivElement>(null)
   // Where the details come up as a sheet or a single page from the bottom (see index.css).
   const narrow = useMediaQuery(variant === 'book' ? '(max-width: 760px)' : '(max-width: 600px)')
-  useCloseOnBack(onClose)
+  const isTopmost = useCloseOnBack(onClose)
   useSwipeDown(sheet, variant === 'book' ? spread : null, narrow, onClose)
 
   useEffect(() => {
@@ -62,10 +65,10 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
   }, [book.id])
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && isTopmost() && onClose()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  }, [onClose, isTopmost])
 
   const add = () => {
     const shelf = library.addBook(book)
@@ -121,6 +124,8 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
     </div>
   )
 
+  const similarBlock = similar && <SimilarBooks key={book.id} book={book} library={library} {...similar} />
+
   const controls = entry && (
     <div className="library-controls">
       <fieldset className="status-toggle">
@@ -175,6 +180,7 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
             <div className="page page-right">
               {descriptionBlock}
               {shopsBlock}
+              {similarBlock}
               {remove}
             </div>
           </div>
@@ -191,6 +197,7 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
         {controls}
         {descriptionBlock}
         {shopsBlock}
+        {similarBlock}
         {remove}
         {primary}
       </article>

@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 27 December 2026
+Last updated: 28 December 2026
 
 Lesenest is a web app for finding books and keeping your own library. We process as little personal data as possible: there is no advertising, no tracking, no analytics and no marketing cookies.
 
@@ -68,7 +68,7 @@ When signed in, you can use AI recognition instead. With the first photo, the ap
 
 ## 7. Book suggestions
 
-**Suggestions from the catalogue.** On the start page, Lesenest shows books that match your library under “For you”. To do so, the app analyses your library in your browser and sends only a few author names and subjects as ordinary search requests directly to Open Library (Internet Archive, USA), as with a search (section 5). No account, no identifier and no details about you are transmitted. If you have fewer than three books, the row shows popular classics that are free to read. The suggestions are cached in your browser's localStorage.
+**Suggestions from the catalogue.** On the start page, Lesenest shows books that match your library under “For you”. To do so, the app analyses your library in your browser and sends only a few author names and subjects as ordinary search requests directly to Open Library (Internet Archive, USA), as with a search (section 5). No account, no identifier and no details about you are transmitted. If you have fewer than three books, the row shows popular classics that are free to read. When you open a book, the app looks for similar books in the same way: with the title, author and subjects of that book at Open Library, and for German books with the title and author of the matches at the German National Library. The suggestions are cached in your browser's localStorage.
 
 **AI suggestions (optional).** When signed in, you can switch on more personal suggestions with a short reason. They stay off until you expressly agree in the notice window and confirm that you are at least 18 years old. The app then sends the titles and authors of your library (the 150 newest books), at most once a day, through our Supabase function to the API of Anthropic (Anthropic PBC, USA), which returns suggestions with reasons. Your name, your email address and your account ID are not transmitted to Anthropic. Your browser then looks up the suggested titles at Open Library to show their covers (section 5). We store neither your titles nor the suggestions on our server, only the time of the request to enforce a daily limit (deleted after two days), and your consent with its date in your account. The day's suggestions are kept in your browser's localStorage. Anthropic does not use API data for training and deletes inputs and outputs within 30 days, except where its usage policy has been violated: [Privacy at Anthropic](https://privacy.claude.com).
 
