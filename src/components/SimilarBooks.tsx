@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Library } from '../library/useLibrary'
-import { loadSimilarBooks } from '../suggestions/similar'
+import { MAX_SIMILAR, knownSimilarBooks, loadSimilarBooks } from '../suggestions/similar'
 import { workKey } from '../suggestions/taste'
 import type { Book } from '../types'
 import { BookRow } from './BookRow'
@@ -19,28 +19,52 @@ interface Props extends SimilarAccess {
 }
 
 /** Leafing quickly through books starts no searches. */
-const WAIT_MS = 500
+const WAIT_MS = 300
 
-/** The row «Similar books» in the details of a book. Nothing is shown until enough good matches are found. */
+/**
+ * The row «Similar books» in the details of a book. The search takes some seconds, so empty covers hold the place;
+ * the row goes away when there are too few good matches. Mount it with the book's id as key.
+ */
 export function SimilarBooks({ book, library, dismissed, onOpen }: Props) {
   const { t, i18n } = useTranslation()
-  const [books, setBooks] = useState<Book[]>([])
+  const [books, setBooks] = useState<Book[] | 'failed' | undefined>(() => knownSimilarBooks(book, i18n.language))
+  const loading = books === undefined
 
   useEffect(() => {
+    if (!loading) return
     let current = true
     const timer = setTimeout(() => {
       const skip = new Set([...dismissed, ...library.books.map(workKey)])
-      loadSimilarBooks(book, i18n.language, skip).then((found) => current && setBooks(found)).catch(() => {})
+      loadSimilarBooks(book, i18n.language, skip).then((found) => current && setBooks(found), () => current && setBooks('failed'))
     }, WAIT_MS)
     return () => {
       current = false
       clearTimeout(timer)
     }
-    // Mounted with the book's id as key; books added or dismissed meanwhile are left out below.
+    // Books added or dismissed meanwhile are left out below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [loading])
 
+  if (books === undefined) {
+    return (
+      <section className="similar-books book-row" aria-busy="true">
+        <h2>{t('book.similar')}</h2>
+        <div className="row-scroll" aria-hidden="true">
+          {Array.from({ length: 4 }, (_, i) => <div key={i} className="row-item for-you-placeholder"><div className="cover" /></div>)}
+        </div>
+        <p className="sr-only" role="status">{t('book.similarLoading')}</p>
+      </section>
+    )
+  }
+  if (books === 'failed') {
+    return (
+      <section className="similar-books book-row">
+        <h2>{t('book.similar')}</h2>
+        <p className="muted small">{t('book.similarFailed')} <button type="button" className="link" onClick={() => setBooks(undefined)}>{t('book.similarRetry')}</button></p>
+      </section>
+    )
+  }
   const owned = new Set(library.books.map(workKey))
-  const shown = books.filter((b) => !library.has(b.id) && !owned.has(workKey(b)) && !dismissed.has(workKey(b)))
+  const shown = books.filter((b) => !library.has(b.id) && !owned.has(workKey(b)) && !dismissed.has(workKey(b))).slice(0, MAX_SIMILAR)
   return <div className="similar-books"><BookRow title={t('book.similar')} books={shown} onOpen={onOpen} /></div>
 }
