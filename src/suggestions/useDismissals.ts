@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Account, Backend } from '../backend'
 import type { Dismissal } from '../backend/types'
+import { toLatin } from '../library/script'
 import type { Book } from '../types'
 import { workKey } from './taste'
 
@@ -97,6 +98,7 @@ export function useDismissals(backend: Backend | null, account: Account | null):
     if (backend && account) backend.undismiss(key).catch(() => {})
   }, [backend, account, storageKey])
 
-  const keys = useMemo(() => new Set(list.map((d) => d.key)), [list])
+  // Dismissals from when names were kept in Cyrillic still hold for the names in Latin letters.
+  const keys = useMemo(() => new Set(list.map((d) => toLatin(d.key))), [list])
   return { list, keys, dismiss, undo }
 }

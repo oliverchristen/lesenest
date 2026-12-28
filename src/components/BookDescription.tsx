@@ -2,15 +2,12 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { findGermanBlurb } from '../api/blurb'
 import type { Description } from '../api/openLibrary'
-import { detectTextLanguage } from '../library/textLanguage'
+import { TEXT_LANGUAGE, detectTextLanguage } from '../library/textLanguage'
 import { canTranslate, translate } from '../library/translate'
 import type { Book } from '../types'
 
 /** Longer descriptions start folded in the dialog, so the actions stay in view. */
 const FOLD_AFTER = 320
-
-/** Book languages (MARC codes) as the codes the text detection uses. */
-const TEXT_LANGUAGE: Record<string, string> = { ger: 'de', eng: 'en', fre: 'fr', ita: 'it' }
 
 interface Props {
   book: Book
@@ -21,8 +18,9 @@ interface Props {
 }
 
 /**
- * The text about a book. Open Library often only has an English one; then the reader can have it translated
- * by the browser, and for German books follow a link to the publisher's German text.
+ * The text about a book, only ever in the book's language. Open Library often only has an English one for a German
+ * book; it is not shown, but the reader can have it translated by the browser, and for German books follow a link
+ * to the publisher's German text.
  * Mount it with the book's id as key.
  */
 export function BookDescription({ book, description, fold }: Props) {
@@ -49,8 +47,13 @@ export function BookDescription({ book, description, fold }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [book.id, wantsGerman])
 
+  const foreign = Boolean(description?.foreign)
+  const bookLanguage = TEXT_LANGUAGE[book.language ?? '']
+  // A foreign text is only offered in translation when that makes it one in the book's language.
+  const canOffer = !!source && source !== target && (!foreign || target === bookLanguage)
+
   useEffect(() => {
-    if (!source || source === target) return
+    if (!canOffer || !source) return
     let current = true
     void canTranslate(source, target).then((can) => current && setTranslatable(can))
     return () => {
@@ -59,7 +62,7 @@ export function BookDescription({ book, description, fold }: Props) {
       setTranslation(null)
       setState('idle')
     }
-  }, [source, target])
+  }, [source, target, canOffer])
 
   const onTranslate = async () => {
     if (!text || !source) return
@@ -72,14 +75,15 @@ export function BookDescription({ book, description, fold }: Props) {
     }
   }
 
-  const shown = translation ?? text
+  const shown = translation ?? (foreign ? undefined : text)
   const foldable = fold && !!shown && shown.length > FOLD_AFTER
-  const inBookLanguage = !!source && source === TEXT_LANGUAGE[book.language ?? '']
+  const inBookLanguage = !!source && source === bookLanguage
 
   return (
     <div className="description">
       {description === undefined && <p className="muted">{t('book.loadingDescription')}</p>}
       {description === null && <p className="muted">{t('book.noDescription')}</p>}
+      {foreign && !translation && <p className="muted">{t('book.noDescriptionInLanguage')}</p>}
       {shown && <p lang={translation ? target : source} className={foldable && !expanded ? 'folded' : undefined}>{shown}</p>}
       {foldable && (
         <button type="button" className="link more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
@@ -87,11 +91,11 @@ export function BookDescription({ book, description, fold }: Props) {
         </button>
       )}
       {translation && <p className="muted small">{t('book.translatedOnDevice')}</p>}
-      {!translation && description?.fromWork && !inBookLanguage && <p className="muted small">{t('book.descriptionFromWork')}</p>}
+      {!translation && description?.fromWork && !foreign && !inBookLanguage && <p className="muted small">{t('book.descriptionFromWork')}</p>}
       {state === 'failed' && <p className="muted small" role="alert">{t('book.translateFailed')}</p>}
-      {(translatable || germanBlurb) && (
+      {((translatable && !(foreign && translation)) || germanBlurb) && (
         <div className="description-links">
-          {translatable && (translation
+          {translatable && !(foreign && translation) && (translation
             ? <button type="button" className="link more" onClick={() => setTranslation(null)}>{t('book.showOriginal')}</button>
             : <button type="button" className="link more" disabled={state === 'working'} onClick={() => void onTranslate()}>{state === 'working' ? t('book.translating') : t('book.translate')}</button>)}
           {germanBlurb && <a className="link more" href={germanBlurb} target="_blank" rel="noreferrer">{t('book.germanBlurb')}</a>}

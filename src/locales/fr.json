@@ -59,6 +59,7 @@
     "pages": "{{count}} pages",
     "loadingDescription": "Chargement de la description …",
     "noDescription": "Pas de description disponible.",
+    "noDescriptionInLanguage": "Pas de description dans la langue du livre.",
     "buy": "Acheter chez",
     "read": "Lire maintenant",
     "notFree": "Pas en lecture gratuite",
@@ -272,7 +273,7 @@
   "forYou": {
     "title": "Pour toi",
     "loading": "Recherche de suggestions …",
-    "classicsHint": "Des classiques appréciés, à lire gratuitement. Ajoute des livres et les suggestions deviendront personnelles.",
+    "classicsHint": "Des livres appréciés, certains à lire gratuitement. Ajoute des livres et les suggestions deviendront personnelles.",
     "aiLimit": "Les suggestions IA sont épuisées pour aujourd’hui. Voici des suggestions du catalogue.",
     "offer": {
       "title": "Des suggestions plus personnelles avec l’IA ?",
@@ -298,8 +299,8 @@
     },
     "aiLoading": "L’IA cherche des suggestions pour toi …",
     "aiError": "Les suggestions IA ne sont pas disponibles pour le moment. Voici des suggestions du catalogue.",
-    "lockedHint_one": "Des classiques appréciés, à lire gratuitement. Encore un livre et Lesenest apprend tes goûts.",
-    "lockedHint_other": "Des classiques appréciés, à lire gratuitement. Encore {{count}} livres et Lesenest apprend tes goûts.",
+    "lockedHint_one": "Des livres appréciés, certains à lire gratuitement. Encore un livre et Lesenest apprend tes goûts.",
+    "lockedHint_other": "Des livres appréciés, certains à lire gratuitement. Encore {{count}} livres et Lesenest apprend tes goûts.",
     "dismiss": "Ne plus suggérer {{title}}",
     "dismissShort": "Ne plus suggérer",
     "dismissed": "« {{title}} » ne sera plus suggéré.",
@@ -313,7 +314,7 @@
     "scan": "Scanner un livre",
     "search": "Chercher",
     "suggestions": "Voir les suggestions",
-    "classics": "Aucun sous la main ? Commence par un classique :",
+    "classics": "Aucun sous la main ? Commence par un livre apprécié :",
     "addTitle": "Ranger « {{title}} » sur l'étagère",
     "looking": "Recherche du livre …",
     "progressLabel": "Progression",
@@ -361,7 +362,7 @@
       "scanHint": "Code-barres au dos",
       "searchHint": "Titre, autrice ou genre",
       "suggestionsHint": "Idées de « Pour toi »",
-      "classicsHint": "Classiques appréciés, gratuits"
+      "classicsHint": "Livres appréciés"
     }
   },
   "series": {

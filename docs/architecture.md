@@ -14,7 +14,8 @@ go straight from the browser to public APIs that allow cross-origin requests.
 | Helveticat (SRU, MARC21-XML) | Romansh books only | Swiss National Library; journal articles are dropped |
 | Project Gutenberg (OPDS) | Free public-domain books | Read link points to the Gutenberg HTML edition |
 
-Open Library's descriptions are often English, even for German editions. The app then offers two free ways out
+Texts are only shown in the language of the book. Open Library's descriptions are often English, even for German
+editions: such a text stays hidden (`foreign`), and the app offers two free ways out
 (`src/components/BookDescription.tsx`): a translation on the device where the browser has the Translator API
 (`src/library/translate.ts`), and for German books a link to the publisher's blurb at the DNB (`src/api/blurb.ts`).
 The blurbs are only linked, not shown: they belong to the publishers, and their page sends no CORS headers.
@@ -90,10 +91,16 @@ the way in. A fixed pool of lamp lights follows the camera so the light count ne
 
 `src/suggestions/taste.ts` is pure and unit-tested: it turns the library into a taste profile (favourite
 authors and telling subjects, weighted by reading status) and ranks candidates. `openLibrary.ts` fetches the
-candidates (or free classics in the reader's language below three books), and `useSuggestions` caches the
+candidates (or well-liked books in the reader's language, free classics first, below three books), and `useSuggestions` caches the
 row per day and library in localStorage. With AI suggestions switched on, the Edge Function `suggest-books`
 returns titles with reasons, which are looked up in Open Library for covers. Books with adult subjects are
 never suggested and are hidden from search results unless the reader shows them (`src/search/youthFilter.ts`).
+Only books with an edition in the reader's language or in English and with title and author in Latin letters are suggested, and only
+when there is a text about them in the book's own language. `withOwnText` checks that for up to 50 books per request.
+
+The app shows no Cyrillic: Open Library names Russian authors and works in the original, so
+`src/library/script.ts` writes names in the German transcription («Fjodor Dostojewski»). Search results with
+a Cyrillic title are dropped, except for a scanned ISBN. Saved books are only changed for display, not in storage.
 
 ## New volumes of a series
 

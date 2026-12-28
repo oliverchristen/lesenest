@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Account, Backend } from '../backend'
 import type { SeriesNews } from '../backend/types'
+import { latinBook } from '../library/script'
 import type { Book } from '../types'
 import { workKey } from '../../supabase/functions/_shared/series'
 
@@ -33,7 +34,7 @@ export function useSeriesNews(backend: Backend | null, account: Account | null, 
     const load = () => {
       if (document.visibilityState === 'hidden' || Date.now() - loadedAt < REFRESH_MS) return
       loadedAt = Date.now()
-      backend.seriesNews().then((news) => { if (!cancelled) setLoaded({ accountId, news }) }).catch(() => { loadedAt = 0 })
+      backend.seriesNews().then((news) => { if (!cancelled) setLoaded({ accountId, news: news.map((n) => ({ ...n, book: latinBook(n.book) })) }) }).catch(() => { loadedAt = 0 })
     }
     load()
     document.addEventListener('visibilitychange', load)

@@ -8,11 +8,32 @@ const COMMON_WORDS: Record<TextLanguage, Set<string>> = {
   it: new Set('il gli della del di che è una un nel nella con per sono suo sua le dei delle si da al alla non più'.split(' ')),
 }
 
-/** The language a text is written in, by its most frequent small words; undefined when too short or unclear. */
-export function detectTextLanguage(text: string): TextLanguage | undefined {
+/** Languages (MARC codes) whose texts can be told apart, as the codes used here. */
+export const TEXT_LANGUAGE: Record<string, TextLanguage> = { ger: 'de', eng: 'en', fre: 'fr', ita: 'it' }
+
+/** How many small words of each language a text has, most first. */
+function countHits(text: string): { language: TextLanguage; hits: number }[] {
   const words = text.toLowerCase().match(/\p{L}+/gu) ?? []
-  const [best, second] = (Object.keys(COMMON_WORDS) as TextLanguage[])
+  return (Object.keys(COMMON_WORDS) as TextLanguage[])
     .map((language) => ({ language, hits: words.filter((w) => COMMON_WORDS[language].has(w)).length }))
     .sort((a, b) => b.hits - a.hits)
+}
+
+/** The language a text is written in, by its most frequent small words; undefined when too short or unclear. */
+export function detectTextLanguage(text: string): TextLanguage | undefined {
+  const [best, second] = countHits(text)
   return best.hits >= 3 && best.hits >= second.hits * 1.5 ? best.language : undefined
+}
+
+/**
+ * Whether a text about a book is in the book's language (MARC code). For a short or unclear text the most
+ * small words decide. Without a known book language every text passes.
+ */
+export function isInBookLanguage(text: string, bookLanguage: string | undefined): boolean {
+  if (!bookLanguage || bookLanguage === 'und' || bookLanguage === 'mul') return true
+  const detected = detectTextLanguage(text)
+  const expected = TEXT_LANGUAGE[bookLanguage]
+  if (detected || !expected) return detected === expected
+  const [best, second] = countHits(text)
+  return best.language === expected && best.hits > second.hits
 }

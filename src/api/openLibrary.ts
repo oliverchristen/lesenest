@@ -1,3 +1,5 @@
+import { hasCyrillic, latinBook, toLatin } from '../library/script'
+import { isInBookLanguage } from '../library/textLanguage'
 import type { Book } from '../types'
 
 const BASE = 'https://openlibrary.org'
@@ -70,14 +72,16 @@ export function cleanTitle(title: string): string {
 function toBook(doc: SearchDoc, filter: LanguageFilter): Book {
   const edition = doc.editions?.docs[0]
   const editionLanguage = filter === 'roh' && edition?.language?.includes('roh') ? 'roh' : edition?.language?.[0]
-  return {
+  // Without its own cover the edition gets the work's, which for a Russian work is likely lettered in Cyrillic.
+  const workCover = edition && hasCyrillic(doc.title) ? undefined : doc.cover_i
+  return latinBook({
     id: doc.key,
     title: cleanTitle(edition?.title ?? doc.title),
     authors: doc.author_name ?? [],
     year: doc.first_publish_year,
     // With an edition, only its own ISBN counts: the work's list mixes in other languages.
     isbn: edition ? pickIsbn(edition.isbn) : pickIsbn(doc.isbn),
-    coverId: edition?.cover_i ?? doc.cover_i,
+    coverId: edition?.cover_i ?? workCover,
     subjects: (doc.subject ?? []).slice(0, 40),
     language: editionLanguage ?? (doc.language?.length === 1 ? doc.language[0] : undefined),
     languages: doc.language ?? [],
@@ -86,7 +90,7 @@ function toBook(doc: SearchDoc, filter: LanguageFilter): Book {
     // Free to read only if the shown edition itself is free: a free English scan does not count for a German edition.
     freeToRead: (edition ? edition.ebook_access : doc.ebook_access) === 'public',
     archiveId: edition ? edition.ia?.[0] : doc.ia?.[0],
-  }
+  })
 }
 
 export async function searchOpenLibrary(params: SearchParams, signal?: AbortSignal): Promise<Book[]> {
@@ -116,7 +120,9 @@ export async function searchOpenLibrary(params: SearchParams, signal?: AbortSign
   // Open Library's language filter matches any listed language, and a translation also lists the
   // language it was translated from: an English "Heidi" passes as German. The edition's first language is its own.
   const language = params.field === 'isbn' ? 'any' : params.language
-  const books = data.docs.map((doc) => toBook(doc, language)).filter((b) => matchesLanguage(b.language ? [b.language] : [], language))
+  // A Cyrillic title means there is no edition in a language the app offers. A scanned book is still shown, in Latin letters.
+  const docs = params.field === 'isbn' ? data.docs : data.docs.filter((doc) => !hasCyrillic(doc.editions?.docs[0]?.title ?? doc.title))
+  const books = docs.map((doc) => toBook(doc, language)).filter((b) => matchesLanguage(b.language ? [b.language] : [], language))
   return params.freeOnly ? books.filter((b) => b.freeToRead) : books
 }
 
@@ -133,15 +139,51 @@ export interface Description {
   text: string
   /** True when the text comes from the work, which is often in the original language. */
   fromWork: boolean
+  /** True when the text is in another language than the book: it is not shown as it is. */
+  foreign?: boolean
+}
+
+interface DescriptionRecord {
+  description?: string | { value: string }
+}
+
+function descriptionText(record: DescriptionRecord | undefined): string | null {
+  const d = record?.description
+  if (!d) return null
+  const text = stripMarkdown(typeof d === 'string' ? d : d.value)
+  // A Russian text counts as none; a Russian word in another text is written in Latin letters.
+  const cyrillic = text.match(/\p{Script=Cyrillic}/gu)?.length ?? 0
+  return cyrillic * 2 > (text.match(/\p{L}/gu)?.length ?? 0) ? null : toLatin(text)
 }
 
 async function readDescription(path: string, signal?: AbortSignal): Promise<string | null> {
   const response = await fetch(`${BASE}${path}.json`, { signal })
-  if (!response.ok) return null
-  const record = (await response.json()) as { description?: string | { value: string } }
-  const d = record.description
-  if (!d) return null
-  return stripMarkdown(typeof d === 'string' ? d : d.value)
+  return response.ok ? descriptionText((await response.json()) as DescriptionRecord) : null
+}
+
+/** The first text in the book's language; without one the first of all, marked as foreign. */
+function pickDescription(book: Book, texts: Description[]): Description | null {
+  const fitting = texts.find((d) => isInBookLanguage(d.text, book.language))
+  return fitting ?? (texts.length ? { ...texts[0], foreign: true } : null)
+}
+
+/** Records asked for in one request. */
+const BATCH = 50
+
+/** The Open Library books that have a text in their own language, found with a few requests for all of them. */
+export async function withOwnText(books: Book[], signal?: AbortSignal): Promise<Book[]> {
+  const batches = Array.from({ length: Math.ceil(books.length / BATCH) }, (_, i) => books.slice(i * BATCH, (i + 1) * BATCH))
+  const checked = await Promise.all(batches.map(async (batch) => {
+    const keys = [...new Set(batch.flatMap((b) => (b.editionId ? [b.editionId, b.id] : [b.id])))]
+    const response = await fetch(`${BASE}/api/get_many?${new URLSearchParams({ keys: JSON.stringify(keys) })}`, { signal })
+    if (!response.ok) throw new Error(`Descriptions failed: ${response.status}`)
+    const { result } = (await response.json()) as { result: Record<string, DescriptionRecord | undefined> }
+    return batch.filter((book) => [book.editionId, book.id].some((key) => {
+      const text = key ? descriptionText(result[key]) : null
+      return text !== null && isInBookLanguage(text, book.language)
+    }))
+  }))
+  return checked.flat()
 }
 
 /** Descriptions often contain Markdown; show them as plain text. */
@@ -155,20 +197,21 @@ function stripMarkdown(text: string): string {
     .trim()
 }
 
-/** Prefers the description of the shown edition, falls back to the work's. */
+/** A text in the book's language, from the shown edition or else the work. */
 export async function fetchDescription(book: Book, signal?: AbortSignal): Promise<Description | null> {
   if (book.source === 'gutenberg') return null
   if (book.source === 'dnb' || book.source === 'helveticat') {
     // The library catalogues have no blurbs; Open Library may know the edition by its ISBN.
     const text = book.isbn ? await readDescription(`/isbn/${book.isbn}`, signal) : null
-    return text ? { text, fromWork: false } : null
+    return pickDescription(book, text ? [{ text, fromWork: false }] : [])
   }
-  if (book.editionId) {
-    const text = await readDescription(book.editionId, signal)
-    if (text) return { text, fromWork: false }
-  }
+  const own = book.editionId ? await readDescription(book.editionId, signal) : null
+  if (own && isInBookLanguage(own, book.language)) return { text: own, fromWork: false }
   const text = await readDescription(book.id, signal)
-  return text ? { text, fromWork: Boolean(book.editionId) } : null
+  return pickDescription(book, [
+    ...(own ? [{ text: own, fromWork: false }] : []),
+    ...(text ? [{ text, fromWork: Boolean(book.editionId) }] : []),
+  ])
 }
 
 const descriptionKey = (book: Book) => `${book.source ?? 'openlibrary'}|${book.id}|${book.editionId ?? ''}|${book.isbn ?? ''}`

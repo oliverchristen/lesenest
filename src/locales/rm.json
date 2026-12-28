@@ -59,6 +59,7 @@
     "pages": "{{count}} paginas",
     "loadingDescription": "Chargiar la descripziun …",
     "noDescription": "Nagina descripziun disponibla.",
+    "noDescriptionInLanguage": "Nagina descripziun en la lingua dal cudesch.",
     "buy": "Cumprar tar",
     "read": "Leger ussa",
     "notFree": "Betg gratuit da leger",
@@ -272,7 +273,7 @@
   "forYou": {
     "title": "Per tai",
     "loading": "Tschertg propostas …",
-    "classicsHint": "Classichers populars, da leger gratuitamain. Agiunta cudeschs, lura vegnan las propostas persunalas.",
+    "classicsHint": "Cudeschs populars, intgins da leger gratuitamain. Agiunta cudeschs, lura vegnan las propostas persunalas.",
     "aiLimit": "Las propostas da la IA èn consumadas per oz. Qua vesas propostas dal catalog.",
     "offer": {
       "title": "Propostas pli persunalas cun IA?",
@@ -298,8 +299,8 @@
     },
     "aiLoading": "La IA tschertga propostas per tai …",
     "aiError": "Las propostas da la IA n’èn betg disponiblas per il mument. Qua vesas propostas dal catalog.",
-    "lockedHint_one": "Classichers populars, da leger gratuitamain. Anc in cudesch, lura emprenda Lesenest tes gust.",
-    "lockedHint_other": "Classichers populars, da leger gratuitamain. Anc {{count}} cudeschs, lura emprenda Lesenest tes gust.",
+    "lockedHint_one": "Cudeschs populars, intgins da leger gratuitamain. Anc in cudesch, lura emprenda Lesenest tes gust.",
+    "lockedHint_other": "Cudeschs populars, intgins da leger gratuitamain. Anc {{count}} cudeschs, lura emprenda Lesenest tes gust.",
     "dismiss": "Betg pli proponer {{title}}",
     "dismissShort": "Betg pli proponer",
     "dismissed": "«{{title}}» na vegn betg pli proponì.",
@@ -313,7 +314,7 @@
     "scan": "Scannar in cudesch",
     "search": "Tschertgar",
     "suggestions": "Guardar propostas",
-    "classics": "Nagin per maun? Cumenza cun in classicher:",
+    "classics": "Nagin per maun? Cumenza cun in cudesch popular:",
     "addTitle": "Metter «{{title}}» en la curuna",
     "looking": "Il cudesch vegn tschertgà …",
     "progressLabel": "Progress",
@@ -361,7 +362,7 @@
       "scanHint": "Code da stritgs sin il dies",
       "searchHint": "Titel, autura u gener",
       "suggestionsHint": "Ideas da «Per tai»",
-      "classicsHint": "Classichers populars, gratuits"
+      "classicsHint": "Cudeschs populars"
     }
   },
   "series": {
