@@ -76,7 +76,8 @@
     "showOriginal": "Show original",
     "translatedOnDevice": "Translated automatically, right on your device.",
     "translateFailed": "The translation did not work.",
-    "germanBlurb": "German text at the National Library"
+    "germanBlurb": "German text at the National Library",
+    "textByAi": "Short text written by an AI (Claude). It may contain mistakes."
   },
   "status": {
     "label": "Status",

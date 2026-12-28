@@ -58,6 +58,8 @@ If a German book has no German description, your browser looks for a German text
 
 These requests do not pass through our servers. We do not see your search terms.
 
+**Short texts written by an AI.** If a book has no description in its own language, the app shows a short text written by an AI, marked as such. For this, when you open the book's details, your browser asks our database (Supabase, section 4) for a stored text by title, author and language of the book. If there is none yet and you are signed in, our Supabase function sends the title, author and language of this one book to the API of Anthropic (Anthropic PBC, USA), which writes the text. Your name, your email address and your account ID are not transmitted to Anthropic. We store the text for everyone, without any link to you. With your account we store only the time of the request, not the book, to enforce a daily limit (deleted at the latest with the next request after two days). Anthropic does not use API data for training and deletes inputs and outputs within 30 days, except where its usage policy has been violated: [Privacy at Anthropic](https://privacy.claude.com).
+
 ## 6. Camera (ISBN scanner and cover recognition)
 
 When you use the barcode scanner, your browser asks for permission to use the camera. The camera image is analysed only on your device. No images are stored or transmitted. Only the recognised ISBN is sent to the catalogues, like a normal search (section 5).
@@ -100,7 +102,7 @@ Cloudflare, Supabase, Anthropic, Internet Archive and Project Gutenberg are base
 
 ## 12. Legal bases (GDPR)
 
-For users in the EU, we base processing on: the contract for using the app for accounts and sync (Art. 6(1)(b) GDPR), and our legitimate interest in a secure and working service for hosting, security logs and catalogue requests (Art. 6(1)(f) GDPR). For the camera, your location and AI recognition, your consent in the browser applies (Art. 6(1)(a) GDPR), which you can withdraw at any time. For AI suggestions, your express consent in the notice window applies (Art. 6(1)(a) and Art. 9(2)(a) GDPR), which you can withdraw at any time in the account menu. The hint about new books in your series is based on the contract for using the app (lit. b), push messages on your consent (lit. a), which you can withdraw at any time in the account menu or in your browser.
+For users in the EU, we base processing on: the contract for using the app for accounts and sync (Art. 6(1)(b) GDPR), and our legitimate interest in a secure and working service for hosting, security logs and catalogue requests (Art. 6(1)(f) GDPR). For the camera, your location and AI recognition, your consent in the browser applies (Art. 6(1)(a) GDPR), which you can withdraw at any time. For AI suggestions, your express consent in the notice window applies (Art. 6(1)(a) and Art. 9(2)(a) GDPR), which you can withdraw at any time in the account menu. The short texts written by an AI are based on our legitimate interest in offering a description of every book (lit. f). The hint about new books in your series is based on the contract for using the app (lit. b), push messages on your consent (lit. a), which you can withdraw at any time in the account menu or in your browser.
 
 ## 13. Retention
 

@@ -1,0 +1,38 @@
+name: Check the AI book texts
+
+# Writes texts for a fixed list of books whenever their prompt changes: books the model cannot know must get no
+# text. The log shows the texts and the cost per book (a run costs a few Rappen). Needs ANTHROPIC_API_KEY; pull requests from forks have no secrets and skip it.
+
+on:
+  pull_request:
+    paths:
+      - supabase/functions/_shared/bookText.ts
+      - scripts/eval-book-texts.ts
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    name: Write sample texts
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Write and check the texts
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::notice::ANTHROPIC_API_KEY is not available, skipping the check."
+            exit 0
+          fi
+          npm install --no-save --ignore-scripts @anthropic-ai/sdk@1.20.0
+          set -o pipefail
+          node scripts/eval-book-texts.ts claude-opus-5-6 claude-haiku-5-5 | tee texts.txt
+          { echo '```'; cat texts.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
