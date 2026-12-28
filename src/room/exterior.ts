@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { DOORWAY, PORCH } from './entry'
-import { ENTRANCE_DEPTH, ENTRANCE_WIDTH, WINDOW } from './layout'
+import { ENTRANCE_DEPTH, ENTRANCE_WIDTH, OUTSIDE_LAYER, WINDOW } from './layout'
 import type { Weather } from './LibraryScene'
 import { restyle } from './matte'
 import { colorCrowns, daySky, firGeometry, groundTexture, leafyGeometry, mountainTexture, nightSky } from './outdoor'
@@ -338,6 +338,10 @@ export function buildExterior(door: THREE.Group, season: Season): Exterior {
   sky.renderOrder = -2
   group.add(sky)
 
+  // The corridor runs on through all of this, so none of it may be drawn together with the room: once the door
+  // opens, trees and mountains would stand in the depth of the corridor. The house fills the view by then.
+  for (const part of [ground, trees, leafy, mountains, sky]) part.layers.set(OUTSIDE_LAYER)
+
   // Moonlight (or sunlight) on the front, without shadows: it only lights the way in.
   const light = new THREE.DirectionalLight('#b4c6f0', 1.6)
   light.position.set(10, 14, FRONT + 30)
@@ -346,7 +350,7 @@ export function buildExterior(door: THREE.Group, season: Season): Exterior {
 
   // Falling snow or rain, drifting petals or leaves along the way in.
   const flakes = 900
-  const box3 = { minX: -10, maxX: 16, minY: GROUND, maxY: 15, minZ: FRONT - 2, maxZ: FRONT + 34 }
+  const box3 = { minX: -10, maxX: 16, minY: GROUND, maxY: 15, minZ: FRONT + FACADE_DEPTH, maxZ: FRONT + 34 }
   const positions = new Float32Array(flakes * 3)
   for (let i = 0; i < flakes; i += 1) {
     positions[i * 3] = box3.minX + Math.random() * (box3.maxX - box3.minX)
