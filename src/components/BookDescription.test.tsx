@@ -12,7 +12,7 @@ const LINK = 'https://services.dnb.de/plus/idn/7/blurb/'
 const { findGermanBlurb } = vi.hoisted(() => ({ findGermanBlurb: vi.fn() }))
 vi.mock('../api/blurb', () => ({ findGermanBlurb }))
 const { loadBookText } = vi.hoisted(() => ({ loadBookText: vi.fn() }))
-vi.mock('../api/bookText', () => ({ loadBookText }))
+vi.mock('../api/bookText', () => ({ loadBookText, knownBookText: () => undefined }))
 
 const ENGLISH = 'A leading sociologist examines the relationship between the bankers and the war.'
 const book = libraryBook({ title: 'Die Schweiz, das Gold und die Toten', authors: ['Jean Ziegler'], language: 'ger' })

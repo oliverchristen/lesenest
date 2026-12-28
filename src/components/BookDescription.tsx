@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { findGermanBlurb } from '../api/blurb'
-import { loadBookText } from '../api/bookText'
+import { knownBookText, loadBookText } from '../api/bookText'
 import type { Description } from '../api/openLibrary'
 import { TEXT_LANGUAGE, detectTextLanguage } from '../library/textLanguage'
 import { canTranslate, translate } from '../library/translate'
@@ -34,7 +34,7 @@ export function BookDescription({ book, description, fold }: Props) {
   const [state, setState] = useState<'idle' | 'working' | 'failed'>('idle')
 
   // undefined while loading, null when there is none.
-  const [aiText, setAiText] = useState<string | null | undefined>(undefined)
+  const [aiText, setAiText] = useState<string | null | undefined>(() => knownBookText(book))
 
   const text = description?.text
   const source = text ? detectTextLanguage(text) : undefined
