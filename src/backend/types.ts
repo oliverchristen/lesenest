@@ -92,6 +92,11 @@ export interface Backend {
   /** Deletes the signed-in account and everything stored for it, then signs out. */
   deleteAccount(): Promise<void>
   library(account: Account): RemoteLibrary
+  /** The reader's own cover photo with this id (a data: URL), or null when the account has none. */
+  ownCover(id: string): Promise<string | null>
+  /** Keeps a cover photo in the account. It goes by itself when its book is removed or shows another one. */
+  saveOwnCover(id: string, image: string): Promise<void>
+  deleteOwnCover(id: string): Promise<void>
   /** Reads title and author from a cover photo (base64 JPEG) with an AI service. Signed-in users only. */
   readCover(jpegBase64: string): Promise<CoverResult>
   /**

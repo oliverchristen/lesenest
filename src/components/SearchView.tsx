@@ -319,7 +319,7 @@ export function SearchView({ library, onOpen, onAdded, readCoverWithAi, initialQ
               return (
                 <li key={book.id} className="result">
                   <button type="button" className="result-open" onClick={() => onOpen(book)}>
-                    <Cover book={book} />
+                    <Cover book={library.books.find((b) => b.id === book.id) ?? book} />
                     <span className="result-text">
                       <strong>{book.title}</strong>
                       <span>{book.authors.join(', ') || t('book.unknownAuthor')}</span>

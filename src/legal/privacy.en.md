@@ -15,7 +15,7 @@ Write to this address with questions about data protection or to exercise your r
 
 ## 2. Using the app without an account
 
-You can use Lesenest without an account. Your library (books, shelves, reading status) and your settings (app language, room style) are then stored only in your browser's storage (localStorage) on your device. They are not sent to us. You can delete them at any time by clearing the site data in your browser.
+You can use Lesenest without an account. Your library (books, shelves, reading status) and your settings (app language, room style) are then stored only in your browser's storage (localStorage) on your device. They are not sent to us. If you add a photo of your own as a book’s cover, it is also stored only in your browser’s storage (IndexedDB). You can delete them at any time by clearing the site data in your browser.
 
 ## 3. Website hosting
 
@@ -31,7 +31,7 @@ We process:
 
 - your email address and an internal account ID,
 - the time of registration and sign-ins as well as technical log data (e.g. IP address) to keep sign-in secure,
-- the content of your library: book details, shelves, reading status and when you added a book.
+- the content of your library: book details, shelves, reading status, when you added a book and photos of your own that you add as covers (reduced in size and without the location where they were taken). Only you see these photos. If you remove a photo or its book, the photo is deleted.
 
 **Sign-in by email link:** To sign in, we send a link to your email address. The email is sent by Supabase or by an email service we have engaged. No password is stored.
 

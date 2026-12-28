@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Account, Backend } from '../backend'
 import type { SyncStatus } from '../library/useLibrary'
-import { accountKey, clearLocal } from '../storage/localStore'
+import { deleteOwnCover } from '../cover/ownCovers'
+import { accountKey, clearLocal, loadLocal } from '../storage/localStore'
 import { forgetPushDevice } from '../series/push'
 import { SeriesAlertSettings } from './SeriesAlertSettings'
 import { clearPendingSignIn, loadPendingSignIn, normalizeSignInCode, savePendingSignIn } from '../account/pendingSignIn'
@@ -95,6 +96,8 @@ export function AccountMenu({ backend, account, syncStatus, onRetry, aiSuggestio
     try {
       await forgetPushDevice(backend)
       await backend.deleteAccount()
+      const photos = loadLocal(accountKey(account.id)).books.flatMap((b) => b.ownCover ?? [])
+      await Promise.all(photos.map(deleteOwnCover))
       clearLocal(accountKey(account.id))
       setDeletion('idle')
       setOpen(false)

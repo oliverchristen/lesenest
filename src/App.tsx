@@ -13,6 +13,7 @@ import { UI_LANGUAGES } from './i18n'
 import { albumizeUrl, artgraderUrl } from './otherApps'
 import { useLibrary } from './library/useLibrary'
 import { usePageCounts } from './library/usePageCounts'
+import { useOwnCoverSync } from './cover/useOwnCoverSync'
 import { markIntroSeen, shouldShowIntro } from './onboarding/firstRun'
 import { useEntryPending } from './onboarding/entryGate'
 import { appUrl, canShareApp, shareApp } from './ui/share'
@@ -44,6 +45,7 @@ export default function App() {
   const remote = useMemo(() => (backend && account ? { accountId: account.id, library: backend.library(account) } : null), [backend, account])
   const library = useLibrary(remote)
   usePageCounts(library)
+  useOwnCoverSync(library, backend, account?.id)
 
   // «For you»: catalogue suggestions for everyone, AI suggestions for signed-in adults who switched them on.
   const aiOn = Boolean(account?.aiSuggestions?.consentedAt)

@@ -15,7 +15,7 @@ Pour toute question sur la protection des données ou pour exercer tes droits, �
 
 ## 2. Utilisation sans compte
 
-Tu peux utiliser Lesenest sans compte. Ta bibliothèque (livres, étagères, statut de lecture) et tes réglages (langue de l’application, style de la pièce) sont alors enregistrés uniquement dans la mémoire de ton navigateur (localStorage) sur ton appareil. Ils ne nous sont pas transmis. Tu peux les supprimer à tout moment en effaçant les données du site dans ton navigateur.
+Tu peux utiliser Lesenest sans compte. Ta bibliothèque (livres, étagères, statut de lecture) et tes réglages (langue de l’application, style de la pièce) sont alors enregistrés uniquement dans la mémoire de ton navigateur (localStorage) sur ton appareil. Ils ne nous sont pas transmis. Si tu ajoutes ta propre photo comme couverture d’un livre, elle est elle aussi enregistrée uniquement dans la mémoire de ton navigateur (IndexedDB). Tu peux les supprimer à tout moment en effaçant les données du site dans ton navigateur.
 
 ## 3. Hébergement du site
 
@@ -31,7 +31,7 @@ Nous traitons :
 
 - ton adresse e-mail et un identifiant de compte interne,
 - la date de l’inscription et des connexions ainsi que des données de journal techniques (p. ex. adresse IP) pour la sécurité de la connexion,
-- le contenu de ta bibliothèque : informations sur les livres, étagères, statut de lecture et date d’ajout d’un livre.
+- le contenu de ta bibliothèque : informations sur les livres, étagères, statut de lecture, date d’ajout d’un livre et tes propres photos ajoutées comme couvertures (réduites et sans le lieu de prise de vue). Toi seul·e vois ces photos. Si tu retires une photo ou son livre, la photo est supprimée.
 
 **Connexion par lien e-mail :** pour te connecter, nous t’envoyons un lien à ton adresse e-mail. L’envoi est assuré par Supabase ou par un service d’e-mail que nous avons mandaté. Aucun mot de passe n’est enregistré.
 

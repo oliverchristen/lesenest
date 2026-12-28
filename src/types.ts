@@ -37,6 +37,8 @@ export interface LibraryBook extends Book {
   rating?: number
   /** Day the reader finished the book (YYYY-MM-DD), e.g. from a Goodreads import. */
   readAt?: string
+  /** Id of the reader's own photo of the cover (src/cover/ownCovers.ts). */
+  ownCover?: string
 }
 
 export interface Shelf {

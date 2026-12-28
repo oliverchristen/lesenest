@@ -7,6 +7,7 @@ import type { Library } from '../library/useLibrary'
 import type { Book, ReadingStatus } from '../types'
 import { BookDescription } from './BookDescription'
 import { Cover } from './Cover'
+import { CoverPhoto } from './CoverPhoto'
 import { SimilarBooks, type SimilarAccess } from './SimilarBooks'
 import { StarRating } from './StarRating'
 import { bookBirthday } from '../eggs/eggs'
@@ -82,7 +83,7 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
 
   const header = (
     <div className="detail-top">
-      <Cover book={book} size="L" />
+      {entry ? <CoverPhoto key={book.id} book={entry} library={library} /> : <Cover book={book} size="L" />}
       <div className="detail-info">
         <h2>{book.title}</h2>
         <p className="authors">{book.authors.join(', ') || t('book.unknownAuthor')}</p>

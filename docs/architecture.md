@@ -51,6 +51,15 @@ The server is reached only through the `Backend` interface in `src/backend/types
 Shelves marked `auto` are created for a genre when the first book of that genre arrives and removed when they
 run empty. Books moved by hand are `pinned` and never re-sorted automatically.
 
+## Own cover photos
+
+Where the catalogues have no cover, the details of a library book offer to add a photo (`CoverPhoto.tsx`). The app
+shrinks it to at most 1024 px, which also drops its metadata such as the location. The book only holds the photo's random
+id (`LibraryBook.ownCover`), which syncs with the library; the photo itself is in IndexedDB, because `localStorage` is too
+small, and with an account also in the table `own_covers`, readable only by its owner (`src/cover/ownCovers.ts`).
+`useOwnCoverSync` uploads photos the account lacks, also those from before signing in, and tries again on the next
+visit or when the device is back online. A database trigger deletes a photo once its book is removed or shows another one.
+
 ## Spine lettering
 
 Titles run along the spine in the direction usual for the book's language, in the room and on the flat shelves:
