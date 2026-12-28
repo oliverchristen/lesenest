@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { parseText, textKey, textMessage, textRequest } from '../../supabase/functions/_shared/bookText'
 import { libraryBook } from '../test/factories'
-import { loadBookText } from './bookText'
+import { knownBookText, loadBookText, preloadBookTexts } from './bookText'
 
-const { bookText } = vi.hoisted(() => ({ bookText: vi.fn() }))
-vi.mock('../backend', () => ({ loadBackend: () => Promise.resolve({ bookText }) }))
+const { bookText, storedBookTexts } = vi.hoisted(() => ({ bookText: vi.fn(), storedBookTexts: vi.fn() }))
+vi.mock('../backend', () => ({ loadBackend: () => Promise.resolve({ bookText, storedBookTexts }) }))
 
 const GERMAN = 'Zwei Jugendliche fahren in einem gestohlenen Auto durch den Osten und lernen dabei die Welt und sich kennen.'
 const book = { title: 'Tschick', author: 'Wolfgang Herrndorf', language: 'ger' }
@@ -64,6 +64,19 @@ describe('loadBookText', () => {
 
   it('does not ask for a book without an author', async () => {
     expect(await loadBookText(libraryBook({ authors: [] }))).toBeNull()
+    expect(bookText).not.toHaveBeenCalled()
+  })
+})
+
+describe('preloadBookTexts', () => {
+  it('looks stored texts up once and never has one written', async () => {
+    bookText.mockReset()
+    const books = [libraryBook({ title: 'Arbeit und Struktur' }), libraryBook({ title: 'In Plüschgewittern' })]
+    storedBookTexts.mockResolvedValue([['ger|arbeit und struktur|wolfgang herrndorf', GERMAN]])
+    await preloadBookTexts(books)
+    await preloadBookTexts(books)
+    expect(books.map(knownBookText)).toEqual([GERMAN, undefined])
+    expect(storedBookTexts).toHaveBeenCalledTimes(1)
     expect(bookText).not.toHaveBeenCalled()
   })
 })

@@ -111,6 +111,8 @@ export interface Backend {
    * null when there is none, because the AI does not know the book, nobody is signed in or the daily limit is reached.
    */
   bookText(book: TextRequest): Promise<string | null>
+  /** The texts already stored under these keys (see textKey). Never writes a new one. */
+  storedBookTexts(keys: string[]): Promise<[key: string, text: string][]>
   /** Suggestions the reader dismissed. */
   dismissals(): Promise<Dismissal[]>
   /** Keeps a dismissal in the account, or takes it back. */
