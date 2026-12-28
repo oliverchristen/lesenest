@@ -38,8 +38,8 @@ The UI speaks German (default), English, French, Italian and Romansh.
   own two or more books of, in the app (on by default) and, if switched on, as a push message.
 - **Welcome tour**: on the first visit a short tour with animated demos explains search, scanner, shelves and
   the 3D room, and can start an example search. The footer link "Introduction" opens it again.
-- **Similar books**: the details of a book show others like it, found by shared subjects at Open Library, in the same
-  language and without what the reader already has or dismissed.
+- **Similar books**: the details of a book show others like it, picked by Claude (marked as such) or else found by
+  shared subjects at Open Library, in the same language and without what the reader already has or dismissed.
 - **Short texts**: books no catalogue describes in their own language get a few sentences written by Claude, marked as AI
   text; books it does not know get none.
 - **Own cover photos**: a library book without a cover in the catalogues can get a photo the reader takes or chooses.

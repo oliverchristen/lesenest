@@ -155,6 +155,20 @@ uses the same `ANTHROPIC_API_KEY`.
 The workflow *Check the AI book texts* (`.github/workflows/book-texts-eval.yml`) runs on pull requests that change the
 prompt. It writes texts for sample books, fails when an invented book gets one, and logs the cost per book.
 
+## Similar books
+
+The row «Similar books» in the details of a book is picked by Claude (Edge Function `supabase/functions/similar-books`,
+prompt in `supabase/functions/_shared/similarBooks.ts`). The picks for a book are made once and stored in
+`similar_books`, which everyone may read (`supabase/migrations/20261228110000_similar_books.sql`); books the model does
+not know are stored without picks. To have a book picked for again, delete its row.
+
+As with the short texts, new picks are only made for signed-in readers, at most 30 a day per account and 100 a day for
+all accounts together. A book costs about COST (Claude Opus 5.6, measured in December 2026).
+CI deploys the function with the others, with the same `ANTHROPIC_API_KEY`.
+
+The workflow *Check the AI picks of similar books* (`.github/workflows/similar-books-eval.yml`) runs on pull requests that
+change the prompt. It picks for sample books, fails when an invented book gets picks, and logs the cost per book.
+
 ## New volumes of a series
 
 Signed-in readers see new volumes of the series they collect (two or more books of one author in one series) above

@@ -1,5 +1,6 @@
 import { FunctionsHttpError, createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
 import { textKey } from '../../supabase/functions/_shared/bookText'
+import { toPicks } from '../../supabase/functions/_shared/similarBooks'
 import type { Book, LibraryBook, ReadingStatus, Shelf } from '../types'
 import type { LibraryChanges, LibraryState, RemoteLibrary } from '../storage/types'
 import { CoverError, SuggestionError, type Account, type AiSuggestion, type AiSuggestionChoice, type Backend, type Dismissal, type CoverResult, type SeriesNews } from './types'
@@ -203,6 +204,19 @@ export function createSupabaseBackend(url: string, key: string): Backend {
         throw new Error(error.message)
       }
       return data?.text ?? null
+    },
+    async similarBooks(book) {
+      const stored = await client.from('similar_books').select('books').eq('key', textKey(book)).maybeSingle<{ books: unknown }>()
+      if (stored.error) throw new Error(stored.error.message)
+      if (stored.data) return stored.data.books ? toPicks(stored.data.books) : null
+      const { data: { session } } = await client.auth.getSession()
+      if (!session) return null
+      const { data, error } = await client.functions.invoke<{ books: unknown }>('similar-books', { body: book })
+      if (error) {
+        if (error instanceof FunctionsHttpError && (error.context as Response).status === 429) return null
+        throw new Error(error.message)
+      }
+      return data?.books ? toPicks(data.books) : null
     },
     async dismissals() {
       const { data, error } = await client.from('dismissed_suggestions').select('key, title, author, dismissed_at').order('dismissed_at')

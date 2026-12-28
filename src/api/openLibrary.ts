@@ -191,6 +191,18 @@ export function searchByAuthor(author: string, language: LanguageFilter, signal?
   return searchComparable(`author:"${words(author)}" AND language:${language}`, 30, 'readinglog', signal)
 }
 
+/**
+ * Works with an edition in a language, by one of their titles and the author's last name each. All in one request;
+ * which work belongs to which title is for the caller to tell.
+ */
+export function searchTitles(wanted: { titles: string[]; surname: string }[], language: LanguageFilter, signal?: AbortSignal): Promise<ComparableWork[]> {
+  const clauses = wanted.map(({ titles, surname }) => {
+    const byTitle = [...new Set(titles.map(words))].flatMap((t) => [`title:"${t}"`, `alternative_title:"${t}"`])
+    return `(author:"${words(surname)}" AND (${byTitle.join(' OR ')}))`
+  })
+  return searchComparable(`(${clauses.join(' OR ')}) AND language:${language}`, 60, 'readinglog', signal)
+}
+
 /** The books of some works, each in its edition in the language, in the order of the ids. */
 export async function loadWorks(ids: string[], language: LanguageFilter, signal?: AbortSignal): Promise<Book[]> {
   if (!ids.length) return []

@@ -231,7 +231,7 @@ jobs:
         name: Deploy Edge Functions
         # check-series is called by the daily workflow with its own token, not with a user's session.
         run: |
-          npx --yes supabase@2 functions deploy read-cover suggest-books book-text --project-ref "${{ steps.settings.outputs.ref }}" --use-api
+          npx --yes supabase@2 functions deploy read-cover suggest-books book-text similar-books --project-ref "${{ steps.settings.outputs.ref }}" --use-api
           npx --yes supabase@2 functions deploy check-series --no-verify-jwt --project-ref "${{ steps.settings.outputs.ref }}" --use-api
       - if: steps.settings.outputs.ready == 'true'
         name: Update the sign-in emails
@@ -278,7 +278,7 @@ jobs:
                 echo "- Database: skipped, SUPABASE_DB_PASSWORD is not set"
               fi
               echo "- Sign-in emails: updated from supabase/templates/"
-              echo "- Functions deployed: read-cover (AI cover reading), suggest-books (AI suggestions), book-text (AI book texts), check-series (new series volumes)"
+              echo "- Functions deployed: read-cover (AI cover reading), suggest-books (AI suggestions), book-text (AI book texts), similar-books (AI picks of similar books), check-series (new series volumes)"
             else
               echo "### ❌ Supabase update failed"
               echo "The step marked red shows the error."

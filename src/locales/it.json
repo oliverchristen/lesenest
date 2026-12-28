@@ -70,6 +70,7 @@
     "buy": "Compra da",
     "similar": "Libri simili",
     "similarLoading": "Ricerca di libri simili …",
+    "similarByAi": "Scelti da un’IA (Claude).",
     "similarFailed": "Open Library al momento non risponde.",
     "similarRetry": "Riprova",
     "read": "Leggi ora",
