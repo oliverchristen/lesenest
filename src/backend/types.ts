@@ -117,6 +117,8 @@ export interface Backend {
    * null when there are none, for the same reasons as with bookText.
    */
   similarBooks(book: TextRequest): Promise<SimilarPick[] | null>
+  /** The texts already stored under these keys (see textKey). Never writes a new one. */
+  storedBookTexts(keys: string[]): Promise<[key: string, text: string][]>
   /** Suggestions the reader dismissed. */
   dismissals(): Promise<Dismissal[]>
   /** Keeps a dismissal in the account, or takes it back. */

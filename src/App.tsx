@@ -12,6 +12,7 @@ import { Welcome } from './components/Welcome'
 import { UI_LANGUAGES } from './i18n'
 import { albumizeUrl, artgraderUrl } from './otherApps'
 import { useLibrary } from './library/useLibrary'
+import { useDescriptionPreload } from './library/useDescriptionPreload'
 import { usePageCounts } from './library/usePageCounts'
 import { useOwnCoverSync } from './cover/useOwnCoverSync'
 import { markIntroSeen, shouldShowIntro } from './onboarding/firstRun'
@@ -101,6 +102,7 @@ export default function App() {
   const [introOpen, setIntroOpen] = useState(() => route !== 'privacy' && shouldShowIntro())
   // It waits until the visitor has come into the library at the start.
   const entering = useEntryPending()
+  useDescriptionPreload(library, entering)
   const newVersion = useNewVersion()
   // A search the library asked for: a query to run (a scanned ISBN, a read cover) or just the cursor in the field.
   const [searchRequest, setSearchRequest] = useState<{ query: string | null } | null>(null)

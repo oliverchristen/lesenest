@@ -218,6 +218,11 @@ export function createSupabaseBackend(url: string, key: string): Backend {
       }
       return data?.books ? toPicks(data.books) : null
     },
+    async storedBookTexts(keys) {
+      const { data, error } = await client.from('book_texts').select('key, text').in('key', keys).not('text', 'is', null)
+      if (error) throw new Error(error.message)
+      return (data as { key: string; text: string }[]).map((row) => [row.key, row.text])
+    },
     async dismissals() {
       const { data, error } = await client.from('dismissed_suggestions').select('key, title, author, dismissed_at').order('dismissed_at')
       if (error) throw new Error(error.message)

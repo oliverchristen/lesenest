@@ -19,8 +19,8 @@ editions: such a text stays hidden (`foreign`), and the app offers two free ways
 (`src/components/BookDescription.tsx`): a translation on the device where the browser has the Translator API
 (`src/library/translate.ts`), and for German books a link to the publisher's blurb at the DNB (`src/api/blurb.ts`).
 Where there is no text in the book's language, a short one written by Claude is shown and marked as such
-(`src/api/bookText.ts`, see [hosting.md](hosting.md#short-texts-about-books)); it is asked for when the details
-open, not while prefetching. The DNB blurbs are never sent to the model.
+(`src/api/bookText.ts`, see [hosting.md](hosting.md#short-texts-about-books)); a new one is written only
+when the details open. The DNB blurbs are never sent to the model.
 The blurbs are only linked, not shown: they belong to the publishers, and their page sends no CORS headers.
 
 Results are scored by how well title or author match, plus a popularity signal per source (Open Library's
@@ -29,6 +29,15 @@ rank, number of DNB editions), then merged by normalised title + author surname 
 The language filter goes by an edition's first language. Romansh is the exception: many Romansh books are bilingual
 and list the other language first, so there any listed language counts. Open Library gets Romansh as `language:roh`
 inside the query, because its `lang` parameter does not know the language; Project Gutenberg has no Romansh books and is not asked.
+
+## Descriptions ahead of time
+
+A book should open with its text. `prefetchDetails` (`src/api/openLibrary.ts`) fetches what the details show for the
+first search results, the suggestions and a book being taken out; `src/library/useDescriptionPreload.ts` fetches the
+texts of the library's 200 most likely books once the visitor is inside, unless the browser saves data. Twenty books
+share one request, at most two run at once. The answers, also «no text», are kept in `lesenest/descriptions`
+(`src/api/descriptionStore.ts`), so a book is asked for about every two months. AI texts already stored are looked up
+ahead of time too, but a new one is only ever written when a reader opens the book, because that costs money.
 
 ## Library state
 

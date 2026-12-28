@@ -1,3 +1,5 @@
+import { preloadBookTexts } from './bookText'
+import { storeDescriptions, storedDescription } from './descriptionStore'
 import { hasCyrillic, latinBook, toLatin } from '../library/script'
 import { isInBookLanguage } from '../library/textLanguage'
 import type { Book } from '../types'
@@ -288,21 +290,56 @@ function stripMarkdown(text: string): string {
     .trim()
 }
 
+/** The library catalogues have no blurbs; Open Library may know the edition by its ISBN. */
+const byIsbn = (book: Book) => book.source === 'dnb' || book.source === 'helveticat'
+
+/** Picks from the texts of the shown edition and of the work. */
+function describe(book: Book, own: string | null, work: string | null): Description | null {
+  return pickDescription(book, [
+    ...(own ? [{ text: own, fromWork: false }] : []),
+    ...(work ? [{ text: work, fromWork: Boolean(book.editionId) }] : []),
+  ])
+}
+
 /** A text in the book's language, from the shown edition or else the work. */
 export async function fetchDescription(book: Book, signal?: AbortSignal): Promise<Description | null> {
   if (book.source === 'gutenberg') return null
-  if (book.source === 'dnb' || book.source === 'helveticat') {
-    // The library catalogues have no blurbs; Open Library may know the edition by its ISBN.
-    const text = book.isbn ? await readDescription(`/isbn/${book.isbn}`, signal) : null
-    return pickDescription(book, text ? [{ text, fromWork: false }] : [])
-  }
+  if (byIsbn(book)) return describe(book, book.isbn ? await readDescription(`/isbn/${book.isbn}`, signal) : null, null)
   const own = book.editionId ? await readDescription(book.editionId, signal) : null
-  if (own && isInBookLanguage(own, book.language)) return { text: own, fromWork: false }
-  const text = await readDescription(book.id, signal)
-  return pickDescription(book, [
-    ...(own ? [{ text: own, fromWork: false }] : []),
-    ...(text ? [{ text, fromWork: Boolean(book.editionId) }] : []),
-  ])
+  if (own && isInBookLanguage(own, book.language)) return describe(book, own, null)
+  return describe(book, own, await readDescription(book.id, signal))
+}
+
+type StoredRecord = DescriptionRecord & { location?: string }
+
+async function getMany(keys: string[]): Promise<Record<string, StoredRecord | undefined>> {
+  if (!keys.length) return {}
+  const response = await fetch(`${BASE}/api/get_many?${new URLSearchParams({ keys: JSON.stringify(keys) })}`)
+  if (!response.ok) throw new Error(`Descriptions failed: ${response.status}`)
+  return ((await response.json()) as { result: Record<string, StoredRecord | undefined> }).result
+}
+
+/** The descriptions of many books, in their order, with one request per catalogue number type (and one for merged works). */
+async function fetchDescriptions(books: Book[]): Promise<(Description | null)[]> {
+  const isbns = [...new Set(books.flatMap((b) => (byIsbn(b) && b.isbn ? [b.isbn] : [])))]
+  const keys = [...new Set(books.flatMap((b) => (byIsbn(b) || b.source === 'gutenberg' ? [] : b.editionId ? [b.editionId, b.id] : [b.id])))]
+  const readIsbns = async (): Promise<Record<string, { details?: DescriptionRecord } | undefined>> => {
+    if (!isbns.length) return {}
+    const response = await fetch(`${BASE}/api/books?${new URLSearchParams({ bibkeys: isbns.map((i) => `ISBN:${i}`).join(','), jscmd: 'details', format: 'json' })}`)
+    if (!response.ok) throw new Error(`Descriptions failed: ${response.status}`)
+    return (await response.json()) as Record<string, { details?: DescriptionRecord } | undefined>
+  }
+  const [records, editions] = await Promise.all([getMany(keys), readIsbns()])
+  // Works merged into another one only name the place they moved to.
+  const moved = await getMany([...new Set(Object.values(records).flatMap((r) => (r?.location ? [r.location] : [])))])
+  const text = (key: string | undefined) => {
+    const record = key ? records[key] : undefined
+    return descriptionText(record?.location ? moved[record.location] : record)
+  }
+  return books.map((book) => {
+    if (book.source === 'gutenberg') return null
+    return byIsbn(book) ? describe(book, descriptionText(editions[`ISBN:${book.isbn}`]?.details), null) : describe(book, text(book.editionId), text(book.id))
+  })
 }
 
 const descriptionKey = (book: Book) => `${book.source ?? 'openlibrary'}|${book.id}|${book.editionId ?? ''}|${book.isbn ?? ''}`
@@ -311,42 +348,85 @@ const descriptions = new Map<string, Promise<Description | null>>()
 const knownDescriptions = new Map<string, Description | null>()
 /** Enough for a few result lists; the oldest are forgotten first. */
 const KEEP_DESCRIPTIONS = 200
-/** Open Library is asked for at most this many descriptions at once while prefetching. */
-const PREFETCH_AT_ONCE = 3
+/** Books whose descriptions are fetched with one request. */
+const PREFETCH_BATCH = 20
+/** Open Library answers slowly and drops requests under load: only this many batches at once. */
+const PREFETCH_AT_ONCE = 2
 /** Books further back in the queue are dropped: the reader has moved on. */
 const PREFETCH_WAITING = 30
 let prefetchQueue: Book[] = []
 let prefetching = 0
 
-/** The book's description, fetched once per visit and shared by every caller. */
-export function loadDescription(book: Book): Promise<Description | null> {
-  const key = descriptionKey(book)
-  let pending = descriptions.get(key)
-  if (!pending) {
-    pending = fetchDescription(book).then(
-      (description) => {
-        knownDescriptions.set(key, description)
-        return description
-      },
-      (error: unknown) => {
-        // A failed request (offline, rate limit) is tried again next time.
-        descriptions.delete(key)
-        throw error
-      },
-    )
-    descriptions.set(key, pending)
-    if (descriptions.size > KEEP_DESCRIPTIONS) {
-      const oldest = descriptions.keys().next().value as string
-      descriptions.delete(oldest)
-      knownDescriptions.delete(oldest)
-    }
+/** Shares a running request for a book's description with every later caller. */
+function track(key: string, request: Promise<Description | null>): Promise<Description | null> {
+  const pending = request.then(
+    (description) => {
+      knownDescriptions.set(key, description)
+      return description
+    },
+    (error: unknown) => {
+      // A failed request (offline, rate limit) is tried again next time.
+      descriptions.delete(key)
+      throw error
+    },
+  )
+  descriptions.set(key, pending)
+  if (descriptions.size > KEEP_DESCRIPTIONS) {
+    const oldest = descriptions.keys().next().value as string
+    descriptions.delete(oldest)
+    knownDescriptions.delete(oldest)
   }
   return pending
 }
 
+/** The book's description, fetched once, kept for later visits and shared by every caller. */
+export function loadDescription(book: Book): Promise<Description | null> {
+  const known = knownDescription(book)
+  if (known !== undefined) return Promise.resolve(known)
+  const key = descriptionKey(book)
+  const fetchAlone = () => track(key, fetchDescription(book).then((description) => {
+    storeDescriptions([[key, description]])
+    return description
+  }))
+  // A book opened while a batch with it is on its way still gets its own try when the batch fails.
+  return descriptions.get(key)?.catch(() => descriptions.get(key) ?? fetchAlone()) ?? fetchAlone()
+}
+
+/** Whether the catalogue is known to have no text in the book's language. */
+export function lacksText(book: Book): boolean {
+  const known = knownDescription(book)
+  return known === null || Boolean(known?.foreign)
+}
+
+/** Whether the description is there or on its way. */
+export function hasDescription(book: Book): boolean {
+  return descriptions.has(descriptionKey(book)) || knownDescription(book) !== undefined
+}
+
+/**
+ * Fetches the descriptions of the first books, all with one request, and the AI texts already written for those
+ * without one. Returns the books left over; fails when the catalogue does.
+ */
+export async function preloadDescriptions<T extends Book>(books: T[]): Promise<T[]> {
+  const batch = books.slice(0, PREFETCH_BATCH)
+  const missing = batch.filter((b) => !hasDescription(b))
+  if (missing.length) {
+    const request = fetchDescriptions(missing).then((found) => {
+      storeDescriptions(found.map((d, i) => [descriptionKey(missing[i]), d]))
+      return found
+    })
+    await Promise.all(missing.map((book, i) => track(descriptionKey(book), request.then((found) => found[i]))))
+  }
+  // An extra that must not hold up or fail the rest.
+  void preloadBookTexts(batch.filter(lacksText)).catch(() => undefined)
+  return books.slice(PREFETCH_BATCH)
+}
+
 /** The description if it has already arrived (null: the book has none), undefined while unknown. */
 export function knownDescription(book: Book): Description | null | undefined {
-  return knownDescriptions.get(descriptionKey(book))
+  const key = descriptionKey(book)
+  const known = knownDescriptions.get(key)
+  return known === undefined ? storedDescription(key) : known
 }
 
 /** Large covers loaded ahead, kept so the browser holds them ready; the oldest are let go first. */
@@ -366,7 +446,7 @@ function preloadCover(book: Book): void {
 
 const isPrefetched = (book: Book) => {
   const url = coverUrl(book.coverId, 'L') ?? book.coverImage
-  return descriptions.has(descriptionKey(book)) && (!url || preloadedCovers.has(url))
+  return hasDescription(book) && (!url || preloadedCovers.has(url))
 }
 
 /**
@@ -375,6 +455,8 @@ const isPrefetched = (book: Book) => {
  * last matters most.
  */
 export function prefetchDetails(books: Book[]): void {
+  // Their catalogue answer may be kept from an earlier visit; the AI texts are not.
+  void preloadBookTexts(books.filter(lacksText)).catch(() => undefined)
   const fresh = books.filter((b) => !isPrefetched(b))
   const keys = new Set(fresh.map(descriptionKey))
   prefetchQueue = [...fresh, ...prefetchQueue.filter((b) => !keys.has(descriptionKey(b)))].slice(0, PREFETCH_WAITING)
@@ -383,11 +465,10 @@ export function prefetchDetails(books: Book[]): void {
 
 function pumpPrefetch(): void {
   while (prefetching < PREFETCH_AT_ONCE && prefetchQueue.length) {
-    const book = prefetchQueue.shift()!
-    preloadCover(book)
-    if (descriptions.has(descriptionKey(book))) continue
+    const batch = prefetchQueue.splice(0, PREFETCH_BATCH)
+    batch.forEach(preloadCover)
     prefetching += 1
-    loadDescription(book)
+    preloadDescriptions(batch)
       .catch(() => undefined)
       .finally(() => {
         prefetching -= 1

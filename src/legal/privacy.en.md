@@ -52,7 +52,7 @@ When you search, your browser sends the search terms directly to public book cat
 - Swiss National Library (Helveticat catalogue, hosted by Ex Libris in Germany), only when searching for Romansh books: [privacy](https://www.nb.admin.ch/en/data-protection)
 - Project Gutenberg (Project Gutenberg Literary Archive Foundation, USA), also for covers: [privacy](https://www.gutenberg.org/policy/privacy_policy.html)
 
-If a book in your library has no page count, your browser asks the same catalogues for it in the background. They receive the book's catalogue number, its ISBN or its title and author. The app remembers in your browser's localStorage which books no page count was found for.
+If a book in your library has no page count, your browser asks the same catalogues for it in the background. They receive the book's catalogue number, its ISBN or its title and author. The app remembers in your browser's localStorage which books no page count was found for. So that a book opens with its text straight away, your browser requests the descriptions of the books shown and of the books in your library from Open Library in the background, using their catalogue number or ISBN, and keeps them in localStorage for up to 60 days. If there is no description, it asks our database for a short text already stored there (see below).
 
 If a German book has no German description, your browser looks for a German text at the German National Library by title and author when you open the book's details, and shows a link to it. If you translate a description in the app, this happens on your device with your browser's translation feature. The first time, the browser downloads a language pack from its manufacturer for this.
 
