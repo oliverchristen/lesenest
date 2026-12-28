@@ -131,35 +131,78 @@ export function subjectKey(subject: string): string {
   return subject.toLowerCase().replace(/[;/?:@&=+$,"\\]/g, '').trim().replace(/\s/g, '_')
 }
 
-/** A catalogue book with what is needed to compare it with others. */
-export interface RatedBook {
-  book: Book
+/** What is needed to compare a catalogue book with others. */
+export interface ComparableWork {
+  id: string
+  /** The work's title, often the original one. */
+  title: string
+  authors: string[]
   /** All its subjects, as subjectKey writes them. */
   subjects: string[]
   /** How many Open Library readers have it on a list: a sign of how well known it is. */
   readers: number
 }
 
-type ComparableDoc = SearchDoc & { subject_key?: string[]; readinglog_count?: number }
+/** Waiting times before a failed request is sent again: Open Library is often overloaded for a moment. */
+const RETRY_MS = [800, 2500]
+/** Some requests hang for ten seconds and more, while the same one sent again is answered at once. The last try waits. */
+const HANGS_AFTER_MS = 5000
 
-async function searchRated(query: string, language: LanguageFilter, limit: number, sort?: 'readinglog', signal?: AbortSignal): Promise<RatedBook[]> {
-  const params = new URLSearchParams({ q: query, fields: `${FIELDS},subject_key,readinglog_count`, limit: String(limit) })
-  if (EDITION_LANG[language]) params.set('lang', EDITION_LANG[language])
-  if (sort) params.set('sort', sort)
-  const response = await fetch(`${BASE}/search.json?${params}`, { signal })
-  if (!response.ok) throw new Error(`Search failed: ${response.status}`)
-  const { docs } = (await response.json()) as { docs: ComparableDoc[] }
-  return docs.map((doc) => ({ book: toBook(doc, language), subjects: doc.subject_key ?? [], readers: doc.readinglog_count ?? 0 }))
+async function searchDocs<T>(params: Record<string, string>, signal?: AbortSignal): Promise<T[]> {
+  for (let attempt = 0; ; attempt++) {
+    const controller = new AbortController()
+    const stop = () => controller.abort()
+    signal?.addEventListener('abort', stop)
+    const timer = attempt < RETRY_MS.length ? setTimeout(stop, HANGS_AFTER_MS) : undefined
+    try {
+      const response = await fetch(`${BASE}/search.json?${new URLSearchParams(params)}`, { signal: controller.signal })
+      if (response.ok) return ((await response.json()) as { docs: T[] }).docs
+      throw new Error(`Search failed: ${response.status}`)
+    } catch (error) {
+      if (signal?.aborted || attempt >= RETRY_MS.length) throw error
+      await new Promise((resolve) => setTimeout(resolve, RETRY_MS[attempt]))
+    } finally {
+      clearTimeout(timer)
+      signal?.removeEventListener('abort', stop)
+    }
+  }
 }
 
-/** Books in a language that share at least one of the subjects (see subjectKey): the closest or the best known first. */
-export function searchBySubjects(subjects: string[], language: LanguageFilter, sort?: 'readinglog', signal?: AbortSignal): Promise<RatedBook[]> {
-  return searchRated(`subject_key:(${subjects.map((s) => `"${s}"`).join(' OR ')}) AND language:${language}`, language, 100, sort, signal)
+/** Without editions and ISBNs, which make Open Library's answer several times slower. */
+async function searchComparable(query: string, limit: number, sort?: 'readinglog', signal?: AbortSignal): Promise<ComparableWork[]> {
+  const docs = await searchDocs<{ key: string; title: string; author_name?: string[]; subject_key?: string[]; readinglog_count?: number }>(
+    { q: query, fields: 'key,title,author_name,subject_key,readinglog_count', limit: String(limit), ...(sort ? { sort } : {}) }, signal)
+  return docs.map((d) => ({ id: d.key, title: d.title, authors: d.author_name ?? [], subjects: d.subject_key ?? [], readers: d.readinglog_count ?? 0 }))
 }
+
+/** Works with an edition in a language that share at least one of the subjects (see subjectKey): the closest or the best known first. */
+export function searchBySubjects(subjects: string[], language: LanguageFilter, sort?: 'readinglog', signal?: AbortSignal): Promise<ComparableWork[]> {
+  return searchComparable(`subject_key:(${subjects.map((s) => `"${s}"`).join(' OR ')}) AND language:${language}`, 100, sort, signal)
+}
+
+const words = (text: string) => text.replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 
 /** The works a title and an author's name lead to, for a book that comes with few subjects of its own. */
-export function searchWorks(title: string, author: string, language: LanguageFilter, signal?: AbortSignal): Promise<RatedBook[]> {
-  return searchRated(`${title} ${author}`.replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), language, 5, undefined, signal)
+export function searchWorks(title: string, author: string, signal?: AbortSignal): Promise<ComparableWork[]> {
+  return searchComparable(words(`${title} ${author}`), 5, undefined, signal)
+}
+
+export function searchByAuthor(author: string, language: LanguageFilter, signal?: AbortSignal): Promise<ComparableWork[]> {
+  return searchComparable(`author:"${words(author)}" AND language:${language}`, 30, 'readinglog', signal)
+}
+
+/** The books of some works, each in its edition in the language, in the order of the ids. */
+export async function loadWorks(ids: string[], language: LanguageFilter, signal?: AbortSignal): Promise<Book[]> {
+  if (!ids.length) return []
+  const docs = await searchDocs<SearchDoc>({
+    q: `key:(${ids.map((id) => `"${id}"`).join(' OR ')}) AND language:${language}`, fields: FIELDS, limit: String(ids.length),
+    ...(EDITION_LANG[language] ? { lang: EDITION_LANG[language] } : {}),
+  }, signal)
+  const byId = new Map(docs.map((doc) => [doc.key, doc]))
+  return ids.flatMap((id) => {
+    const doc = byId.get(id)
+    return doc && !hasCyrillic(doc.editions?.docs[0]?.title ?? doc.title) ? [toBook(doc, language)] : []
+  })
 }
 
 /** The median page count over a work's editions. */

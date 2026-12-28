@@ -104,8 +104,11 @@ when there is a text about them in the book's own language. `withOwnText` checks
 `similar.ts` fills the row «Similar books» in the details of a book. Open Library has no ready-made
 recommendations, so it searches for books that share the book's telling subjects and ranks them: a rare shared
 subject counts more than a common one, the same genre and well-known books count extra. At most two books per author.
-The same rules for language and texts apply, German texts at the DNB included. With fewer than two good matches,
-which happens mostly with literary novels, the row stays away. A similar book opens on top of the first one
+The same rules for language and texts apply, German texts at the DNB included. The first searches
+ask only for light fields, because editions make Open Library's answers several times slower; only the best 40 works
+are loaded in full. Books with hardly any subjects borrow those of the author's other books, and well-known books of
+the genre fill the row. Requests that fail or hang are sent again, and finds are kept in localStorage for 30 days.
+With fewer than two good matches the row stays away. A similar book opens on top of the first one
 (`App.tsx`); `useCloseOnBack` keeps one history entry per open overlay.
 
 The app shows no Cyrillic: Open Library names Russian authors and works in the original, so
