@@ -175,6 +175,18 @@ export function useLibrary(remote: Remote | null = null) {
     }))
   }, [])
 
+  /** Shows the reader's own photo as the cover; null takes it away. */
+  const setOwnCover = useCallback((id: string, ownCover: string | null) => {
+    setState((s) => ({
+      ...s,
+      books: s.books.map((b) => {
+        if (b.id !== id) return b
+        const { ownCover: _old, ...rest } = b
+        return ownCover ? { ...rest, ownCover } : rest
+      }),
+    }))
+  }, [])
+
   /** Fills in page counts found later; a count the book already has stays. */
   const setPages = useCallback((found: Map<string, number>) => {
     setState((s) => ({ ...s, books: s.books.map((b) => (!b.pages && found.has(b.id) ? { ...b, pages: found.get(b.id) } : b)) }))
@@ -259,7 +271,7 @@ export function useLibrary(remote: Remote | null = null) {
   const books = useMemo(() => state.books.map(latinBook), [state.books])
 
   // Which library this is (guest or an account), for what is remembered about it.
-  return { ...state, books, key: loadedKey, syncStatus, retrySync, has, addBook, removeBook, setStatus, setRating, setPages, importBooks, moveBook, changeShelfCategory, addShelf, removeShelf }
+  return { ...state, books, key: loadedKey, syncStatus, retrySync, has, addBook, removeBook, setStatus, setRating, setOwnCover, setPages, importBooks, moveBook, changeShelfCategory, addShelf, removeShelf }
 }
 
 export type Library = ReturnType<typeof useLibrary>

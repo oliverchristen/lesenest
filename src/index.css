@@ -196,6 +196,11 @@ button:focus-visible, .button:focus-visible, input:focus-visible, select:focus-v
 .close { position: absolute; top: 14px; right: 14px; z-index: 3; width: 44px; padding: 0; font-size: 26px; line-height: 1; box-shadow: none; border-radius: 50%; background: var(--paper); }
 .detail-top { display: flex; gap: 20px; align-items: flex-start; }
 .detail-top .cover { width: 130px; border-radius: 8px; box-shadow: var(--shadow-large); }
+.cover-photo { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: none; width: min-content; }
+.cover-photo-choose { position: relative; width: 100%; min-height: 40px; padding: 6px 8px; border-radius: 12px; font-size: 14px; line-height: 1.2; text-align: center; }
+.cover-photo-choose:has(input:focus-visible) { outline: 3px solid var(--warm); outline-offset: 2px; }
+.cover-photo .link { min-height: 32px; padding: 4px; font-size: 13px; }
+.cover-photo .scanner-error { margin: 0; font-size: 13px; }
 .detail-info { display: flex; flex-direction: column; gap: 2px; padding-top: 2px; }
 .detail h2 { margin: 0 48px 2px 0; font-size: 28px; line-height: 1.12; color: var(--ink); }
 .authors { margin: 0; font-weight: 700; font-size: 17px; }

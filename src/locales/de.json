@@ -50,6 +50,13 @@
     "any": "Alle Sprachen"
   },
   "book": {
+    "photo": {
+      "add": "Foto hinzufügen",
+      "change": "Foto ändern",
+      "remove": "Foto entfernen",
+      "saving": "Wird gespeichert …",
+      "failed": "Das Foto konnte nicht gespeichert werden. Versuch ein anderes."
+    },
     "add": "In meine Bibliothek",
     "inLibrary": "In der Bibliothek",
     "addedToShelf": "Ins Regal «{{shelf}}» gestellt",

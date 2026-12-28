@@ -15,7 +15,7 @@ Per dumondas davart la protecziun da datas u per far valair tes dretgs, scriva a
 
 ## 2. Utilisaziun senza conto
 
-Ti pos utilisar Lesenest senza conto. Tia biblioteca (cudeschs, curuns, status da lectura) e tias configuraziuns (lingua da l’app, stil da la stanza) vegnan lura memorisadas mo en la memoria da tes navigatur (localStorage) sin tes apparat. Ellas na vegnan betg transmessas a nus. Ti las pos stizzar da tut temp cun stizzar las datas da la website en tes navigatur.
+Ti pos utilisar Lesenest senza conto. Tia biblioteca (cudeschs, curuns, status da lectura) e tias configuraziuns (lingua da l’app, stil da la stanza) vegnan lura memorisadas mo en la memoria da tes navigatur (localStorage) sin tes apparat. Ellas na vegnan betg transmessas a nus. Sche ti agiuntas in’atgna foto sco cuverta d’in cudesch, vegn er ella memorisada mo en la memoria da tes navigatur (IndexedDB). Ti las pos stizzar da tut temp cun stizzar las datas da la website en tes navigatur.
 
 ## 3. Hosting da la website
 
@@ -31,7 +31,7 @@ Nus elavurain:
 
 - tia adressa dad e-mail ed ina ID interna dal conto,
 - il temp da la registraziun e da las annunzias sco er datas da protocol tecnicas (p. ex. adressa IP) per la segirezza da l’annunzia,
-- il cuntegn da tia biblioteca: indicaziuns dals cudeschs, curuns, status da lectura e cura che ti has agiuntà in cudesch.
+- il cuntegn da tia biblioteca: indicaziuns dals cudeschs, curuns, status da lectura, cura che ti has agiuntà in cudesch ed atgnas fotos che ti agiuntas sco cuvertas (reducidas e senza il lieu da la fotografia). Mo ti vesas questas fotos. Sche ti allontaneschas ina foto u ses cudesch, vegn la foto stizzada.
 
 **Annunzia cun colliaziun per e-mail:** Per t’annunziar ta tramettain nus ina colliaziun a tia adressa dad e-mail. La spediziun fa Supabase u in servetsch dad e-mail incumbensà da nus. I na vegn memorisà nagin pled-clav.
 

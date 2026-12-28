@@ -50,6 +50,13 @@
     "any": "All languages"
   },
   "book": {
+    "photo": {
+      "add": "Add photo",
+      "change": "Change photo",
+      "remove": "Remove photo",
+      "saving": "Saving …",
+      "failed": "The photo could not be saved. Try another one."
+    },
     "add": "Add to my library",
     "inLibrary": "In your library",
     "addedToShelf": "Put on the «{{shelf}}» shelf",

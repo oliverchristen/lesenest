@@ -42,6 +42,7 @@ The UI speaks German (default), English, French, Italian and Romansh.
   language and without what the reader already has or dismissed.
 - **Short texts**: books no catalogue describes in their own language get a few sentences written by Claude, marked as AI
   text; books it does not know get none.
+- **Own cover photos**: a library book without a cover in the catalogues can get a photo the reader takes or chooses.
 - **Buy links** to Galaxus and Orell Füssli.
 
 ## Getting started

@@ -32,6 +32,13 @@ export function jpegBase64(photo: HTMLCanvasElement): string {
   return draw(photo, photo.width * scale, photo.height * scale).toDataURL('image/jpeg', 0.85).split(',')[1] ?? ''
 }
 
+/** A photo the reader chose as the cover, shrunk like the one for the AI, as a data: URL. */
+export async function coverPhotoUrl(file: Blob): Promise<string> {
+  const data = jpegBase64(await imageOf(file))
+  if (!data) throw new Error('empty picture')
+  return `data:image/jpeg;base64,${data}`
+}
+
 /** A part of the video picture, in the video's own pixels. */
 export interface Region {
   x: number

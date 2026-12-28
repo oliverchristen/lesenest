@@ -15,7 +15,7 @@ Bei Fragen zum Datenschutz oder um deine Rechte auszuüben, schreib bitte an die
 
 ## 2. Nutzung ohne Konto
 
-Du kannst Lesenest ohne Konto nutzen. Deine Bibliothek (Bücher, Regale, Lesestatus) sowie deine Einstellungen (Sprache der App, Raum-Stil) werden dann nur im Speicher deines Browsers (localStorage) auf deinem Gerät abgelegt. Sie werden nicht an uns übertragen. Du kannst sie jederzeit löschen, indem du die Website-Daten in deinem Browser löschst.
+Du kannst Lesenest ohne Konto nutzen. Deine Bibliothek (Bücher, Regale, Lesestatus) sowie deine Einstellungen (Sprache der App, Raum-Stil) werden dann nur im Speicher deines Browsers (localStorage) auf deinem Gerät abgelegt. Sie werden nicht an uns übertragen. Fügst du einem Buch ein eigenes Foto als Cover hinzu, liegt es ebenfalls nur im Speicher deines Browsers (IndexedDB). Du kannst sie jederzeit löschen, indem du die Website-Daten in deinem Browser löschst.
 
 ## 3. Hosting der Website
 
@@ -31,7 +31,7 @@ Wir bearbeiten dabei:
 
 - deine E-Mail-Adresse und eine interne Konto-ID,
 - Zeitpunkt von Registrierung und Anmeldungen sowie technische Protokolldaten (z. B. IP-Adresse) zur Sicherheit des Logins,
-- den Inhalt deiner Bibliothek: Buchangaben, Regale, Lesestatus und wann du ein Buch hinzugefügt hast.
+- den Inhalt deiner Bibliothek: Buchangaben, Regale, Lesestatus, wann du ein Buch hinzugefügt hast und eigene Fotos, die du als Cover hinzufügst (verkleinert und ohne Aufnahmeort). Nur du siehst diese Fotos. Entfernst du ein Foto oder sein Buch, wird es gelöscht.
 
 **Anmeldung per E-Mail-Link:** Für die Anmeldung schicken wir dir einen Link an deine E-Mail-Adresse. Den Versand übernimmt Supabase bzw. ein von uns beauftragter E-Mail-Dienst. Ein Passwort wird nicht gespeichert.
 

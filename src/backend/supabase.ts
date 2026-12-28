@@ -158,6 +158,19 @@ export function createSupabaseBackend(url: string, key: string): Backend {
       await client.auth.signOut({ scope: 'local' })
     },
     library: () => new SupabaseLibrary(client),
+    async ownCover(id) {
+      const { data, error } = await client.from('own_covers').select('image').eq('id', id).maybeSingle<{ image: string }>()
+      if (error) throw new Error(error.message)
+      return data?.image ?? null
+    },
+    async saveOwnCover(id, image) {
+      const { error } = await client.from('own_covers').upsert({ id, image })
+      if (error) throw new Error(error.message)
+    },
+    async deleteOwnCover(id) {
+      const { error } = await client.from('own_covers').delete().eq('id', id)
+      if (error) throw new Error(error.message)
+    },
     async readCover(jpegBase64) {
       const { data, error } = await client.functions.invoke<CoverResult>('read-cover', { body: { image: jpegBase64 } })
       if (error) {

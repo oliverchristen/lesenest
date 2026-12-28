@@ -15,7 +15,7 @@ Per domande sulla protezione dei dati o per esercitare i tuoi diritti, scrivi a 
 
 ## 2. Uso senza account
 
-Puoi usare Lesenest senza account. La tua biblioteca (libri, scaffali, stato di lettura) e le tue impostazioni (lingua dell’app, stile della stanza) vengono allora salvate solo nella memoria del tuo browser (localStorage) sul tuo dispositivo. Non ci vengono trasmesse. Puoi cancellarle in qualsiasi momento eliminando i dati del sito nel browser.
+Puoi usare Lesenest senza account. La tua biblioteca (libri, scaffali, stato di lettura) e le tue impostazioni (lingua dell’app, stile della stanza) vengono allora salvate solo nella memoria del tuo browser (localStorage) sul tuo dispositivo. Non ci vengono trasmesse. Se aggiungi una tua foto come copertina di un libro, anche questa viene salvata solo nella memoria del tuo browser (IndexedDB). Puoi cancellarle in qualsiasi momento eliminando i dati del sito nel browser.
 
 ## 3. Hosting del sito
 
@@ -31,7 +31,7 @@ Trattiamo:
 
 - il tuo indirizzo e-mail e un ID account interno,
 - la data della registrazione e degli accessi, nonché dati di log tecnici (ad es. indirizzo IP) per la sicurezza dell’accesso,
-- il contenuto della tua biblioteca: dati dei libri, scaffali, stato di lettura e quando hai aggiunto un libro.
+- il contenuto della tua biblioteca: dati dei libri, scaffali, stato di lettura, quando hai aggiunto un libro e le tue foto aggiunte come copertine (ridotte e senza il luogo dello scatto). Solo tu vedi queste foto. Se togli una foto o il suo libro, la foto viene cancellata.
 
 **Accesso tramite link via e-mail:** per accedere ti inviamo un link al tuo indirizzo e-mail. L’invio è effettuato da Supabase o da un servizio e-mail da noi incaricato. Non viene salvata alcuna password.
 

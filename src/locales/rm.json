@@ -50,6 +50,13 @@
     "any": "Tut las linguas"
   },
   "book": {
+    "photo": {
+      "add": "Agiuntar ina foto",
+      "change": "Midar la foto",
+      "remove": "Allontanar la foto",
+      "saving": "Vegn memorisà …",
+      "failed": "La foto n’ha betg pudì vegnir memorisada. Emprova in’autra."
+    },
     "add": "En mia biblioteca",
     "inLibrary": "En la biblioteca",
     "addedToShelf": "Mess en la curuna «{{shelf}}»",
