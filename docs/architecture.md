@@ -98,6 +98,13 @@ never suggested and are hidden from search results unless the reader shows them 
 Only books with an edition in the reader's language or in English and with title and author in Latin letters are suggested, and only
 when there is a text about them in the book's own language. `withOwnText` checks that for up to 50 books per request.
 
+`similar.ts` fills the row «Similar books» in the details of a book. Open Library has no ready-made
+recommendations, so it searches for books that share the book's telling subjects and ranks them: a rare shared
+subject counts more than a common one, the same genre and well-known books count extra. At most two books per author.
+The same rules for language and texts apply, German texts at the DNB included. With fewer than two good matches,
+which happens mostly with literary novels, the row stays away. A similar book opens on top of the first one
+(`App.tsx`); `useCloseOnBack` keeps one history entry per open overlay.
+
 The app shows no Cyrillic: Open Library names Russian authors and works in the original, so
 `src/library/script.ts` writes names in the German transcription («Fjodor Dostojewski»). Search results with
 a Cyrillic title are dropped, except for a scanned ISBN. Saved books are only changed for display, not in storage.

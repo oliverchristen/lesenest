@@ -85,6 +85,9 @@ export default function App() {
   // The library view last shown: coming back from another page opens it again.
   const [libraryMode, setLibraryMode] = useState<LibraryMode>(() => libraryModeFromHash(window.location.hash) ?? 'room')
   const [openBook, setOpenBook] = useState<Book | null>(null)
+  // A book from the row «Similar books»: it opens on top, and closing it leads back to the book the reader came from.
+  const [similarBook, setSimilarBook] = useState<Book | null>(null)
+  const similar = { dismissed: dismissals.keys, onOpen: setSimilarBook }
   // A short note; after a dismissal it names the work, so that can be taken back.
   const [note, setNote] = useState<{ text: string; undoKey?: string } | null>(null)
   const setToast = useCallback((text: string) => setNote({ text }), [])
@@ -225,6 +228,7 @@ export default function App() {
                   onLeave={() => navigate('discover')}
                   suggestions={suggestions}
                   onDismissSuggestion={dismissSuggestion}
+                  similar={similar}
                   onAdded={setToast}
                   onSearch={openSearch}
                   onShowForYou={showForYou}
@@ -260,6 +264,18 @@ export default function App() {
           onClose={() => setOpenBook(null)}
           onAdded={setToast}
           onDismiss={suggestedIds.includes(openBook.id) ? () => { setOpenBook(null); dismissSuggestion(openBook) } : undefined}
+          similar={similar}
+        />
+      )}
+      {similarBook && (
+        <BookDetail
+          key={similarBook.id}
+          book={similarBook}
+          library={library}
+          onClose={() => setSimilarBook(null)}
+          onAdded={setToast}
+          onDismiss={() => { setSimilarBook(null); dismissSuggestion(similarBook) }}
+          similar={similar}
         />
       )}
       {aiConsentOpen && backend && account && (

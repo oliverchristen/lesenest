@@ -1,31 +1,44 @@
-import { useEffect, useRef, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 
 const MARK = 'lesenestOverlay'
 let pendingBack: ReturnType<typeof setTimeout> | undefined
+/** The open overlays, the topmost last. Each has its own history entry, marked with its place from the bottom. */
+const open: object[] = []
 
-function ownsTopEntry(): boolean {
-  return Boolean((history.state as Record<string, unknown> | null)?.[MARK])
+/** How many overlays the current history entry stands for. */
+function entryDepth(): number {
+  return Number((history.state as Record<string, unknown> | null)?.[MARK] ?? 0)
 }
 
 /**
  * The browser's back button (and Android's back gesture) closes the overlay instead of leaving the page.
  * Opening adds a history entry; any other way of closing takes that entry away again.
+ * Overlays can lie on top of each other: back closes the topmost only. Returns whether this one is the topmost.
  */
-export function useCloseOnBack(onClose: () => void) {
+export function useCloseOnBack(onClose: () => void): () => boolean {
+  const [self] = useState(() => ({}))
   const close = useRef(onClose)
   useEffect(() => { close.current = onClose })
 
   useEffect(() => {
     // Strict mode mounts twice: the first unmount must not step back.
     clearTimeout(pendingBack)
-    if (!ownsTopEntry()) history.pushState({ ...(history.state as object | null), [MARK]: true }, '')
-    const onPop = () => { if (!ownsTopEntry()) close.current() }
+    open.push(self)
+    if (entryDepth() < open.length) history.pushState({ ...(history.state as object | null), [MARK]: open.length }, '')
+    const onPop = () => { if (entryDepth() <= open.indexOf(self)) close.current() }
     window.addEventListener('popstate', onPop)
     return () => {
       window.removeEventListener('popstate', onPop)
-      pendingBack = setTimeout(() => { if (ownsTopEntry()) history.back() }, 0)
+      open.splice(open.indexOf(self), 1)
+      clearTimeout(pendingBack)
+      pendingBack = setTimeout(() => {
+        const extra = entryDepth() - open.length
+        if (extra > 0) history.go(-extra)
+      }, 0)
     }
-  }, [])
+  }, [self])
+
+  return useCallback(() => open[open.length - 1] === self, [self])
 }
 
 /** How far (px) or how fast (px/ms) a downward swipe must go to close. */

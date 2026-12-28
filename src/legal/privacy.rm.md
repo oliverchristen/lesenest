@@ -1,6 +1,6 @@
 # Decleraziun da protecziun da datas
 
-Stadi: ils 27 da december 2026
+Stadi: ils 28 da december 2026
 
 Lesenest è ina app web per tschertgar cudeschs e manar tia atgna biblioteca. Nus elavurain uschè paucas datas persunalas sco pussaivel: nagina reclama, nagin tracking, nagins instruments d’analisa e nagins cookies per intents da marketing.
 
@@ -68,7 +68,7 @@ Annunzià pos ti utilisar empè la renconuschientscha cun IA. Tar l’emprima fo
 
 ## 7. Propostas da cudeschs
 
-**Propostas dal catalog.** Sin la pagina da partenza mussa Lesenest sut «Per tai» cudeschs che correspundan a tia biblioteca. Per quai evaluescha l’app tia biblioteca en tes navigatur e trametta mo intgins nums d’auturs e temas sco tschertgas ordinaras directamain ad Open Library (Internet Archive, USA), sco tar ina tschertga (cifra 5). I na vegn transmess nagin conto, nagina identificaziun e naginas indicaziuns davart tia persuna. Sche ti has anc main che trais cudeschs, mussa la retscha classichers populars che ti pos leger gratuitamain. Las propostas vegnan memorisadas temporarmain en il localStorage da tes navigatur.
+**Propostas dal catalog.** Sin la pagina da partenza mussa Lesenest sut «Per tai» cudeschs che correspundan a tia biblioteca. Per quai evaluescha l’app tia biblioteca en tes navigatur e trametta mo intgins nums d’auturs e temas sco tschertgas ordinaras directamain ad Open Library (Internet Archive, USA), sco tar ina tschertga (cifra 5). I na vegn transmess nagin conto, nagina identificaziun e naginas indicaziuns davart tia persuna. Sche ti has anc main che trais cudeschs, mussa la retscha classichers populars che ti pos leger gratuitamain. Sche ti avras in cudesch, tschertga l’app sin la medema moda cudeschs sumegliants: cun titel, autur e temas da quest cudesch tar Open Library, e tar cudeschs tudestgs cun titel ed autur dals resultats tar la Biblioteca naziunala tudestga. Las propostas vegnan memorisadas temporarmain en il localStorage da tes navigatur.
 
 **Propostas da la IA (facultativas).** Annunzià pos ti activar propostas pli persunalas cun ina curta motivaziun. Ellas restan deactivadas, fin che ti das tes consentiment expressiv en la fanestra d’infurmaziun e confermas che ti has almain 18 onns. Lura trametta l’app maximalmain ina giada al di ils titels e auturs da tia biblioteca (ils 150 cudeschs ils pli novs) via nossa funcziun Supabase a l’API dad Anthropic (Anthropic PBC, USA), che returnescha propostas cun motivaziun. Tes num, tia adressa dad e-mail e l’ID da tes conto na vegnan betg transmess ad Anthropic. Tes navigatur tschertga silsuenter ils titels proponids tar Open Library per mussar las cuvertas (cifra 5). Nus na memorisain ni tes titels ni las propostas sin noss server, mo il temp da la dumonda per applitgar in limit dal di (stizzà suenter dus dis) e tes consentiment cun data en tes conto. Las propostas dal di restan en il localStorage da tes navigatur. Anthropic n’utilisescha betg datas da l’API per il trenament e stizza las endataziuns e las respostas entaifer 30 dis, auter che en cas da violaziuns da sias directivas d’utilisaziun: [Protecziun da datas tar Anthropic](https://privacy.claude.com).
 

@@ -20,6 +20,7 @@ import { finishEntry, useEntryPending } from '../onboarding/entryGate'
 import { declineInstall, loadInstallMemory, offerInstall, promptInstall, saveInstallMemory, useInstallWay, type InstallMemory } from '../pwa/install'
 import { InstallCard } from './InstallCard'
 import { BookDetail } from './BookDetail'
+import type { SimilarAccess } from './SimilarBooks'
 import { FlyingBook } from './FlyingBook'
 import { Spine } from './Spine'
 import { DARK_MODE, useMediaQuery } from '../ui/useMediaQuery'
@@ -44,6 +45,8 @@ interface Props {
   suggestions: SuggestionsState
   /** Dismisses a suggestion for good; the next one takes its place. */
   onDismissSuggestion: (book: Book) => void
+  /** For the row of similar books in the details. */
+  similar: SimilarAccess
   /** Tells the reader where a new book went. */
   onAdded: (message: string) => void
   /** Opens the search, with a query to run or with the cursor in the empty field. */
@@ -56,7 +59,7 @@ interface Props {
   introOpen?: boolean
 }
 
-export function LibraryView({ library, mode, onMode, onOpen, onLeave, suggestions, onDismissSuggestion, onAdded, onSearch, onShowForYou, readCoverWithAi, introOpen = false }: Props) {
+export function LibraryView({ library, mode, onMode, onOpen, onLeave, suggestions, onDismissSuggestion, similar, onAdded, onSearch, onShowForYou, readCoverWithAi, introOpen = false }: Props) {
   const { t } = useTranslation()
   const [filter, setFilter] = useState<ReadingStatus | 'all'>('all')
   const [editing, setEditing] = useState<string | 'new' | null>(null)
@@ -347,6 +350,7 @@ export function LibraryView({ library, mode, onMode, onOpen, onLeave, suggestion
             onInvite={() => setSheetOpen(true)}
             suggestion={suggestion}
             onDismissSuggestion={onDismissSuggestion}
+            similar={similar}
             onAdded={onAdded}
             decorLevel={decorLevel(count)}
             overlay={guide || undefined}
@@ -441,6 +445,7 @@ export function LibraryView({ library, mode, onMode, onOpen, onLeave, suggestion
             onClose={putBack}
             onAdded={onAdded}
             onRead={(url) => readOpened(opened.id, url)}
+            similar={similar}
           />
         </div>
       )}

@@ -1,6 +1,6 @@
 # Déclaration de protection des données
 
-État : 27 décembre 2026
+État : 28 décembre 2026
 
 Lesenest est une application web qui te permet de chercher des livres et de gérer ta propre bibliothèque. Nous traitons aussi peu de données personnelles que possible : pas de publicité, pas de suivi, pas d’outils d’analyse et pas de cookies à des fins marketing.
 
@@ -68,7 +68,7 @@ Une fois connecté, tu peux utiliser à la place la reconnaissance par IA. À la
 
 ## 7. Suggestions de livres
 
-**Suggestions du catalogue.** Sur la page d’accueil, Lesenest affiche sous « Pour toi » des livres qui correspondent à ta bibliothèque. Pour cela, l’app analyse ta bibliothèque dans ton navigateur et n’envoie que quelques noms d’auteurs et thèmes, sous forme de recherches ordinaires, directement à Open Library (Internet Archive, États-Unis), comme lors d’une recherche (chiffre 5). Aucun compte, aucun identifiant et aucune information sur ta personne ne sont transmis. Si tu as moins de trois livres, la rangée montre des classiques appréciés, à lire gratuitement. Les suggestions sont mises en cache dans le localStorage de ton navigateur.
+**Suggestions du catalogue.** Sur la page d’accueil, Lesenest affiche sous « Pour toi » des livres qui correspondent à ta bibliothèque. Pour cela, l’app analyse ta bibliothèque dans ton navigateur et n’envoie que quelques noms d’auteurs et thèmes, sous forme de recherches ordinaires, directement à Open Library (Internet Archive, États-Unis), comme lors d’une recherche (chiffre 5). Aucun compte, aucun identifiant et aucune information sur ta personne ne sont transmis. Si tu as moins de trois livres, la rangée montre des classiques appréciés, à lire gratuitement. Quand tu ouvres un livre, l’app cherche de la même manière des livres similaires : avec le titre, l’auteur et les thèmes de ce livre auprès d’Open Library et, pour les livres allemands, avec le titre et l’auteur des résultats auprès de la Bibliothèque nationale allemande. Les suggestions sont mises en cache dans le localStorage de ton navigateur.
 
 **Suggestions IA (facultatives).** Une fois connecté, tu peux activer des suggestions plus personnelles avec une courte explication. Elles restent désactivées tant que tu n’as pas donné ton accord exprès dans la fenêtre d’information et confirmé avoir au moins 18 ans. L’app envoie alors, au maximum une fois par jour, les titres et auteurs de ta bibliothèque (les 150 livres les plus récents) via notre fonction Supabase à l’API d’Anthropic (Anthropic PBC, États-Unis), qui renvoie des suggestions avec explication. Ton nom, ton adresse e-mail et ton identifiant de compte ne sont pas transmis à Anthropic. Ton navigateur recherche ensuite les titres suggérés sur Open Library pour afficher les couvertures (chiffre 5). Nous n’enregistrons ni tes titres ni les suggestions sur notre serveur, seulement l’heure de la demande pour appliquer une limite quotidienne (supprimée après deux jours), ainsi que ton consentement daté dans ton compte. Les suggestions du jour sont conservées dans le localStorage de ton navigateur. Anthropic n’utilise pas les données de l’API pour l’entraînement et supprime les entrées et sorties dans les 30 jours, sauf en cas de violation de ses règles d’utilisation : [protection des données chez Anthropic](https://privacy.claude.com).
 
