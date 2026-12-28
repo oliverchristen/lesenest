@@ -76,7 +76,8 @@
     "showOriginal": "Mussar l'original",
     "translatedOnDevice": "Translatà automaticamain, directamain sin tes apparat.",
     "translateFailed": "La translaziun n'è betg reussida.",
-    "germanBlurb": "Text tudestg tar la Biblioteca naziunala"
+    "germanBlurb": "Text tudestg tar la Biblioteca naziunala",
+    "textByAi": "Curt text scrit d’ina IA (Claude). El po cuntegnair sbagls."
   },
   "status": {
     "label": "Status",

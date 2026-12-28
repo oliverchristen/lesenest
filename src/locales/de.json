@@ -76,7 +76,8 @@
     "showOriginal": "Original anzeigen",
     "translatedOnDevice": "Automatisch übersetzt, direkt auf deinem Gerät.",
     "translateFailed": "Die Übersetzung hat nicht geklappt.",
-    "germanBlurb": "Deutscher Text bei der Nationalbibliothek"
+    "germanBlurb": "Deutscher Text bei der Nationalbibliothek",
+    "textByAi": "Kurztext von einer KI (Claude) geschrieben. Er kann Fehler enthalten."
   },
   "status": {
     "label": "Status",

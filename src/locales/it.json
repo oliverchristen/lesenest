@@ -76,7 +76,8 @@
     "showOriginal": "Mostra l'originale",
     "translatedOnDevice": "Tradotto automaticamente, direttamente sul tuo dispositivo.",
     "translateFailed": "La traduzione non è riuscita.",
-    "germanBlurb": "Testo tedesco alla Biblioteca nazionale"
+    "germanBlurb": "Testo tedesco alla Biblioteca nazionale",
+    "textByAi": "Breve testo scritto da un’IA (Claude). Può contenere errori."
   },
   "status": {
     "label": "Stato",

@@ -112,7 +112,7 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
     </div>
   )
 
-  const descriptionBlock = <BookDescription key={book.id} book={book} description={description} fold={variant === 'dialog'} />
+  const descriptionBlock = <BookDescription key={`description-${book.id}`} book={book} description={description} fold={variant === 'dialog'} />
 
   const shopsBlock = (
     <div className="shops">
@@ -124,7 +124,7 @@ export function BookDetail({ book, library, onClose, onAdded, variant = 'dialog'
     </div>
   )
 
-  const similarBlock = similar && <SimilarBooks key={book.id} book={book} library={library} {...similar} />
+  const similarBlock = similar && <SimilarBooks key={`similar-${book.id}`} book={book} library={library} {...similar} />
 
   const controls = entry && (
     <div className="library-controls">

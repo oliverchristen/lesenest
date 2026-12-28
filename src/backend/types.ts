@@ -1,3 +1,4 @@
+import type { TextRequest } from '../../supabase/functions/_shared/bookText'
 import type { RemoteLibrary } from '../storage/types'
 import type { Book } from '../types'
 
@@ -100,6 +101,11 @@ export interface Backend {
   setAiSuggestions(choice: 'on' | 'off' | 'declined'): Promise<void>
   /** Suggests books matching the given library with an AI service. Signed-in users who switched it on only. */
   suggestBooks(books: { title: string; author: string }[], language: string, exclude?: { title: string; author: string }[]): Promise<AiSuggestion[]>
+  /**
+   * A short text about a book written by an AI service: the stored one, or for signed-in users a new one.
+   * null when there is none, because the AI does not know the book, nobody is signed in or the daily limit is reached.
+   */
+  bookText(book: TextRequest): Promise<string | null>
   /** Suggestions the reader dismissed. */
   dismissals(): Promise<Dismissal[]>
   /** Keeps a dismissal in the account, or takes it back. */
